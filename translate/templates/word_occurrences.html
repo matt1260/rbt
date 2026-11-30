@@ -39,6 +39,7 @@
         <p class="occurrence-meta">{{ total }} NT verses contain this Strong's number. Showing {{ occurrences|length }} per page.</p>
     </div>
     <div class="occurrence-actions">
+        <a href="/translate/word-occurrences/ai/?strongs={{ strongs }}" style="background:#3d7a4a;color:#fff;border-color:#3d7a4a;font-weight:600">✨ Rewrite every occurrence with AI</a>
         <label for="page-size">Per page</label>
         <select id="page-size" onchange="window.location.href='?strongs={{ strongs }}&page_size=' + this.value">
             <option value="25" {% if page_size == 25 %}selected{% endif %}>25</option>

@@ -1,0 +1,668 @@
+{% extends 'base.html' %}
+{% block title %}Rewrite G{{ strongs }} with AI{% endblock %}
+{% block content %}
+{% csrf_token %}
+<style>
+  .nv-content-wrap, .container.single-page-container { max-width: 100% !important; }
+  .wr {
+    --gold: #b78550; --gold-light: #d4a96a; --parchment: #faf7f2; --cream: #f0ebe3; --stone: #8a7e70;
+    --rule: rgba(183, 133, 80, .25); --ink: #1a1611; --ok: #3d7a4a; --bad: #b3261e; --warn: #8a6100; --blue: #2f5d8a;
+    --ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    max-width: 1300px; margin: 0 auto; padding: 8px 0 80px; font-family: var(--ui); font-size: 14px; color: var(--ink);
+  }
+  .wr [hidden] { display: none !important; }
+  .wr h1 { margin: 0 0 4px; font-size: 2rem; }
+  .wr h2 { margin: 0 0 10px; font-size: 1.3rem; font-variant: small-caps; font-weight: 600; color: #4a3f33; }
+  .wr h3 { margin: 0 0 6px; font: 700 13px var(--ui) !important; text-transform: none; letter-spacing: 0; }
+  .wr-links { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; margin-bottom: 6px; }
+  .wr-links a { color: var(--blue); }
+  .wr-lede { color: #4a3f33; max-width: 880px; line-height: 1.55; margin: 0 0 16px; }
+  .wr-steps { display: flex; gap: 0; margin: 0 0 18px; padding: 0; list-style: none; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: #fff; }
+  .wr-steps li { flex: 1; padding: 10px 12px; font-size: 12px; color: var(--stone); border-right: 1px solid var(--rule); }
+  .wr-steps li:last-child { border-right: 0; }
+  .wr-steps li b { display: block; font-size: 13px; color: inherit; }
+  .wr-steps li.is-done { color: var(--ok); background: #f3f8f3; }
+  .wr-steps li.is-now { color: var(--ink); background: var(--parchment); box-shadow: inset 0 -3px 0 var(--gold); }
+  .wr-card { background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; margin: 0 0 16px; }
+  .wr-card--muted { background: var(--parchment); }
+  .wr-grid2 { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+  @media (max-width: 900px) { .wr-grid2 { grid-template-columns: 1fr; } .wr-steps { flex-wrap: wrap; } .wr-steps li { flex: 1 1 40%; } }
+  .wr label.wr-field { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 4px; }
+  .wr label.wr-field small { font-weight: 400; color: var(--stone); }
+  .wr textarea, .wr input[type=text], .wr select { width: 100%; box-sizing: border-box; border: 1px solid #d9d2c6; border-radius: 6px; padding: 8px 10px; font: 14px/1.5 var(--ui); background: #fff; color: var(--ink); }
+  .wr textarea { min-height: 96px; resize: vertical; }
+  .wr textarea.wr-code { font: 13px/1.5 ui-monospace, Menlo, monospace; min-height: 120px; }
+  .wr-row { display: flex; gap: 10px 16px; align-items: center; flex-wrap: wrap; }
+  .wr-row > .wr-grow { flex: 1; }
+  .wr-radio { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; }
+  .wr-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; font: 600 13px var(--ui); color: var(--ink); background: #fff; border: 1px solid #d9d2c6; border-radius: 6px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .wr-btn:hover:not(:disabled) { background: var(--cream); border-color: var(--gold-light); }
+  .wr-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .wr-btn--primary { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .wr-btn--primary:hover:not(:disabled) { background: #2f6239; color: #fff; }
+  .wr-btn--danger { color: var(--bad); }
+  .wr-btn--sm { height: 26px; padding: 0 9px; font-size: 12px; }
+  .wr-btn.is-on { background: #e8f3ea; border-color: var(--ok); color: #2f6239; }
+  .wr-btn.is-off { background: #fbeeee; border-color: #e3b4b1; color: var(--bad); }
+  .wr-hint { color: var(--stone); font-size: 12px; margin: 4px 0 0; line-height: 1.45; }
+  .wr-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+  .wr-stat { padding: 8px 12px; background: #fff; border: 1px solid var(--rule); border-radius: 8px; min-width: 108px; text-align: left; font: inherit; color: inherit; }
+  button.wr-stat { cursor: pointer; }
+  button.wr-stat:hover { border-color: var(--gold-light); }
+  button.wr-stat.is-active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(183,133,80,.25); background: var(--parchment); }
+  .wr-stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .wr-stat span { font-size: 12px; color: var(--stone); }
+  .wr-stat--ok b { color: var(--ok); } .wr-stat--warn b { color: var(--warn); } .wr-stat--bad b { color: var(--bad); }
+  .wr table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .wr th { text-align: left; font-weight: 600; color: var(--stone); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--rule); }
+  .wr td { padding: 6px 8px; border-bottom: 1px solid #f0ebe3; vertical-align: top; }
+  .wr td input[type=text] { padding: 4px 8px; }
+  .wr .wr-greek { font-family: 'SBL Greek', 'Gentium Plus', Georgia, serif; font-size: 15px; }
+  .wr .wr-num { font-variant-numeric: tabular-nums; text-align: right; }
+  .wr-progress { height: 10px; background: var(--cream); border-radius: 6px; overflow: hidden; margin: 8px 0; }
+  .wr-progress > div { height: 100%; background: var(--gold); transition: width .4s; }
+  .wr-banner { padding: 10px 14px; border-radius: 8px; margin: 0 0 14px; line-height: 1.5; }
+  .wr-banner--ok { background: #e8f3ea; color: #2f6239; }
+  .wr-banner--bad { background: #fbdedf; color: var(--bad); }
+  .wr-banner--warn { background: #fdf3dc; color: var(--warn); }
+  .wr-list { display: grid; gap: 10px; }
+  .wr-verse { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; background: #fff; }
+  .wr-verse.is-approve, .wr-verse.is-edit { border-color: #9cc5a5; background: #fbfdfb; }
+  .wr-verse.is-reject { opacity: .6; }
+  .wr-verse.is-error { border-color: #e3b4b1; }
+  .wr-verse-head { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+  .wr-verse-head a.wr-ref { font-weight: 700; color: var(--blue); }
+  .wr-chip { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; background: var(--cream); color: #4a3f33; }
+  .wr-chip--ok { background: #e8f3ea; color: #2f6239; } .wr-chip--warn { background: #fdf3dc; color: var(--warn); } .wr-chip--bad { background: #fbdedf; color: var(--bad); }
+  .wr-verse-actions { margin-left: auto; display: flex; gap: 6px; }
+  .wr-gline { font-size: 13px; color: #6b6156; margin: 0 0 8px; line-height: 1.6; }
+  .wr-gline mark { background: #fdf0d5; color: var(--ink); padding: 0 3px; border-radius: 3px; font-weight: 600; }
+  .wr-diff { font: 15px/1.65 Georgia, serif; margin: 0 0 6px; }
+  .wr-diff del { background: #fbdedf; color: #8c1d18; text-decoration: line-through; border-radius: 3px; padding: 0 1px; }
+  .wr-diff ins { background: #d7efdc; color: #1e5a2b; text-decoration: none; border-radius: 3px; padding: 0 1px; }
+  .wr-diff .wr-tag { font: 11px ui-monospace, Menlo, monospace; opacity: .8; }
+  .wr-render { font: 14px/1.6 Georgia, serif; padding: 8px 10px; border-left: 3px solid var(--rule); background: var(--parchment); margin: 6px 0; }
+  .wr-render img { max-width: 160px; height: auto; }
+  .wr-note { font-size: 12px; color: #4a3f33; margin: 4px 0 0; }
+  .wr-note.is-flag { color: var(--warn); } .wr-note.is-error { color: var(--bad); }
+  .wr-toggle { font-size: 12px; color: var(--blue); cursor: pointer; background: none; border: 0; padding: 0; }
+  .wr-empty { color: var(--stone); padding: 16px; text-align: center; }
+  .wr-sticky { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.96); backdrop-filter: blur(4px); padding: 8px 0; margin: 0 0 8px; border-bottom: 1px solid var(--rule); }
+</style>
+
+<div class="wr" id="wr">
+  <div class="wr-links">
+    <a href="/translate/word-occurrences/?strongs={{ strongs }}">Edit by hand (all occurrences)</a>
+    <a href="/translate/edit/">Verse editor</a>
+    <a href="https://biblehub.com/greek/{{ strongs }}.htm" target="_blank" rel="noopener">Strong's G{{ strongs }} on Bible Hub</a>
+  </div>
+  <h1>Rewrite G{{ strongs }} with AI <span class="wr-greek" id="wr-title-greek"></span></h1>
+  <p class="wr-lede">Describe how this word should read. A model proposes the exact edit for every verse that has it,
+    and a new interlinear gloss for each Greek form. Every edit is checked before you see it. Links, footnote markers,
+    images and headings can't change, and the text it replaces must be in the verse once. You approve what goes in.
+    A verse someone edited after the proposal is left alone, and each apply can be undone.</p>
+
+  <ol class="wr-steps" id="wr-steps">
+    <li data-step="1"><b>1 · Describe</b>the change you want</li>
+    <li data-step="2"><b>2 · Propose</b>the AI drafts each verse</li>
+    <li data-step="3"><b>3 · Review</b>check, edit, approve</li>
+    <li data-step="4"><b>4 · Apply</b>verses and glosses</li>
+    <li data-step="5"><b>5 · Results</b>what changed, undo</li>
+  </ol>
+
+  <div id="wr-flash"></div>
+
+  <!-- Overview + describe -->
+  <div class="wr-grid2">
+    <section class="wr-card">
+      <h2>Describe the change</h2>
+      <label class="wr-field" for="wr-instruction">Instruction <small>(what to change, and anything the model should leave alone)</small></label>
+      <textarea id="wr-instruction" placeholder="e.g. Render Νικόδημος as “Conqueror of the People”. On its first mention in a chapter add (&quot;Nicodemus&quot;) after it. Wrap the name in a blue span. Leave headings alone."></textarea>
+      <label class="wr-field" for="wr-must">Each verse should then contain <small>(optional; verses without it are flagged)</small></label>
+      <input type="text" id="wr-must" placeholder="e.g. Conqueror of the People">
+      <label class="wr-field"><input type="checkbox" id="wr-do-glosses" checked> Also propose new interlinear glosses</label>
+      <textarea id="wr-gloss-instruction" placeholder="Optional guidance for the glosses, e.g. “keep the tense of each form; no ‘away’”" style="min-height:56px"></textarea>
+      <label class="wr-field" for="wr-model">Model</label>
+      <select id="wr-model"></select>
+      <div class="wr-row" style="margin-top:12px">
+        <label class="wr-radio"><input type="radio" name="wr-scope" value="sample" checked> Try it on <span id="wr-sample-n"></span> verses first</label>
+        <label class="wr-radio"><input type="radio" name="wr-scope" value="all"> All <span id="wr-all-n"></span> verses</label>
+      </div>
+      <p class="wr-hint" id="wr-estimate"></p>
+      <div class="wr-row" style="margin-top:12px">
+        <button class="wr-btn wr-btn--primary" id="wr-start" type="button">Propose changes</button>
+        <span class="wr-hint" id="wr-start-note"></span>
+      </div>
+    </section>
+
+    <section class="wr-card wr-card--muted">
+      <h2>The word now</h2>
+      <div class="wr-stats" id="wr-overview-stats"></div>
+      <table>
+        <thead><tr><th>Greek form</th><th>Morphology</th><th class="wr-num">Uses</th><th>Gloss now</th></tr></thead>
+        <tbody id="wr-forms"></tbody>
+      </table>
+      <p class="wr-hint">A gloss belongs to the Greek form and shows under it in every verse. Changing one changes all its uses.</p>
+    </section>
+  </div>
+
+  <!-- Progress -->
+  <section class="wr-card" id="wr-progress-card" hidden>
+    <h2>Proposing</h2>
+    <div class="wr-row">
+      <div class="wr-grow"><div class="wr-progress"><div id="wr-progress-bar" style="width:0"></div></div></div>
+      <button class="wr-btn wr-btn--sm wr-btn--danger" id="wr-cancel" type="button">Stop</button>
+    </div>
+    <p class="wr-hint" id="wr-progress-text"></p>
+    <div id="wr-progress-failed"></div>
+  </section>
+
+  <!-- Review -->
+  <section id="wr-review" hidden>
+    <section class="wr-card">
+      <h2>Review</h2>
+      <p class="wr-hint" id="wr-run-line"></p>
+      <div class="wr-stats" id="wr-filters"></div>
+      <div id="wr-renderings"></div>
+    </section>
+
+    <div class="wr-sticky">
+      <div class="wr-row">
+        <button class="wr-btn" id="wr-approve-clean" type="button"></button>
+        <button class="wr-btn" id="wr-approve-shown" type="button">Approve all shown</button>
+        <button class="wr-btn" id="wr-reset-shown" type="button">Undecide all shown</button>
+        <span class="wr-grow"></span>
+        <label class="wr-radio"><input type="checkbox" id="wr-show-rendered"> Show rendered verse</label>
+        <a class="wr-btn wr-btn--primary" href="#wr-apply-card">Go to apply ↓</a>
+      </div>
+    </div>
+    <div class="wr-list" id="wr-list"></div>
+
+    <section class="wr-card" id="wr-glosses-card" style="margin-top:16px">
+      <h2>Interlinear glosses</h2>
+      <div id="wr-glosses"></div>
+    </section>
+
+    <section class="wr-card wr-card--muted" id="wr-apply-card">
+      <h2>Apply</h2>
+      <div class="wr-stats" id="wr-apply-stats"></div>
+      <p style="margin:6px 0 4px;font-weight:600">Other languages</p>
+      <label class="wr-radio" style="display:flex;margin:4px 0"><input type="radio" name="wr-translations" value="delete" checked>
+        Delete these verses' translations so they are translated again from the new English. Recommended: the English has changed.</label>
+      <label class="wr-radio" style="display:flex;margin:4px 0"><input type="radio" name="wr-translations" value="keep">
+        Keep them. They will still read the old way until retranslated.</label>
+      <div class="wr-row" style="margin-top:12px">
+        <button class="wr-btn wr-btn--primary" id="wr-apply" type="button">Apply approved changes</button>
+        <span class="wr-hint">A verse that was edited after the proposal is not overwritten; it is listed instead.</span>
+      </div>
+    </section>
+  </section>
+
+  <!-- Results / history -->
+  <section class="wr-card" id="wr-history-card" hidden>
+    <h2>Results</h2>
+    <div id="wr-history"></div>
+  </section>
+</div>
+
+{{ boot|json_script:"wr-boot" }}
+<script>
+(() => {
+  const boot = JSON.parse(document.getElementById('wr-boot').textContent);
+  const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  const STRONGS = boot.strongs;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
+
+  let state = boot.state || {run: null};
+  let history = boot.history || [];
+  let filter = 'change';
+  let pollTimer = null;
+  let lastResult = null;
+  const openEditors = new Set();
+  const glossEdits = {};   // lemma -> {gloss, on}
+
+  async function api(path, body) {
+    const options = body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf}, body: JSON.stringify({strongs: STRONGS, ...body})};
+    const url = body === undefined ? `${path}?strongs=${STRONGS}` : path;
+    const response = await fetch(url, options);
+    let data = {};
+    try { data = await response.json(); } catch (e) { /* non-JSON error page */ }
+    if (!response.ok) throw new Error(data.error || `The server answered ${response.status}.`);
+    return data;
+  }
+
+  function flash(kind, html) {
+    $('wr-flash').innerHTML = html ? `<div class="wr-banner wr-banner--${kind}">${html}</div>` : '';
+    if (html) $('wr-flash').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  }
+
+  // ---------- overview ----------
+  const ov = boot.overview;
+  function renderOverview() {
+    const forms = ov.forms;
+    $('wr-title-greek').textContent = forms.length ? forms[0].lemma : '';
+    const glosses = new Set(forms.flatMap((f) => f.glosses));
+    $('wr-overview-stats').innerHTML = [
+      [ov.verse_count, 'verses'], [forms.length, forms.length === 1 ? 'Greek form' : 'Greek forms'], [glosses.size, 'different glosses'],
+    ].map(([n, label]) => `<div class="wr-stat"><b>${n}</b><span>${label}</span></div>`).join('');
+    $('wr-forms').innerHTML = forms.map((f) => `<tr>
+      <td class="wr-greek">${esc(f.lemma)}</td><td>${esc(f.morphs.join(', '))}</td><td class="wr-num">${f.count}</td>
+      <td>${f.glosses.map(esc).join(' <span class="wr-hint">or</span> ')}</td></tr>`).join('') || '<tr><td colspan="4" class="wr-empty">No forms.</td></tr>';
+    $('wr-sample-n').textContent = Math.min(boot.sample_size, ov.verse_count);
+    $('wr-all-n').textContent = ov.verse_count;
+    if (ov.verse_count <= boot.sample_size) document.querySelector('input[name=wr-scope][value=all]').checked = true;
+  }
+
+  function renderModels() {
+    const select = $('wr-model');
+    const parts = [];
+    for (const [provider, info] of Object.entries(boot.models)) {
+      const label = provider === 'openai' ? 'OpenAI' : provider === 'gemini' ? 'Gemini' : provider;
+      parts.push(`<optgroup label="${esc(label)}${info.configured ? '' : ' (no API key)'}">` +
+        info.models.map((m) => `<option value="${esc(provider)}|${esc(m)}" ${info.configured ? '' : 'disabled'}>${esc(m)}</option>`).join('') + '</optgroup>');
+    }
+    select.innerHTML = parts.join('');
+    const run = state.run;
+    const pick = run ? [run.provider, run.model] : boot.default_model;
+    if (pick) select.value = pick.join('|');
+    select.addEventListener('change', renderEstimate);
+  }
+
+  function renderEstimate() {
+    const scope = document.querySelector('input[name=wr-scope]:checked').value;
+    const verses = scope === 'sample' ? Math.min(boot.sample_size, ov.verse_count) : ov.verse_count;
+    const share = ov.verse_count ? verses / ov.verse_count : 0;
+    const batches = Math.max(1, Math.ceil(verses / 15));
+    const input = Math.round((ov.chars * share + batches * 1600) / 3.2);
+    const output = verses * 140 + 600;
+    const model = ($('wr-model').value || '').split('|')[1];
+    const price = boot.prices[model];
+    const cost = price ? ` · about $${((input * price[0] + output * price[1]) / 1e6).toFixed(2)}` : '';
+    $('wr-estimate').textContent = `${plural(verses, 'verse')} in ${plural(batches, 'request')} · roughly ${Math.round(input / 1000)}k tokens in, ${Math.round(output / 1000)}k out${cost}. Reasoning models use more.`;
+  }
+
+  // ---------- diff ----------
+  const tokenize = (html) => html.match(/<[^>]+>|\s+|[^\s<]+/g) || [];
+  function diffTokens(a, b) {
+    const n = a.length, m = b.length;
+    if (n * m > 600000) return null;
+    const dp = Array.from({length: n + 1}, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    const ops = []; let i = 0, j = 0;
+    const push = (t, v) => { const last = ops[ops.length - 1]; if (last && last.t === t) last.v.push(v); else ops.push({t, v: [v]}); };
+    while (i < n && j < m) {
+      if (a[i] === b[j]) { push('=', a[i]); i++; j++; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) push('-', a[i++]); else push('+', b[j++]);
+    }
+    while (i < n) push('-', a[i++]);
+    while (j < m) push('+', b[j++]);
+    return ops;
+  }
+  function tagLabel(tag) {
+    const m = tag.match(/^<(\/?)([a-zA-Z0-9]+)([^>]*)>/);
+    if (!m) return tag;
+    const color = (m[3].match(/color:\s*([^;"']+)/) || [])[1];
+    const cls = (m[3].match(/class="([^"]+)"/) || [])[1];
+    return `‹${m[1]}${m[2]}${color ? ' ' + color.trim() : ''}${cls ? ' .' + cls : ''}›`;
+  }
+  function renderDiff(before, after) {
+    const ops = diffTokens(tokenize(before), tokenize(after));
+    if (!ops) return `<div class="wr-render">${after}</div>`;
+    return ops.map(({t, v}) => {
+      if (t === '=') return v.filter((x) => !x.startsWith('<')).map(esc).join('');
+      const tag = t === '-' ? 'del' : 'ins';
+      return v.map((x) => x.startsWith('<') ? `<${tag} class="wr-tag">${esc(tagLabel(x))}</${tag}>` : (/^\s+$/.test(x) ? x : `<${tag}>${esc(x)}</${tag}>`)).join('');
+    }).join('');
+  }
+  const visible = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' ').trim(); };
+
+  // ---------- review model ----------
+  const proposals = () => state.proposals || [];
+  const decisionOf = (p) => (state.decisions || {})[p.id] || null;
+  function finalHtml(p) {
+    const d = decisionOf(p);
+    if (!d || d.action === 'reject') return null;
+    if (d.action === 'edit') return d.errors && d.errors.length ? null : d.html;
+    return p.proposed;
+  }
+  // Verses this run already wrote (and that weren't undone): their stored text is no longer p.original.
+  const appliedIds = () => new Set(history.filter((h) => state.run && h.run === state.run.id && !h.undone).flatMap((h) => h.verses.map((v) => v.verse_id)));
+  function willApply(p) { const html = finalHtml(p); return !appliedIds().has(p.id) && html !== null && html !== undefined && html !== p.original; }
+  const isClean = (p) => p.status === 'change' && !p.flags.length;
+  const FILTERS = [
+    ['change', 'Changes proposed', (p) => p.status === 'change', ''],
+    ['look', 'Need a look', (p) => p.status === 'change' && p.flags.length > 0, 'warn'],
+    ['error', 'Couldn’t be checked', (p) => p.status === 'error', 'bad'],
+    ['same', 'No change needed', (p) => p.status === 'same', ''],
+    ['undecided', 'Not decided', (p) => p.status !== 'same' && !decisionOf(p), ''],
+    ['approved', 'Approved', (p) => willApply(p), 'ok'],
+    ['rejected', 'Rejected', (p) => (decisionOf(p) || {}).action === 'reject', ''],
+    ['applied', 'Applied', (p) => appliedIds().has(p.id), 'ok'],
+    ['all', 'All', () => true, ''],
+  ];
+  const shown = () => proposals().filter(FILTERS.find((f) => f[0] === filter)[2]);
+
+  function renderFilters() {
+    $('wr-filters').innerHTML = FILTERS.map(([key, label, test, tone]) => {
+      const n = proposals().filter(test).length;
+      return `<button type="button" class="wr-stat ${tone ? 'wr-stat--' + tone : ''} ${key === filter ? 'is-active' : ''}" data-filter="${key}"><b>${n}</b><span>${label}</span></button>`;
+    }).join('');
+    const clean = proposals().filter((p) => isClean(p) && !decisionOf(p)).length;
+    $('wr-approve-clean').textContent = `Approve all clean changes (${clean})`;
+    $('wr-approve-clean').disabled = !clean;
+  }
+
+  function renderRenderings() {
+    const pairs = new Map();
+    for (const p of proposals()) {
+      if (p.status === 'error') continue;
+      const before = p.current || '(not found)';
+      const after = p.status === 'same' ? before : (p.new || '?');
+      const key = before + '\u0000' + after;
+      pairs.set(key, (pairs.get(key) || 0) + 1);
+    }
+    if (!pairs.size) { $('wr-renderings').innerHTML = ''; return; }
+    const rows = [...pairs.entries()].sort((a, b) => b[1] - a[1]).map(([key, n]) => {
+      const [before, after] = key.split('\u0000');
+      const same = before === after;
+      return `<tr><td>${esc(before)}</td><td>${same ? '<span class="wr-hint">same wording</span>' : '→ ' + esc(after)}</td><td class="wr-num">${n}</td></tr>`;
+    }).join('');
+    $('wr-renderings').innerHTML = `<h3 style="margin-top:6px">How the word reads, before → after</h3>
+      <table><thead><tr><th>Now</th><th>Proposed</th><th class="wr-num">Verses</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  function greekLine(line) {
+    return esc(line).replace(/⟦(.*?)⟧/g, '<mark>$1</mark>');
+  }
+
+  function cardHtml(p) {
+    const d = decisionOf(p);
+    const action = d ? d.action : '';
+    const editing = openEditors.has(p.id);
+    const after = d && d.action === 'edit' ? d.html : (p.proposed || p.original);
+    const chips = [];
+    if (p.status === 'change') chips.push(`<span class="wr-chip">${esc(p.confidence)} confidence</span>`);
+    if (p.status === 'same') chips.push('<span class="wr-chip">no change</span>');
+    if (p.status === 'error') chips.push('<span class="wr-chip wr-chip--bad">couldn’t be checked</span>');
+    if (p.flags.length && p.status !== 'error') chips.push('<span class="wr-chip wr-chip--warn">needs a look</span>');
+    if (action === 'approve') chips.push('<span class="wr-chip wr-chip--ok">approved</span>');
+    if (action === 'edit') chips.push(`<span class="wr-chip ${d.errors && d.errors.length ? 'wr-chip--bad' : 'wr-chip--ok'}">your edit</span>`);
+    if (action === 'reject') chips.push('<span class="wr-chip">rejected</span>');
+    const applied = appliedIds().has(p.id);
+    if (applied) chips.push('<span class="wr-chip wr-chip--ok">✓ applied</span>');
+    const canApprove = p.status === 'change';
+    const notes = [];
+    if (p.note) notes.push(`<p class="wr-note">AI: ${esc(p.note)}</p>`);
+    for (const f of p.flags) notes.push(`<p class="wr-note is-flag">⚑ ${esc(f)}</p>`);
+    for (const e of p.errors) notes.push(`<p class="wr-note is-error">✕ ${esc(e)}</p>`);
+    if (d && d.errors) for (const e of d.errors) notes.push(`<p class="wr-note is-error">✕ Your edit: ${esc(e)}</p>`);
+    const showRendered = $('wr-show-rendered').checked;
+    const ref = p.ref.match(/^(.*) (\d+):(\d+)$/);
+    const editUrl = ref ? `/edit/?book=${encodeURIComponent(ref[1])}&chapter=${ref[2]}&verse=${ref[3]}` : '#';
+    return `<article class="wr-verse ${action ? 'is-' + action : ''} ${p.status === 'error' ? 'is-error' : ''}" data-id="${esc(p.id)}">
+      <div class="wr-verse-head">
+        <a class="wr-ref" href="${editUrl}" target="_blank" rel="noopener">${esc(p.ref)}</a>${chips.join(' ')}
+        <span class="wr-verse-actions" ${applied ? 'hidden' : ''}>
+          <button type="button" class="wr-btn wr-btn--sm ${action === 'approve' ? 'is-on' : ''}" data-act="approve" ${canApprove ? '' : 'disabled'}>Approve</button>
+          <button type="button" class="wr-btn wr-btn--sm ${action === 'reject' ? 'is-off' : ''}" data-act="reject">Reject</button>
+          <button type="button" class="wr-btn wr-btn--sm" data-act="toggle-edit">${editing ? 'Close editor' : 'Edit'}</button>
+          ${d ? '<button type="button" class="wr-btn wr-btn--sm" data-act="reset" title="Clear your decision">↺</button>' : ''}
+        </span>
+      </div>
+      <p class="wr-gline wr-greek">${greekLine(p.greek)}</p>
+      <div class="wr-diff">${after === p.original ? esc(visible(p.original)) : renderDiff(p.original, after)}</div>
+      ${showRendered ? `<div class="wr-render">${after}</div>` : ''}
+      ${notes.join('')}
+      ${editing ? `<textarea class="wr-code" data-editor>${esc(after)}</textarea>
+        <div class="wr-row" style="margin-top:6px"><button type="button" class="wr-btn wr-btn--sm wr-btn--primary" data-act="save-edit">Use my version</button>
+        <span class="wr-hint">Saved as your decision; checked again when applied.</span></div>` : ''}
+    </article>`;
+  }
+
+  function renderList() {
+    const items = shown();
+    $('wr-list').innerHTML = items.length ? items.map(cardHtml).join('') : '<div class="wr-empty">Nothing here.</div>';
+  }
+  function rerenderCard(id) {
+    const p = proposals().find((x) => x.id === id);
+    const el = $('wr-list').querySelector(`[data-id="${CSS.escape(id)}"]`);
+    if (p && el) el.outerHTML = cardHtml(p);
+    renderFilters(); renderApply();
+  }
+
+  // ---------- glosses ----------
+  function renderGlosses() {
+    const g = state.glosses || {status: 'off'};
+    const run = state.run;
+    if (!run || !run.glosses) { $('wr-glosses').innerHTML = '<p class="wr-hint">Glosses weren’t asked for in this run.</p>'; return; }
+    if (g.status === 'pending' || g.status === 'running') { $('wr-glosses').innerHTML = '<p class="wr-hint">Glosses are proposed after the verses…</p>'; return; }
+    const failed = g.status === 'failed' ? `<div class="wr-banner wr-banner--bad">The gloss proposal failed: ${esc(g.error)}</div>` : '';
+    const proposed = g.glosses || {};
+    const rows = ov.forms.map((f) => {
+      const ai = proposed[f.lemma];
+      if (!(f.lemma in glossEdits)) glossEdits[f.lemma] = {gloss: ai ? ai.gloss : f.gloss, on: !!ai && !(f.glosses.length === 1 && f.glosses[0] === ai.gloss)};
+      const e = glossEdits[f.lemma];
+      const same = f.glosses.length === 1 && f.glosses[0] === e.gloss;
+      return `<tr data-lemma="${esc(f.lemma)}">
+        <td><input type="checkbox" data-gloss-on ${e.on && !same ? 'checked' : ''} ${same ? 'disabled' : ''}></td>
+        <td class="wr-greek">${esc(f.lemma)}</td><td>${esc(f.morphs.join(', '))}</td><td class="wr-num">${f.count}</td>
+        <td>${f.glosses.map(esc).join(' / ')}</td>
+        <td><input type="text" data-gloss value="${esc(e.gloss)}" maxlength="60"></td>
+        <td class="wr-hint">${ai && ai.note ? esc(ai.note) : ''}</td></tr>`;
+    }).join('');
+    $('wr-glosses').innerHTML = failed + `<table><thead><tr><th></th><th>Form</th><th>Morphology</th><th class="wr-num">Uses</th><th>Now</th><th>New gloss</th><th>Why</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="wr-hint">Ticked rows are applied with the verses. Each changes that form everywhere in the interlinear.</p>`;
+  }
+  $('wr-glosses').addEventListener('input', (ev) => {
+    const tr = ev.target.closest('tr[data-lemma]'); if (!tr) return;
+    const lemma = tr.dataset.lemma, e = glossEdits[lemma];
+    if (ev.target.matches('[data-gloss]')) {
+      e.gloss = ev.target.value.trim();
+      const f = ov.forms.find((x) => x.lemma === lemma);
+      const same = f.glosses.length === 1 && f.glosses[0] === e.gloss;
+      const box = tr.querySelector('[data-gloss-on]');
+      box.disabled = same || !e.gloss; if (!box.disabled && !e.on) { e.on = true; box.checked = true; }
+      if (box.disabled) box.checked = false;
+    }
+    if (ev.target.matches('[data-gloss-on]')) e.on = ev.target.checked;
+    renderApply();
+  });
+  const chosenGlosses = () => ov.forms.filter((f) => {
+    const e = glossEdits[f.lemma];
+    return e && e.on && e.gloss && !(f.glosses.length === 1 && f.glosses[0] === e.gloss);
+  }).map((f) => ({lemma: f.lemma, gloss: glossEdits[f.lemma].gloss}));
+
+  // ---------- apply ----------
+  function renderApply() {
+    const verses = proposals().filter(willApply).length;
+    const glosses = chosenGlosses().length;
+    const waiting = proposals().filter((p) => p.status === 'change' && !decisionOf(p)).length;
+    $('wr-apply-stats').innerHTML = `<div class="wr-stat wr-stat--ok"><b>${verses}</b><span>verses to change</span></div>
+      <div class="wr-stat wr-stat--ok"><b>${glosses}</b><span>glosses to change</span></div>
+      <div class="wr-stat ${waiting ? 'wr-stat--warn' : ''}"><b>${waiting}</b><span>proposals not decided</span></div>`;
+    $('wr-apply').disabled = !(verses || glosses) || (state.run && state.run.status === 'running');
+  }
+
+  // ---------- history ----------
+  function renderHistory() {
+    $('wr-history-card').hidden = !history.length && !lastResult;
+    const result = lastResult ? (() => {
+      const r = lastResult;
+      const conflicts = r.conflicts.length ? `<div class="wr-banner wr-banner--warn">${plural(r.conflicts.length, 'verse')} changed after the proposal and ${r.conflicts.length === 1 ? 'was' : 'were'} left alone: ${r.conflicts.map((c) => esc(c.ref)).join(', ')}. Run again to propose them afresh.</div>` : '';
+      return `<div class="wr-banner wr-banner--ok">Saved ${plural(r.verses.length, 'verse')} and ${plural(r.glosses.length, 'gloss', 'glosses')}. ${r.translations === 'delete' ? 'Their other-language translations were deleted and will be made again from the new English.' : 'Their translations were kept.'}</div>${conflicts}`;
+    })() : '';
+    const rows = history.map((h) => {
+      const when = new Date(h.at * 1000).toLocaleString();
+      const undone = h.undone ? `<span class="wr-chip">undone ${h.undo ? new Date(h.undo.at * 1000).toLocaleString() : ''}${h.undo && h.undo.conflicts.length ? ` · ${h.undo.conflicts.length} not restored (edited since)` : ''}${h.undo && h.undo.glosses_kept.length ? ` · glosses changed since kept: ${h.undo.glosses_kept.map(esc).join(', ')}` : ''}</span>` : `<button type="button" class="wr-btn wr-btn--sm wr-btn--danger" data-undo="${esc(h.id)}">Undo</button>`;
+      const refs = h.verses.map((v) => esc(v.ref)).join(', ');
+      return `<tr><td>${esc(when)}<br><span class="wr-hint">${esc(h.by)}</span></td>
+        <td>${plural(h.verses.length, 'verse')}${refs ? `<details><summary class="wr-hint">which</summary><span class="wr-hint">${refs}</span></details>` : ''}</td>
+        <td>${h.glosses.map((g) => `<span class="wr-greek">${esc(g.lemma)}</span> → ${esc(g.after)}`).join('<br>') || '—'}</td>
+        <td>${h.conflicts.length ? h.conflicts.length + ' left alone' : '—'}</td>
+        <td class="wr-hint">${esc(h.instruction)}</td><td>${undone}</td></tr>`;
+    }).join('');
+    $('wr-history').innerHTML = result + (rows ? `<table><thead><tr><th>When</th><th>Verses</th><th>Glosses</th><th>Conflicts</th><th>Instruction</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : '');
+  }
+
+  // ---------- run / progress ----------
+  function renderRun() {
+    const run = state.run;
+    const running = run && run.status === 'running';
+    $('wr-progress-card').hidden = !running && !(run && state.progress && state.progress.failed.length);
+    $('wr-start').disabled = running;
+    $('wr-start-note').textContent = running ? 'A run is in progress.' : (run ? 'Starting again replaces the current proposals and your decisions on them.' : '');
+    if (run) {
+      const p = state.progress || {batches: 0, done: 0, failed: [], running: 0};
+      const pct = p.batches ? Math.round(100 * (p.done + p.failed.length) / p.batches) : 0;
+      $('wr-progress-bar').style.width = pct + '%';
+      const secs = Math.round(((run.finished || Date.now() / 1000) - run.started));
+      $('wr-progress-text').textContent = `${p.done} of ${p.batches} requests done${p.running ? `, ${p.running} running` : ''} · ${proposals().length} of ${run.verse_count} verses proposed · ${secs}s · ${Math.round(run.usage.input_tokens / 1000)}k tokens in, ${Math.round(run.usage.output_tokens / 1000)}k out`;
+      $('wr-cancel').hidden = !running;
+      $('wr-progress-failed').innerHTML = p.failed.map((f) => `<div class="wr-banner wr-banner--bad">A request failed (${esc(f.refs.join(', '))}): ${esc(f.error || 'unknown error')}</div>`).join('');
+      const status = {running: 'running', done: 'finished', failed: 'failed', cancelled: 'stopped'}[run.status] || run.status;
+      $('wr-run-line').innerHTML = `Run ${esc(status)} · ${esc(run.model)} · ${run.scope === 'sample' ? `a sample of ${run.verse_count} of ${run.total_verses} verses` : `${run.verse_count} verses`} · started by ${esc(run.created_by)} ${esc(new Date(run.started * 1000).toLocaleString())}${run.error ? ` · <span style="color:var(--bad)">${esc(run.error)}</span>` : ''}<br>Instruction: <em>${esc(run.instruction)}</em>`;
+    }
+    $('wr-review').hidden = !run || !proposals().length;
+    if (running && !pollTimer) pollTimer = setInterval(refresh, 3000);
+    if (!running && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+
+  function renderSteps() {
+    const run = state.run;
+    let now = 1;
+    if (run && run.status === 'running') now = 2;
+    else if (run && proposals().length) now = history.some((h) => h.run === run.id) ? 5 : (proposals().some(willApply) ? 4 : 3);
+    document.querySelectorAll('#wr-steps li').forEach((li) => {
+      const s = Number(li.dataset.step);
+      li.className = s < now ? 'is-done' : s === now ? 'is-now' : '';
+    });
+  }
+
+  function renderAll() {
+    renderRun(); renderSteps(); renderFilters(); renderRenderings(); renderList(); renderGlosses(); renderApply(); renderHistory();
+  }
+
+  async function refresh() {
+    try {
+      const data = await api('/translate/api/word-rewrite/state/');
+      const wasRunning = state.run && state.run.status === 'running';
+      state = data; history = data.history || [];
+      if (wasRunning || (state.run && state.run.status === 'running')) renderAll();
+    } catch (e) { /* keep polling */ }
+  }
+
+  // ---------- events ----------
+  $('wr-start').addEventListener('click', async () => {
+    const [provider, model] = ($('wr-model').value || '').split('|');
+    const scope = document.querySelector('input[name=wr-scope]:checked').value;
+    if (state.run && !confirm('Start a new run? The current proposals and your decisions on them will be replaced. Applied changes stay.')) return;
+    $('wr-start').disabled = true;
+    try {
+      await api('/translate/api/word-rewrite/start/', {
+        provider, model, scope, instruction: $('wr-instruction').value, must_contain: $('wr-must').value,
+        glosses: $('wr-do-glosses').checked, gloss_instruction: $('wr-gloss-instruction').value,
+      });
+      flash('', ''); lastResult = null;
+      for (const k of Object.keys(glossEdits)) delete glossEdits[k];
+      openEditors.clear(); filter = 'change';
+      state = {...(await api('/translate/api/word-rewrite/state/'))};
+      renderAll();
+      $('wr-progress-card').scrollIntoView({behavior: 'smooth', block: 'center'});
+    } catch (e) { flash('bad', esc(e.message)); $('wr-start').disabled = false; }
+  });
+  document.querySelectorAll('input[name=wr-scope]').forEach((r) => r.addEventListener('change', renderEstimate));
+  $('wr-cancel').addEventListener('click', async () => {
+    try { await api('/translate/api/word-rewrite/cancel/', {}); flash('warn', 'Stopping after the requests already running.'); } catch (e) { flash('bad', esc(e.message)); }
+  });
+  $('wr-filters').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-filter]'); if (!b) return;
+    filter = b.dataset.filter; renderFilters(); renderList();
+  });
+  $('wr-show-rendered').addEventListener('change', renderList);
+
+  async function decide(ids, action, html) {
+    const data = await api('/translate/api/word-rewrite/decide/', {run: state.run.id, verse_ids: ids, action, html});
+    state.decisions = state.decisions || {};
+    for (const [id, d] of Object.entries(data.decisions)) { if (d) state.decisions[id] = d; else delete state.decisions[id]; }
+  }
+  $('wr-list').addEventListener('click', async (ev) => {
+    const btn = ev.target.closest('[data-act]'); if (!btn) return;
+    const card = btn.closest('[data-id]'); const id = card.dataset.id;
+    const act = btn.dataset.act;
+    try {
+      if (act === 'toggle-edit') { openEditors.has(id) ? openEditors.delete(id) : openEditors.add(id); rerenderCard(id); return; }
+      btn.disabled = true;
+      if (act === 'save-edit') {
+        await decide([id], 'edit', card.querySelector('[data-editor]').value);
+        openEditors.delete(id);
+      } else {
+        const current = (state.decisions || {})[id];
+        await decide([id], current && current.action === act ? 'reset' : act);
+      }
+      rerenderCard(id); renderSteps();
+    } catch (e) { flash('bad', esc(e.message)); btn.disabled = false; }
+  });
+  async function bulk(ids, action, label) {
+    if (!ids.length) return;
+    try { await decide(ids, action); renderAll(); flash('ok', `${label}: ${plural(ids.length, 'verse')}.`); } catch (e) { flash('bad', esc(e.message)); }
+  }
+  $('wr-approve-clean').addEventListener('click', () => bulk(proposals().filter((p) => isClean(p) && !decisionOf(p)).map((p) => p.id), 'approve', 'Approved'));
+  $('wr-approve-shown').addEventListener('click', () => bulk(shown().filter((p) => p.status === 'change').map((p) => p.id), 'approve', 'Approved'));
+  $('wr-reset-shown').addEventListener('click', () => bulk(shown().filter((p) => decisionOf(p)).map((p) => p.id), 'reset', 'Cleared'));
+
+  $('wr-apply').addEventListener('click', async () => {
+    const ids = proposals().filter(willApply).map((p) => p.id);
+    const glosses = chosenGlosses();
+    const translations = document.querySelector('input[name=wr-translations]:checked').value;
+    const what = [ids.length ? plural(ids.length, 'verse') : '', glosses.length ? plural(glosses.length, 'gloss', 'glosses') : ''].filter(Boolean).join(' and ');
+    if (!confirm(`Save ${what} to the live site?${translations === 'delete' && ids.length ? ' Their other-language translations will be deleted.' : ''}`)) return;
+    $('wr-apply').disabled = true;
+    try {
+      const data = await api('/translate/api/word-rewrite/apply/', {run: state.run.id, verse_ids: ids, glosses, translations});
+      lastResult = data.record; history = data.history;
+      for (const g of data.record.glosses) {
+        const f = ov.forms.find((x) => x.lemma === g.lemma);
+        if (f) { f.glosses = [g.after]; f.gloss = g.after; }
+        delete glossEdits[g.lemma];
+      }
+      renderOverview(); renderAll();
+      $('wr-history-card').scrollIntoView({behavior: 'smooth', block: 'start'});
+    } catch (e) { flash('bad', esc(e.message)); renderApply(); }
+  });
+  $('wr-history').addEventListener('click', async (ev) => {
+    const b = ev.target.closest('[data-undo]'); if (!b) return;
+    if (!confirm('Put back the verses and glosses this apply changed? Verses edited since are left as they are.')) return;
+    b.disabled = true;
+    try {
+      const data = await api('/translate/api/word-rewrite/undo/', {record: b.dataset.undo});
+      history = data.history; lastResult = null;
+      const u = data.record.undo;
+      for (const g of data.record.glosses) {
+        const f = ov.forms.find((x) => x.lemma === g.lemma);
+        if (f && !u.glosses_kept.includes(g.lemma)) { f.glosses = [...new Set(g.rows.map((r) => r[1]))]; f.gloss = f.glosses[0]; }
+        delete glossEdits[g.lemma];
+      }
+      renderOverview(); renderAll();
+      flash(u.conflicts.length ? 'warn' : 'ok', `Restored ${plural(u.restored, 'verse')}${u.conflicts.length ? `; ${u.conflicts.length} had been edited since and were left alone` : ''}.`);
+      renderHistory(); renderSteps();
+    } catch (e) { flash('bad', esc(e.message)); b.disabled = false; }
+  });
+
+  window.addEventListener('beforeunload', (ev) => {
+    if (openEditors.size) { ev.preventDefault(); ev.returnValue = ''; }
+  });
+
+  // ---------- start ----------
+  if (state.run) {
+    $('wr-instruction').value = state.run.instruction || '';
+    $('wr-must').value = state.run.must_contain || '';
+    $('wr-gloss-instruction').value = state.run.gloss_instruction || '';
+    $('wr-do-glosses').checked = state.run.glosses !== false;
+  }
+  renderOverview(); renderModels(); renderEstimate(); renderAll();
+})();
+</script>
+{% endblock %}

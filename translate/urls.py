@@ -2,13 +2,20 @@ from django.urls import path
 from django.contrib.auth import views as auth_views
 from django.urls import include
 
-from . import views, chapter_editor_api, paraphrase_api, ot_editor, nt_editor_api, footnote_cleanup_views
+from . import views, chapter_editor_api, paraphrase_api, ot_editor, nt_editor_api, footnote_cleanup_views, word_rewrite_api
 
 urlpatterns = [
 
     path('RBT/translate/', ot_editor.legacy_translate_redirect, name='rbt_translate'),
     path("edit_nt_chapter/", views.edit_nt_chapter, name="edit_nt_chapter"),
     path("word-occurrences/", views.word_occurrences, name="word_occurrences"),
+    path("word-occurrences/ai/", word_rewrite_api.page, name="word_rewrite"),
+    path("api/word-rewrite/state/", word_rewrite_api.state, name="word_rewrite_state"),
+    path("api/word-rewrite/start/", word_rewrite_api.start, name="word_rewrite_start"),
+    path("api/word-rewrite/cancel/", word_rewrite_api.cancel, name="word_rewrite_cancel"),
+    path("api/word-rewrite/decide/", word_rewrite_api.decide, name="word_rewrite_decide"),
+    path("api/word-rewrite/apply/", word_rewrite_api.apply, name="word_rewrite_apply"),
+    path("api/word-rewrite/undo/", word_rewrite_api.undo, name="word_rewrite_undo"),
     path('RBT/edit_search/', views.edit_search, name='edit_search'),
     path('RBT/edit_footnote/', views.edit_footnote, name='edit_footnote'),
     path('RBT/edit/', views.edit, name='edit'),

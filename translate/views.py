@@ -6252,6 +6252,42 @@ def search_consonantal(request):
         return JsonResponse({'error': str(e)}, status=500)
 
 
+def clear_rendered_pages() -> bool:
+    """
+    Remove every cached verse/chapter render in every language (keys ending in
+    _<INTERLINEAR_CACHE_VERSION>), e.g. after an interlinear gloss change, which shows on any page
+    with that word. Leaves the rest of the cache (rate limits, bans, jobs) alone where it can.
+    """
+    try:
+        from search.views.chapter_views_part1 import INTERLINEAR_CACHE_VERSION
+        backend = settings.CACHES.get('default', {}).get('BACKEND', '')
+
+        if backend.endswith('DatabaseCache'):
+            table_name = settings.CACHES.get('default', {}).get('LOCATION', 'django_cache_table')
+            if not re.match(r'^[A-Za-z0-9_]+$', table_name):
+                raise ValueError('Invalid cache table name')
+
+            # Renders only. TRUNCATE needs table ownership, which the app's DB role
+            # doesn't have, and would also wipe rate-limit state and bans.
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    f"DELETE FROM {table_name} WHERE cache_key LIKE %s",
+                    (f'%\\_{INTERLINEAR_CACHE_VERSION}',),
+                )
+            logger.info("[INTERLINEAR] Cleared cached renders from: %s", table_name)
+        elif hasattr(cache, 'delete_pattern'):
+            deleted_count = cache.delete_pattern(f'*_{INTERLINEAR_CACHE_VERSION}')
+            logger.info("[INTERLINEAR] Cleared %s cached renders", deleted_count)
+        else:
+            # Fallback: clear entire cache (aggressive but ensures consistency)
+            logger.warning("[INTERLINEAR] Cache backend doesn't support pattern deletion, clearing all cache")
+            cache.clear()
+        return True
+    except Exception as e:
+        logger.error(f"[INTERLINEAR] Error clearing cache: {e}")
+        return False
+
+
 @login_required
 @require_POST
 def update_interlinear_word(request):
@@ -6397,38 +6433,7 @@ def update_interlinear_word(request):
         logger.info(f"[INTERLINEAR] Clearing all verse caches for updated word: {strongs}/{lemma}")
         
         cache_start = time.monotonic()
-        cache_cleared = False
-        try:
-            # Try to use cache.delete_pattern if available (Redis)
-            from search.views.chapter_views_part1 import INTERLINEAR_CACHE_VERSION
-            cache_pattern = f'*_{INTERLINEAR_CACHE_VERSION}'
-            backend = settings.CACHES.get('default', {}).get('BACKEND', '')
-
-            if backend.endswith('DatabaseCache'):
-                table_name = settings.CACHES.get('default', {}).get('LOCATION', 'django_cache_table')
-                if not re.match(r'^[A-Za-z0-9_]+$', table_name):
-                    raise ValueError('Invalid cache table name')
-
-                # Renders only. TRUNCATE needs table ownership, which the app's DB role
-                # doesn't have, and would also wipe rate-limit state and bans.
-                with connection.cursor() as cursor:
-                    cursor.execute(
-                        f"DELETE FROM {table_name} WHERE cache_key LIKE %s",
-                        (f'%\\_{INTERLINEAR_CACHE_VERSION}',),
-                    )
-                logger.info("[INTERLINEAR] Cleared cached renders from: %s", table_name)
-            elif hasattr(cache, 'delete_pattern'):
-                deleted_count = cache.delete_pattern(cache_pattern)
-                logger.info(f"[INTERLINEAR] Cleared {deleted_count} cache keys with pattern: {cache_pattern}")
-            else:
-                # Fallback: clear entire cache (aggressive but ensures consistency)
-                logger.warning("[INTERLINEAR] Cache backend doesn't support pattern deletion, clearing all cache")
-                cache.clear()
-                logger.info("[INTERLINEAR] Cleared entire cache")
-            cache_cleared = True
-
-        except Exception as e:
-            logger.error(f"[INTERLINEAR] Error clearing cache: {e}")
+        cache_cleared = clear_rendered_pages()
 
         logger.info(
             "[INTERLINEAR] (%s) cache clear took %.3fs",
