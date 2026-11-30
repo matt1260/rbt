@@ -18,6 +18,7 @@ import unicodedata
 from search.views import get_results, get_footnote
 from search.views.chapter_views_part1 import INTERLINEAR_CACHE_VERSION
 from search.seo_utils import book_to_slug
+from search.greek_variants import supplied_word_keys
 from translate.translator import *
 import pythonbible as bible
 from datetime import datetime, timedelta
@@ -6368,21 +6369,23 @@ def update_interlinear_word(request):
             )
             result = cursor.fetchone()
             old_english = result[0] if result else None
-            
-            if not old_english:
+
+            if old_english:
+                cursor.execute(
+                    "UPDATE rbt_greek.strongs_greek SET english = %s WHERE strongs = %s AND lemma = %s",
+                    (new_english, strongs, lemma)
+                )
+                conn.commit()
+                logger.info(f"[INTERLINEAR] Updated {strongs}/{lemma}: '{old_english}' -> '{new_english}'")
+            elif (strongs, lemma) in supplied_word_keys():
+                # A Westcott-Hort word the interlinear lacks (search/greek_variants.py): it has
+                # no strongs_greek row, and the mapping saved below is what shows its gloss.
+                logger.info(f"[INTERLINEAR] Westcott-Hort word {strongs}/{lemma} -> '{new_english}'")
+            else:
                 return JsonResponse({
                     'success': False,
                     'error': f'No entry found for strongs={strongs}, lemma={lemma}'
                 }, status=404)
-            
-            # Update the database
-            cursor.execute(
-                "UPDATE rbt_greek.strongs_greek SET english = %s WHERE strongs = %s AND lemma = %s",
-                (new_english, strongs, lemma)
-            )
-            conn.commit()
-            
-            logger.info(f"[INTERLINEAR] Updated {strongs}/{lemma}: '{old_english}' -> '{new_english}'")
 
         logger.info(
             "[INTERLINEAR] (%s) db update took %.3fs",

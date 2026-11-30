@@ -2,8 +2,10 @@
 from django.test import SimpleTestCase
 
 from search.greek_variants import (
-    compare_texts_url, compare_with_rbt_text, double_bracket_verses, verse_variants,
+    compare_texts_url, compare_verse, compare_with_rbt_text, double_bracket_verses, edition_label,
+    splice_rbt_words, verse_variants,
 )
+from search.greek_wh_tagging import WhTagger, parse_tagnt, transliterate
 
 
 class CompareWithRbtTextTests(SimpleTestCase):
@@ -51,6 +53,89 @@ class CompareWithRbtTextTests(SimpleTestCase):
         self.assertEqual((absent, notes), ([None] * 8, []))
 
 
+class RbtWordsTests(SimpleTestCase):
+    """The RBT text's own words go into the column (compare_verse, splice_rbt_words)."""
+
+    def test_changed_reading_is_supplied_before_the_replaced_word(self):   # John 19:39
+        words = 'φέρων μίγμα σμύρνης'.split()
+        absent, notes, supplied = compare_verse(words, 'φέρων ἕλιγμα σμύρνης')
+        self.assertEqual(notes, ['μίγμα: Nestle 1904 reading; the RBT text has ἕλιγμα'])
+        self.assertEqual(supplied, [(1, ['ἕλιγμα'], 0)])
+        self.assertEqual([bool(a) for a in absent], [False, True, False])
+
+    def test_omission_supplies_nothing(self):
+        _absent, _notes, supplied = compare_verse('καὶ ‹καὶ› εἶχον'.split(), 'καὶ εἶχον')
+        self.assertEqual(supplied, [])
+
+    def test_word_the_interlinear_lacks(self):
+        _absent, notes, supplied = compare_verse('ὁ λέγει αὐτοῖς'.split(), 'ὁ δὲ λέγει αὐτοῖς')
+        self.assertEqual(supplied, [(1, ['δὲ'], 0)])
+        self.assertIn('missing from the interlinear', notes[0])
+
+    def test_word_in_the_next_verses_interlinear_is_not_supplied(self):
+        _absent, _notes, supplied = compare_verse(
+            'ἡ ἁμαρτία ἀνέζησεν'.split(), 'ἡ ἁμαρτία ἀνέζησεν, ἐγὼ δὲ ἀπέθανον',
+            next_words='ἐγὼ δὲ ἀπέθανον καὶ'.split())
+        self.assertEqual(supplied, [])
+
+    def test_splice(self):
+        entry = {'notes': ['μίγμα: Nestle 1904 reading; the RBT text has ἕλιγμα'],
+                 'words': {'02': 0},
+                 'supplied': [{'before': '02', 'note': 0, 'words': [{'lemma': 'ἕλιγμα'}]}]}
+        column = splice_rbt_words([{'seq': '01', 'lemma': 'φέρων'}, {'seq': '02', 'lemma': 'μίγμα'},
+                                   {'seq': '03', 'lemma': 'σμύρνης'}], entry)
+        self.assertEqual([(w['lemma'], w['kind'], w['group']) for w in column], [
+            ('φέρων', 'text', None), ('ἕλιγμα', 'rbt', 0), ('μίγμα', 'variant', 0),
+            ('σμύρνης', 'text', None)])
+        self.assertEqual(column[2]['edition'], 'Nestle 1904')
+
+    def test_edition_label(self):
+        self.assertEqual(edition_label('καὶ: the SBL Greek NT reading; not in the RBT text'), 'SBL')
+        self.assertEqual(edition_label('This verse is not in the RBT Greek text; it comes from '
+                                       'the Textus Receptus'), 'Textus Receptus')
+
+
+class TaggingTests(SimpleTestCase):
+    TAGNT = [
+        'Jhn.19.39#14=NK(O)\tμίγμα (migma)\ta mixture\tG3395=N-ASN\tμίγμα=mixture\t'
+        'NA28+NA27+Tyn+SBL+Treg+TR+Byz\tἕλιγμα (O=heligma) a wrapping - G9993=N-ASN in: WH\n',
+        'Jhn.19.39#15=NKO\tσμύρνης (smurnēs)\tof myrrh\tG4666=N-GSF\tσμύρνα=myrrh\t'
+        'NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz\t\n',
+    ]
+    ROWS = [('Joh.19.39', '3395', 'migma', 'μίγμα', 'a mixture', 'N-ANS', 'Noun - Accusative Neuter Singular'),
+            ('Joh.19.39', '4666', 'smyrnēs', 'σμύρνης', 'of myrrh', 'N-GFS', 'Noun - Genitive Feminine Singular'),
+            ('Mat.1.9', '881', 'Achaz', 'Ἄχαζ', 'Ahaz', 'N-AMS', 'Noun - Accusative Masculine Singular')]
+
+    def test_parse(self):
+        verse = parse_tagnt(self.TAGNT)['Joh.19.39']
+        self.assertEqual([(w['greek'], w['strongs'], w['wh']) for w in verse],
+                         [('μίγμα', '3395', False), ('ἕλιγμα', '9993', True), ('σμύρνης', '4666', True)])
+
+    def test_word_from_tagnt(self):
+        tagger = WhTagger(self.ROWS, parse_tagnt(self.TAGNT))
+        word = tagger.tag('Joh.19.39', 'ἕλιγμα')
+        self.assertEqual((word['strongs'], word['english'], word['morph'], word['source']),
+                         ('9993', 'a wrapping', 'N-ANS', 'tagnt'))
+        # TAGNT's N-ASN -> the interlinear's N-ANS, learnt from μίγμα, which both have
+        self.assertEqual(word['morph_desc'], 'Noun - Accusative Neuter Singular')
+
+    def test_word_from_the_interlinear(self):
+        tagger = WhTagger(self.ROWS, parse_tagnt(self.TAGNT))
+        self.assertEqual(tagger.tag('Joh.19.39', 'σμύρνης')['english'], 'of myrrh')
+
+    def test_spelling_takes_the_replaced_words_tags(self):   # Mat 1:9 Ἄχαζ / Ἄχας
+        tagger = WhTagger(self.ROWS, {})
+        replaced = ('881', 'Achaz', 'Ahaz', 'N-AMS', 'Noun - Accusative Masculine Singular')
+        word = tagger.tag('Mat.1.9', 'Ἄχας', [replaced], replaced)
+        self.assertEqual((word['strongs'], word['english'], word['translit'], word['source']),
+                         ('881', 'Ahaz', 'Achas', 'counterpart'))
+
+    def test_transliterate(self):
+        for greek, latin in [('ὑμῖν', 'hymin'), ('υἱὸς', 'huios'), ('ἄγγελος', 'angelos'),
+                             ('ῥῆμα', 'rhēma'), ('ἁλεεῖς', 'haleeis'), ('Χριστοῦ', 'Christou')]:
+            self.assertEqual(transliterate(greek), latin)
+
+
 class DoubleBracketTests(SimpleTestCase):
     def test_passage_and_part_of_a_verse(self):
         marked = double_bracket_verses([
@@ -71,6 +156,9 @@ class TableTests(SimpleTestCase):
         self.assertEqual(entry['words'], {'04': 0, '05': 0, '09': 1})
         self.assertIn('Textus Receptus', verse_variants('1Jo.5.7')['notes'][0])
         self.assertIsNone(verse_variants('Rom.7.9'))
+        supplied = verse_variants('Joh.19.39')['supplied']
+        self.assertEqual([(g['before'], [w['lemma'] for w in g['words']]) for g in supplied],
+                         [('13', ['ἕλιγμα'])])
 
     def test_compare_url(self):
         self.assertEqual(compare_texts_url('1 Corinthians', 13, 4),

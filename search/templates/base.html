@@ -1869,16 +1869,52 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
 		float: left;
 		}
 
-	/* NT interlinear words the RBT's Greek text (Westcott-Hort) lacks: faded, with a note
+	/* NT interlinear words the RBT's Greek text (Westcott-Hort) lacks: faded, labelled with
+	   their edition, and kept beside the Westcott-Hort word that stands in their place
 	   (search/greek_variants.py) */
+	.nt-interlinear-line {
+		/* a wrapping row, so a taller labelled group cannot snag the next line of words */
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		}
+	.nt-variant-group {
+		display: flex;
+		align-items: flex-start;
+		margin: 2px 2px;
+		padding: 0 2px;
+		border-top: 2px solid #c9b48a;
+		border-radius: 3px;
+		background: rgba(201, 180, 138, 0.08);
+		cursor: help;
+		}
+	.nt-variant-group .tablefloat {
+		margin: 2px;
+		}
 	.tablefloat.nt-variant-absent {
 		opacity: 0.42;
 		cursor: help;
 		transition: opacity 0.15s;
 		}
+	.tablefloat.nt-variant-absent td.interlinear {
+		border-left: 1px dashed #a08c66;
+		padding-left: 4px;
+		}
 	.tablefloat.nt-variant-absent:hover,
 	.tablefloat.nt-variant-absent:focus-within {
 		opacity: 0.85;
+		}
+	.nt-variant-tag {
+		display: block;
+		font-size: 10px;
+		line-height: 12px;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: #7a6440;
+		}
+	.nt-variant-absent .nt-variant-tag {
+		color: #555;
 		}
 	.nt-variant-note {
 		clear: both;
@@ -1898,6 +1934,11 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
 		}
 	.nt-variant-note a {
 		font-size: 13px;
+		}
+	.nt-variant-note .nt-variant-credit {
+		margin: 4px 0 0;
+		font-size: 12px;
+		color: #777;
 		}
 
 	.nav-ul li {

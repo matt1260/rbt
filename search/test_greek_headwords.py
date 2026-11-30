@@ -53,6 +53,10 @@ class InterlinearRenderTests(SimpleTestCase):
         with mock.patch.object(views, 'execute_query', return_value=rows), \
                 mock.patch.object(views, 'replace_words', side_effect=lambda s, l, e: (s, l, e)):
             words = views.fetch_greek_interlinear_rows('Acts', 2, 44)
-        self.assertEqual([w['logeion'] for w in words], ['ὁ', 'πιστεύω'])
+        # The RBT text's πιστεύσαντες stands before the interlinear's πιστεύοντες, kept faded
+        self.assertEqual([(w['raw_lemma'], w['kind']) for w in words], [
+            ('οἱ', 'text'), ('πιστεύσαντες', 'rbt'), ('‹πιστεύοντες', 'variant')])
+        self.assertEqual([w['logeion'] for w in words], ['ὁ', 'πιστεύω', 'πιστεύω'])
         self.assertIsNone(words[0]['variant'])
-        self.assertIn('the RBT text has πιστεύσαντες', words[1]['variant'])
+        self.assertIn('the RBT text has πιστεύσαντες', words[2]['variant'])
+        self.assertEqual(words[2]['edition'], 'SBL')

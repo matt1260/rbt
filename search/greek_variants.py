@@ -24,7 +24,7 @@ import json
 import os
 import re
 import unicodedata
-from collections import Counter
+from collections import Counter, defaultdict
 from functools import lru_cache
 from html import escape
 
@@ -121,10 +121,24 @@ def compare_with_rbt_text(words, rbt_text, prev_text='', next_text=''):
     Returns (absent, notes): absent[i] is the note for word i when the RBT text lacks it, else
     None; notes lists one line per variant in verse order.
     """
+    absent, notes, _supplied = compare_verse(words, rbt_text, prev_text, next_text)
+    return absent, notes
+
+
+def compare_verse(words, rbt_text, prev_text='', next_text='', prev_words=(), next_words=()):
+    """
+    compare_with_rbt_text, plus the RBT-text (Westcott-Hort) words the interlinear column needs:
+    supplied is [(i, rbt_words, note index)], rbt_words standing before interlinear word i (or
+    after the last word when i == len(words)). For a changed reading (μίγμα where the RBT text
+    has ἕλιγμα) i is the first replaced word, which stays beside it, faded; for words the
+    interlinear lacks the note is new. prev_words / next_words: the neighbouring verses'
+    interlinear words, so words the editions put in another verse are not supplied twice.
+    """
     absent = [None] * len(words)
     notes = []
+    supplied = []
     if not words:
-        return absent, notes
+        return absent, notes, supplied
     text_words = [w for w in (rbt_text or '').split() if _key(w)]
     if not text_words:
         # The whole verse is missing (Acts 8:37): only say so when the interlinear marks it as
@@ -132,26 +146,40 @@ def compare_with_rbt_text(words, rbt_text, prev_text='', next_text=''):
         edition = _editions(words)
         if edition and edition != 'Westcott-Hort':
             note = f'This verse is not in the RBT Greek text; it comes from {edition}'
-            return [note] * len(words), [note]
-        return absent, notes
+            return [note] * len(words), [note], supplied
+        return absent, notes, supplied
 
     a = [_key(w) for w in words]
     b = [_key(w) for w in text_words]
     matcher = difflib.SequenceMatcher(None, a, b, autojunk=False)
     if sum(block.size for block in matcher.get_matching_blocks()) < MIN_TEXT_COVERAGE * len(b):
-        return absent, notes
+        return absent, notes, supplied
     opcodes = [op for op in matcher.get_opcodes() if op[0] != 'equal']
     # Words of the RBT text left unmatched anywhere in the verse: an interlinear word found among
-    # them only stands elsewhere (word order, Rom 8:14 "υἱοί εἰσιν ⇔ Θεοῦ").
+    # them only stands elsewhere (word order, Rom 8:14 "υἱοί εἰσιν ⇔ Θεοῦ"); and the same the
+    # other way round for RBT-text words the interlinear seems to lack.
     unmatched = Counter(_spelling(k) for _t, _i1, _i2, j1, j2 in opcodes for k in b[j1:j2])
+    unmatched_ours = Counter(_spelling(k) for _t, i1, i2, _j1, _j2 in opcodes for k in a[i1:i2] if k)
     prev_keys = _folded(_key(w) for w in (prev_text or '').split() if _key(w))
     next_keys = _folded(_key(w) for w in (next_text or '').split() if _key(w))
+    prev_ours = _folded(_key(w) for w in prev_words if _key(w))
+    next_ours = _folded(_key(w) for w in next_words if _key(w))
 
     for tag, i1, i2, j1, j2 in opcodes:
-        if tag == 'insert':
-            continue                                 # RBT-text words the interlinear lacks
-        ours = words[i1:i2]
         theirs = [_strip_punct(w) for w in text_words[j1:j2]]
+        theirs = [w for w in theirs if w.strip()]
+        if tag == 'insert':                          # RBT-text words the interlinear lacks
+            span = _folded(b[j1:j2])
+            if not theirs or all(unmatched_ours[k] for k in span):
+                continue                             # word order only
+            if j2 == len(b) and next_ours[:len(span)] == span:
+                continue                             # verse division: the next verse has them
+            if j1 == 0 and prev_ours[-len(span):] == span:
+                continue                             # verse division: the previous verse has them
+            notes.append(f'{" ".join(theirs)}: in the RBT text; missing from the interlinear\'s text')
+            supplied.append((i1, theirs, len(notes) - 1))
+            continue
+        ours = words[i1:i2]
         span = _folded(k for k in a[i1:i2] if k)     # marks alone ('⇔') carry no word
         if not span:
             continue
@@ -174,10 +202,12 @@ def compare_with_rbt_text(words, rbt_text, prev_text='', next_text=''):
         else:
             note = f'{shown}: {source}; not in the RBT text'
         notes.append(note)
+        if theirs:
+            supplied.append((i1, theirs, len(notes) - 1))
         for i in range(i1, i2):
             if a[i]:
                 absent[i] = note
-    return absent, notes
+    return absent, notes, supplied
 
 
 def double_bracket_verses(verses):
@@ -221,9 +251,71 @@ def _table():
         return {}
 
 
+@lru_cache(maxsize=1)
+def supplied_word_keys():
+    """(strongs, lemma) of every RBT-text word the table puts into the interlinear column."""
+    return {(str(w['strongs']), w['lemma'])
+            for entry in _table().values() for group in entry.get('supplied') or []
+            for w in group['words']}
+
+
 def verse_variants(verse_ref):
     """{'notes': [...], 'words': {'04': note index}} for 'Act.2.44', or None."""
     return _table().get(verse_ref)
+
+
+# Short names for the label over a faded word
+SHORT_EDITIONS = {
+    'the Textus Receptus': 'Textus Receptus',
+    'the Byzantine Majority Text': 'Byzantine',
+    'Nestle 1904': 'Nestle 1904',
+    'Nestle-Aland': 'Nestle-Aland',
+    'the SBL Greek NT': 'SBL',
+    'Nestle-Aland and SBL': 'NA · SBL',
+    'Westcott-Hort': 'Westcott-Hort',
+}
+
+
+def edition_label(note):
+    """'μίγμα: Nestle 1904 reading; the RBT text has ἕλιγμα' -> 'Nestle 1904'"""
+    m = re.search(r': (.+?) reading;', note or '') or re.search(r'it comes from (.+)$', note or '')
+    return SHORT_EDITIONS.get(m.group(1), m.group(1)) if m else ''
+
+
+def splice_rbt_words(words, entry):
+    """
+    words: a verse's interlinear words in order, dicts with 'seq' ('13'); entry: its
+    verse_variants() entry. Returns the column as the RBT text reads it: every word gets
+    kind 'text' (in both), 'variant' (not in the RBT text: shown faded, beside the word that
+    replaced it) or 'rbt' (an RBT-text word the interlinear lacks, a dict of entry['supplied']
+    with 'supplied' True); group is the note index joining a reading to the words it replaces,
+    variant the note, edition the short name of the variant's edition.
+    """
+    entry = entry or {}
+    notes = entry.get('notes') or []
+    faded = entry.get('words') or {}
+    supplied = defaultdict(list)                     # seq ('' = after the last word) -> groups
+    for group in entry.get('supplied') or []:
+        supplied[group.get('before', '')].append(group)
+
+    def rbt_words(at):
+        for group in supplied.get(at, []):
+            note = notes[group['note']] if group['note'] < len(notes) else None
+            for word in group['words']:
+                yield dict(word, kind='rbt', supplied=True, group=group['note'],
+                           variant=None, note=note, edition='')
+
+    column = []
+    for word in words:
+        column.extend(rbt_words(word['seq']))
+        if word['seq'] in faded:
+            note = notes[faded[word['seq']]]
+            column.append(dict(word, kind='variant', group=faded[word['seq']], variant=note,
+                               note=note, edition=edition_label(note)))
+        else:
+            column.append(dict(word, kind='text', group=None, variant=None, note=None, edition=''))
+    column.extend(rbt_words(''))
+    return column
 
 
 def compare_texts_url(book, chapter, verse):
@@ -237,14 +329,25 @@ def variants_note_html(entry, book, chapter, verse):
     if not entry or not entry.get('notes'):
         return ''
     items = ''.join(f'<li>{escape(n)}</li>' for n in entry['notes'])
-    intro = ('Faded words are not in the Greek text the RBT translates (Westcott-Hort, shown '
-             'above). The interlinear follows the Nestle 1904 text, with readings from other '
-             'editions.' if entry.get('words') else
-             'About the Greek text of this verse:')
+    if entry.get('words') or entry.get('supplied'):
+        intro = ('The RBT translates the Westcott-Hort Greek text. The interlinear comes from the '
+                 'Nestle 1904 text with readings from other editions; where they differ, the '
+                 'Westcott-Hort word stands in the line and the other reading is kept beside it, '
+                 'faded and labelled with the edition it comes from. A faded word on its own is '
+                 'not in Westcott-Hort at all.')
+    else:
+        intro = 'About the Greek text of this verse:'
+    credit = ''
+    if any(w.get('source') == 'tagnt'
+           for group in entry.get('supplied') or [] for w in group['words']):
+        credit = ('<p class="nt-variant-credit">Parsing of Westcott-Hort words the interlinear '
+                  'lacks: <a href="https://github.com/STEPBible/STEPBible-Data" target="_blank" '
+                  'rel="noopener">STEPBible TAGNT</a> (CC BY 4.0).</p>')
     return (
         '<div class="nt-variant-note">'
         f'<p>{intro}</p><ul>{items}</ul>'
         f'<a href="{compare_texts_url(book, chapter, verse)}" target="_blank" rel="noopener">'
         'Compare the Greek editions of this verse</a>'
+        f'{credit}'
         '</div>\n'
     )

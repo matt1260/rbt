@@ -40,7 +40,7 @@ from translate.translator import (
     ot_prev_next_references, extract_footnote_references, load_json
 )
 from search.greek_headwords import logeion_headword, logeion_url, perseus_morph_url, plain_word
-from search.greek_variants import variants_note_html, verse_variants
+from search.greek_variants import splice_rbt_words, variants_note_html, verse_variants
 from search.seo_utils import _get_verse_url
 from search.seo_utils import book_to_slug
 from search.rbt_titles import rbt_books
@@ -379,25 +379,29 @@ def updates(request):
 
 def fetch_greek_interlinear_rows(book, chapter_num, verse_num):
     """
-    Return the Greek interlinear words for one NT verse from rbt_greek.strongs_greek.
+    Return the Greek interlinear words for one NT verse as the Greek text the RBT translates
+    (Westcott-Hort) reads them: rbt_greek.strongs_greek's words, with the RBT text's own words
+    put in where the interlinear has another reading (search/greek_variants.py).
 
     strongs/lemma/english have the interlinear replacements applied; raw_lemma and
     raw_english keep the stored values. logeion is the word's dictionary headword (the stored
-    lemma is the inflected word); variant is the note when the Greek text the RBT translates
-    lacks the word (search/greek_variants.py), else None.
+    lemma is the inflected word). kind is 'text', 'rbt' (an RBT-text word the interlinear
+    lacks, e.g. ἕλιγμα in John 19:39) or 'variant' (a word the RBT text lacks: μίγμα, kept
+    beside the word that replaced it); variant is the note for a 'variant' word, else None;
+    note explains an 'rbt' or 'variant' word, edition names a variant's edition, and group
+    joins a reading to the words it replaces.
     """
     book_abbrev = book_abbreviations.get(book, book)
+    verse_ref = f'{book_abbrev}.{chapter_num}.{verse_num}'
     sql_query = """
         SELECT verse, strongs, translit, lemma, english, morph, morph_desc
         FROM rbt_greek.strongs_greek
         WHERE verse LIKE %s
         ORDER BY id ASC;
     """
-    rows = execute_query(sql_query, (f'{book_abbrev}.{chapter_num}.{verse_num}-%',), fetch='all') or []
+    rows = execute_query(sql_query, (f'{verse_ref}-%',), fetch='all') or []
 
     words = []
-    variants = verse_variants(f'{book_abbrev}.{chapter_num}.{verse_num}') or {}
-    variant_words = variants.get('words', {})
     for row in rows:
         try:
             token_key, strongs, translit, lemma, english, morph, morph_desc = row
@@ -406,9 +410,8 @@ def fetch_greek_interlinear_rows(book, chapter_num, verse_num):
             print(f"[ERROR] Exception reading interlinear row: {e}, row data: {row}")
             continue
         words.append({
+            'seq': token_key.rsplit('-', 1)[-1],
             'logeion': logeion_headword(token_key, strongs, lemma),
-            'variant': (variants['notes'][variant_words[token_key.rsplit('-', 1)[-1]]]
-                        if token_key.rsplit('-', 1)[-1] in variant_words else None),
             'strongs': shown_strongs,
             'translit': translit,
             'lemma': shown_lemma,
@@ -418,7 +421,69 @@ def fetch_greek_interlinear_rows(book, chapter_num, verse_num):
             'raw_lemma': lemma,
             'raw_english': english,
         })
-    return words
+
+    column = splice_rbt_words(words, verse_variants(verse_ref)) if words else []
+    for n, word in enumerate(column):
+        if word['kind'] == 'rbt':
+            shown_strongs, shown_lemma, shown_english = replace_words(
+                word['strongs'], word['lemma'], word['english'])
+            word.update({
+                'seq': None,
+                'logeion': logeion_headword(f'{verse_ref}-rbt{n}', word['strongs'], word['lemma']),
+                'strongs': shown_strongs,
+                'lemma': shown_lemma,
+                'english': shown_english,
+                'raw_lemma': word['lemma'],
+                'raw_english': word['english'],
+            })
+    return column
+
+
+STRONGS_GREEK_MAX = 5624     # Strong's own numbers; TAGNT's extended ones (ἕλιγμα 9993) have no page
+
+
+def greek_word_cell(word):
+    """One word of the NT interlinear column (fetch_greek_interlinear_rows) as HTML."""
+    strongs, lemma, english = word['strongs'], word['lemma'], word['english']
+    translit, morph, morph_desc = word['translit'] or '', word['morph'] or '', word['morph_desc'] or ''
+    classes = 'tablefloat'
+    tag = ''
+    if word['kind'] == 'variant':
+        classes += ' nt-variant-absent'
+        tag = (f'<span class="nt-variant-tag" title="Not in the Greek text the RBT translates">'
+               f'{escape(word["edition"] or "variant")}</span>')
+    elif word['kind'] == 'rbt':
+        classes += ' nt-variant-rbt'
+        tag = ('<span class="nt-variant-tag" title="Westcott-Hort, the Greek text the RBT '
+               'translates">Westcott-Hort</span>')
+    title = f' title="{escape(word["note"])}"' if word.get('note') else ''
+    html = f'<table class="{classes}"{title}>\n<tbody>\n'
+    html += '<tr>\n<td class="interlinear" height="160" valign="middle" align="left">\n'
+    html += tag
+    number = re.sub(r'[^0-9]', '', str(strongs or ''))
+    if number and int(number) <= STRONGS_GREEK_MAX:
+        html += (f'<span class="pos"><a href="https://biblehub.com/greek/{strongs}.htm" '
+                 f'target="_blank">Strongs {strongs}</a></span>&nbsp;')
+    else:
+        html += '<span class="pos">&nbsp;</span>'
+    html += '<br>\n'
+    html += (f'<div class="strongsnt2"> <a href="{logeion_url(word["logeion"])}" target="_blank" '
+             f'title="{word["logeion"]}">Λογεῖον</a></div>\n')
+    html += (f'<span class="strongsnt2"> <a href="{perseus_morph_url(plain_word(lemma))}" '
+             'target="_blank">Perseus</a></span><br>\n')
+    html += f'<span class="translit">{translit}</span><br>\n'
+    html += f'<span class="greek">{plain_word(lemma)}</span><br>\n'
+    html += (f'<span class="eng" data-strongs="{strongs}" data-lemma="{lemma}" '
+             f'contenteditable="false">{english}</span><br>\n')
+    color = "#000"
+    if "Feminine" in morph_desc:
+        color = "#FF1493"
+    elif "Masculine" in morph_desc:
+        color = "blue"
+    html += (f'<a href="https://www.realbible.tech/greek-parsing/"><span class="morph" '
+             f'title="{morph_desc}" style="color: {color};">{morph}</span></a>\n')
+    html += '</td>\n</tr>\n</tbody>\n</table>\n'
+    return html
 
 
 def get_results(book, chapter_num, verse_num=None, language='en'):
@@ -1021,47 +1086,36 @@ def get_results(book, chapter_num, verse_num=None, language='en'):
                 linear_english = ''
                 entries = []
 
-                for i, word in enumerate(fetch_greek_interlinear_rows(book, chapter_num, verse_num), start=1):
+                column = fetch_greek_interlinear_rows(book, chapter_num, verse_num)
+                interlinear += '<div class="nt-interlinear-line">\n'
+                open_group = None
+                for i, word in enumerate(column, start=1):
                     try:
+                        # A reading and the words it replaces stand together: the RBT text's
+                        # word first, the other edition's faded beside it.
+                        if word['group'] != open_group:
+                            if open_group is not None:
+                                interlinear += '</div>\n'
+                            open_group = word['group']
+                            if open_group is not None:
+                                interlinear += (f'<div class="nt-variant-group" '
+                                                f'title="{escape(word["note"] or "")}">\n')
+                        interlinear += greek_word_cell(word)
+                        if word['kind'] == 'variant':
+                            continue
                         entries.append({
-                            "seq": i,
+                            "seq": len(entries) + 1,
                             "lemma": word['raw_lemma'],
                             "english": word['raw_english'],
                             "morph": word['morph'],
                             "morph_description": word['morph_desc'],
                         })
-
-                        strongs, lemma, english = word['strongs'], word['lemma'], word['english']
-                        translit, morph, morph_desc = word['translit'], word['morph'], word['morph_desc']
-
-                        if word['variant']:
-                            interlinear += ('<table class="tablefloat nt-variant-absent" '
-                                            f'title="{escape(word["variant"])}">\n<tbody>\n')
-                        else:
-                            interlinear += '<table class="tablefloat">\n<tbody>\n'
-                        interlinear += '<tr>\n<td class="interlinear" height="160" valign="middle" align="left">\n'
-                        interlinear += f'<span class="pos"><a href="https://biblehub.com/greek/{strongs}.htm" target="_blank">Strongs {strongs}</a></span>&nbsp;'
-                        interlinear += '<br>\n'
-
-                        interlinear += f'<div class="strongsnt2"> <a href="{logeion_url(word["logeion"])}" target="_blank" title="{word["logeion"]}">Λογεῖον</a></div>\n'
-                        interlinear += f'<span class="strongsnt2"> <a href="{perseus_morph_url(plain_word(lemma))}" target="_blank">Perseus</a></span><br>\n'
-                        interlinear += f'<span class="translit">{translit}</span><br>\n'
-                        interlinear += f'<span class="greek">{plain_word(lemma)}</span><br>\n'
-                        interlinear += f'<span class="eng" data-strongs="{strongs}" data-lemma="{lemma}" contenteditable="false">{english}</span><br>\n'
-
-                        color = "#000"
-                        if "Feminine" in morph_desc:
-                            color = "#FF1493"
-                        elif "Masculine" in morph_desc:
-                            color = "blue"
-                        
-                        interlinear += f'<a href="https://www.realbible.tech/greek-parsing/"><span class="morph" title="{morph_desc}" style="color: {color};">{morph}</span></a>\n'
-                        interlinear += '</td>\n</tr>\n'
-                        interlinear += '</tbody>\n</table>\n'
-
-                        linear_english += f'{english} '
+                        linear_english += f"{word['english']} "
                     except Exception as e:
                         print(f"[ERROR] Exception on row {i}: {e}, row data: {word}")
+                if open_group is not None:
+                    interlinear += '</div>\n'
+                interlinear += '</div>\n'
 
                 interlinear += variants_note_html(
                     verse_variants(f'{book_abbrev}.{chapter_num}.{verse_num}'), book, chapter_num, verse_num)

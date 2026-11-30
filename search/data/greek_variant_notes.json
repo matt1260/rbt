@@ -6,7 +6,33 @@
 "words": {
 "10": 0,
 "11": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "Ἄχας",
+"strongs": "881",
+"translit": "Achas",
+"english": "Ahaz",
+"morph": "N-AMS",
+"morph_desc": "Noun - Accusative Masculine Singular",
+"source": "counterpart"
+},
+{
+"lemma": "Ἄχας",
+"strongs": "881",
+"translit": "Achas",
+"english": "Ahaz",
+"morph": "N-NMS",
+"morph_desc": "Noun - Nominative Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mat.1.15": {
 "notes": [
@@ -15,7 +41,33 @@
 "words": {
 "10": 0,
 "11": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "Μαθθάν",
+"strongs": "3157",
+"translit": "Maththan",
+"english": "Matthan",
+"morph": "N-AMS",
+"morph_desc": "Noun - Accusative Masculine Singular",
+"source": "counterpart"
+},
+{
+"lemma": "Μαθθὰν",
+"strongs": "3157",
+"translit": "Maththan",
+"english": "Matthan",
+"morph": "N-NMS",
+"morph_desc": "Noun - Nominative Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mat.3.2": {
 "notes": [
@@ -48,7 +100,24 @@
 "words": {
 "06": 0,
 "07": 0
+},
+"supplied": [
+{
+"before": "06",
+"note": 0,
+"words": [
+{
+"lemma": "αὐτῷ",
+"strongs": "846",
+"translit": "autō",
+"english": "self/itself/himself",
+"morph": "PPro-DM/N3S",
+"morph_desc": "Personal Pronoun - Dative Masc/Neut 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.3.16": {
 "notes": [
@@ -70,7 +139,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "εἰπὸν",
+"strongs": "2036",
+"translit": "eipon",
+"english": "tell",
+"morph": "V-AMA-2S",
+"morph_desc": "Verb - Aorist Imperative Active - 2nd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.4.18": {
 "notes": [
@@ -78,7 +164,24 @@
 ],
 "words": {
 "27": 0
+},
+"supplied": [
+{
+"before": "27",
+"note": 0,
+"words": [
+{
+"lemma": "ἁλεεῖς",
+"strongs": "231",
+"translit": "haleeis",
+"english": "seamen",
+"morph": "N-NMP",
+"morph_desc": "Noun - Nominative Masculine Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mat.4.19": {
 "notes": [
@@ -86,7 +189,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "ἁλεεῖς",
+"strongs": "231",
+"translit": "haleeis",
+"english": "seamen",
+"morph": "N-AMP",
+"morph_desc": "Noun - Accusative Masculine Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mat.4.24": {
 "notes": [
@@ -169,7 +289,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "ἐνεγκεῖν",
+"strongs": "5342",
+"translit": "enenkein",
+"english": "to bear",
+"morph": "V-ANA",
+"morph_desc": "Verb - Aorist Infinitive Active",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Mat.7.25": {
 "notes": [
@@ -177,7 +314,24 @@
 ],
 "words": {
 "06": 0
+},
+"supplied": [
+{
+"before": "06",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.7.27": {
 "notes": [
@@ -185,7 +339,24 @@
 ],
 "words": {
 "06": 0
+},
+"supplied": [
+{
+"before": "06",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.8.7": {
 "notes": [
@@ -233,7 +404,24 @@
 ],
 "words": {
 "20": 0
+},
+"supplied": [
+{
+"before": "20",
+"note": 0,
+"words": [
+{
+"lemma": "Ἔγειρε",
+"strongs": "1453",
+"translit": "Egeire",
+"english": "Awake",
+"morph": "V-PMA-2S",
+"morph_desc": "Verb - Present Imperative Active - 2nd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.9.14": {
 "notes": [
@@ -249,7 +437,24 @@
 ],
 "words": {
 "08": 0
+},
+"supplied": [
+{
+"before": "08",
+"note": 0,
+"words": [
+{
+"lemma": "προσελθὼν",
+"strongs": "4334",
+"translit": "proselthōn",
+"english": "he who has come near",
+"morph": "V-APA-NMS",
+"morph_desc": "Verb - Aorist Participle Active - Nominative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.9.27": {
 "notes": [
@@ -260,7 +465,33 @@
 "07": 0,
 "15": 1,
 "16": 1
+},
+"supplied": [
+{
+"before": "15",
+"note": 1,
+"words": [
+{
+"lemma": "υἱὲ",
+"strongs": "5207",
+"translit": "huie",
+"english": "son",
+"morph": "N-VMS",
+"morph_desc": "Noun - Vocative Masculine Singular",
+"source": "interlinear"
+},
+{
+"lemma": "Δαυείδ",
+"strongs": "1138",
+"translit": "Daueid",
+"english": "of David",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Mat.9.32": {
 "notes": [
@@ -276,7 +507,24 @@
 ],
 "words": {
 "22": 0
+},
+"supplied": [
+{
+"before": "22",
+"note": 0,
+"words": [
+{
+"lemma": "ἐφ",
+"strongs": "1909",
+"translit": "eph’",
+"english": "upon",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.10.23": {
 "notes": [
@@ -292,7 +540,24 @@
 ],
 "words": {
 "20": 0
+},
+"supplied": [
+{
+"before": "20",
+"note": 0,
+"words": [
+{
+"lemma": "Βεεζεβοὺλ",
+"strongs": "954",
+"translit": "Beezeboul",
+"english": "Beelzebul",
+"morph": "N-AMS",
+"morph_desc": "Noun - Accusative Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mat.10.28": {
 "notes": [
@@ -300,7 +565,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "φοβηθῆτε",
+"strongs": "5399",
+"translit": "phobēthēte",
+"english": "you should be afraid of",
+"morph": "V-ASP-2P",
+"morph_desc": "Verb - Aorist Subjunctive Passive - 2nd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.10.33": {
 "notes": [
@@ -309,7 +591,24 @@
 "words": {
 "02": 0,
 "03": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "δὲ",
+"strongs": "1161",
+"translit": "de",
+"english": "and",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.11.6": {
 "notes": [
@@ -317,7 +616,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "ἂν",
+"strongs": "302",
+"translit": "an",
+"english": "conditional particle",
+"morph": "Prtcl",
+"morph_desc": "Particle",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.11.8": {
 "notes": [
@@ -333,7 +649,24 @@
 ],
 "words": {
 "15": 0
+},
+"supplied": [
+{
+"before": "15",
+"note": 0,
+"words": [
+{
+"lemma": "θεραπεύειν",
+"strongs": "2323",
+"translit": "therapeuein",
+"english": "to treat",
+"morph": "V-PNA",
+"morph_desc": "Verb - Present Infinitive Active",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.12.15": {
 "notes": [
@@ -357,7 +690,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "προσήνεγκαν",
+"strongs": "4374",
+"translit": "prosēnenkan",
+"english": "they presented",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.12.24": {
 "notes": [
@@ -365,7 +715,24 @@
 ],
 "words": {
 "15": 0
+},
+"supplied": [
+{
+"before": "15",
+"note": 0,
+"words": [
+{
+"lemma": "Βεεζεβοὺλ",
+"strongs": "954",
+"translit": "Beezeboul",
+"english": "Beelzebul",
+"morph": "N-DMS",
+"morph_desc": "Noun - Dative Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mat.12.27": {
 "notes": [
@@ -373,7 +740,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "Βεεζεβοὺλ",
+"strongs": "954",
+"translit": "Beezeboul",
+"english": "Beelzebul",
+"morph": "N-DMS",
+"morph_desc": "Noun - Dative Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mat.12.46": {
 "notes": [
@@ -389,7 +773,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "ἀπέπνιξαν",
+"strongs": "638",
+"translit": "apepnixan",
+"english": "choked",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.13.11": {
 "notes": [
@@ -421,7 +822,24 @@
 ],
 "words": {
 "31": 0
+},
+"supplied": [
+{
+"before": "31",
+"note": 0,
+"words": [
+{
+"lemma": "συνάγετε",
+"strongs": "4863",
+"translit": "synagete",
+"english": "do gather together",
+"morph": "V-PMA-2P",
+"morph_desc": "Verb - Present Imperative Active - 2nd Person Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Mat.13.35": {
 "notes": [
@@ -461,7 +879,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "μετὰ",
+"strongs": "3326",
+"translit": "meta",
+"english": "in company with/after",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.14.10": {
 "notes": [
@@ -470,7 +905,24 @@
 "words": {
 "04": 0,
 "05": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "Ἰωάνην",
+"strongs": "2491",
+"translit": "Iōanēn",
+"english": "Favored",
+"morph": "N-AMS",
+"morph_desc": "Noun - Accusative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.14.15": {
 "notes": [
@@ -510,7 +962,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.15.2": {
 "notes": [
@@ -568,7 +1037,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "σφυρίδας",
+"strongs": "4711",
+"translit": "sphyridas",
+"english": "baskets",
+"morph": "N-AFP",
+"morph_desc": "Noun - Accusative Feminine Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mat.16.2": {
 "notes": [
@@ -588,7 +1074,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "σφυρίδας",
+"strongs": "4711",
+"translit": "sphyridas",
+"english": "baskets",
+"morph": "N-AFP",
+"morph_desc": "Noun - Accusative Feminine Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mat.16.20": {
 "notes": [
@@ -596,7 +1099,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "ἐπετίμησεν",
+"strongs": "2008",
+"translit": "epetimēsen",
+"english": "He bestowed honor",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.16.21": {
 "notes": [
@@ -612,7 +1132,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "ἔχει",
+"strongs": "2192",
+"translit": "echei",
+"english": "is holding",
+"morph": "V-PIA-3S",
+"morph_desc": "Verb - Present Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.17.19": {
 "notes": [
@@ -620,7 +1157,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "εἶπαν",
+"strongs": "2036",
+"translit": "eipan",
+"english": "they said",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.17.21": {
 "notes": [
@@ -628,7 +1182,24 @@
 ],
 "words": {
 "01": 0
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "Τοῦτο",
+"strongs": "3778",
+"translit": "Touto",
+"english": "this thing",
+"morph": "DPro-ANS",
+"morph_desc": "Demonstrative Pronoun - Accusative Neuter Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.18.14": {
 "notes": [
@@ -636,7 +1207,24 @@
 ],
 "words": {
 "08": 0
+},
+"supplied": [
+{
+"before": "08",
+"note": 0,
+"words": [
+{
+"lemma": "μου",
+"strongs": "3450",
+"translit": "mou",
+"english": "of mine",
+"morph": "P-1GS",
+"morph_desc": "",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Mat.18.15": {
 "notes": [
@@ -653,7 +1241,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "προσήχθη",
+"strongs": "4317",
+"translit": "prosēchthē",
+"english": "was brought near",
+"morph": "V-AIP-3S",
+"morph_desc": "Verb - Aorist Indicative Passive - 3rd Person Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Mat.18.30": {
 "notes": [
@@ -721,7 +1326,24 @@
 ],
 "words": {
 "22": 0
+},
+"supplied": [
+{
+"before": "22",
+"note": 0,
+"words": [
+{
+"lemma": "τήρει",
+"strongs": "5083",
+"translit": "tērei",
+"english": "keep [it]",
+"morph": "V-PMA-2S",
+"morph_desc": "Verb - Present Imperative Active - 2nd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.19.18": {
 "notes": [
@@ -729,7 +1351,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "ἔφη",
+"strongs": "5346",
+"translit": "ephē",
+"english": "was bringing to light",
+"morph": "V-IIA-3S",
+"morph_desc": "Verb - Imperfect Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.19.24": {
 "notes": [
@@ -739,7 +1378,24 @@
 "words": {
 "09": 0,
 "14": 1
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "τρήματος",
+"strongs": "5169",
+"translit": "trēmatos",
+"english": "an eye",
+"morph": "N-GNS",
+"morph_desc": "Noun - Genitive Neuter Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.19.29": {
 "notes": [
@@ -752,7 +1408,39 @@
 "16": 0,
 "22": 1,
 "24": 2
+},
+"supplied": [
+{
+"before": "22",
+"note": 1,
+"words": [
+{
+"lemma": "ἐμοῦ",
+"strongs": "1700",
+"translit": "emou",
+"english": "of Me",
+"morph": "PPro-G1S",
+"morph_desc": "Personal / Possessive Pronoun - Genitive 1st Person Singular",
+"source": "tagnt"
 }
+]
+},
+{
+"before": "24",
+"note": 2,
+"words": [
+{
+"lemma": "πολλαπλασίονα",
+"strongs": "4179",
+"translit": "pollaplasiona",
+"english": "manifold more",
+"morph": "Adj-ANP",
+"morph_desc": "Adjective - Accusative Neuter Plural",
+"source": "interlinear"
+}
+]
+}
+]
 },
 "Mat.20.7": {
 "notes": [
@@ -777,11 +1465,29 @@
 },
 "Mat.20.9": {
 "notes": [
-"Καὶ: Nestle-Aland and SBL reading; not in the RBT text"
+"Καὶ: Nestle-Aland and SBL reading; not in the RBT text",
+"δὲ: in the RBT text; missing from the interlinear's text"
 ],
 "words": {
 "01": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 1,
+"words": [
+{
+"lemma": "δὲ",
+"strongs": "1161",
+"translit": "de",
+"english": "and",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.20.15": {
 "notes": [
@@ -813,7 +1519,42 @@
 "01": 0,
 "02": 0,
 "03": 0
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "Μέλλων",
+"strongs": "3195",
+"translit": "Mellōn",
+"english": "he who is destined",
+"morph": "V-PPA-NMS",
+"morph_desc": "Verb - Present Participle Active - Nominative Masculine Singular",
+"source": "interlinear"
+},
+{
+"lemma": "δὲ",
+"strongs": "1161",
+"translit": "de",
+"english": "and",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
+},
+{
+"lemma": "ἀναβαίνειν",
+"strongs": "305",
+"translit": "anabainein",
+"english": "to climb",
+"morph": "V-PNA",
+"morph_desc": "Verb - Present Infinitive Active",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.20.18": {
 "notes": [
@@ -867,7 +1608,39 @@
 "words": {
 "03": 0,
 "08": 1
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "ἐστὶν",
+"strongs": "1510",
+"translit": "estin",
+"english": "is",
+"morph": "V-PIA-3S",
+"morph_desc": "Verb - Present Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+},
+{
+"before": "08",
+"note": 1,
+"words": [
+{
+"lemma": "ἂν",
+"strongs": "302",
+"translit": "an",
+"english": "conditional particle",
+"morph": "Prtcl",
+"morph_desc": "Particle",
+"source": "interlinear"
+}
+]
+}
+]
 },
 "Mat.21.2": {
 "notes": [
@@ -875,7 +1648,24 @@
 ],
 "words": {
 "11": 0
+},
+"supplied": [
+{
+"before": "11",
+"note": 0,
+"words": [
+{
+"lemma": "εὐθὺς",
+"strongs": "2112",
+"translit": "euthys",
+"english": "straightly",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.21.18": {
 "notes": [
@@ -883,7 +1673,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "ἐπαναγαγὼν",
+"strongs": "1877",
+"translit": "epanagagōn",
+"english": "he having come back",
+"morph": "V-APA-NMS",
+"morph_desc": "Verb - Aorist Participle Active - Nominative Masculine Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Mat.21.28": {
 "notes": [
@@ -895,15 +1702,57 @@
 },
 "Mat.21.29": {
 "notes": [
+"Ἐγώ: in the RBT text; missing from the interlinear's text",
 "Οὐ θέλω ὕστερον δὲ μεταμεληθεὶς: the SBL Greek NT reading; the RBT text has καὶ οὐκ"
 ],
 "words": {
-"06": 0,
-"07": 0,
-"08": 0,
-"09": 0,
-"10": 0
+"06": 1,
+"07": 1,
+"08": 1,
+"09": 1,
+"10": 1
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "Ἐγώ",
+"strongs": "1473",
+"translit": "Egō",
+"english": "I/Myself",
+"morph": "PPro-N1S",
+"morph_desc": "Personal / Possessive Pronoun - Nominative 1st Person Singular",
+"source": "interlinear"
 }
+]
+},
+{
+"before": "06",
+"note": 1,
+"words": [
+{
+"lemma": "καὶ",
+"strongs": "2532",
+"translit": "kai",
+"english": "and",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
+},
+{
+"lemma": "οὐκ",
+"strongs": "3756",
+"translit": "ouk",
+"english": "not",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
+}
+]
+}
+]
 },
 "Mat.21.30": {
 "notes": [
@@ -914,7 +1763,51 @@
 "12": 0,
 "13": 0,
 "14": 0
+},
+"supplied": [
+{
+"before": "11",
+"note": 0,
+"words": [
+{
+"lemma": "Οὐ",
+"strongs": "3756",
+"translit": "Ou",
+"english": "Not",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
+},
+{
+"lemma": "θέλω",
+"strongs": "2309",
+"translit": "thelō",
+"english": "I desire",
+"morph": "V-PIA-1S",
+"morph_desc": "Verb - Present Indicative Active - 1st Person Singular",
+"source": "interlinear"
+},
+{
+"lemma": "ὕστερον",
+"strongs": "5305",
+"translit": "hysteron",
+"english": "lastly",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
+},
+{
+"lemma": "μεταμεληθεὶς",
+"strongs": "3338",
+"translit": "metamelētheis",
+"english": "he who has repented",
+"morph": "V-APP-NMS",
+"morph_desc": "Verb - Aorist Participle Passive - Nominative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.21.31": {
 "notes": [
@@ -922,7 +1815,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "ὕστερος",
+"strongs": "5305",
+"translit": "hysteros",
+"english": "later",
+"morph": "Adj-NMS-C",
+"morph_desc": "Adjective - Nominative Masculine Singular - Comparative",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Mat.22.10": {
 "notes": [
@@ -930,7 +1840,24 @@
 ],
 "words": {
 "20": 0
+},
+"supplied": [
+{
+"before": "20",
+"note": 0,
+"words": [
+{
+"lemma": "νυμφὼν",
+"strongs": "3567",
+"translit": "nymphōn",
+"english": "bridechamber",
+"morph": "N-NMS",
+"morph_desc": "Noun - Nominative Masculine Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Mat.22.21": {
 "notes": [
@@ -979,7 +1906,24 @@
 ],
 "words": {
 "37": 0
+},
+"supplied": [
+{
+"before": "37",
+"note": 0,
+"words": [
+{
+"lemma": "ἀφεῖναι",
+"strongs": "863",
+"translit": "apheinai",
+"english": "to hurl away",
+"morph": "V-ANA",
+"morph_desc": "Verb - Aorist Infinitive Active",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.23.24": {
 "notes": [
@@ -1003,7 +1947,24 @@
 ],
 "words": {
 "16": 0
+},
+"supplied": [
+{
+"before": "16",
+"note": 0,
+"words": [
+{
+"lemma": "Εἰπὸν",
+"strongs": "2036",
+"translit": "Eipon",
+"english": "Tell",
+"morph": "V-AMA-2S",
+"morph_desc": "Verb - Aorist Imperative Active - 2nd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.24.24": {
 "notes": [
@@ -1011,7 +1972,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "πλανᾶσθαι",
+"strongs": "4105",
+"translit": "planasthai",
+"english": "to mislead",
+"morph": "V-PNM/P",
+"morph_desc": "Verb - Present Infinitive Middle or Passive",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Mat.24.30": {
 "notes": [
@@ -1081,7 +2059,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "εὐθὺς",
+"strongs": "2112",
+"translit": "euthys",
+"english": "straightly",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.27.3": {
 "notes": [
@@ -1089,7 +2084,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "παραδοὺς",
+"strongs": "3860",
+"translit": "paradous",
+"english": "he who has handed over",
+"morph": "V-APA-NMS",
+"morph_desc": "Verb - Aorist Participle Active - Nominative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.27.4": {
 "notes": [
@@ -1097,7 +2109,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "δίκαιον",
+"strongs": "1342",
+"translit": "dikaion",
+"english": "just",
+"morph": "Adj-AMS",
+"morph_desc": "Adjective - Accusative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.27.16": {
 "notes": [
@@ -1121,7 +2150,24 @@
 ],
 "words": {
 "17": 0
+},
+"supplied": [
+{
+"before": "17",
+"note": 0,
+"words": [
+{
+"lemma": "κατέναντι",
+"strongs": "2713",
+"translit": "katenanti",
+"english": "down-opposite",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.27.35": {
 "notes": [
@@ -1163,7 +2209,24 @@
 ],
 "words": {
 "08": 0
+},
+"supplied": [
+{
+"before": "08",
+"note": 0,
+"words": [
+{
+"lemma": "συνσταυρωθέντες",
+"strongs": "4957",
+"translit": "synstaurōthentes",
+"english": "those who have been crucified",
+"morph": "V-APP-NMP",
+"morph_desc": "Verb - Aorist Participle Passive - Nominative Masculine Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mat.27.46": {
 "notes": [
@@ -1174,7 +2237,48 @@
 "06": 0,
 "12": 1,
 "13": 1
+},
+"supplied": [
+{
+"before": "06",
+"note": 0,
+"words": [
+{
+"lemma": "ἐβόησεν",
+"strongs": "994",
+"translit": "eboēsen",
+"english": "he called out",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+},
+{
+"before": "12",
+"note": 1,
+"words": [
+{
+"lemma": "Ἐλωί",
+"strongs": "1682",
+"translit": "Elōi",
+"english": "Eloi",
+"morph": "N-VMS",
+"morph_desc": "Noun - Vocative Masculine Singular",
+"source": "tagnt"
+},
+{
+"lemma": "ἐλωί",
+"strongs": "1682",
+"translit": "elōi",
+"english": "eloi",
+"morph": "N-VMS",
+"morph_desc": "Noun - Vocative Masculine Singular",
+"source": "tagnt"
+}
+]
+}
+]
 },
 "Mat.27.49": {
 "notes": [
@@ -1183,7 +2287,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "εἶπαν",
+"strongs": "2036",
+"translit": "eipan",
+"english": "they said",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.27.64": {
 "notes": [
@@ -1199,7 +2320,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "Μαρία",
+"strongs": "3137",
+"translit": "Maria",
+"english": "Mary",
+"morph": "N-NFS",
+"morph_desc": "Noun - Nominative Feminine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mat.28.9": {
 "notes": [
@@ -1262,7 +2400,24 @@
 ],
 "words": {
 "21": 0
+},
+"supplied": [
+{
+"before": "21",
+"note": 0,
+"words": [
+{
+"lemma": "ἁλεεῖς",
+"strongs": "231",
+"translit": "haleeis",
+"english": "seamen",
+"morph": "N-NMP",
+"morph_desc": "Noun - Nominative Masculine Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mar.1.17": {
 "notes": [
@@ -1270,7 +2425,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "ἁλεεῖς",
+"strongs": "231",
+"translit": "haleeis",
+"english": "seamen",
+"morph": "N-AMP",
+"morph_desc": "Noun - Accusative Masculine Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mar.1.27": {
 "notes": [
@@ -1280,7 +2452,33 @@
 "05": 0,
 "06": 0,
 "07": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "συνζητεῖν",
+"strongs": "4802",
+"translit": "synzētein",
+"english": "to question",
+"morph": "V-PNA",
+"morph_desc": "Verb - Present Infinitive Active",
+"source": "tagnt"
+},
+{
+"lemma": "αὐτοὺς",
+"strongs": "846",
+"translit": "autous",
+"english": "themselves",
+"morph": "PPro-AM3P",
+"morph_desc": "Personal / Possessive Pronoun - Accusative Masculine 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.1.29": {
 "notes": [
@@ -1288,7 +2486,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.1.32": {
 "notes": [
@@ -1296,7 +2511,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "ἔδυσεν",
+"strongs": "1416",
+"translit": "edysen",
+"english": "went down",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Mar.1.40": {
 "notes": [
@@ -1312,7 +2544,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "Ἐγείρου",
+"strongs": "1453",
+"translit": "Egeirou",
+"english": "do be risen",
+"morph": "V-PEM-2S",
+"morph_desc": "",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Mar.2.23": {
 "notes": [
@@ -1320,7 +2569,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "διαπορεύεσθαι",
+"strongs": "1279",
+"translit": "diaporeuesthai",
+"english": "is passing along",
+"morph": "V-PNM/P",
+"morph_desc": "Verb - Present Infinitive Middle or Passive",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.3.1": {
 "notes": [
@@ -1336,7 +2602,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "ἀγαθοποιῆσαι",
+"strongs": "15",
+"translit": "agathopoiēsai",
+"english": "to good-make",
+"morph": "V-ANA",
+"morph_desc": "Verb - Aorist Infinitive Active",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.3.8": {
 "notes": [
@@ -1345,7 +2628,33 @@
 "words": {
 "21": 0,
 "22": 0
+},
+"supplied": [
+{
+"before": "21",
+"note": 0,
+"words": [
+{
+"lemma": "ποιεῖ",
+"strongs": "4160",
+"translit": "poiei",
+"english": "he is making",
+"morph": "V-PIA-3S",
+"morph_desc": "Verb - Present Indicative Active - 3rd Person Singular",
+"source": "interlinear"
+},
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.3.17": {
 "notes": [
@@ -1353,7 +2662,24 @@
 ],
 "words": {
 "15": 0
+},
+"supplied": [
+{
+"before": "15",
+"note": 0,
+"words": [
+{
+"lemma": "ὄνομα",
+"strongs": "3686",
+"translit": "onoma",
+"english": "name",
+"morph": "N-ANS",
+"morph_desc": "Noun - Accusative Neuter Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.3.22": {
 "notes": [
@@ -1361,7 +2687,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "Βεεζεβοὺλ",
+"strongs": "954",
+"translit": "Beezeboul",
+"english": "Beelzebul",
+"morph": "N-AMS",
+"morph_desc": "Noun - Accusative Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mar.3.25": {
 "notes": [
@@ -1369,7 +2712,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "στῆναι",
+"strongs": "2476",
+"translit": "stēnai",
+"english": "to stand ready",
+"morph": "V-ANA",
+"morph_desc": "Verb - Aorist Infinitive Active",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.3.32": {
 "notes": [
@@ -1404,7 +2764,24 @@
 ],
 "words": {
 "17": 0
+},
+"supplied": [
+{
+"before": "17",
+"note": 0,
+"words": [
+{
+"lemma": "εἰς",
+"strongs": "1519",
+"translit": "eis",
+"english": "into",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.4.22": {
 "notes": [
@@ -1423,7 +2800,48 @@
 "07": 0,
 "09": 1,
 "10": 1
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "εἶτεν",
+"strongs": "1534",
+"translit": "eiten",
+"english": "then",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "counterpart"
 }
+]
+},
+{
+"before": "09",
+"note": 1,
+"words": [
+{
+"lemma": "εἶτεν",
+"strongs": "1534",
+"translit": "eiten",
+"english": "then",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "counterpart"
+},
+{
+"lemma": "πλήρη",
+"strongs": "4134",
+"translit": "plērē",
+"english": "full",
+"morph": "Adj-AMS",
+"morph_desc": "Adjective - Accusative Masculine Singular",
+"source": "interlinear"
+}
+]
+}
+]
 },
 "Mar.6.6": {
 "notes": [
@@ -1431,7 +2849,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "ἐθαύμασεν",
+"strongs": "2296",
+"translit": "ethaumasen",
+"english": "marveled",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.6.11": {
 "notes": [
@@ -1462,7 +2897,24 @@
 "words": {
 "05": 0,
 "06": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "αὐτοῦ",
+"strongs": "846",
+"translit": "autou",
+"english": "him/self",
+"morph": "PPro-GM/N3S",
+"morph_desc": "Personal / Possessive Pronoun - Genitive Masculine/Neuter 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.6.23": {
 "notes": [
@@ -1478,7 +2930,24 @@
 ],
 "words": {
 "06": 0
+},
+"supplied": [
+{
+"before": "06",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.6.33": {
 "notes": [
@@ -1488,7 +2957,39 @@
 "words": {
 "02": 0,
 "06": 1
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "εἶδαν",
+"strongs": "3708",
+"translit": "eidan",
+"english": "they perceived",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+},
+{
+"before": "06",
+"note": 1,
+"words": [
+{
+"lemma": "ἔγνωσαν",
+"strongs": "1097",
+"translit": "egnōsan",
+"english": "have recognized",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
+}
+]
+}
+]
 },
 "Mar.6.39": {
 "notes": [
@@ -1496,7 +2997,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "ἀνακλιθῆναι",
+"strongs": "347",
+"translit": "anaklithēnai",
+"english": "to sit down",
+"morph": "V-ANP",
+"morph_desc": "Verb - Aorist Infinitive Passive",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.6.41": {
 "notes": [
@@ -1512,7 +3030,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "εἶδαν",
+"strongs": "3708",
+"translit": "eidan",
+"english": "they perceived",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.6.51": {
 "notes": [
@@ -1532,7 +3067,24 @@
 "06": 0,
 "22": 1,
 "23": 1
+},
+"supplied": [
+{
+"before": "06",
+"note": 0,
+"words": [
+{
+"lemma": "ῥαντίσωνται",
+"strongs": "4472",
+"translit": "rhantisōntai",
+"english": "they shall sprinkle",
+"morph": "V-ASM-3P",
+"morph_desc": "Verb - Aorist Subjunctive Middle - 3rd Person Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Mar.7.8": {
 "notes": [
@@ -1557,7 +3109,24 @@
 ],
 "words": {
 "20": 0
+},
+"supplied": [
+{
+"before": "20",
+"note": 0,
+"words": [
+{
+"lemma": "ἠδυνάσθη",
+"strongs": "1410",
+"translit": "ēdynasthē",
+"english": "He was able",
+"morph": "V-AIP-3S",
+"morph_desc": "Verb - Aorist Indicative Passive - 3rd Person Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mar.7.35": {
 "notes": [
@@ -1581,7 +3150,24 @@
 ],
 "words": {
 "18": 0
+},
+"supplied": [
+{
+"before": "18",
+"note": 0,
+"words": [
+{
+"lemma": "εἰσίν",
+"strongs": "1510",
+"translit": "eisin",
+"english": "are",
+"morph": "V-PIA-3P",
+"morph_desc": "Verb - Present Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.8.7": {
 "notes": [
@@ -1589,7 +3175,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "εἶχαν",
+"strongs": "2192",
+"translit": "eichan",
+"english": "they had",
+"morph": "V-IIA-3P",
+"morph_desc": "Verb - Imperfect Indicative Active - 3rd Person Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mar.8.8": {
 "notes": [
@@ -1597,7 +3200,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "σφυρίδας",
+"strongs": "4711",
+"translit": "sphyridas",
+"english": "baskets",
+"morph": "N-AFP",
+"morph_desc": "Noun - Accusative Feminine Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mar.8.12": {
 "notes": [
@@ -1615,7 +3235,24 @@
 "words": {
 "02": 0,
 "09": 1
+},
+"supplied": [
+{
+"before": "09",
+"note": 1,
+"words": [
+{
+"lemma": "σφυρίδων",
+"strongs": "4711",
+"translit": "sphyridōn",
+"english": "baskets",
+"morph": "N-GFP",
+"morph_desc": "Noun - Genitive Feminine Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mar.8.25": {
 "notes": [
@@ -1623,7 +3260,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "ἔθηκεν",
+"strongs": "5087",
+"translit": "ethēken",
+"english": "he placed",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.8.26": {
 "notes": [
@@ -1645,7 +3299,24 @@
 "words": {
 "14": 0,
 "15": 0
+},
+"supplied": [
+{
+"before": "14",
+"note": 0,
+"words": [
+{
+"lemma": "Ἰωάνην",
+"strongs": "2491",
+"translit": "Iōanēn",
+"english": "Favored",
+"morph": "N-AMS",
+"morph_desc": "Noun - Accusative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.9.8": {
 "notes": [
@@ -1653,7 +3324,51 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "μεθ",
+"strongs": "3326",
+"translit": "meth’",
+"english": "in company with",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
+},
+{
+"lemma": "ἑαυτῶν",
+"strongs": "1438",
+"translit": "heautōn",
+"english": "your/their own selves",
+"morph": "RefPro-GM3P",
+"morph_desc": "Reflexive Pronoun - Genitive Masculine 3rd Person Plural",
+"source": "interlinear"
+},
+{
+"lemma": "εἰ",
+"strongs": "1487",
+"translit": "ei",
+"english": "if",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
+},
+{
+"lemma": "μὴ",
+"strongs": "3361",
+"translit": "mē",
+"english": "not",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.9.12": {
 "notes": [
@@ -1661,7 +3376,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "ἀποκατιστάνει",
+"strongs": "600",
+"translit": "apokatistanei",
+"english": "restores",
+"morph": "V-PIA-3S",
+"morph_desc": "Verb - Present Indicative Active - 3rd Person Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mar.9.14": {
 "notes": [
@@ -1669,7 +3401,24 @@
 ],
 "words": {
 "06": 0
+},
+"supplied": [
+{
+"before": "06",
+"note": 0,
+"words": [
+{
+"lemma": "εἶδαν",
+"strongs": "3708",
+"translit": "eidan",
+"english": "they perceived",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.9.30": {
 "notes": [
@@ -1677,7 +3426,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "ἐπορεύοντο",
+"strongs": "4198",
+"translit": "eporeuonto",
+"english": "they were leading across",
+"morph": "V-IIM/P-3P",
+"morph_desc": "Verb - Imperfect Indicative Middle or Passive - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.9.38": {
 "notes": [
@@ -1705,7 +3471,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "σκανδαλίσῃ",
+"strongs": "4624",
+"translit": "skandalisē",
+"english": "he should scandalize",
+"morph": "V-ASA-3S",
+"morph_desc": "Verb - Aorist Subjunctive Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.9.45": {
 "notes": [
@@ -1779,7 +3562,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "αὐτόν",
+"strongs": "846",
+"translit": "auton",
+"english": "him/self",
+"morph": "PPro-AM3S",
+"morph_desc": "Personal / Possessive Pronoun - Accusative Masculine 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.10.36": {
 "notes": [
@@ -1879,7 +3679,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "κατέσθοντες",
+"strongs": "2719",
+"translit": "katesthontes",
+"english": "those who are devouring down",
+"morph": "V-PPA-NMP",
+"morph_desc": "Verb - Present Participle Active - Nominative Masculine Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mar.13.14": {
 "notes": [
@@ -1968,7 +3785,33 @@
 "words": {
 "12": 0,
 "13": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "λαμὰ",
+"strongs": "2982",
+"translit": "lama",
+"english": "lema",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "counterpart"
+},
+{
+"lemma": "σαβαχθανεί",
+"strongs": "4518",
+"translit": "sabachthanei",
+"english": "sabachthani",
+"morph": "V-AIA-2S",
+"morph_desc": "Verb - Aorist Indicative Active - 2nd Person Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Mar.15.36": {
 "notes": [
@@ -1984,7 +3827,24 @@
 ],
 "words": {
 "11": 0
+},
+"supplied": [
+{
+"before": "11",
+"note": 0,
+"words": [
+{
+"lemma": "Μαριὰμ",
+"strongs": "3137",
+"translit": "Mariam",
+"english": "Mary",
+"morph": "N-NFS",
+"morph_desc": "Noun - Nominative Feminine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.15.43": {
 "notes": [
@@ -2000,7 +3860,24 @@
 ],
 "words": {
 "15": 0
+},
+"supplied": [
+{
+"before": "15",
+"note": 0,
+"words": [
+{
+"lemma": "ἤδη",
+"strongs": "2235",
+"translit": "ēdē",
+"english": "already",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.15.46": {
 "notes": [
@@ -2008,7 +3885,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "μνήματι",
+"strongs": "3418",
+"translit": "mnēmati",
+"english": "tomb",
+"morph": "N-DNS",
+"morph_desc": "Noun - Dative Neuter Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.16.4": {
 "notes": [
@@ -2016,7 +3910,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "ἀνακεκύλισται",
+"strongs": "617",
+"translit": "anakekylistai",
+"english": "has been rolled back",
+"morph": "V-RIM/P-3S",
+"morph_desc": "Verb - Perfect Indicative Middle or Passive - 3rd Person Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Mar.16.9": {
 "notes": [
@@ -2068,14 +3979,32 @@
 },
 "Mar.16.17": {
 "notes": [
+"ἀκολουθήσει: in the RBT text; missing from the interlinear's text",
 "παρακολουθήσει: Nestle 1904 reading; not in the RBT text",
 "καιναῖς: Nestle 1904 reading; not in the RBT text",
 "Westcott-Hort print this in double brackets [[ ]]: in their judgment it was not part of the original text"
 ],
 "words": {
-"06": 0,
-"15": 1
+"06": 1,
+"15": 2
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "ἀκολουθήσει",
+"strongs": "190",
+"translit": "akolouthēsei",
+"english": "will accompany",
+"morph": "V-FIA-3S",
+"morph_desc": "Verb - Future Indicative Active - 3rd Person Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Mar.16.18": {
 "notes": [
@@ -2112,7 +4041,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "Ἠλεία",
+"strongs": "2243",
+"translit": "Ēleia",
+"english": "of Elijah",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Luk.1.26": {
 "notes": [
@@ -2120,7 +4066,24 @@
 ],
 "words": {
 "20": 0
+},
+"supplied": [
+{
+"before": "20",
+"note": 0,
+"words": [
+{
+"lemma": "Ναζαρὲτ",
+"strongs": "3478",
+"translit": "Nazaret",
+"english": "Nazareth",
+"morph": "N-GFS",
+"morph_desc": "Noun - Genitive Feminine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.1.28": {
 "notes": [
@@ -2139,7 +4102,24 @@
 ],
 "words": {
 "08": 0
+},
+"supplied": [
+{
+"before": "08",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.2.4": {
 "notes": [
@@ -2147,7 +4127,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "Ναζαρὲτ",
+"strongs": "3478",
+"translit": "Nazaret",
+"english": "Nazareth",
+"morph": "N-GFS",
+"morph_desc": "Noun - Genitive Feminine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.2.12": {
 "notes": [
@@ -2171,7 +4168,24 @@
 ],
 "words": {
 "17": 0
+},
+"supplied": [
+{
+"before": "17",
+"note": 0,
+"words": [
+{
+"lemma": "Ναζαρέτ",
+"strongs": "3478",
+"translit": "Nazaret",
+"english": "Nazareth",
+"morph": "N-AFS",
+"morph_desc": "Noun - Accusative Feminine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.2.48": {
 "notes": [
@@ -2181,7 +4195,48 @@
 "words": {
 "21": 0,
 "23": 1
+},
+"supplied": [
+{
+"before": "21",
+"note": 0,
+"words": [
+{
+"lemma": "καὶ",
+"strongs": "2532",
+"translit": "kai",
+"english": "and",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
+},
+{
+"lemma": "ἐγὼ",
+"strongs": "1473",
+"translit": "egō",
+"english": "myself",
+"morph": "PPro-N1S",
+"morph_desc": "Personal / Possessive Pronoun - Nominative 1st Person Singular",
+"source": "interlinear"
 }
+]
+},
+{
+"before": "23",
+"note": 1,
+"words": [
+{
+"lemma": "ζητοῦμέν",
+"strongs": "2212",
+"translit": "zētoumen",
+"english": "is seeking",
+"morph": "V-PIA-1P",
+"morph_desc": "Verb - Present Indicative Active - 1st Person Plural",
+"source": "tagnt"
+}
+]
+}
+]
 },
 "Luk.2.51": {
 "notes": [
@@ -2191,7 +4246,24 @@
 "words": {
 "08": 0,
 "21": 1
+},
+"supplied": [
+{
+"before": "08",
+"note": 0,
+"words": [
+{
+"lemma": "Ναζαρέτ",
+"strongs": "3478",
+"translit": "Nazaret",
+"english": "Nazareth",
+"morph": "N-AFS",
+"morph_desc": "Noun - Accusative Feminine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.2.52": {
 "notes": [
@@ -2223,7 +4295,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "Ματθάτ",
+"strongs": "3158",
+"translit": "Matthat",
+"english": "of Matthat",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Luk.3.26": {
 "notes": [
@@ -2231,7 +4320,24 @@
 ],
 "words": {
 "06": 0
+},
+"supplied": [
+{
+"before": "06",
+"note": 0,
+"words": [
+{
+"lemma": "Σεμεείν",
+"strongs": "4584",
+"translit": "Semeein",
+"english": "of Semein",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Luk.3.32": {
 "notes": [
@@ -2239,7 +4345,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "Ἰωβήλ",
+"strongs": "5601",
+"translit": "Iōbēl",
+"english": "of Obed",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Luk.3.33": {
 "notes": [
@@ -2253,7 +4376,54 @@
 "06": 2,
 "07": 2,
 "08": 2
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "Ἀδμείν",
+"strongs": "689",
+"translit": "Admein",
+"english": "of Admin",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "tagnt"
 }
+]
+},
+{
+"before": "04",
+"note": 1,
+"words": [
+{
+"lemma": "Ἀρνεί",
+"strongs": "689",
+"translit": "Arnei",
+"english": "of Admin",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "tagnt"
+}
+]
+},
+{
+"before": "06",
+"note": 2,
+"words": [
+{
+"lemma": "Ἑσρών",
+"strongs": "",
+"translit": "Hesrōn",
+"english": "",
+"morph": "",
+"morph_desc": "",
+"source": "none"
+}
+]
+}
+]
 },
 "Luk.4.4": {
 "notes": [
@@ -2285,7 +4455,24 @@
 ],
 "words": {
 "21": 0
+},
+"supplied": [
+{
+"before": "21",
+"note": 0,
+"words": [
+{
+"lemma": "ἂν",
+"strongs": "302",
+"translit": "an",
+"english": "conditional particle",
+"morph": "Prtcl",
+"morph_desc": "Particle",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.4.17": {
 "notes": [
@@ -2293,7 +4480,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "ἀνοίξας",
+"strongs": "455",
+"translit": "anoixas",
+"english": "he who has opened",
+"morph": "V-APA-NMS",
+"morph_desc": "Verb - Aorist Participle Active - Nominative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.4.18": {
 "notes": [
@@ -2321,7 +4525,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "κράζοντα",
+"strongs": "2896",
+"translit": "krazonta",
+"english": "crying out",
+"morph": "V-PPA-NNP",
+"morph_desc": "Verb - Present Participle Active - Nominative Neuter Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Luk.5.2": {
 "notes": [
@@ -2329,7 +4550,24 @@
 ],
 "words": {
 "11": 0
+},
+"supplied": [
+{
+"before": "11",
+"note": 0,
+"words": [
+{
+"lemma": "ἁλεεῖς",
+"strongs": "231",
+"translit": "haleeis",
+"english": "seamen",
+"morph": "N-NMP",
+"morph_desc": "Noun - Nominative Masculine Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Luk.5.7": {
 "notes": [
@@ -2337,7 +4575,24 @@
 ],
 "words": {
 "14": 0
+},
+"supplied": [
+{
+"before": "14",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.5.10": {
 "notes": [
@@ -2364,7 +4619,33 @@
 "13": 0,
 "14": 0,
 "21": 1
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "Δαυεὶδ",
+"strongs": "1138",
+"translit": "Daueid",
+"english": "David",
+"morph": "N-NMS",
+"morph_desc": "Noun - Nominative Masculine Singular",
+"source": "tagnt"
+},
+{
+"lemma": "ὅτε",
+"strongs": "3753",
+"translit": "hote",
+"english": "when",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.6.18": {
 "notes": [
@@ -2372,7 +4653,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.6.36": {
 "notes": [
@@ -2396,7 +4694,24 @@
 ],
 "words": {
 "20": 0
+},
+"supplied": [
+{
+"before": "20",
+"note": 0,
+"words": [
+{
+"lemma": "ἕτερον",
+"strongs": "2087",
+"translit": "heteron",
+"english": "different/another",
+"morph": "Adj-AMS",
+"morph_desc": "Adjective - Accusative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.7.33": {
 "notes": [
@@ -2404,7 +4719,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "ἔσθων",
+"strongs": "2068",
+"translit": "esthōn",
+"english": "he who is eating",
+"morph": "V-PPA-NMS",
+"morph_desc": "Verb - Present Participle Active - Nominative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.7.34": {
 "notes": [
@@ -2412,7 +4744,24 @@
 ],
 "words": {
 "06": 0
+},
+"supplied": [
+{
+"before": "06",
+"note": 0,
+"words": [
+{
+"lemma": "ἔσθων",
+"strongs": "2068",
+"translit": "esthōn",
+"english": "he who is eating",
+"morph": "V-PPA-NMS",
+"morph_desc": "Verb - Present Participle Active - Nominative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.8.29": {
 "notes": [
@@ -2420,7 +4769,24 @@
 ],
 "words": {
 "27": 0
+},
+"supplied": [
+{
+"before": "27",
+"note": 0,
+"words": [
+{
+"lemma": "ἀπὸ",
+"strongs": "575",
+"translit": "apo",
+"english": "away from",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.8.35": {
 "notes": [
@@ -2430,7 +4796,39 @@
 "words": {
 "07": 0,
 "12": 1
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+},
+{
+"before": "12",
+"note": 1,
+"words": [
+{
+"lemma": "εὗραν",
+"strongs": "2147",
+"translit": "heuran",
+"english": "I found",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "counterpart"
+}
+]
+}
+]
 },
 "Luk.8.41": {
 "notes": [
@@ -2496,7 +4894,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "εἶδαν",
+"strongs": "3708",
+"translit": "eidan",
+"english": "they perceived",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.9.39": {
 "notes": [
@@ -2504,7 +4919,24 @@
 ],
 "words": {
 "15": 0
+},
+"supplied": [
+{
+"before": "15",
+"note": 0,
+"words": [
+{
+"lemma": "μόλις",
+"strongs": "3433",
+"translit": "molis",
+"english": "with difficulty",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.9.48": {
 "notes": [
@@ -2512,7 +4944,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "ἂν",
+"strongs": "302",
+"translit": "an",
+"english": "conditional particle",
+"morph": "Prtcl",
+"morph_desc": "Particle",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.9.49": {
 "notes": [
@@ -2521,7 +4970,24 @@
 "words": {
 "03": 0,
 "04": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "Ἰωάνης",
+"strongs": "2491",
+"translit": "Iōanēs",
+"english": "Favored",
+"morph": "N-NMS",
+"morph_desc": "Noun - Nominative Masculine Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Luk.9.50": {
 "notes": [
@@ -2587,7 +5053,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "ἔσθοντες",
+"strongs": "2068",
+"translit": "esthontes",
+"english": "those who are eating",
+"morph": "V-PPA-NMP",
+"morph_desc": "Verb - Present Participle Active - Nominative Masculine Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Luk.10.21": {
 "notes": [
@@ -2603,7 +5086,24 @@
 ],
 "words": {
 "30": 0
+},
+"supplied": [
+{
+"before": "30",
+"note": 0,
+"words": [
+{
+"lemma": "ἂν",
+"strongs": "302",
+"translit": "an",
+"english": "conditional particle",
+"morph": "Prtcl",
+"morph_desc": "Particle",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.10.27": {
 "notes": [
@@ -2628,7 +5128,24 @@
 "words": {
 "04": 0,
 "05": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "Λευείτης",
+"strongs": "3019",
+"translit": "Leueitēs",
+"english": "a Levite",
+"morph": "Adj-NMS",
+"morph_desc": "Adjective - Nominative Masculine Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Luk.10.40": {
 "notes": [
@@ -2636,7 +5153,24 @@
 ],
 "words": {
 "23": 0
+},
+"supplied": [
+{
+"before": "23",
+"note": 0,
+"words": [
+{
+"lemma": "εἰπὸν",
+"strongs": "2036",
+"translit": "eipon",
+"english": "tell",
+"morph": "V-AMA-2S",
+"morph_desc": "Verb - Aorist Imperative Active - 2nd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.11.2": {
 "notes": [
@@ -2681,7 +5215,24 @@
 ],
 "words": {
 "11": 0
+},
+"supplied": [
+{
+"before": "11",
+"note": 0,
+"words": [
+{
+"lemma": "μὴ",
+"strongs": "3361",
+"translit": "mē",
+"english": "not",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.11.14": {
 "notes": [
@@ -2701,7 +5252,39 @@
 "words": {
 "05": 0,
 "07": 1
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "εἶπαν",
+"strongs": "2036",
+"translit": "eipan",
+"english": "they said",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+},
+{
+"before": "07",
+"note": 1,
+"words": [
+{
+"lemma": "Βεεζεβοὺλ",
+"strongs": "954",
+"translit": "Beezeboul",
+"english": "Beelzebul",
+"morph": "N-DMS",
+"morph_desc": "Noun - Dative Masculine Singular",
+"source": "counterpart"
+}
+]
+}
+]
 },
 "Luk.11.18": {
 "notes": [
@@ -2709,7 +5292,24 @@
 ],
 "words": {
 "17": 0
+},
+"supplied": [
+{
+"before": "17",
+"note": 0,
+"words": [
+{
+"lemma": "Βεεζεβοὺλ",
+"strongs": "954",
+"translit": "Beezeboul",
+"english": "Beelzebul",
+"morph": "N-DMS",
+"morph_desc": "Noun - Dative Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Luk.11.19": {
 "notes": [
@@ -2717,7 +5317,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "Βεεζεβοὺλ",
+"strongs": "954",
+"translit": "Beezeboul",
+"english": "Beelzebul",
+"morph": "N-DMS",
+"morph_desc": "Noun - Dative Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Luk.11.33": {
 "notes": [
@@ -2725,7 +5342,24 @@
 ],
 "words": {
 "19": 0
+},
+"supplied": [
+{
+"before": "19",
+"note": 0,
+"words": [
+{
+"lemma": "φῶς",
+"strongs": "5457",
+"translit": "phōs",
+"english": "daylight",
+"morph": "N-NNS",
+"morph_desc": "Noun - Nominative Neuter Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.12.20": {
 "notes": [
@@ -2733,7 +5367,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "αἰτοῦσιν",
+"strongs": "154",
+"translit": "aitousin",
+"english": "ask for",
+"morph": "V-PPA-DMP",
+"morph_desc": "Verb - Present Participle Active - Dative Masculine Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.12.53": {
 "notes": [
@@ -2757,7 +5408,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "μετανοήσητε",
+"strongs": "3340",
+"translit": "metanoēsēte",
+"english": "you shall repent",
+"morph": "V-ASA-2P",
+"morph_desc": "Verb - Aorist Subjunctive Active - 2nd Person Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Luk.13.7": {
 "notes": [
@@ -2773,7 +5441,24 @@
 ],
 "words": {
 "25": 0
+},
+"supplied": [
+{
+"before": "25",
+"note": 0,
+"words": [
+{
+"lemma": "ἀπάγων",
+"strongs": "520",
+"translit": "apagōn",
+"english": "having led it away",
+"morph": "V-PPA-NMS",
+"morph_desc": "Verb - Present Participle Active - Nominative Masculine Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Luk.13.27": {
 "notes": [
@@ -2809,7 +5494,24 @@
 "04": 0,
 "05": 0,
 "06": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "χορτασθῆναι",
+"strongs": "5526",
+"translit": "chortasthēnai",
+"english": "to be fed",
+"morph": "V-ANP",
+"morph_desc": "Verb - Aorist Infinitive Passive",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.17.12": {
 "notes": [
@@ -2819,7 +5521,24 @@
 "words": {
 "08": 0,
 "13": 1
+},
+"supplied": [
+{
+"before": "13",
+"note": 1,
+"words": [
+{
+"lemma": "ἀνέστησαν",
+"strongs": "450",
+"translit": "anestēsan",
+"english": "stood up",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.17.24": {
 "notes": [
@@ -2865,7 +5584,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "ἀποδεκατεύω",
+"strongs": "586",
+"translit": "apodekateuō",
+"english": "I tithe",
+"morph": "V-PIA-1S",
+"morph_desc": "Verb - Present Indicative Active - 1st Person Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Luk.18.21": {
 "notes": [
@@ -2890,7 +5626,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "λάβῃ",
+"strongs": "2983",
+"translit": "labē",
+"english": "may take hold",
+"morph": "V-ASA-3S",
+"morph_desc": "Verb - Aorist Subjunctive Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.18.40": {
 "notes": [
@@ -2930,7 +5683,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "τοῦ",
+"strongs": "3588",
+"translit": "tou",
+"english": "the",
+"morph": "Art-GMS",
+"morph_desc": "Article - Genitive Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.20.27": {
 "notes": [
@@ -2938,7 +5708,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "λέγοντες",
+"strongs": "3004",
+"translit": "legontes",
+"english": "those who are saying",
+"morph": "V-PPA-NMP",
+"morph_desc": "Verb - Present Participle Active - Nominative Masculine Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.20.30": {
 "notes": [
@@ -2967,7 +5754,24 @@
 ],
 "words": {
 "11": 0
+},
+"supplied": [
+{
+"before": "11",
+"note": 0,
+"words": [
+{
+"lemma": "φόβηθρά",
+"strongs": "5400",
+"translit": "phobēthra",
+"english": "fearful sights",
+"morph": "N-NNP",
+"morph_desc": "Noun - Nominative Neuter Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Luk.22.7": {
 "notes": [
@@ -3011,7 +5815,24 @@
 ],
 "words": {
 "14": 0
+},
+"supplied": [
+{
+"before": "14",
+"note": 0,
+"words": [
+{
+"lemma": "καθῆσθε",
+"strongs": "2521",
+"translit": "kathēsthe",
+"english": "sits",
+"morph": "V-PIM/P-2P",
+"morph_desc": "Verb - Present Indicative Middle or Passive - 2nd Person Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Luk.22.34": {
 "notes": [
@@ -3039,7 +5860,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "ῥήματος",
+"strongs": "4487",
+"translit": "rhēmatos",
+"english": "saying",
+"morph": "N-GNS",
+"morph_desc": "Noun - Genitive Neuter Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.22.64": {
 "notes": [
@@ -3067,7 +5905,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "πανπληθεὶ",
+"strongs": "3826",
+"translit": "panplēthei",
+"english": "all together",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Luk.23.23": {
 "notes": [
@@ -3101,7 +5956,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.23.34": {
 "notes": [
@@ -3110,7 +5982,24 @@
 ],
 "words": {
 "19": 0
+},
+"supplied": [
+{
+"before": "19",
+"note": 0,
+"words": [
+{
+"lemma": "κλῆρον",
+"strongs": "2819",
+"translit": "klēron",
+"english": "[an] inheritance",
+"morph": "N-AMS",
+"morph_desc": "Noun - Accusative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.23.38": {
 "notes": [
@@ -3147,7 +6036,24 @@
 ],
 "words": {
 "11": 0
+},
+"supplied": [
+{
+"before": "11",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.24.3": {
 "notes": [
@@ -3173,7 +6079,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Luk.24.24": {
 "notes": [
@@ -3239,7 +6162,33 @@
 "words": {
 "10": 0,
 "11": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "ὁ",
+"strongs": "3588",
+"translit": "ho",
+"english": "the",
+"morph": "Art-NMS",
+"morph_desc": "Article - Nominative Masculine Singular",
+"source": "interlinear"
+},
+{
+"lemma": "εἰπών",
+"strongs": "2036",
+"translit": "eipōn",
+"english": "he who has said",
+"morph": "V-APA-NMS",
+"morph_desc": "Verb - Aorist Participle Active - Nominative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.1.26": {
 "notes": [
@@ -3247,7 +6196,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "στήκει",
+"strongs": "4739",
+"translit": "stēkei",
+"english": "he stands",
+"morph": "V-PIA-3S",
+"morph_desc": "Verb - Present Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.1.27": {
 "notes": [
@@ -3265,7 +6231,33 @@
 "04": 0,
 "05": 0,
 "06": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "ἱστήκει",
+"strongs": "2476",
+"translit": "histēkei",
+"english": "had been standing",
+"morph": "V-LIA-3S",
+"morph_desc": "Verb - Pluperfect Indicative Active - 3rd Person Singular",
+"source": "tagnt"
+},
+{
+"lemma": "Ἰωάνης",
+"strongs": "2491",
+"translit": "Iōanēs",
+"english": "Favored",
+"morph": "N-NMS",
+"morph_desc": "Noun - Nominative Masculine Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Joh.1.47": {
 "notes": [
@@ -3310,7 +6302,24 @@
 "words": {
 "08": 0,
 "09": 0
+},
+"supplied": [
+{
+"before": "08",
+"note": 0,
+"words": [
+{
+"lemma": "Ἰωάνης",
+"strongs": "2491",
+"translit": "Iōanēs",
+"english": "Favored",
+"morph": "N-NMS",
+"morph_desc": "Noun - Nominative Masculine Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Joh.3.26": {
 "notes": [
@@ -3318,7 +6327,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.3.27": {
 "notes": [
@@ -3334,7 +6360,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "κύριος",
+"strongs": "2962",
+"translit": "kyrios",
+"english": "Master",
+"morph": "N-NMS",
+"morph_desc": "Noun - Nominative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.4.11": {
 "notes": [
@@ -3351,7 +6394,24 @@
 ],
 "words": {
 "15": 0
+},
+"supplied": [
+{
+"before": "15",
+"note": 0,
+"words": [
+{
+"lemma": "εἶπες",
+"strongs": "2036",
+"translit": "eipes",
+"english": "You have spoken",
+"morph": "V-AIA-2S",
+"morph_desc": "Verb - Aorist Indicative Active - 2nd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.4.29": {
 "notes": [
@@ -3359,7 +6419,24 @@
 ],
 "words": {
 "08": 0
+},
+"supplied": [
+{
+"before": "08",
+"note": 0,
+"words": [
+{
+"lemma": "ἃ",
+"strongs": "3739",
+"translit": "ha",
+"english": "the things which/whichever",
+"morph": "RelPro-ANP",
+"morph_desc": "Personal / Relative Pronoun - Accusative Neuter Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.4.53": {
 "notes": [
@@ -3403,7 +6480,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "εἶπεν",
+"strongs": "2036",
+"translit": "eipen",
+"english": "said",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.5.17": {
 "notes": [
@@ -3419,7 +6513,24 @@
 ],
 "words": {
 "20": 0
+},
+"supplied": [
+{
+"before": "20",
+"note": 0,
+"words": [
+{
+"lemma": "ἂν",
+"strongs": "302",
+"translit": "an",
+"english": "conditional particle",
+"morph": "Prtcl",
+"morph_desc": "Particle",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.5.29": {
 "notes": [
@@ -3445,7 +6556,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "ἃ",
+"strongs": "3739",
+"translit": "ha",
+"english": "the things which/whichever",
+"morph": "RelPro-ANP",
+"morph_desc": "Personal / Relative Pronoun - Accusative Neuter Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.6.23": {
 "notes": [
@@ -3453,7 +6581,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "πλοῖα",
+"strongs": "4143",
+"translit": "ploia",
+"english": "ships",
+"morph": "N-ANP",
+"morph_desc": "Noun - Accusative Neuter Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.6.32": {
 "notes": [
@@ -3461,7 +6606,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "ἔδωκεν",
+"strongs": "1325",
+"translit": "edōken",
+"english": "gave",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.6.39": {
 "notes": [
@@ -3485,7 +6647,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "Ἤιδει",
+"strongs": "1492",
+"translit": "Ēidei",
+"english": "did see",
+"morph": "V-LIA-3S",
+"morph_desc": "Verb - Pluperfect Indicative Active - 3rd Person Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Joh.7.8": {
 "notes": [
@@ -3493,7 +6672,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "οὔπω",
+"strongs": "3768",
+"translit": "oupō",
+"english": "not yet",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.7.9": {
 "notes": [
@@ -3501,7 +6697,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "αὐτοῖς",
+"strongs": "846",
+"translit": "autois",
+"english": "to themselves",
+"morph": "PPro-DM3P",
+"morph_desc": "Personal / Possessive Pronoun - Dative Masculine 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.7.16": {
 "notes": [
@@ -3517,7 +6730,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "ἔδωκεν",
+"strongs": "1325",
+"translit": "edōken",
+"english": "gave",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.7.39": {
 "notes": [
@@ -3525,7 +6755,24 @@
 ],
 "words": {
 "20": 0
+},
+"supplied": [
+{
+"before": "20",
+"note": 0,
+"words": [
+{
+"lemma": "οὔπω",
+"strongs": "3768",
+"translit": "oupō",
+"english": "not yet",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.7.44": {
 "notes": [
@@ -3533,7 +6780,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "ἔβαλεν",
+"strongs": "906",
+"translit": "ebalen",
+"english": "he cast",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.7.46": {
 "notes": [
@@ -3675,7 +6939,24 @@
 ],
 "words": {
 "16": 0
+},
+"supplied": [
+{
+"before": "16",
+"note": 0,
+"words": [
+{
+"lemma": "μοι",
+"strongs": "1473",
+"translit": "moi",
+"english": "myself",
+"morph": "PPro-D1S",
+"morph_desc": "Personal / Possessive Pronoun - Dative 1st Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.8.28": {
 "notes": [
@@ -3691,7 +6972,24 @@
 ],
 "words": {
 "23": 0
+},
+"supplied": [
+{
+"before": "23",
+"note": 0,
+"words": [
+{
+"lemma": "ποιεῖτε",
+"strongs": "4160",
+"translit": "poieite",
+"english": "you make",
+"morph": "V-PIA-2P",
+"morph_desc": "Verb - Present Indicative Active - 2nd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.8.41": {
 "notes": [
@@ -3702,7 +7000,33 @@
 "09": 0,
 "14": 1,
 "15": 1
+},
+"supplied": [
+{
+"before": "14",
+"note": 1,
+"words": [
+{
+"lemma": "οὐκ",
+"strongs": "3756",
+"translit": "ouk",
+"english": "not",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
+},
+{
+"lemma": "ἐγεννήθημεν",
+"strongs": "1080",
+"translit": "egennēthēmen",
+"english": "we were born",
+"morph": "V-AIP-1P",
+"morph_desc": "Verb - Aorist Indicative Passive - 1st Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.8.52": {
 "notes": [
@@ -3711,7 +7035,24 @@
 "words": {
 "01": 0,
 "02": 0
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "εἶπαν",
+"strongs": "2036",
+"translit": "eipan",
+"english": "they said",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.8.54": {
 "notes": [
@@ -3719,7 +7060,24 @@
 ],
 "words": {
 "24": 0
+},
+"supplied": [
+{
+"before": "24",
+"note": 0,
+"words": [
+{
+"lemma": "ὑμῶν",
+"strongs": "5216",
+"translit": "hymōn",
+"english": "of you",
+"morph": "PPro-G2P",
+"morph_desc": "Personal / Possessive Pronoun - Genitive 2nd Person Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Joh.8.57": {
 "notes": [
@@ -3727,7 +7085,24 @@
 ],
 "words": {
 "01": 0
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "εἶπαν",
+"strongs": "2036",
+"translit": "eipan",
+"english": "they said",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.8.59": {
 "notes": [
@@ -3749,7 +7124,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "ἐπέθηκεν",
+"strongs": "2007",
+"translit": "epethēken",
+"english": "He laid upon",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.9.26": {
 "notes": [
@@ -3757,7 +7149,24 @@
 ],
 "words": {
 "01": 0
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "εἶπαν",
+"strongs": "2036",
+"translit": "eipan",
+"english": "they said",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.9.28": {
 "notes": [
@@ -3765,7 +7174,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "εἶπαν",
+"strongs": "2036",
+"translit": "eipan",
+"english": "they said",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.9.40": {
 "notes": [
@@ -3773,7 +7199,24 @@
 ],
 "words": {
 "11": 0
+},
+"supplied": [
+{
+"before": "11",
+"note": 0,
+"words": [
+{
+"lemma": "εἶπαν",
+"strongs": "2036",
+"translit": "eipan",
+"english": "they said",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.10.7": {
 "notes": [
@@ -3791,7 +7234,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "ἦρεν",
+"strongs": "142",
+"translit": "ēren",
+"english": "lifted up",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.10.24": {
 "notes": [
@@ -3799,7 +7259,24 @@
 ],
 "words": {
 "20": 0
+},
+"supplied": [
+{
+"before": "20",
+"note": 0,
+"words": [
+{
+"lemma": "εἰπὸν",
+"strongs": "2036",
+"translit": "eipon",
+"english": "tell",
+"morph": "V-AMA-2S",
+"morph_desc": "Verb - Aorist Imperative Active - 2nd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.10.31": {
 "notes": [
@@ -3839,7 +7316,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "εἴπασα",
+"strongs": "2036",
+"translit": "eipasa",
+"english": "she who has said",
+"morph": "V-APA-NFS",
+"morph_desc": "Verb - Aorist Participle Active - Nominative Feminine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Joh.11.45": {
 "notes": [
@@ -3847,7 +7341,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "ὃ",
+"strongs": "3739",
+"translit": "ho",
+"english": "which/whichever",
+"morph": "RelPro-ANS",
+"morph_desc": "Personal / Relative Pronoun - Accusative Neuter Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.12.4": {
 "notes": [
@@ -3863,7 +7374,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.12.12": {
 "notes": [
@@ -3879,7 +7407,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "ἂν",
+"strongs": "302",
+"translit": "an",
+"english": "conditional particle",
+"morph": "Prtcl",
+"morph_desc": "Particle",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.13.2": {
 "notes": [
@@ -3887,7 +7432,24 @@
 ],
 "words": {
 "16": 0
+},
+"supplied": [
+{
+"before": "16",
+"note": 0,
+"words": [
+{
+"lemma": "Ἰσκαριώτης",
+"strongs": "2469",
+"translit": "Iskariōtēs",
+"english": "Iscariot",
+"morph": "N-NMS",
+"morph_desc": "Noun - Nominative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.13.10": {
 "notes": [
@@ -3903,7 +7465,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "πιστεύητε",
+"strongs": "4100",
+"translit": "pisteuēte",
+"english": "you may trust",
+"morph": "V-PSA-2P",
+"morph_desc": "Verb - Present Subjunctive Active - 2nd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.13.21": {
 "notes": [
@@ -3922,7 +7501,39 @@
 "09": 0,
 "11": 1,
 "12": 1
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "Εἰπὲ",
+"strongs": "2036",
+"translit": "Eipe",
+"english": "Tell",
+"morph": "V-AMA-2S",
+"morph_desc": "Verb - Aorist Imperative Active - 2nd Person Singular",
+"source": "interlinear"
 }
+]
+},
+{
+"before": "11",
+"note": 1,
+"words": [
+{
+"lemma": "ἐστιν",
+"strongs": "1510",
+"translit": "estin",
+"english": "is",
+"morph": "V-PIA-3S",
+"morph_desc": "Verb - Present Indicative Active - 3rd Person Singular",
+"source": "interlinear"
+}
+]
+}
+]
 },
 "Joh.13.25": {
 "notes": [
@@ -3975,7 +7586,24 @@
 ],
 "words": {
 "11": 0
+},
+"supplied": [
+{
+"before": "11",
+"note": 0,
+"words": [
+{
+"lemma": "ἀκολουθεῖν",
+"strongs": "190",
+"translit": "akolouthein",
+"english": "to follow",
+"morph": "V-PNA",
+"morph_desc": "Verb - Present Infinitive Active",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Joh.14.5": {
 "notes": [
@@ -3985,7 +7613,24 @@
 "words": {
 "10": 0,
 "13": 1
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "οἴδαμεν",
+"strongs": "1492",
+"translit": "oidamen",
+"english": "We see",
+"morph": "V-RIA-1P",
+"morph_desc": "Verb - Perfect Indicative Active - 1st Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.14.6": {
 "notes": [
@@ -4009,7 +7654,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "τοῦτο",
+"strongs": "5124",
+"translit": "touto",
+"english": "this",
+"morph": "DPro-ANS",
+"morph_desc": "Demonstrative Pronoun - Accusative Neuter Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Joh.14.17": {
 "notes": [
@@ -4017,7 +7679,24 @@
 ],
 "words": {
 "27": 0
+},
+"supplied": [
+{
+"before": "27",
+"note": 0,
+"words": [
+{
+"lemma": "ἐστίν",
+"strongs": "1510",
+"translit": "estin",
+"english": "is",
+"morph": "V-PIA-3S",
+"morph_desc": "Verb - Present Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.14.22": {
 "notes": [
@@ -4033,7 +7712,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "ἐντολὴν",
+"strongs": "1785",
+"translit": "entolēn",
+"english": "a commandment",
+"morph": "N-AFS",
+"morph_desc": "Noun - Accusative Feminine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.15.10": {
 "notes": [
@@ -4049,7 +7745,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "ὃ",
+"strongs": "3739",
+"translit": "ho",
+"english": "which/whichever",
+"morph": "RelPro-ANS",
+"morph_desc": "Personal / Relative Pronoun - Accusative Neuter Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.16.13": {
 "notes": [
@@ -4062,7 +7775,63 @@
 "12": 0,
 "14": 1,
 "22": 2
+},
+"supplied": [
+{
+"before": "11",
+"note": 0,
+"words": [
+{
+"lemma": "εἰς",
+"strongs": "1519",
+"translit": "eis",
+"english": "into",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
+},
+{
+"lemma": "τὴν",
+"strongs": "3588",
+"translit": "tēn",
+"english": "the",
+"morph": "Art-AFS",
+"morph_desc": "Article - Accusative Feminine Singular",
+"source": "interlinear"
 }
+]
+},
+{
+"before": "14",
+"note": 1,
+"words": [
+{
+"lemma": "πᾶσαν",
+"strongs": "3956",
+"translit": "pasan",
+"english": "all",
+"morph": "Adj-AFS",
+"morph_desc": "Adjective - Accusative Feminine Singular",
+"source": "interlinear"
+}
+]
+},
+{
+"before": "22",
+"note": 2,
+"words": [
+{
+"lemma": "ἀκούει",
+"strongs": "191",
+"translit": "akouei",
+"english": "He hears",
+"morph": "V-PIA-3S",
+"morph_desc": "Verb - Present Indicative Active - 3rd Person Singular",
+"source": "interlinear"
+}
+]
+}
+]
 },
 "Joh.16.16": {
 "notes": [
@@ -4098,7 +7867,24 @@
 ],
 "words": {
 "22": 0
+},
+"supplied": [
+{
+"before": "22",
+"note": 0,
+"words": [
+{
+"lemma": "ἀρεῖ",
+"strongs": "142",
+"translit": "arei",
+"english": "will take",
+"morph": "V-FIA-3S",
+"morph_desc": "Verb - Future Indicative Active - 3rd Person Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Joh.16.27": {
 "notes": [
@@ -4106,7 +7892,24 @@
 ],
 "words": {
 "17": 0
+},
+"supplied": [
+{
+"before": "17",
+"note": 0,
+"words": [
+{
+"lemma": "πατρὸς",
+"strongs": "3962",
+"translit": "patros",
+"english": "father",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.17.2": {
 "notes": [
@@ -4114,7 +7917,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "δώσει",
+"strongs": "1325",
+"translit": "dōsei",
+"english": "he will offer [it]",
+"morph": "V-FIA-3S",
+"morph_desc": "Verb - Future Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.17.7": {
 "notes": [
@@ -4122,7 +7942,24 @@
 ],
 "words": {
 "06": 0
+},
+"supplied": [
+{
+"before": "06",
+"note": 0,
+"words": [
+{
+"lemma": "ἔδωκάς",
+"strongs": "1325",
+"translit": "edōkas",
+"english": "You have given",
+"morph": "V-AIA-2S",
+"morph_desc": "Verb - Aorist Indicative Active - 2nd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.18.1": {
 "notes": [
@@ -4130,7 +7967,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "τῶν",
+"strongs": "3588",
+"translit": "tōn",
+"english": "the",
+"morph": "Art-GMP",
+"morph_desc": "Article - Genitive Masculine Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Joh.18.29": {
 "notes": [
@@ -4147,7 +8001,24 @@
 "words": {
 "04": 0,
 "05": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "Πειλᾶτος",
+"strongs": "4091",
+"translit": "Peilatos",
+"english": "Pilate",
+"morph": "N-NMS",
+"morph_desc": "Noun - Nominative Masculine Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Joh.19.24": {
 "notes": [
@@ -4164,7 +8035,24 @@
 ],
 "words": {
 "16": 0
+},
+"supplied": [
+{
+"before": "16",
+"note": 0,
+"words": [
+{
+"lemma": "συνσταυρωθέντος",
+"strongs": "4957",
+"translit": "synstaurōthentos",
+"english": "he who has been crucified with",
+"morph": "V-APP-GMS",
+"morph_desc": "Verb - Aorist Participle Passive - Genitive Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Joh.19.38": {
 "notes": [
@@ -4180,7 +8068,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "ἕλιγμα",
+"strongs": "9993",
+"translit": "heligma",
+"english": "a wrapping",
+"morph": "N-ANS",
+"morph_desc": "Noun - Accusative Neuter Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Joh.20.30": {
 "notes": [
@@ -4236,7 +8141,24 @@
 ],
 "words": {
 "22": 0
+},
+"supplied": [
+{
+"before": "22",
+"note": 0,
+"words": [
+{
+"lemma": "προβάτιά",
+"strongs": "4263",
+"translit": "probatia",
+"english": "sheep",
+"morph": "N-ANP",
+"morph_desc": "Noun - Accusative Neuter Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Joh.21.17": {
 "notes": [
@@ -4246,7 +8168,24 @@
 "words": {
 "33": 0,
 "37": 1
+},
+"supplied": [
+{
+"before": "37",
+"note": 1,
+"words": [
+{
+"lemma": "προβάτιά",
+"strongs": "4263",
+"translit": "probatia",
+"english": "sheep",
+"morph": "N-ANP",
+"morph_desc": "Noun - Accusative Neuter Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Act.1.1": {
 "notes": [
@@ -4278,7 +8217,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "ἐν",
+"strongs": "1722",
+"translit": "en",
+"english": "within",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.2.6": {
 "notes": [
@@ -4286,7 +8242,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "ἤκουσεν",
+"strongs": "191",
+"translit": "ēkousen",
+"english": "he heard",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.2.12": {
 "notes": [
@@ -4294,7 +8267,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "διηποροῦντο",
+"strongs": "1280",
+"translit": "diēporounto",
+"english": "theythemselves were perplexed",
+"morph": "V-IIM-3P",
+"morph_desc": "Verb - Imperfect Indicative Middle - 3rd Person Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Act.2.20": {
 "notes": [
@@ -4318,7 +8308,24 @@
 ],
 "words": {
 "06": 0
+},
+"supplied": [
+{
+"before": "06",
+"note": 0,
+"words": [
+{
+"lemma": "εἶπάν",
+"strongs": "2036",
+"translit": "eipan",
+"english": "they said",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Act.2.38": {
 "notes": [
@@ -4328,7 +8335,24 @@
 "words": {
 "06": 0,
 "11": 1
+},
+"supplied": [
+{
+"before": "11",
+"note": 1,
+"words": [
+{
+"lemma": "ἐν",
+"strongs": "1722",
+"translit": "en",
+"english": "within",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.2.43": {
 "notes": [
@@ -4336,7 +8360,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "δὲ",
+"strongs": "1161",
+"translit": "de",
+"english": "and",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.2.44": {
 "notes": [
@@ -4347,7 +8388,24 @@
 "04": 0,
 "05": 0,
 "09": 1
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "πιστεύσαντες",
+"strongs": "4100",
+"translit": "pisteusantes",
+"english": "those who have trusted",
+"morph": "V-APA-NMP",
+"morph_desc": "Verb - Aorist Participle Active - Nominative Masculine Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.3.6": {
 "notes": [
@@ -4392,7 +8450,24 @@
 ],
 "words": {
 "06": 0
+},
+"supplied": [
+{
+"before": "06",
+"note": 0,
+"words": [
+{
+"lemma": "ἂν",
+"strongs": "302",
+"translit": "an",
+"english": "conditional particle",
+"morph": "Prtcl",
+"morph_desc": "Particle",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.3.25": {
 "notes": [
@@ -4400,7 +8475,24 @@
 ],
 "words": {
 "26": 0
+},
+"supplied": [
+{
+"before": "26",
+"note": 0,
+"words": [
+{
+"lemma": "εὐλογηθήσονται",
+"strongs": "2127",
+"translit": "eulogēthēsontai",
+"english": "will bless",
+"morph": "V-FIP-3P",
+"morph_desc": "Verb - Future Indicative Passive - 3rd Person Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Act.4.1": {
 "notes": [
@@ -4408,7 +8500,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "ἀρχιερεῖς",
+"strongs": "749",
+"translit": "archiereis",
+"english": "arch priests",
+"morph": "N-NMP",
+"morph_desc": "Noun - Nominative Masculine Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.4.4": {
 "notes": [
@@ -4432,7 +8541,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "εἶπαν",
+"strongs": "2036",
+"translit": "eipan",
+"english": "they said",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.4.28": {
 "notes": [
@@ -4456,7 +8582,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "παρὰ",
+"strongs": "3844",
+"translit": "para",
+"english": "close beside",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.5.12": {
 "notes": [
@@ -4464,7 +8607,24 @@
 ],
 "words": {
 "18": 0
+},
+"supplied": [
+{
+"before": "18",
+"note": 0,
+"words": [
+{
+"lemma": "πάντες",
+"strongs": "3956",
+"translit": "pantes",
+"english": "all",
+"morph": "Adj-NMP",
+"morph_desc": "Adjective - Nominative Masculine Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.5.28": {
 "notes": [
@@ -4480,7 +8640,24 @@
 ],
 "words": {
 "11": 0
+},
+"supplied": [
+{
+"before": "11",
+"note": 0,
+"words": [
+{
+"lemma": "εἶδαν",
+"strongs": "3708",
+"translit": "eidan",
+"english": "they perceived",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.7.3": {
 "notes": [
@@ -4496,7 +8673,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "ἂν",
+"strongs": "302",
+"translit": "an",
+"english": "conditional particle",
+"morph": "Prtcl",
+"morph_desc": "Particle",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.7.10": {
 "notes": [
@@ -4514,15 +8708,50 @@
 "words": {
 "05": 0,
 "17": 1
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "ἐγνωρίσθη",
+"strongs": "1107",
+"translit": "egnōristhē",
+"english": "was made known",
+"morph": "V-AIP-3S",
+"morph_desc": "Verb - Aorist Indicative Passive - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.7.15": {
 "notes": [
-"Καὶ: Nestle 1904 reading; not in the RBT text"
+"Καὶ: Nestle 1904 reading; not in the RBT text",
+"δὲ: in the RBT text; missing from the interlinear's text"
 ],
 "words": {
 "01": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 1,
+"words": [
+{
+"lemma": "δὲ",
+"strongs": "1161",
+"translit": "de",
+"english": "and",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.7.19": {
 "notes": [
@@ -4554,7 +8783,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "ἐθαύμασεν",
+"strongs": "2296",
+"translit": "ethaumasen",
+"english": "marveled",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.7.36": {
 "notes": [
@@ -4562,7 +8808,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "τῇ",
+"strongs": "3588",
+"translit": "tē",
+"english": "the",
+"morph": "Art-DFS",
+"morph_desc": "Article - Dative Feminine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.7.38": {
 "notes": [
@@ -4570,7 +8833,24 @@
 ],
 "words": {
 "30": 0
+},
+"supplied": [
+{
+"before": "30",
+"note": 0,
+"words": [
+{
+"lemma": "ὑμῖν",
+"strongs": "5213",
+"translit": "hymin",
+"english": "to you",
+"morph": "PPro-D2P",
+"morph_desc": "Personal / Possessive Pronoun - Dative 2nd Person Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Act.7.43": {
 "notes": [
@@ -4579,15 +8859,50 @@
 "words": {
 "12": 0,
 "13": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "Ῥομφά",
+"strongs": "",
+"translit": "Rhompha",
+"english": "",
+"morph": "",
+"morph_desc": "",
+"source": "none"
 }
+]
+}
+]
 },
 "Act.7.49": {
 "notes": [
+"καὶ: in the RBT text; missing from the interlinear's text",
 "δὲ: Nestle 1904 reading; not in the RBT text"
 ],
 "words": {
-"06": 0
+"06": 1
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "καὶ",
+"strongs": "2532",
+"translit": "kai",
+"english": "and",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.8.28": {
 "notes": [
@@ -4595,7 +8910,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "δὲ",
+"strongs": "1161",
+"translit": "de",
+"english": "and",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.8.33": {
 "notes": [
@@ -4663,7 +8995,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "ἐνισχύθη",
+"strongs": "1765",
+"translit": "enischythē",
+"english": "he was strengthened",
+"morph": "V-AIP-3S",
+"morph_desc": "Verb - Aorist Indicative Passive - 3rd Person Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Act.9.21": {
 "notes": [
@@ -4671,7 +9020,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "ἐν",
+"strongs": "1722",
+"translit": "en",
+"english": "within",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.9.22": {
 "notes": [
@@ -4687,7 +9053,24 @@
 ],
 "words": {
 "14": 0
+},
+"supplied": [
+{
+"before": "14",
+"note": 0,
+"words": [
+{
+"lemma": "σφυρίδι",
+"strongs": "4711",
+"translit": "sphyridi",
+"english": "a basket",
+"morph": "N-DFS",
+"morph_desc": "Noun - Dative Feminine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Act.9.27": {
 "notes": [
@@ -4733,7 +9116,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "ἐπύθοντο",
+"strongs": "4441",
+"translit": "epythonto",
+"english": "they were asking",
+"morph": "V-AIM-3P",
+"morph_desc": "Verb - Aorist Indicative Middle - 3rd Person Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Act.10.19": {
 "notes": [
@@ -4787,7 +9187,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "οἳ",
+"strongs": "3588",
+"translit": "hoi",
+"english": "the",
+"morph": "Art-NMP",
+"morph_desc": "Article - Nominative Masculine Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Act.11.22": {
 "notes": [
@@ -4811,7 +9228,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "προσαγαγεῖν",
+"strongs": "4317",
+"translit": "prosagagein",
+"english": "to bring forward",
+"morph": "V-ANA",
+"morph_desc": "Verb - Aorist Infinitive Active",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Act.12.21": {
 "notes": [
@@ -4827,7 +9261,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "κυρίου",
+"strongs": "2962",
+"translit": "kyriou",
+"english": "Master",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.13.12": {
 "notes": [
@@ -4835,7 +9286,24 @@
 ],
 "words": {
 "08": 0
+},
+"supplied": [
+{
+"before": "08",
+"note": 0,
+"words": [
+{
+"lemma": "ἐκπληττόμενος",
+"strongs": "1605",
+"translit": "ekplēttomenos",
+"english": "he who is being astonished",
+"morph": "V-PPM/P-NMS",
+"morph_desc": "Verb - Present Participle Middle or Passive - Nominative Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Act.13.14": {
 "notes": [
@@ -4843,7 +9311,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "ἐλθόντες",
+"strongs": "2064",
+"translit": "elthontes",
+"english": "those who have come",
+"morph": "V-APA-NMP",
+"morph_desc": "Verb - Aorist Participle Active - Nominative Masculine Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.13.19": {
 "notes": [
@@ -4875,7 +9360,24 @@
 ],
 "words": {
 "14": 0
+},
+"supplied": [
+{
+"before": "14",
+"note": 0,
+"words": [
+{
+"lemma": "θεοῦ",
+"strongs": "2316",
+"translit": "theou",
+"english": "God",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.13.48": {
 "notes": [
@@ -4883,7 +9385,24 @@
 ],
 "words": {
 "11": 0
+},
+"supplied": [
+{
+"before": "11",
+"note": 0,
+"words": [
+{
+"lemma": "θεοῦ",
+"strongs": "2316",
+"translit": "theou",
+"english": "God",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.14.3": {
 "notes": [
@@ -4899,7 +9418,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "ἤκουεν",
+"strongs": "191",
+"translit": "ēkouen",
+"english": "was listening",
+"morph": "V-IIA-3S",
+"morph_desc": "Verb - Imperfect Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.14.24": {
 "notes": [
@@ -4907,7 +9443,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.15.16": {
 "notes": [
@@ -4915,7 +9468,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "κατεστραμμένα",
+"strongs": "2690",
+"translit": "katestrammena",
+"english": "broken-down",
+"morph": "V-RPM/P-ANP",
+"morph_desc": "Verb - Perfect Participle Middle or Passive - Accusative Neuter Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Act.15.18": {
 "notes": [
@@ -4981,7 +9551,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "οὖν",
+"strongs": "3767",
+"translit": "oun",
+"english": "therefore",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.16.14": {
 "notes": [
@@ -4997,7 +9584,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "δὲ",
+"strongs": "1161",
+"translit": "de",
+"english": "and",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.16.28": {
 "notes": [
@@ -5021,7 +9625,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "θεοῦ",
+"strongs": "2316",
+"translit": "theou",
+"english": "God",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.16.33": {
 "notes": [
@@ -5029,7 +9650,24 @@
 ],
 "words": {
 "20": 0
+},
+"supplied": [
+{
+"before": "20",
+"note": 0,
+"words": [
+{
+"lemma": "ἅπαντες",
+"strongs": "537",
+"translit": "hapantes",
+"english": "all",
+"morph": "Adj-NMP",
+"morph_desc": "Adjective - Nominative Masculine Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.16.36": {
 "notes": [
@@ -5045,7 +9683,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "δὲ",
+"strongs": "1161",
+"translit": "de",
+"english": "and",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.17.22": {
 "notes": [
@@ -5061,7 +9716,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "ἀπαγγέλλει",
+"strongs": "518",
+"translit": "apangellei",
+"english": "he announces",
+"morph": "V-PIA-3S",
+"morph_desc": "Verb - Present Indicative Active - 3rd Person Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Act.18.3": {
 "notes": [
@@ -5069,7 +9741,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "ἠργάζοντο",
+"strongs": "2038",
+"translit": "ērgazonto",
+"english": "they were working",
+"morph": "V-IIM/P-3P",
+"morph_desc": "Verb - Imperfect Indicative Middle or Passive - 3rd Person Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Act.18.7": {
 "notes": [
@@ -5077,7 +9766,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθεν",
+"strongs": "2064",
+"translit": "ēlthen",
+"english": "came",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.18.21": {
 "notes": [
@@ -5118,7 +9824,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "προσελθόντες",
+"strongs": "4334",
+"translit": "proselthontes",
+"english": "those who have come near",
+"morph": "V-APA-NMP",
+"morph_desc": "Verb - Aorist Participle Active - Nominative Masculine Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.20.6": {
 "notes": [
@@ -5126,7 +9849,24 @@
 ],
 "words": {
 "21": 0
+},
+"supplied": [
+{
+"before": "21",
+"note": 0,
+"words": [
+{
+"lemma": "οὗ",
+"strongs": "3757",
+"translit": "hou",
+"english": "where",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.20.21": {
 "notes": [
@@ -5142,7 +9882,24 @@
 ],
 "words": {
 "15": 0
+},
+"supplied": [
+{
+"before": "15",
+"note": 0,
+"words": [
+{
+"lemma": "ἐμοὶ",
+"strongs": "1473",
+"translit": "emoi",
+"english": "myself",
+"morph": "PPro-D1S",
+"morph_desc": "Personal / Possessive Pronoun - Dative 1st Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.20.32": {
 "notes": [
@@ -5150,7 +9907,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "κυρίῳ",
+"strongs": "2962",
+"translit": "kyriō",
+"english": "Master",
+"morph": "N-DMS",
+"morph_desc": "Noun - Dative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.21.20": {
 "notes": [
@@ -5158,7 +9932,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "εἶπάν",
+"strongs": "2036",
+"translit": "eipan",
+"english": "They said",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Act.21.23": {
 "notes": [
@@ -5166,7 +9957,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "ἀφ",
+"strongs": "575",
+"translit": "aph’",
+"english": "away from",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.23.1": {
 "notes": [
@@ -5215,7 +10023,24 @@
 ],
 "words": {
 "20": 0
+},
+"supplied": [
+{
+"before": "20",
+"note": 0,
+"words": [
+{
+"lemma": "νεανίαν",
+"strongs": "3494",
+"translit": "neanian",
+"english": "young man",
+"morph": "N-AMS",
+"morph_desc": "Noun - Accusative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.23.20": {
 "notes": [
@@ -5223,7 +10048,24 @@
 ],
 "words": {
 "19": 0
+},
+"supplied": [
+{
+"before": "19",
+"note": 0,
+"words": [
+{
+"lemma": "μέλλων",
+"strongs": "3195",
+"translit": "mellōn",
+"english": "he who is destined",
+"morph": "V-PPA-NMS",
+"morph_desc": "Verb - Present Participle Active - Nominative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.23.30": {
 "notes": [
@@ -5287,7 +10129,24 @@
 ],
 "words": {
 "17": 0
+},
+"supplied": [
+{
+"before": "17",
+"note": 0,
+"words": [
+{
+"lemma": "ἠδίκηκα",
+"strongs": "91",
+"translit": "ēdikēka",
+"english": "i have done wrong",
+"morph": "V-RIA-1S",
+"morph_desc": "Verb - Perfect Indicative Active - 1st Person Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Act.25.17": {
 "notes": [
@@ -5339,7 +10198,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "Ἁδραμυντηνῷ",
+"strongs": "98",
+"translit": "Hadramyntēnō",
+"english": "of Adramyttium",
+"morph": "Adj-DNS",
+"morph_desc": "Adjective - Dative Neuter Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Act.27.23": {
 "notes": [
@@ -5355,7 +10231,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "ὡς",
+"strongs": "5613",
+"translit": "hōs",
+"english": "as",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.27.39": {
 "notes": [
@@ -5363,7 +10256,24 @@
 ],
 "words": {
 "20": 0
+},
+"supplied": [
+{
+"before": "20",
+"note": 0,
+"words": [
+{
+"lemma": "ἐκσῶσαι",
+"strongs": "1295",
+"translit": "eksōsai",
+"english": "to save",
+"morph": "V-ANA",
+"morph_desc": "Verb - Aorist Infinitive Active",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Act.27.41": {
 "notes": [
@@ -5380,7 +10290,24 @@
 ],
 "words": {
 "06": 0
+},
+"supplied": [
+{
+"before": "06",
+"note": 0,
+"words": [
+{
+"lemma": "Μελιτήνη",
+"strongs": "3194",
+"translit": "Melitēnē",
+"english": "Malta",
+"morph": "N-NFS",
+"morph_desc": "Noun - Nominative Feminine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Act.28.4": {
 "notes": [
@@ -5388,7 +10315,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "εἶδαν",
+"strongs": "3708",
+"translit": "eidan",
+"english": "they perceived",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Act.28.16": {
 "notes": [
@@ -5410,7 +10354,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "ἦλθαν",
+"strongs": "2064",
+"translit": "ēlthan",
+"english": "came out",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rom.2.16": {
 "notes": [
@@ -5426,7 +10387,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "καθάπερ",
+"strongs": "2509",
+"translit": "kathaper",
+"english": "even as",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rom.3.11": {
 "notes": [
@@ -5477,7 +10455,33 @@
 "words": {
 "01": 0,
 "02": 0
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "εἴ",
+"strongs": "1487",
+"translit": "ei",
+"english": "if",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
+},
+{
+"lemma": "γε",
+"strongs": "1065",
+"translit": "ge",
+"english": "truly",
+"morph": "Prtcl",
+"morph_desc": "Particle",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rom.7.17": {
 "notes": [
@@ -5485,7 +10489,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "ἐνοικοῦσα",
+"strongs": "1774",
+"translit": "enoikousa",
+"english": "is dwelling in",
+"morph": "V-PPA-NFS",
+"morph_desc": "Verb - Present Participle Active - Nominative Feminine Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Rom.7.20": {
 "notes": [
@@ -5515,7 +10536,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "συνστενάζει",
+"strongs": "4959",
+"translit": "synstenazei",
+"english": "groans together",
+"morph": "V-PIA-3S",
+"morph_desc": "Verb - Present Indicative Active - 3rd Person Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Rom.8.24": {
 "notes": [
@@ -5539,7 +10577,24 @@
 ],
 "words": {
 "01": 0
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "καθάπερ",
+"strongs": "2509",
+"translit": "kathaper",
+"english": "even as",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rom.9.19": {
 "notes": [
@@ -5588,7 +10643,24 @@
 "16": 1,
 "17": 1,
 "18": 1
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "καθάπερ",
+"strongs": "2509",
+"translit": "kathaper",
+"english": "even as",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rom.10.20": {
 "notes": [
@@ -5624,7 +10696,24 @@
 ],
 "words": {
 "01": 0
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "καθάπερ",
+"strongs": "2509",
+"translit": "kathaper",
+"english": "even as",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rom.11.21": {
 "notes": [
@@ -5641,7 +10730,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "συνσχηματίζεσθε",
+"strongs": "4964",
+"translit": "synschēmatizesthe",
+"english": "be conformed",
+"morph": "V-PMM/P-2P",
+"morph_desc": "Verb - Present Imperative Middle or Passive - 2nd Person Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Rom.12.14": {
 "notes": [
@@ -5683,7 +10789,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "ἡμᾶς",
+"strongs": "2248",
+"translit": "hēmas",
+"english": "us",
+"morph": "P-1AP",
+"morph_desc": "",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Rom.15.15": {
 "notes": [
@@ -5693,7 +10816,39 @@
 "words": {
 "01": 0,
 "16": 1
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "τολμηροτέρως",
+"strongs": "5112",
+"translit": "tolmēroterōs",
+"english": "More boldly",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "counterpart"
 }
+]
+},
+{
+"before": "16",
+"note": 1,
+"words": [
+{
+"lemma": "ἀπὸ",
+"strongs": "575",
+"translit": "apo",
+"english": "away from",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
+}
+]
+}
+]
 },
 "Rom.15.19": {
 "notes": [
@@ -5701,7 +10856,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "ἁγίου",
+"strongs": "40",
+"translit": "hagiou",
+"english": "Holy one",
+"morph": "Adj-GMS",
+"morph_desc": "Adjective - Genitive Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rom.16.20": {
 "notes": [
@@ -5713,11 +10885,24 @@
 },
 "Rom.16.27": {
 "notes": [
-"τῶν αἰώνων: Nestle 1904 reading; not in the RBT text"
+"This verse is not in the RBT Greek text; it comes from Nestle 1904"
 ],
 "words": {
+"01": 0,
+"02": 0,
+"03": 0,
+"04": 0,
+"05": 0,
+"06": 0,
+"07": 0,
+"08": 0,
+"09": 0,
+"10": 0,
+"11": 0,
+"12": 0,
 "13": 0,
-"14": 0
+"14": 0,
+"15": 0
 }
 },
 "1Co.1.4": {
@@ -5743,7 +10928,24 @@
 ],
 "words": {
 "16": 0
+},
+"supplied": [
+{
+"before": "16",
+"note": 0,
+"words": [
+{
+"lemma": "μυστήριον",
+"strongs": "3466",
+"translit": "mystērion",
+"english": "mystery",
+"morph": "N-NNS",
+"morph_desc": "Noun - Nominative Neuter Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Co.2.15": {
 "notes": [
@@ -5751,7 +10953,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "μὲν",
+"strongs": "3303",
+"translit": "men",
+"english": "truly",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Co.3.12": {
 "notes": [
@@ -5760,7 +10979,33 @@
 "words": {
 "08": 0,
 "09": 0
+},
+"supplied": [
+{
+"before": "08",
+"note": 0,
+"words": [
+{
+"lemma": "χρυσίον",
+"strongs": "5553",
+"translit": "chrysion",
+"english": "gold",
+"morph": "N-NNS",
+"morph_desc": "Noun - Nominative Neuter Singular",
+"source": "interlinear"
+},
+{
+"lemma": "ἀργύριον",
+"strongs": "694",
+"translit": "argyrion",
+"english": "money",
+"morph": "N-ANS",
+"morph_desc": "Noun - Accusative Neuter Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Co.4.17": {
 "notes": [
@@ -5792,7 +11037,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "γαμεῖν",
+"strongs": "1060",
+"translit": "gamein",
+"english": "to marry",
+"morph": "V-PNA",
+"morph_desc": "Verb - Present Infinitive Active",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Co.7.13": {
 "notes": [
@@ -5801,7 +11063,24 @@
 "words": {
 "03": 0,
 "04": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "ἥτις",
+"strongs": "3748",
+"translit": "hētis",
+"english": "anyone who",
+"morph": "RelPro-NFS",
+"morph_desc": "Personal / Relative Pronoun - Nominative Feminine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Co.7.17": {
 "notes": [
@@ -5809,7 +11088,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "μεμέρικεν",
+"strongs": "3307",
+"translit": "memeriken",
+"english": "has assigned",
+"morph": "V-RIA-3S",
+"morph_desc": "Verb - Perfect Indicative Active - 3rd Person Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "1Co.7.40": {
 "notes": [
@@ -5817,7 +11113,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "γὰρ",
+"strongs": "1063",
+"translit": "gar",
+"english": "for",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Co.8.8": {
 "notes": [
@@ -5833,7 +11146,24 @@
 ],
 "words": {
 "08": 0
+},
+"supplied": [
+{
+"before": "08",
+"note": 0,
+"words": [
+{
+"lemma": "φιμώσεις",
+"strongs": "5392",
+"translit": "phimōseis",
+"english": "you shall muzzle",
+"morph": "V-FIA-2S",
+"morph_desc": "Verb - Future Indicative Active - 2nd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Co.10.9": {
 "notes": [
@@ -5841,7 +11171,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "κύριον",
+"strongs": "2962",
+"translit": "kyrion",
+"english": "Master",
+"morph": "N-AMS",
+"morph_desc": "Noun - Accusative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Co.10.28": {
 "notes": [
@@ -5893,7 +11240,39 @@
 "02": 0,
 "14": 0,
 "15": 0
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "κἂν",
+"strongs": "2532",
+"translit": "kan",
+"english": "even if",
+"morph": "CONJ + G1437=COND",
+"morph_desc": "",
+"source": "tagnt"
 }
+]
+},
+{
+"before": "14",
+"note": 1,
+"words": [
+{
+"lemma": "κἂν",
+"strongs": "2532",
+"translit": "kan",
+"english": "even if",
+"morph": "CONJ + G1437=COND",
+"morph_desc": "",
+"source": "tagnt"
+}
+]
+}
+]
 },
 "1Co.13.3": {
 "notes": [
@@ -5905,7 +11284,39 @@
 "02": 0,
 "08": 0,
 "09": 0
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "κἂν",
+"strongs": "2532",
+"translit": "kan",
+"english": "even if",
+"morph": "CONJ + G1437=COND",
+"morph_desc": "",
+"source": "tagnt"
 }
+]
+},
+{
+"before": "08",
+"note": 1,
+"words": [
+{
+"lemma": "κἂν",
+"strongs": "2532",
+"translit": "kan",
+"english": "even if",
+"morph": "CONJ + G1437=COND",
+"morph_desc": "",
+"source": "tagnt"
+}
+]
+}
+]
 },
 "1Co.13.4": {
 "notes": [
@@ -5922,7 +11333,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "μανθάνειν",
+"strongs": "3129",
+"translit": "manthanein",
+"english": "to learn",
+"morph": "V-PNA",
+"morph_desc": "Verb - Present Infinitive Active",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "1Co.15.10": {
 "notes": [
@@ -5940,7 +11368,24 @@
 "words": {
 "08": 0,
 "16": 1
+},
+"supplied": [
+{
+"before": "16",
+"note": 1,
+"words": [
+{
+"lemma": "ἡμῶν",
+"strongs": "1473",
+"translit": "hēmōn",
+"english": "ourselves",
+"morph": "PPro-G1P",
+"morph_desc": "Personal / Possessive Pronoun - Genitive 1st Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Co.15.28": {
 "notes": [
@@ -5972,7 +11417,24 @@
 "words": {
 "05": 0,
 "07": 1
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "καταμενῶ",
+"strongs": "2650",
+"translit": "katamenō",
+"english": "i will stay",
+"morph": "V-FIA-1S",
+"morph_desc": "Verb - Future Indicative Active - 1st Person Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "1Co.16.10": {
 "notes": [
@@ -5980,7 +11442,24 @@
 ],
 "words": {
 "17": 0
+},
+"supplied": [
+{
+"before": "17",
+"note": 0,
+"words": [
+{
+"lemma": "ἐγώ",
+"strongs": "1473",
+"translit": "egō",
+"english": "myself",
+"morph": "PPro-N1S",
+"morph_desc": "Personal / Possessive Pronoun - Nominative 1st Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Co.16.22": {
 "notes": [
@@ -5989,7 +11468,33 @@
 "words": {
 "09": 0,
 "10": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "Μαρὰν",
+"strongs": "3134",
+"translit": "Maran",
+"english": "Marana",
+"morph": "N-VMS",
+"morph_desc": "Noun - Vocative Masculine Singular",
+"source": "counterpart"
+},
+{
+"lemma": "ἀθά",
+"strongs": "3134",
+"translit": "atha",
+"english": "tha",
+"morph": "V-AMA-2S",
+"morph_desc": "Verb - Aorist Imperative Active - 2nd Person Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "1Co.16.24": {
 "notes": [
@@ -6005,7 +11510,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "χαρὰν",
+"strongs": "5479",
+"translit": "charan",
+"english": "joy",
+"morph": "N-AFS",
+"morph_desc": "Noun - Accusative Feminine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "2Co.2.7": {
 "notes": [
@@ -6021,7 +11543,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "ἡ",
+"strongs": "3588",
+"translit": "hē",
+"english": "the",
+"morph": "Art-NFS",
+"morph_desc": "Article - Nominative Feminine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "2Co.4.6": {
 "notes": [
@@ -6063,7 +11602,24 @@
 "words": {
 "12": 0,
 "22": 1
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "ἐν",
+"strongs": "1722",
+"translit": "en",
+"english": "within",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "2Co.8.24": {
 "notes": [
@@ -6071,7 +11627,24 @@
 ],
 "words": {
 "14": 0
+},
+"supplied": [
+{
+"before": "14",
+"note": 0,
+"words": [
+{
+"lemma": "ἐνδείξασθε",
+"strongs": "1731",
+"translit": "endeixasthe",
+"english": "do show",
+"morph": "V-AMM-2P",
+"morph_desc": "Verb - Aorist Imperative Middle - 2nd Person Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "2Co.9.10": {
 "notes": [
@@ -6079,7 +11652,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "σπέρμα",
+"strongs": "4690",
+"translit": "sperma",
+"english": "seed",
+"morph": "N-ANS",
+"morph_desc": "Noun - Accusative Neuter Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "2Co.12.6": {
 "notes": [
@@ -6103,7 +11693,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "εὐαγγελίσηται",
+"strongs": "2097",
+"translit": "euangelisētai",
+"english": "shall evangelise",
+"morph": "V-ASM-3S",
+"morph_desc": "Verb - Aorist Subjunctive Middle - 3rd Person Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Gal.3.1": {
 "notes": [
@@ -6122,7 +11729,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "ἂν",
+"strongs": "302",
+"translit": "an",
+"english": "conditional particle",
+"morph": "Prtcl",
+"morph_desc": "Particle",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Gal.3.21": {
 "notes": [
@@ -6131,7 +11755,33 @@
 "words": {
 "19": 0,
 "20": 0
+},
+"supplied": [
+{
+"before": "19",
+"note": 0,
+"words": [
+{
+"lemma": "ἐν",
+"strongs": "1722",
+"translit": "en",
+"english": "within",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
+},
+{
+"lemma": "νόμῳ",
+"strongs": "3551",
+"translit": "nomō",
+"english": "custom/usage",
+"morph": "N-DMS",
+"morph_desc": "Noun - Dative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Gal.4.9": {
 "notes": [
@@ -6139,7 +11789,24 @@
 ],
 "words": {
 "22": 0
+},
+"supplied": [
+{
+"before": "22",
+"note": 0,
+"words": [
+{
+"lemma": "δουλεῦσαι",
+"strongs": "1398",
+"translit": "douleusai",
+"english": "to be enslaved",
+"morph": "V-ANA",
+"morph_desc": "Verb - Aorist Infinitive Active",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Gal.4.19": {
 "notes": [
@@ -6147,7 +11814,24 @@
 ],
 "words": {
 "01": 0
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "τεκνία",
+"strongs": "5040",
+"translit": "teknia",
+"english": "little children",
+"morph": "N-VNP",
+"morph_desc": "Noun - Vocative Neuter Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Gal.4.23": {
 "notes": [
@@ -6163,7 +11847,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "συνστοιχεῖ",
+"strongs": "4960",
+"translit": "synstoichei",
+"english": "she corresponds",
+"morph": "V-PIA-3S",
+"morph_desc": "Verb - Present Indicative Active - 3rd Person Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Gal.4.28": {
 "notes": [
@@ -6173,7 +11874,39 @@
 "words": {
 "01": 0,
 "08": 1
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "ἡμεῖς",
+"strongs": "2249",
+"translit": "hēmeis",
+"english": "we ourselves",
+"morph": "P-1NP",
+"morph_desc": "",
+"source": "tagnt"
 }
+]
+},
+{
+"before": "08",
+"note": 1,
+"words": [
+{
+"lemma": "ἐσμέν",
+"strongs": "1510",
+"translit": "esmen",
+"english": "we are",
+"morph": "V-PIA-1P",
+"morph_desc": "Verb - Present Indicative Active - 1st Person Plural",
+"source": "interlinear"
+}
+]
+}
+]
 },
 "Gal.5.7": {
 "notes": [
@@ -6236,7 +11969,39 @@
 "words": {
 "10": 0,
 "15": 1
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "ὑμᾶς",
+"strongs": "5209",
+"translit": "hymas",
+"english": "you",
+"morph": "PPro-A2P",
+"morph_desc": "Personal / Possessive Pronoun - Accusative 2nd Person Plural",
+"source": "tagnt"
 }
+]
+},
+{
+"before": "15",
+"note": 1,
+"words": [
+{
+"lemma": "ὑμῶν",
+"strongs": "5216",
+"translit": "hymōn",
+"english": "you",
+"morph": "PPro-G2P",
+"morph_desc": "Personal / Possessive Pronoun - Genitive 2nd Person Plural",
+"source": "tagnt"
+}
+]
+}
+]
 },
 "Eph.5.19": {
 "notes": [
@@ -6276,7 +12041,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "συνστρατιώτην",
+"strongs": "4961",
+"translit": "synstratiōtēn",
+"english": "fellow soldier",
+"morph": "N-AMS",
+"morph_desc": "Noun - Accusative Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Php.2.27": {
 "notes": [
@@ -6284,7 +12066,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "θανάτου",
+"strongs": "2288",
+"translit": "thanatou",
+"english": "death",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Php.2.30": {
 "notes": [
@@ -6292,7 +12091,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "Κυρίου",
+"strongs": "2962",
+"translit": "Kyriou",
+"english": "master",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Php.3.10": {
 "notes": [
@@ -6310,7 +12126,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "οὔπω",
+"strongs": "3768",
+"translit": "oupō",
+"english": "not yet",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Php.3.16": {
 "notes": [
@@ -6337,7 +12170,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "βαπτίσματι",
+"strongs": "908",
+"translit": "baptismati",
+"english": "baptism",
+"morph": "N-DNS",
+"morph_desc": "Noun - Dative Neuter Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Col.2.13": {
 "notes": [
@@ -6353,7 +12203,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "ἡμῶν",
+"strongs": "2257",
+"translit": "hēmōn",
+"english": "of us",
+"morph": "P-1GP",
+"morph_desc": "",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Col.3.6": {
 "notes": [
@@ -6439,7 +12306,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "νήπιοι",
+"strongs": "3516",
+"translit": "nēpioi",
+"english": "unspeaking ones",
+"morph": "Adj-NMP",
+"morph_desc": "Adjective - Nominative Masculine Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Th.3.2": {
 "notes": [
@@ -6447,7 +12331,24 @@
 ],
 "words": {
 "08": 0
+},
+"supplied": [
+{
+"before": "08",
+"note": 0,
+"words": [
+{
+"lemma": "διάκονον",
+"strongs": "1249",
+"translit": "diakonon",
+"english": "an agent",
+"morph": "N-AMS",
+"morph_desc": "Noun - Accusative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Th.3.13": {
 "notes": [
@@ -6487,7 +12388,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "ἐπίσταται",
+"strongs": "1987",
+"translit": "epistatai",
+"english": "Understands",
+"morph": "V-PIM/P-3S",
+"morph_desc": "Verb - Present Indicative Middle or Passive - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Th.5.15": {
 "notes": [
@@ -6529,7 +12447,24 @@
 "words": {
 "09": 0,
 "25": 1
+},
+"supplied": [
+{
+"before": "25",
+"note": 1,
+"words": [
+{
+"lemma": "παρελάβετε",
+"strongs": "3880",
+"translit": "parelabete",
+"english": "you have received",
+"morph": "V-AIA-2P",
+"morph_desc": "Verb - Aorist Indicative Active - 2nd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "2Th.3.18": {
 "notes": [
@@ -6545,7 +12480,24 @@
 ],
 "words": {
 "15": 0
+},
+"supplied": [
+{
+"before": "15",
+"note": 0,
+"words": [
+{
+"lemma": "διαλογισμῶν",
+"strongs": "1261",
+"translit": "dialogismōn",
+"english": "thoughts",
+"morph": "N-GMP",
+"morph_desc": "Noun - Genitive Masculine Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Ti.2.9": {
 "notes": [
@@ -6620,7 +12572,24 @@
 ],
 "words": {
 "08": 0
+},
+"supplied": [
+{
+"before": "08",
+"note": 0,
+"words": [
+{
+"lemma": "συνστρατιώτῃ",
+"strongs": "4961",
+"translit": "synstratiōtē",
+"english": "fellow soldier",
+"morph": "N-DMS",
+"morph_desc": "Noun - Dative Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Phm.1.5": {
 "notes": [
@@ -6628,7 +12597,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "εἰς",
+"strongs": "1519",
+"translit": "eis",
+"english": "into",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Phm.1.11": {
 "notes": [
@@ -6660,7 +12646,24 @@
 ],
 "words": {
 "23": 0
+},
+"supplied": [
+{
+"before": "23",
+"note": 0,
+"words": [
+{
+"lemma": "αὐτοῦ",
+"strongs": "846",
+"translit": "autou",
+"english": "him/self",
+"morph": "PPro-GM/N3S",
+"morph_desc": "Personal / Possessive Pronoun - Genitive Masculine/Neuter 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Heb.5.12": {
 "notes": [
@@ -6700,7 +12703,24 @@
 ],
 "words": {
 "08": 0
+},
+"supplied": [
+{
+"before": "08",
+"note": 0,
+"words": [
+{
+"lemma": "τότε",
+"strongs": "5119",
+"translit": "tote",
+"english": "at that time",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Heb.10.1": {
 "notes": [
@@ -6708,7 +12728,24 @@
 ],
 "words": {
 "26": 0
+},
+"supplied": [
+{
+"before": "26",
+"note": 0,
+"words": [
+{
+"lemma": "δύνανται",
+"strongs": "1410",
+"translit": "dynantai",
+"english": "have power",
+"morph": "V-PIM/P-3P",
+"morph_desc": "Verb - Present Indicative Middle or Passive - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Heb.10.34": {
 "notes": [
@@ -6716,7 +12753,24 @@
 ],
 "words": {
 "18": 0
+},
+"supplied": [
+{
+"before": "18",
+"note": 0,
+"words": [
+{
+"lemma": "κρείσσονα",
+"strongs": "2909",
+"translit": "kreissona",
+"english": "better",
+"morph": "Adj-ANP-C",
+"morph_desc": "Adjective - Accusative Neuter Plural - Comparative",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Heb.11.11": {
 "notes": [
@@ -6732,7 +12786,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "ἑαυτοὺς",
+"strongs": "1438",
+"translit": "heautous",
+"english": "themselves",
+"morph": "RefPro-AM3P",
+"morph_desc": "Reflexive Pronoun - Accusative Masculine 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Heb.12.9": {
 "notes": [
@@ -6748,7 +12819,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "μὲν",
+"strongs": "3303",
+"translit": "men",
+"english": "truly",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Heb.12.19": {
 "notes": [
@@ -6829,7 +12917,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "ἐγγίσει",
+"strongs": "1448",
+"translit": "engisei",
+"english": "He will draw near",
+"morph": "V-FIA-3S",
+"morph_desc": "Verb - Future Indicative Active - 3rd Person Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Jam.4.12": {
 "notes": [
@@ -6855,7 +12960,24 @@
 ],
 "words": {
 "08": 0
+},
+"supplied": [
+{
+"before": "08",
+"note": 0,
+"words": [
+{
+"lemma": "θέλῃ",
+"strongs": "2309",
+"translit": "thelē",
+"english": "desires",
+"morph": "V-PSA-3S",
+"morph_desc": "Verb - Present Subjunctive Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Jam.5.4": {
 "notes": [
@@ -6863,7 +12985,24 @@
 ],
 "words": {
 "26": 0
+},
+"supplied": [
+{
+"before": "26",
+"note": 0,
+"words": [
+{
+"lemma": "εἰσελήλυθαν",
+"strongs": "1525",
+"translit": "eiselēlythan",
+"english": "have entered",
+"morph": "V-RIA-3P",
+"morph_desc": "Verb - Perfect Indicative Active - 3rd Person Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Jam.5.14": {
 "notes": [
@@ -6879,7 +13018,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "προσεύχεσθε",
+"strongs": "4336",
+"translit": "proseuchesthe",
+"english": "pray",
+"morph": "V-PMM/P-2P",
+"morph_desc": "Verb - Present Imperative Middle or Passive - 2nd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Pe.1.6": {
 "notes": [
@@ -6895,7 +13051,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "ἀγαλλιᾶτε",
+"strongs": "21",
+"translit": "agalliate",
+"english": "you rejoice",
+"morph": "V-PIA-2P",
+"morph_desc": "Verb - Present Indicative Active - 2nd Person Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "1Pe.1.9": {
 "notes": [
@@ -6919,7 +13092,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "συνσχηματιζόμενοι",
+"strongs": "4964",
+"translit": "synschēmatizomenoi",
+"english": "those who are fashioning themselves",
+"morph": "V-PPM/P-NMP",
+"morph_desc": "Verb - Present Participle Middle or Passive - Nominative Masculine Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "1Pe.1.16": {
 "notes": [
@@ -6961,7 +13151,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "ὑπήκουεν",
+"strongs": "5219",
+"translit": "hypēkouen",
+"english": "was obeying",
+"morph": "V-IIA-3S",
+"morph_desc": "Verb - Imperfect Indicative Active - 3rd Person Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "1Pe.3.18": {
 "notes": [
@@ -6969,7 +13176,24 @@
 ],
 "words": {
 "07": 0
+},
+"supplied": [
+{
+"before": "07",
+"note": 0,
+"words": [
+{
+"lemma": "ἀπέθανεν",
+"strongs": "599",
+"translit": "apethanen",
+"english": "died away",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Pe.3.22": {
 "notes": [
@@ -6986,7 +13210,24 @@
 "words": {
 "06": 0,
 "07": 0
+},
+"supplied": [
+{
+"before": "06",
+"note": 0,
+"words": [
+{
+"lemma": "κρίνοντι",
+"strongs": "2919",
+"translit": "krinonti",
+"english": "he who is separating",
+"morph": "V-PPA-DMS",
+"morph_desc": "Verb - Present Participle Active - Dative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Pe.4.14": {
 "notes": [
@@ -7017,7 +13258,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "οὖν",
+"strongs": "3767",
+"translit": "oun",
+"english": "therefore",
+"morph": "Conj",
+"morph_desc": "Conjunction",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Pe.5.2": {
 "notes": [
@@ -7071,7 +13329,24 @@
 ],
 "words": {
 "01": 0
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "Σίμων",
+"strongs": "4613",
+"translit": "Simōn",
+"english": "Hearing",
+"morph": "N-NMS",
+"morph_desc": "Noun - Nominative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "2Pe.1.3": {
 "notes": [
@@ -7082,7 +13357,33 @@
 "02": 0,
 "21": 1,
 "22": 1
+},
+"supplied": [
+{
+"before": "21",
+"note": 1,
+"words": [
+{
+"lemma": "διὰ",
+"strongs": "1223",
+"translit": "dia",
+"english": "straight through/because",
+"morph": "Prep",
+"morph_desc": "Preposition",
+"source": "interlinear"
+},
+{
+"lemma": "δόξης",
+"strongs": "1391",
+"translit": "doxēs",
+"english": "glory",
+"morph": "N-GFS",
+"morph_desc": "Noun - Genitive Feminine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "2Pe.2.4": {
 "notes": [
@@ -7090,7 +13391,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "σειροῖς",
+"strongs": "6093",
+"translit": "seirois",
+"english": "in a pit",
+"morph": "N-DMP",
+"morph_desc": "Noun - Dative Masculine Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "2Pe.2.6": {
 "notes": [
@@ -7114,7 +13432,24 @@
 ],
 "words": {
 "06": 0
+},
+"supplied": [
+{
+"before": "06",
+"note": 0,
+"words": [
+{
+"lemma": "ἀκαταπάστους",
+"strongs": "180",
+"translit": "akatapastous",
+"english": "unceasing",
+"morph": "Adj-AMP",
+"morph_desc": "Adjective - Accusative Masculine Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "2Pe.2.15": {
 "notes": [
@@ -7122,7 +13457,24 @@
 ],
 "words": {
 "11": 0
+},
+"supplied": [
+{
+"before": "11",
+"note": 0,
+"words": [
+{
+"lemma": "Βεὼρ",
+"strongs": "1007",
+"translit": "Beōr",
+"english": "[son] of Bosor",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "2Pe.2.19": {
 "notes": [
@@ -7218,7 +13570,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "ἂν",
+"strongs": "302",
+"translit": "an",
+"english": "conditional particle",
+"morph": "Prtcl",
+"morph_desc": "Particle",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "1Jo.4.3": {
 "notes": [
@@ -7294,7 +13663,24 @@
 ],
 "words": {
 "24": 0
+},
+"supplied": [
+{
+"before": "24",
+"note": 0,
+"words": [
+{
+"lemma": "ὑμῶν",
+"strongs": "5216",
+"translit": "hymōn",
+"english": "of you",
+"morph": "PPro-G2P",
+"morph_desc": "Personal / Possessive Pronoun - Genitive 2nd Person Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "2Jo.1.13": {
 "notes": [
@@ -7310,7 +13696,24 @@
 ],
 "words": {
 "05": 0
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "χάριν",
+"strongs": "5485",
+"translit": "charin",
+"english": "kindness/grace",
+"morph": "N-AFS",
+"morph_desc": "Noun - Accusative Feminine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "3Jo.1.14": {
 "notes": [
@@ -7336,7 +13739,24 @@
 ],
 "words": {
 "01": 0
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "παρεισεδύησαν",
+"strongs": "3921",
+"translit": "pareisedyēsan",
+"english": "Came in stealthily",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Jud.1.5": {
 "notes": [
@@ -7347,7 +13767,24 @@
 "06": 0,
 "10": 1,
 "11": 1
+},
+"supplied": [
+{
+"before": "10",
+"note": 1,
+"words": [
+{
+"lemma": "Κύριος",
+"strongs": "2962",
+"translit": "Kyrios",
+"english": "master",
+"morph": "N-NMS",
+"morph_desc": "Noun - Nominative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Jud.1.14": {
 "notes": [
@@ -7355,7 +13792,24 @@
 ],
 "words": {
 "01": 0
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "Ἐπροφήτευσεν",
+"strongs": "4395",
+"translit": "eprophēteusen",
+"english": "he prophesied",
+"morph": "V-AIA-3S",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Jud.1.18": {
 "notes": [
@@ -7425,7 +13879,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "τῷ",
+"strongs": "3588",
+"translit": "tō",
+"english": "the",
+"morph": "Art-DMS",
+"morph_desc": "Article - Dative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.2.8": {
 "notes": [
@@ -7433,7 +13904,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "τῷ",
+"strongs": "3588",
+"translit": "tō",
+"english": "the",
+"morph": "Art-DMS",
+"morph_desc": "Article - Dative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.2.10": {
 "notes": [
@@ -7443,7 +13931,39 @@
 "words": {
 "01": 0,
 "18": 1
+},
+"supplied": [
+{
+"before": "01",
+"note": 0,
+"words": [
+{
+"lemma": "μὴ",
+"strongs": "3361",
+"translit": "mē",
+"english": "not",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+},
+{
+"before": "18",
+"note": 1,
+"words": [
+{
+"lemma": "ἔχητε",
+"strongs": "2192",
+"translit": "echēte",
+"english": "may have",
+"morph": "V-PSA-2P",
+"morph_desc": "Verb - Present Subjunctive Active - 2nd Person Plural",
+"source": "interlinear"
+}
+]
+}
+]
 },
 "Rev.2.15": {
 "notes": [
@@ -7459,7 +13979,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "τῷ",
+"strongs": "3588",
+"translit": "tō",
+"english": "the",
+"morph": "Art-DMS",
+"morph_desc": "Article - Dative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.2.22": {
 "notes": [
@@ -7467,7 +14004,24 @@
 ],
 "words": {
 "16": 0
+},
+"supplied": [
+{
+"before": "16",
+"note": 0,
+"words": [
+{
+"lemma": "μετανοήσουσιν",
+"strongs": "3340",
+"translit": "metanoēsousin",
+"english": "they will change the mind",
+"morph": "V-FIA-3P",
+"morph_desc": "Verb - Future Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.3.2": {
 "notes": [
@@ -7483,7 +14037,24 @@
 ],
 "words": {
 "21": 0
+},
+"supplied": [
+{
+"before": "21",
+"note": 0,
+"words": [
+{
+"lemma": "ἐλεινὸς",
+"strongs": "1652",
+"translit": "eleinos",
+"english": "miserable",
+"morph": "Adj-NMS",
+"morph_desc": "Adjective - Nominative Masculine Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Rev.3.20": {
 "notes": [
@@ -7501,7 +14072,24 @@
 "words": {
 "05": 0,
 "17": 1
+},
+"supplied": [
+{
+"before": "05",
+"note": 0,
+"words": [
+{
+"lemma": "θρόνοι",
+"strongs": "2362",
+"translit": "thronoi",
+"english": "thrones",
+"morph": "N-NMP",
+"morph_desc": "Noun - Nominative Masculine Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.4.9": {
 "notes": [
@@ -7510,7 +14098,33 @@
 "words": {
 "14": 0,
 "15": 0
+},
+"supplied": [
+{
+"before": "14",
+"note": 0,
+"words": [
+{
+"lemma": "τοῦ",
+"strongs": "3588",
+"translit": "tou",
+"english": "the",
+"morph": "Art-GMS",
+"morph_desc": "Article - Genitive Masculine Singular",
+"source": "interlinear"
+},
+{
+"lemma": "θρόνου",
+"strongs": "2362",
+"translit": "thronou",
+"english": "throne",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.5.10": {
 "notes": [
@@ -7518,7 +14132,24 @@
 ],
 "words": {
 "11": 0
+},
+"supplied": [
+{
+"before": "11",
+"note": 0,
+"words": [
+{
+"lemma": "βασιλεύουσιν",
+"strongs": "936",
+"translit": "basileuousin",
+"english": "they do reign",
+"morph": "V-PIA-3P",
+"morph_desc": "Verb - Present Indicative Active - 3rd Person Plural",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Rev.5.13": {
 "notes": [
@@ -7527,7 +14158,33 @@
 "words": {
 "31": 0,
 "32": 0
+},
+"supplied": [
+{
+"before": "31",
+"note": 0,
+"words": [
+{
+"lemma": "τοῦ",
+"strongs": "3588",
+"translit": "tou",
+"english": "the",
+"morph": "Art-GMS",
+"morph_desc": "Article - Genitive Masculine Singular",
+"source": "interlinear"
+},
+{
+"lemma": "θρόνου",
+"strongs": "2362",
+"translit": "thronou",
+"english": "throne",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.5.14": {
 "notes": [
@@ -7548,7 +14205,24 @@
 ],
 "words": {
 "14": 0
+},
+"supplied": [
+{
+"before": "14",
+"note": 0,
+"words": [
+{
+"lemma": "ἡμίωρον",
+"strongs": "2256",
+"translit": "hēmiōron",
+"english": "half an hour",
+"morph": "N-ANS",
+"morph_desc": "Noun - Accusative Neuter Singular",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Rev.9.5": {
 "notes": [
@@ -7556,7 +14230,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "αὐταῖς",
+"strongs": "846",
+"translit": "autais",
+"english": "them",
+"morph": "PPro-DF3P",
+"morph_desc": "Personal / Possessive Pronoun - Dative Feminine 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.9.8": {
 "notes": [
@@ -7564,7 +14255,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "εἶχαν",
+"strongs": "2192",
+"translit": "eichan",
+"english": "they had",
+"morph": "V-IIA-3P",
+"morph_desc": "Verb - Imperfect Indicative Active - 3rd Person Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Rev.9.9": {
 "notes": [
@@ -7572,7 +14280,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "εἶχαν",
+"strongs": "2192",
+"translit": "eichan",
+"english": "I/they kept holding",
+"morph": "V-IIA-3P",
+"morph_desc": "Verb - Imperfect Indicative Active - 3rd Person Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Rev.9.13": {
 "notes": [
@@ -7588,7 +14313,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "οὐ",
+"strongs": "3756",
+"translit": "ou",
+"english": "no",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.11.3": {
 "notes": [
@@ -7596,7 +14338,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "περιβεβλημένους",
+"strongs": "4016",
+"translit": "peribeblēmenous",
+"english": "those who have been cast around with",
+"morph": "V-RPM/P-AMP",
+"morph_desc": "Verb - Perfect Participle Middle or Passive - Accusative Masculine Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.11.17": {
 "notes": [
@@ -7636,7 +14395,24 @@
 ],
 "words": {
 "12": 0
+},
+"supplied": [
+{
+"before": "12",
+"note": 0,
+"words": [
+{
+"lemma": "ἀποκτενεῖ",
+"strongs": "615",
+"translit": "apoktenei",
+"english": "will kill away",
+"morph": "V-FIA-3S",
+"morph_desc": "Verb - Future Indicative Active - 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.13.15": {
 "notes": [
@@ -7644,7 +14420,24 @@
 ],
 "words": {
 "03": 0
+},
+"supplied": [
+{
+"before": "03",
+"note": 0,
+"words": [
+{
+"lemma": "αὐτῇ",
+"strongs": "846",
+"translit": "autē",
+"english": "her/self",
+"morph": "PPro-DF3S",
+"morph_desc": "Personal / Possessive Pronoun - Dative Feminine 3rd Person Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.14.5": {
 "notes": [
@@ -7664,7 +14457,24 @@
 ],
 "words": {
 "36": 0
+},
+"supplied": [
+{
+"before": "36",
+"note": 0,
+"words": [
+{
+"lemma": "αἰώνων",
+"strongs": "165",
+"translit": "aiōnōn",
+"english": "eternal ones",
+"morph": "N-GMP",
+"morph_desc": "Noun - Genitive Masculine Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.15.6": {
 "notes": [
@@ -7672,7 +14482,24 @@
 ],
 "words": {
 "15": 0
+},
+"supplied": [
+{
+"before": "15",
+"note": 0,
+"words": [
+{
+"lemma": "λίθον",
+"strongs": "3037",
+"translit": "lithon",
+"english": "stone",
+"morph": "N-AMS",
+"morph_desc": "Noun - Accusative Masculine Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.16.18": {
 "notes": [
@@ -7681,7 +14508,33 @@
 "words": {
 "17": 0,
 "18": 0
+},
+"supplied": [
+{
+"before": "17",
+"note": 0,
+"words": [
+{
+"lemma": "ἄνθρωποι",
+"strongs": "444",
+"translit": "anthrōpoi",
+"english": "men",
+"morph": "N-NMP",
+"morph_desc": "Noun - Nominative Masculine Plural",
+"source": "interlinear"
+},
+{
+"lemma": "ἐγένοντο",
+"strongs": "1096",
+"translit": "egenonto",
+"english": "they became",
+"morph": "V-AIM-3P",
+"morph_desc": "Verb - Aorist Indicative Middle - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.17.5": {
 "notes": [
@@ -7691,7 +14544,39 @@
 "words": {
 "10": 0,
 "12": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "ἡ",
+"strongs": "3588",
+"translit": "hē",
+"english": "the",
+"morph": "Art-NFS",
+"morph_desc": "Article - Nominative Feminine Singular",
+"source": "interlinear"
 }
+]
+},
+{
+"before": "12",
+"note": 1,
+"words": [
+{
+"lemma": "ἡ",
+"strongs": "3588",
+"translit": "hē",
+"english": "the",
+"morph": "Art-NFS",
+"morph_desc": "Article - Nominative Feminine Singular",
+"source": "interlinear"
+}
+]
+}
+]
 },
 "Rev.18.2": {
 "notes": [
@@ -7711,7 +14596,24 @@
 ],
 "words": {
 "10": 0
+},
+"supplied": [
+{
+"before": "10",
+"note": 0,
+"words": [
+{
+"lemma": "πέπτωκαν",
+"strongs": "4095",
+"translit": "peptōkan",
+"english": "have drunk",
+"morph": "V-RIA-3P",
+"morph_desc": "Verb - Perfect Indicative Active - 3rd Person Plural",
+"source": "counterpart"
 }
+]
+}
+]
 },
 "Rev.18.18": {
 "notes": [
@@ -7719,7 +14621,24 @@
 ],
 "words": {
 "02": 0
+},
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "ἔκραξαν",
+"strongs": "2896",
+"translit": "ekraxan",
+"english": "they were cawing",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.18.19": {
 "notes": [
@@ -7727,7 +14646,24 @@
 ],
 "words": {
 "09": 0
+},
+"supplied": [
+{
+"before": "09",
+"note": 0,
+"words": [
+{
+"lemma": "ἔκραξαν",
+"strongs": "2896",
+"translit": "ekraxan",
+"english": "they were cawing",
+"morph": "V-AIA-3P",
+"morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.19.5": {
 "notes": [
@@ -7751,7 +14687,24 @@
 ],
 "words": {
 "04": 0
+},
+"supplied": [
+{
+"before": "04",
+"note": 0,
+"words": [
+{
+"lemma": "ῤεραντισμένον",
+"strongs": "4472",
+"translit": "rherantismenon",
+"english": "sprinkled",
+"morph": "V-RPM/P-ANS",
+"morph_desc": "Verb - Perfect Participle Middle or Passive - Accusative Neuter Singular",
+"source": "tagnt"
 }
+]
+}
+]
 },
 "Rev.19.18": {
 "notes": [
@@ -7759,7 +14712,24 @@
 ],
 "words": {
 "18": 0
+},
+"supplied": [
+{
+"before": "18",
+"note": 0,
+"words": [
+{
+"lemma": "αὐτούς",
+"strongs": "846",
+"translit": "autous",
+"english": "themselves",
+"morph": "PPro-AM3P",
+"morph_desc": "Personal / Possessive Pronoun - Accusative Masculine 3rd Person Plural",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.21.3": {
 "notes": [
@@ -7820,7 +14790,24 @@
 ],
 "words": {
 "13": 0
+},
+"supplied": [
+{
+"before": "13",
+"note": 0,
+"words": [
+{
+"lemma": "φῶς",
+"strongs": "5457",
+"translit": "phōs",
+"english": "daylight",
+"morph": "N-NNS",
+"morph_desc": "Noun - Nominative Neuter Singular",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Rev.22.21": {
 "notes": [
@@ -7830,6 +14817,23 @@
 "words": {
 "08": 0,
 "10": 1
+},
+"supplied": [
+{
+"before": "08",
+"note": 0,
+"words": [
+{
+"lemma": "τῶν",
+"strongs": "3588",
+"translit": "tōn",
+"english": "the",
+"morph": "Art-GMP",
+"morph_desc": "Article - Genitive Masculine Plural",
+"source": "interlinear"
 }
+]
+}
+]
 }
 }

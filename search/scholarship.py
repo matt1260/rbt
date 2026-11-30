@@ -131,6 +131,9 @@ def _greek_words(book, chapter, verse):
         'position': n, 'greek': w.get('raw_lemma') or w.get('lemma'), 'headword': w.get('logeion'),
         'transliteration': w.get('translit'), 'gloss': w.get('english'), 'strongs': w.get('strongs'),
         'morph': w.get('morph'), 'morphology': w.get('morph_desc'), 'variant_note': w.get('variant'),
+        # 'text': in the RBT's Greek text (Westcott-Hort) and the interlinear; 'rbt': the RBT
+        # text's word where the interlinear has another reading; 'variant': not in the RBT text
+        'reading': w.get('kind', 'text'), 'reading_note': w.get('note'),
     } for n, w in enumerate(fetch_greek_interlinear_rows(book, chapter, verse) or [], start=1)]
 
 

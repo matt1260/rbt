@@ -158,6 +158,7 @@ def interlinear(request):
     words = [
         {key: word[key] for key in ('strongs', 'translit', 'lemma', 'english', 'morph', 'morph_desc')}
         for word in fetch_greek_interlinear_rows(book, chapter_num, verse_num)
+        if word.get('kind') != 'variant'             # words the RBT's Greek text lacks
     ]
     return JsonResponse({'words': words})
 
