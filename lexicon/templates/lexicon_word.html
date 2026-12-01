@@ -109,6 +109,13 @@
 }
 
 .lex-section { margin-bottom: 2rem; }
+.lex-rbt { padding: 1.1rem 1.3rem 0.9rem; border: 1px solid rgba(26, 138, 104, 0.35); border-left: 4px solid #1a8a68; border-radius: 0 10px 10px 0; background: rgba(26, 138, 104, 0.06); }
+.lex-rbt h2 { margin-top: 0; }
+.lex-rbt-rendering { margin: 0 0 0.5rem; }
+.lex-rbt-def { margin: 0 0 0.6rem; line-height: 1.7; }
+.lex-rbt-usage { margin: 0 0 0.6rem; padding-left: 1.2rem; line-height: 1.6; }
+.lex-rbt-note { margin: 0 0 0.5rem; font-size: 0.92rem; opacity: 0.85; }
+.lex-hebrew-inline { font-family: 'Frank Ruhl Libre', 'SBL Hebrew', serif; font-size: 1.15em; direction: rtl; unicode-bidi: isolate; }
 .lex-section h2 {
     font-size: 1.15rem !important;
     margin: 0 0 0.8rem;
@@ -247,6 +254,17 @@
         {% if word.pron %}<span class="lex-pron">{{ word.pron }}</span>{% endif %}
         <span class="lex-badge">{{ word.strong_number }}</span>
     </div>
+
+    {% if rbt_entry %}
+    <div class="lex-section lex-rbt">
+        <h2>RBT Lexicon</h2>
+        <p class="lex-rbt-rendering">Rendered <strong>{{ rbt_entry.rendering }}</strong></p>
+        <p class="lex-rbt-def">{{ rbt_entry.definition_html|safe }}</p>
+        {% if rbt_entry.usage %}<ul class="lex-rbt-usage">{% for line in rbt_entry.usage %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+        {% if rbt_entry.note %}<p class="lex-rbt-note">{{ rbt_entry.note }}</p>{% endif %}
+        {% if rbt_entry.study_url %}<div class="lex-citation">Study: <a href="{{ rbt_entry.study_url }}">{{ rbt_entry.study_title }}</a></div>{% endif %}
+    </div>
+    {% endif %}
 
     <div class="lex-section">
         <dl class="lex-dl">

@@ -34,7 +34,8 @@ WHAT TO KEEP EXACTLY
 - The source's tenses. Where it says "is saying", "is coming", "is speaking to", write "is saying", "is coming", "is saying to"; never "said", "came" or "says". Where it says "said" or "came", keep the past. "Kept going out" stays "kept going out".
 - The RBT's participle phrases for people: "he who is saying", "she who is saying", "he who was immersed", "those who are coming up". Do not reduce them to "saying" or "who".
 - The gender the RBT gives to things: "the seasonal time of myself, she is not yet present"; "the Breath blows wherever she desires".
-- The RBT's unusual imagery and wording (erroneous overshooting, of a wind, the self eternal heart, a base of operations). Smooth the grammar around it; never replace or explain it.
+- The RBT's unusual imagery and wording (erroneous overshooting, of a wind, selfwise the heart, a base of operations). Smooth the grammar around it; never replace or explain it.
+- "Selfwise" renders the Hebrew particle אֵת. Keep it exactly where the source has it, directly before what it governs ("selfwise the earth", "selfwise himself"); never drop it, move it, or turn it into an adjective.
 
 LENGTH
 About 75 to 85 percent of the word-for-word. The saving comes only from stiff function words, needless repetition of the subject, and merged clauses; never from dropping content.

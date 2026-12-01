@@ -15,6 +15,8 @@ from search.db_utils import safe_cache_get, safe_cache_set
 from search.seo_utils import generate_lexicon_schema, _get_verse_url
 from search.views.utils import strip_hebrew_vowels
 
+from .rbt_entries import rbt_entry
+
 LEXICON_DATA_CACHE_TTL = 60 * 60 * 24  # 24h — lexicon data is static/curated
 LEXICON_LIST_CACHE_TTL = 60 * 60 * 24
 PAGE_SIZE = 100
@@ -200,5 +202,6 @@ def lexicon_word_detail(request, strongs):
         'word': word,
         'verse_links': verse_links,
         'jsonld_schemas': generate_lexicon_schema(request, word),
+        'rbt_entry': rbt_entry(word['strong_number']),
     }
     return render(request, 'lexicon_word.html', context)

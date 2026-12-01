@@ -221,10 +221,13 @@ FALLBACK_RULES = {
         "SPECIAL: 'has sevened' and similar uses of 'seven' as a verbal should be "
         "translated to convey 'make seven' or 'cause to be seven' rather than a simple "
         'past tense, to preserve the original meaning and nuance.',
-        "SPECIAL: 'self eternal' means 'eternal by one's own nature' or 'reflexively "
-        "eternal' and is generally used adjectivally (e.g. 'the self-eternal stone' is a "
-        'stone that exists of itself/self-existent) - translate accordingly to preserve '
-        'this meaning.',
+        "SPECIAL: 'selfwise' renders the Hebrew particle אֵת: an adverb meaning 'in "
+        "accordance with its own self', placed before the noun or pronoun it governs "
+        "('selfwise the earth', 'selfwise himself'). Translate it with one word or a short "
+        "phrase meaning 'self-wise / in accordance with itself', kept in the same place; "
+        "never as 'wise', 'wisely' or 'selfish', and never omit it. Older texts may still say "
+        "'self eternal' (eternal by its own nature) or 'your eternal self' (the pronoun "
+        "'you'): translate those as they stand.",
         "SPECIAL: 'the self' is integral to the meaning of certain phrases and should be "
         "preserved in translation (e.g. 'I, self, am striving' or 'learners of self' or "
         "he, self, is coming' - the 'self' emphasizes a reflexivity and should be retained "
@@ -758,7 +761,7 @@ This does NOT follow traditional biblical translation methods or conventions.
 IMPORTANT TRANSLATION POINTS: 
 1) If the English phrase includes the word 'dual' (for example, "dual hands"), render it to the closest equivalent that conveys 'pair' or 'twofold' in the target language (preserve the 'paired/twofold' nuance; avoid casual translations like 'double' or 'both' when the intent is grammatical or lexical).
 2) 'has sevened' and other similar uses of seven as verbal equate to 'make seven' or 'cause to be seven' - translate accordingly.
-3) 'self eternal' means 'eternal by one's own nature' or 'reflexively eternal' and is generally used adjectivally e.g. 'the self-eternal stone' is a stone that exists of itself/self-existent - translate accordingly.
+3) 'selfwise' renders the Hebrew particle אֵת: an adverb meaning 'in accordance with its own self', placed before what it governs ('selfwise the earth', 'selfwise himself'). Translate it with one word or short phrase meaning 'self-wise / in accordance with itself' in the same place; never as 'wise' or 'selfish', and never omit it. Older wording 'self eternal' (eternal by its own nature) and 'your eternal self' (the pronoun 'you') should be translated as it stands.
 4) Articular infinitives (e.g. 'Within the Standing Up') should be treated as verbal nouns (i.e. 'the act of standing up') - translate accordingly.
 
 English text:
@@ -788,7 +791,7 @@ Maintain scholarly tone and accuracy.
 IMPORTANT TRANSLATION POINTS: 
 1) If the English phrase includes the word 'dual' (for example, "dual hands"), render it to the closest equivalent that conveys 'pair' or 'twofold' in the target language (preserve the 'paired/twofold' nuance; avoid casual translations like 'double' or 'both' when the intent is grammatical or lexical).
 2) 'has sevened' and other similar uses of seven as verbal equate to 'make seven' or 'cause to be seven' - translate accordingly.
-3) 'self eternal' means 'eternal by one's own nature' or 'reflexively eternal' and is generally used adjectivally e.g. 'the self-eternal stone' is a stone that exists of itself/self-existent - translate accordingly.
+3) 'selfwise' renders the Hebrew particle אֵת: an adverb meaning 'in accordance with its own self', placed before what it governs ('selfwise the earth', 'selfwise himself'). Translate it with one word or short phrase meaning 'self-wise / in accordance with itself' in the same place; never as 'wise' or 'selfish', and never omit it. Older wording 'self eternal' (eternal by its own nature) and 'your eternal self' (the pronoun 'you') should be translated as it stands.
 4) Articular infinitives (e.g. 'Within the Standing Up') should be treated as verbal nouns (i.e. 'the act of standing up') - translate accordingly.
 
 English footnote:
