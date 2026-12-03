@@ -1614,68 +1614,74 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
 </style>
 
 <style>
+    /* The eternal "now": a sunburst turning behind gold letters; every 5 s a sheen
+       crosses the word and the burst flares as it passes the middle. */
     .sun-icon {
         display: inline-block;
         position: relative;
         font-weight: bold;
         font-size: 1em;
-        /* z-index: 1; */
+        background: linear-gradient(100deg, #8a5d00 0%, #c79300 30%, #fff1a8 48%, #c79300 66%, #8a5d00 100%);
+        background-size: 260% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        animation: sun-sheen 5s ease-in-out infinite;
     }
 
-    .sun-icon::before {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 2.0em;
-        height: 2.0em;
-        transform: translate(-50%, -50%);
-        border-radius: 50%;
-        background: radial-gradient(circle, rgb(255, 255, 255) 0%, rgba(255, 255, 255, 0.95) 18%, rgba(255, 235, 80, 0.85) 32%, rgba(255, 200, 0, 0.35) 50%, rgba(255, 170, 0, 0) 70%, #0000001c 85%);
-        box-shadow:
-            0 0 6px 2px rgba(255, 255, 255, 0.95),
-            0 0 8px 4px rgba(255, 230, 50, 0.55),
-            0 0 18px 6px rgba(255, 200, 0, 0.25);
-        animation: sun-pulse 2.5s ease-in-out infinite;
-        z-index: -1;
-        pointer-events: none;
-    }
-
+    .sun-icon::before,
     .sun-icon::after {
         content: '';
         position: absolute;
         top: 50%;
         left: 50%;
-        width: 3.6em;
-        height: 3.6em;
-        transform: translate(-50%, -50%);
+        aspect-ratio: 1;
         border-radius: 50%;
-        background: radial-gradient(circle, transparent 20%, rgba(229, 72, 72, 0.13) 35%, rgba(255, 210, 0, 0.1) 50%, rgba(255, 180, 0, 0.04) 65%, transparent 80%);
-        animation: sun-rays 3.5s ease-in-out infinite alternate;
-        z-index: -2;
+        transform: translate(-50%, -50%);
         pointer-events: none;
     }
 
-    @keyframes sun-pulse {
-        0%, 100% {
-            opacity: 0.85;
-            transform: translate(-50%, -50%) scale(1);
-        }
-        50% {
-            opacity: 1;
-            transform: translate(-50%, -50%) scale(1.2);
-        }
+    /* the rays: one turn a minute, flaring with the sheen */
+    .sun-icon::before {
+        width: calc(100% + 2.4em);
+        z-index: -2;
+        background: repeating-conic-gradient(rgba(255, 196, 40, 0.55) 0 5deg, transparent 5deg 22.5deg);
+        -webkit-mask: radial-gradient(closest-side, #000 30%, transparent);
+        mask: radial-gradient(closest-side, #000 30%, transparent);
+        animation: sun-spin 60s linear infinite, sun-flash 5s ease-in-out infinite;
     }
 
-    @keyframes sun-rays {
-        0% {
-            opacity: 0.5;
-            transform: translate(-50%, -50%) scale(1) rotate(0deg);
-        }
-        100% {
-            opacity: 1;
-            transform: translate(-50%, -50%) scale(1.3) rotate(30deg);
-        }
+    /* the core light behind the letters */
+    .sun-icon::after {
+        width: calc(100% + 0.7em);
+        z-index: -1;
+        background: radial-gradient(closest-side, rgba(255, 246, 200, 0.95), rgba(255, 220, 110, 0.475) 60%, rgba(255, 220, 110, 0));
+        animation: sun-core 5s ease-in-out infinite;
+    }
+
+    @keyframes sun-sheen {
+        0% { background-position: 100% 0; }
+        60%, 100% { background-position: 0 0; }
+    }
+
+    @keyframes sun-spin {
+        to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    @keyframes sun-flash {
+        0%, 12%, 55%, 100% { opacity: 0.55; }
+        30% { opacity: 1; }
+    }
+
+    @keyframes sun-core {
+        0%, 12%, 55%, 100% { opacity: 0.7; transform: translate(-50%, -50%) scale(0.95); }
+        30% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sun-icon, .sun-icon::before, .sun-icon::after { animation: none; }
+        .sun-icon { background-position: 50% 0; }
     }
 </style>
 
