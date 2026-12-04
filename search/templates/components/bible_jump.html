@@ -1,0 +1,584 @@
+{% load static %}
+{% comment %}
+"Go to" picker: the verse reference in the page header opens a panel to type a reference
+("John 3:16", "ps 23", "1 cor 13") or pick a book, then a chapter, then a verse.
+Context: jump_label (the reference shown), jump_slug, jump_chapter, jump_verse, jump_prefix
+('' or '/es'), jump_names (localized book names by slug, or {}).
+The book list and verse counts (static/data/bible-index.json, from manage.py build_bible_index)
+load the first time the panel opens, so the page itself carries none of it.
+{% endcomment %}
+<style>
+    .bj { position: relative; display: inline-block; }
+
+    .bj .bj-toggle,
+    .bj .bj-toggle:focus,
+    .bj .bj-toggle:hover {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        padding: 2px 8px 4px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent !important;
+        color: inherit !important;
+        box-shadow: none !important;
+        font: inherit;
+        letter-spacing: inherit;
+        text-transform: none;
+        cursor: pointer;
+    }
+
+    .bj .bj-toggle:hover,
+    .bj .bj-toggle[aria-expanded="true"] {
+        border-color: rgba(183, 133, 80, 0.45);
+        background: rgba(250, 247, 242, 0.9) !important;
+    }
+
+    .bj .bj-toggle:focus-visible {
+        outline: 2px solid #b78550;
+        outline-offset: 2px;
+    }
+
+    .bj-caret {
+        width: 10px;
+        height: 10px;
+        border-right: 2px solid #b78550;
+        border-bottom: 2px solid #b78550;
+        transform: translateY(-3px) rotate(45deg);
+        transition: transform 0.2s ease;
+    }
+
+    .bj-toggle[aria-expanded="true"] .bj-caret {
+        transform: translateY(2px) rotate(-135deg);
+    }
+
+    .bj-panel {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 50%;
+        z-index: 2800;
+        width: min(560px, calc(100vw - 32px));
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        max-height: min(70vh, 560px);
+        border: 1px solid rgba(183, 133, 80, 0.35);
+        border-radius: 12px;
+        background: #faf7f2;
+        box-shadow: 0 14px 40px rgba(43, 37, 32, 0.2);
+        color: #1a1611;
+        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        letter-spacing: 0;
+        line-height: 1.4;
+        text-align: left;
+        text-transform: none;
+        overflow: hidden;
+    }
+
+    .bj-panel[hidden] { display: none; }
+
+    .bj-search {
+        flex-shrink: 0;
+        padding: 12px 12px 8px;
+        border-bottom: 1px solid rgba(183, 133, 80, 0.2);
+    }
+
+    .bj .bj-input {
+        width: 100%;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 9px 12px;
+        border: 1px solid rgba(183, 133, 80, 0.45);
+        border-radius: 8px;
+        background: #fff;
+        color: #1a1611;
+        font: 16px/1.3 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        box-shadow: none;
+    }
+
+    .bj .bj-input:focus {
+        outline: none;
+        border-color: #b78550;
+        box-shadow: 0 0 0 3px rgba(183, 133, 80, 0.18);
+    }
+
+    /* the header's ".arrow-links a" adds side margins and its own colour */
+    .bj .bj-go, .bj .bj-item, .bj .bj-chapter-link { margin: 0; }
+
+    .bj .bj-go {
+        display: block;
+        margin-top: 8px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #1a1611;
+        color: #faf7f2 !important;
+        font-weight: 600;
+        text-decoration: none !important;
+    }
+
+    .bj-go[hidden] { display: none; }
+
+    .bj-go:hover, .bj-go:focus { background: #3a2f24; }
+
+    .bj-msg {
+        margin-top: 6px;
+        color: #8a4b2a;
+        font-size: 13px;
+    }
+
+    .bj-msg:empty { display: none; }
+
+    .bj-crumbs, .bj-steps {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2px;
+        flex-shrink: 0;
+        padding: 8px 8px 0 12px;
+        font-size: 13px;
+    }
+
+    .bj-steps { padding: 0; }
+
+    .bj .bj-crumb,
+    .bj .bj-crumb:focus,
+    .bj .bj-crumb:hover {
+        margin: 0;
+        padding: 3px 6px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent !important;
+        color: #9a6a3c !important;
+        box-shadow: none !important;
+        font: inherit;
+        font-weight: 600;
+        text-transform: none;
+        letter-spacing: 0;
+        cursor: pointer;
+    }
+
+    .bj .bj-crumb:hover { background: rgba(183, 133, 80, 0.14) !important; }
+
+    .bj .bj-crumb[aria-current="step"] {
+        color: #1a1611 !important;
+        cursor: default;
+        background: transparent !important;
+    }
+
+    .bj-sep { color: #b9a58f; }
+
+    .bj .bj-close,
+    .bj .bj-close:focus,
+    .bj .bj-close:hover {
+        margin: 0 0 0 auto;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: transparent !important;
+        color: #6b5a48 !important;
+        box-shadow: none !important;
+        font: 22px/1 'Inter', system-ui, sans-serif;
+        cursor: pointer;
+    }
+
+    .bj .bj-close:hover { background: rgba(183, 133, 80, 0.14) !important; }
+
+    .bj-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 6px 12px 14px;
+    }
+
+    .bj-group {
+        margin: 10px 2px 6px;
+        color: #8a7a68;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .bj-grid {
+        display: grid;
+        gap: 4px;
+    }
+
+    .bj-grid--books { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+    .bj-grid--nums { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
+
+    .bj .bj-item,
+    .bj .bj-item:focus,
+    .bj .bj-item:hover {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 36px;
+        margin: 0;
+        padding: 6px 8px;
+        border: 1px solid rgba(183, 133, 80, 0.22);
+        border-radius: 7px;
+        background: #fff !important;
+        color: #1a1611 !important;
+        box-shadow: none !important;
+        font: inherit;
+        font-size: 13px;
+        text-transform: none;
+        letter-spacing: 0;
+        text-decoration: none !important;
+        cursor: pointer;
+    }
+
+    .bj .bj-grid--books .bj-item { justify-content: flex-start; text-align: left; }
+
+    .bj .bj-item:hover,
+    .bj .bj-item:focus-visible {
+        border-color: #b78550;
+        background: #f3e9dc !important;
+        outline: none;
+    }
+
+    .bj .bj-item.is-current {
+        border-color: #1a1611;
+        background: #1a1611 !important;
+        color: #faf7f2 !important;
+    }
+
+    .bj .bj-chapter-link {
+        display: inline-block;
+        margin: 10px 2px 2px;
+        color: #9a6a3c !important;
+        font-weight: 600;
+        text-decoration: none !important;
+    }
+
+    .bj-chapter-link:hover { text-decoration: underline !important; }
+
+    .bj-empty { padding: 12px 2px; color: #8a7a68; }
+
+    /* Phones: a sheet across the screen under the header. */
+    @media (max-width: 599px) {
+        .bj-panel {
+            position: fixed;
+            top: 64px;
+            left: 16px;
+            right: 16px;
+            width: auto;
+            transform: none;
+            max-height: calc(100vh - 96px);
+            max-height: calc(100dvh - 96px);
+        }
+
+        .bj-grid--books { grid-template-columns: repeat(2, 1fr); }
+    }
+</style>
+
+<span class="bj" id="bibleJump" data-index="{% static 'data/bible-index.json' %}"
+      data-slug="{{ jump_slug }}" data-chapter="{{ jump_chapter }}" data-verse="{{ jump_verse }}"
+      data-prefix="{{ jump_prefix }}">
+    <button type="button" class="bj-toggle" aria-expanded="false" aria-controls="bibleJumpPanel"
+            title="Go to another book, chapter or verse">
+        <span>{{ jump_label }}</span><span class="bj-caret" aria-hidden="true"></span>
+    </button>
+    <div class="bj-panel" id="bibleJumpPanel" role="dialog" aria-label="Go to a verse" hidden>
+        <div class="bj-search">
+            <input class="bj-input" type="text" inputmode="search" autocomplete="off" autocapitalize="off"
+                   spellcheck="false" placeholder="Type a reference, e.g. John 3:16"
+                   aria-label="Type a book, chapter or verse">
+            <a class="bj-go" href="#" hidden></a>
+            <div class="bj-msg" role="status"></div>
+        </div>
+        <div class="bj-crumbs"><nav class="bj-steps" aria-label="Steps"></nav>
+            <button type="button" class="bj-close" aria-label="Close">×</button></div>
+        <div class="bj-body"></div>
+    </div>
+</span>
+{{ jump_names|json_script:"bibleJumpNames" }}
+<script>
+(function () {
+    var root = document.getElementById('bibleJump');
+    if (!root) return;
+    var toggle = root.querySelector('.bj-toggle');
+    var panel = root.querySelector('.bj-panel');
+    var input = root.querySelector('.bj-input');
+    var go = root.querySelector('.bj-go');
+    var msg = root.querySelector('.bj-msg');
+    var crumbs = root.querySelector('.bj-steps');
+    var body = root.querySelector('.bj-body');
+    var prefix = root.dataset.prefix || '';
+    var current = { slug: root.dataset.slug, chapter: +root.dataset.chapter || 0, verse: +root.dataset.verse || 0 };
+    var names = {};
+    try { names = JSON.parse(document.getElementById('bibleJumpNames').textContent) || {}; } catch (e) {}
+    var books = null, loading = null;
+    var state = { step: 'books', book: null, chapter: 0 };
+
+    // Short forms people type that are not the start of the book's name.
+    var ALIASES = {
+        jn: 'john', jhn: 'john', mt: 'matthew', mk: 'mark', mrk: 'mark', lk: 'luke', ps: 'psalms',
+        psa: 'psalms', psalm: 'psalms', pss: 'psalms', jas: 'james', jm: 'james', sos: 'song-of-solomon',
+        song: 'song-of-solomon', songofsongs: 'song-of-solomon', canticles: 'song-of-solomon',
+        qoheleth: 'ecclesiastes', qoh: 'ecclesiastes', jdg: 'judges', jg: 'judges', ezk: 'ezekiel',
+        eze: 'ezekiel', ez: 'ezekiel', jl: 'joel', na: 'nahum', zep: 'zephaniah', zph: 'zephaniah',
+        hg: 'haggai', zec: 'zechariah', php: 'philippians', phil: 'philippians', phm: 'philemon',
+        phlm: 'philemon', apocalypse: 'revelation', revelations: 'revelation', dt: 'deuteronomy',
+        nm: 'numbers', lv: 'leviticus', gn: 'genesis', ex: 'exodus', jb: 'job', pr: 'proverbs',
+        prv: 'proverbs', am: 'amos', ob: 'obadiah', mi: 'micah', hb: 'habakkuk', ml: 'malachi'
+    };
+    var ORDINALS = { first: '1', second: '2', third: '3', i: '1', ii: '2', iii: '3' };
+
+    function key(text) {
+        return (text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+            .replace(/[^\p{L}\p{N}]/gu, '');
+    }
+
+    function load() {
+        if (books) return Promise.resolve(books);
+        if (!loading) {
+            loading = fetch(root.dataset.index).then(function (r) {
+                if (!r.ok) throw new Error(r.status);
+                return r.json();
+            }).then(function (data) {
+                books = data;
+                books.forEach(function (b) {
+                    b.label = names[b.slug] || b.name;
+                    b.keys = [key(b.name), key(b.slug), key(b.label)];
+                });
+                return books;
+            }).catch(function (e) { loading = null; throw e; });
+        }
+        return loading;
+    }
+
+    function bookBySlug(slug) {
+        for (var i = 0; i < books.length; i++) if (books[i].slug === slug) return books[i];
+        return null;
+    }
+
+    function chapterUrl(book, chapter) { return prefix + '/' + book.slug + '/' + chapter + '/'; }
+    function verseUrl(book, chapter, verse) { return chapterUrl(book, chapter) + verse + '/'; }
+
+    function el(tag, cls, text) {
+        var node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text != null) node.textContent = text;
+        return node;
+    }
+
+    function crumb(text, step, active) {
+        var b = el('button', 'bj-crumb', text);
+        b.type = 'button';
+        if (active) b.setAttribute('aria-current', 'step');
+        else b.addEventListener('click', function () { show(step); });
+        return b;
+    }
+
+    function renderCrumbs() {
+        crumbs.textContent = '';
+        crumbs.appendChild(crumb('Books', 'books', state.step === 'books'));
+        if (state.book && state.step !== 'books') {
+            crumbs.appendChild(el('span', 'bj-sep', '›'));
+            crumbs.appendChild(crumb(state.book.label, 'chapters', state.step === 'chapters'));
+        }
+        if (state.chapter && state.step === 'verses') {
+            crumbs.appendChild(el('span', 'bj-sep', '›'));
+            crumbs.appendChild(crumb('Chapter ' + state.chapter, 'verses', true));
+        }
+    }
+
+    function numberGrid(count, isCurrent, make) {
+        var grid = el('div', 'bj-grid bj-grid--nums');
+        for (var n = 1; n <= count; n++) {
+            var item = make(n);
+            item.classList.add('bj-item');
+            if (isCurrent(n)) { item.classList.add('is-current'); item.setAttribute('aria-current', 'true'); }
+            grid.appendChild(item);
+        }
+        return grid;
+    }
+
+    function bookButton(book) {
+        var b = el('button', 'bj-item', book.label);
+        b.type = 'button';
+        if (book.slug === current.slug) { b.classList.add('is-current'); b.setAttribute('aria-current', 'true'); }
+        b.addEventListener('click', function () { state.book = book; state.chapter = 0; show('chapters'); });
+        return b;
+    }
+
+    function show(step, filtered) {
+        state.step = step;
+        body.textContent = '';
+        renderCrumbs();
+        if (step === 'books') {
+            var list = filtered || books;
+            if (!list.length) {
+                body.appendChild(el('div', 'bj-empty', 'No book matches.'));
+            }
+            [['ot', 'Hebrew Scriptures'], ['nt', 'New Testament']].forEach(function (part) {
+                var group = list.filter(function (b) { return b.t === part[0]; });
+                if (!group.length) return;
+                if (!filtered) body.appendChild(el('div', 'bj-group', part[1]));
+                var grid = el('div', 'bj-grid bj-grid--books');
+                group.forEach(function (b) { grid.appendChild(bookButton(b)); });
+                body.appendChild(grid);
+            });
+        } else if (step === 'chapters') {
+            var book = state.book;
+            body.appendChild(el('div', 'bj-group', book.label + ' · ' + book.v.length +
+                                (book.v.length === 1 ? ' chapter' : ' chapters')));
+            body.appendChild(numberGrid(book.v.length, function (n) {
+                return book.slug === current.slug && n === current.chapter;
+            }, function (n) {
+                var b = el('button', null, String(n));
+                b.type = 'button';
+                b.addEventListener('click', function () { state.chapter = n; show('verses'); });
+                return b;
+            }));
+        } else {
+            var bk = state.book, ch = state.chapter;
+            body.appendChild(el('div', 'bj-group', bk.label + ' ' + ch + ' · ' + bk.v[ch - 1] + ' verses'));
+            body.appendChild(numberGrid(bk.v[ch - 1], function (n) {
+                return bk.slug === current.slug && ch === current.chapter && n === current.verse;
+            }, function (n) {
+                var a = el('a', null, String(n));
+                a.href = verseUrl(bk, ch, n);
+                return a;
+            }));
+            var whole = el('a', 'bj-chapter-link', 'Read all of ' + bk.label + ' ' + ch + ' →');
+            whole.href = chapterUrl(bk, ch);
+            body.appendChild(whole);
+        }
+        var focusable = body.querySelector('.is-current') || body.querySelector('.bj-item');
+        if (focusable && step !== 'books') focusable.scrollIntoView({ block: 'nearest' });
+        if (step === 'books' && !filtered) {
+            var cur = body.querySelector('.is-current');
+            if (cur) cur.scrollIntoView({ block: 'center' });
+        }
+    }
+
+    // "1 cor 13:4", "1co 13 4", "ps 23", "song of songs 2", "first john 4.8", "Joh 3,16"
+    function parse(text) {
+        var raw = (text || '').trim().toLowerCase();
+        if (!raw) return null;
+        var m = raw.match(/^(.*?)\s*(\d+)?(?:\s*[:.,\s]\s*(\d+))?\s*$/);
+        if (!m) return null;
+        var name = m[1].trim();
+        var lead = name.match(/^(first|second|third|iii|ii|i)\s+(.*)$/);
+        if (lead) name = ORDINALS[lead[1]] + lead[2];
+        // "1" alone (a numbered book still being typed) is part of the name, not a chapter.
+        if (!name && m[2] && !m[3]) { name = m[2]; m[2] = undefined; }
+        var k = key(name);
+        if (!k) return null;
+        var matches = matchBooks(k);
+        return { matches: matches, chapter: m[2] ? +m[2] : 0, verse: m[3] ? +m[3] : 0 };
+    }
+
+    function matchBooks(k) {
+        if (ALIASES[k]) {
+            var aliased = bookBySlug(ALIASES[k]);
+            if (aliased) { var one = [aliased]; one.sure = true; return one; }
+        }
+        var exact = [], starts = [], inside = [], found;
+        books.forEach(function (b) {
+            if (b.keys.indexOf(k) !== -1) exact.push(b);
+            else if (b.keys.some(function (x) { return x.indexOf(k) === 0; })) starts.push(b);
+            else if (k.length > 2 && b.keys.some(function (x) { return x.indexOf(k) > 0; })) inside.push(b);
+        });
+        found = exact.concat(starts, inside);
+        found.sure = exact.length > 0 || found.length === 1;
+        return found;
+    }
+
+    function onType() {
+        msg.textContent = '';
+        go.hidden = true;
+        var q = parse(input.value);
+        if (!q) { state.book = null; show('books'); return; }
+        if (!q.matches.length) { show('books', []); return; }
+        var book = q.matches[0];
+        if (!q.chapter) {
+            if (q.matches.length === 1) { state.book = book; show('chapters'); }
+            else show('books', q.matches);
+            if (q.matches.sure) offer(book, 0, 0);
+            return;
+        }
+        state.book = book;
+        if (q.chapter > book.v.length) {
+            msg.textContent = book.label + ' has ' + book.v.length + (book.v.length === 1 ? ' chapter.' : ' chapters.');
+            show('chapters');
+            return;
+        }
+        state.chapter = q.chapter;
+        show('verses');
+        if (q.verse > book.v[q.chapter - 1]) {
+            msg.textContent = book.label + ' ' + q.chapter + ' has ' + book.v[q.chapter - 1] + ' verses.';
+            return;
+        }
+        offer(book, q.chapter, q.verse);
+    }
+
+    function offer(book, chapter, verse) {
+        if (!chapter) {
+            go.textContent = 'Go to ' + book.label + ' 1 →';
+            go.href = chapterUrl(book, 1);
+        } else if (!verse) {
+            go.textContent = 'Go to ' + book.label + ' ' + chapter + ' →';
+            go.href = chapterUrl(book, chapter);
+        } else {
+            go.textContent = 'Go to ' + book.label + ' ' + chapter + ':' + verse + ' →';
+            go.href = verseUrl(book, chapter, verse);
+        }
+        go.hidden = false;
+    }
+
+    function open() {
+        toggle.setAttribute('aria-expanded', 'true');
+        panel.hidden = false;
+        input.value = '';
+        msg.textContent = '';
+        go.hidden = true;
+        body.textContent = '';
+        body.appendChild(el('div', 'bj-empty', 'Loading…'));
+        load().then(function () {
+            state.book = bookBySlug(current.slug);
+            state.chapter = state.book ? current.chapter : 0;
+            show(state.book ? 'chapters' : 'books');
+        }).catch(function () {
+            body.textContent = '';
+            body.appendChild(el('div', 'bj-empty', 'The book list did not load. Please try again.'));
+        });
+        // Phones would open the keyboard over the grid; focus the box only where there is a keyboard.
+        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) input.focus();
+    }
+
+    function close(refocus) {
+        toggle.setAttribute('aria-expanded', 'false');
+        panel.hidden = true;
+        if (refocus) toggle.focus();
+    }
+
+    toggle.addEventListener('click', function () {
+        if (panel.hidden) open(); else close(false);
+    });
+    root.querySelector('.bj-close').addEventListener('click', function () { close(true); });
+    toggle.addEventListener('pointerenter', function () { load().catch(function () {}); }, { once: true });
+    input.addEventListener('input', function () { if (books) onType(); });
+    input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (!go.hidden) window.location.href = go.href;
+        }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !panel.hidden) close(true);
+    });
+    document.addEventListener('pointerdown', function (e) {
+        if (!panel.hidden && !root.contains(e.target)) close(false);
+    });
+})();
+</script>

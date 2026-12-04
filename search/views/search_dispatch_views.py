@@ -30,7 +30,7 @@ from translate.translator import (
     new_testament_books,
     load_json,
 )
-from search.seo_utils import book_to_slug, slug_to_book, RTL_LANGUAGES
+from search.seo_utils import book_to_slug, slug_to_book, RTL_LANGUAGES, _book_names_i18n
 from search.rbt_titles import rbt_books
 from search.translation_utils import SUPPORTED_LANGUAGES
 from search.db_utils import execute_query
@@ -413,6 +413,13 @@ def handle_single_verse(request, book, chapter_num, verse_num, language):
             'hebrew_interlinear_cards': hebrew_cards,
             'meta_title': meta_title,
             'meta_description': meta_description,
+            # the "go to" picker in the header (components/bible_jump.html)
+            'jump_label': f'{book} {chapter_num}:{verse_num}',
+            'jump_slug': chapter_slug or '',
+            'jump_chapter': chapter_num,
+            'jump_verse': verse_num,
+            'jump_prefix': f'/{language}' if language and language != 'en' else '',
+            'jump_names': _book_names_i18n().get(language, {}) if language != 'en' else {},
         }
         page_title = meta_title
         return render(request, 'verse.html', {'page_title': page_title, **context})

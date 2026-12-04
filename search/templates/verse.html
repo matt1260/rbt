@@ -1153,8 +1153,8 @@
     <h3 class="verse-view">
         {% if previous_verse %}
         <a href="{{ previous_verse }}">{% endif %}<img src="http://www.realbible.tech/wp-content/uploads/2023/12/left_arrow.png" style="height: 30px; vertical-align: middle;"> </a>
-        
-        {{ book }} {{ chapter_num }}:{{ verse_num }}
+
+        {% include 'components/bible_jump.html' %}
         {% if next_verse %}<a href="{{ next_verse }}">{% endif %} <img src="http://www.realbible.tech/wp-content/uploads/2023/12/right_arrow-1-e1702991328715.png" style="height: 30px; vertical-align: middle;"></a>
     </h3>
 </div>
