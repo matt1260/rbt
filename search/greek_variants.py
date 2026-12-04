@@ -504,3 +504,87 @@ def variants_note_html(entry, book, chapter, verse):
         f'{credit}'
         '</div>\n'
     )
+
+
+GREEK_TEXT_LEGEND = {
+    'na27': ('<span class="gk-na27">[ ]</span> Not in Westcott-Hort: NA27 and UBS4 add it from the '
+             'earliest witnesses, and the RBT keeps it.'),
+    'wh': ('<span class="gk-wh">[ ]</span> Westcott and Hort\'s own brackets: they printed it, but '
+           'were not sure it belongs to the text.'),
+    'whh': ('<span class="gk-whh">[[ ]]</span> Westcott and Hort\'s double brackets: in their judgment '
+            'it was not part of the original text.'),
+    'whh_inside': ('<span class="gk-whh">[[ ]]</span> This verse lies inside a passage Westcott and Hort '
+                   'print in double brackets: in their judgment it was not part of the original text.'),
+}
+_TITLES = {
+    'na27': 'Not in Westcott-Hort; NA27 and UBS4 add it from the earliest witnesses, and the RBT keeps it',
+    'wh': 'Westcott and Hort print this in brackets: they were not sure it belongs to the text',
+    'whh': 'Westcott and Hort print this in double brackets: in their judgment not part of the original text',
+}
+
+
+def _na27_keys(entry):
+    """Counter of the bracketed words the verse's notes name as NA27/UBS4 additions."""
+    keys = Counter()
+    for note in (entry or {}).get('notes') or []:
+        words, _, rest = note.partition(': ')
+        if rest.startswith('not in Westcott-Hort; NA27'):
+            keys.update(_key(m) for m in re.findall(r'\[([^\[\]]+)\]', words))
+    return keys
+
+
+def greek_text_html(text, entry):
+    """
+    The verse's Greek text (Westcott-Hort with the NA27/UBS4 words the RBT keeps) as HTML, each
+    bracketed stretch marked as what it is, and the legend for the kinds present:
+    ('…<span class="gk-na27" title="…">[Ἰησοῦν]</span> Βαραββᾶν', ['na27']).
+      [ ]  NA27/UBS4 addition (named in the verse's notes)   -> gk-na27
+      [ ]  Westcott-Hort's own brackets (words they doubted) -> gk-wh
+      [[ ]] Westcott-Hort's double brackets                  -> gk-whh
+    A verse inside a [[ ]] passage that opens in an earlier verse (Mark 16:12) is marked whole.
+    """
+    text = text or ''
+    na27 = _na27_keys(entry)
+    notes = (entry or {}).get('notes') or []
+    tokens = re.split(r'(\[\[|\]\]|\[|\])', text)
+    first_double = next((t for t in tokens if t in ('[[', ']]')), None)
+    in_double = first_double == ']]' or (first_double is None and DOUBLE_BRACKET_NOTE in notes)
+    kinds, out, single = [], [], None
+    if in_double:
+        out.append(f'<span class="gk-whh" title="{_TITLES["whh"]}">')
+        kinds.append('whh' if first_double else 'whh_inside')
+
+    def close_single(closing):
+        nonlocal single
+        inner = ''.join(single)
+        kind = 'wh'
+        if na27[_key(inner)] > 0:
+            na27[_key(inner)] -= 1
+            kind = 'na27'
+        if kind not in kinds:
+            kinds.append(kind)
+        out.append(f'<span class="gk-{kind}" title="{_TITLES[kind]}">[{escape(inner)}{closing}</span>')
+        single = None
+
+    for token in tokens:
+        if token == '[[' and not in_double:
+            in_double = True
+            out.append(f'<span class="gk-whh" title="{_TITLES["whh"]}">[[')
+            if 'whh' not in kinds:
+                kinds.append('whh')
+        elif token == ']]' and in_double:
+            in_double = False
+            out.append(']]</span>')
+        elif token == '[' and single is None:
+            single = []
+        elif token == ']' and single is not None:
+            close_single(']')
+        elif single is not None:
+            single.append(token)
+        else:
+            out.append(escape(token))
+    if single is not None:                       # a bracket the next verse closes
+        close_single('')
+    if in_double:
+        out.append('</span>')
+    return ''.join(out), kinds

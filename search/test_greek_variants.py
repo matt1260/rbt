@@ -1,6 +1,9 @@
 """Interlinear words the RBT's Greek text lacks are found word by word (search/greek_variants.py)."""
+import re
+
 from django.test import SimpleTestCase
 
+from search import greek_variants as gv
 from search.greek_variants import (
     bracket_spans, compare_texts_url, compare_verse, compare_with_rbt_text, double_bracket_verses,
     edition_label, matched_words, na27_additions, splice_rbt_words, tagnt_reading, verse_variants,
@@ -236,3 +239,36 @@ class TableTests(SimpleTestCase):
     def test_compare_url(self):
         self.assertEqual(compare_texts_url('1 Corinthians', 13, 4),
                          'https://biblehub.com/texts/1_corinthians/13-4.htm')
+
+
+class GreekTextHtmlTests(SimpleTestCase):
+    NA27 = {'notes': [gv.NA27_NOTE.format(words='[Ἰησοῦν]')], 'words': {}}
+
+    def plain(self, html):
+        return re.sub(r' title="[^"]*"', '', html)
+
+    def test_na27_addition_and_wh_doubt(self):
+        html, kinds = gv.greek_text_html('λεγόμενον [Ἰησοῦν] Βαραββᾶν [ἂν].', self.NA27)
+        self.assertEqual(self.plain(html), 'λεγόμενον <span class="gk-na27">[Ἰησοῦν]</span> Βαραββᾶν '
+                                           '<span class="gk-wh">[ἂν]</span>.')
+        self.assertEqual(kinds, ['na27', 'wh'])
+
+    def test_no_brackets(self):
+        self.assertEqual(gv.greek_text_html('ἀσπάσασθε Ἀνδρόνικον', None), ('ἀσπάσασθε Ἀνδρόνικον', []))
+
+    def test_double_brackets(self):
+        html, kinds = gv.greek_text_html('[[οὐκ ἔστιν ὧδε.]] μνήσθητε', {'notes': ['x']})
+        self.assertEqual(self.plain(html), '<span class="gk-whh">[[οὐκ ἔστιν ὧδε.]]</span> μνήσθητε')
+        self.assertEqual(kinds, ['whh'])
+        # closes a passage opened in an earlier verse
+        html, kinds = gv.greek_text_html('σημείων.]] τέλος', None)
+        self.assertEqual(self.plain(html), '<span class="gk-whh">σημείων.]]</span> τέλος')
+        # wholly inside one (Mark 16:12): no brackets of its own, known from the verse note
+        html, kinds = gv.greek_text_html('Μετὰ δὲ ταῦτα', {'notes': [gv.DOUBLE_BRACKET_NOTE]})
+        self.assertEqual(self.plain(html), '<span class="gk-whh">Μετὰ δὲ ταῦτα</span>')
+        self.assertEqual(kinds, ['whh_inside'])
+
+    def test_partial_word_and_escaping(self):
+        entry = {'notes': [gv.NA27_NOTE.format(words='[παρ]ἀκολουθήσει')]}
+        html, _ = gv.greek_text_html("[παρ]ἀκολουθήσει ἐπ' <b>", entry)
+        self.assertEqual(self.plain(html), '<span class="gk-na27">[παρ]</span>ἀκολουθήσει ἐπ&#x27; &lt;b&gt;')

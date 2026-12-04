@@ -34,6 +34,7 @@ from search.seo_utils import book_to_slug, slug_to_book, RTL_LANGUAGES, _book_na
 from search.rbt_titles import rbt_books
 from search.translation_utils import SUPPORTED_LANGUAGES
 from search.db_utils import execute_query
+from search.greek_variants import GREEK_TEXT_LEGEND, greek_text_html, verse_variants
 
 
 def search(request):
@@ -223,6 +224,11 @@ def handle_single_verse(request, book, chapter_num, verse_num, language):
         
         replacements = load_json()  # NT - loads from InterlinearConfig DB
         greek = results['rbt_greek']
+        greek_kinds = []
+        if greek:
+            # mark what each [ ] / [[ ]] in the Greek is, and label the text by what it contains
+            greek, greek_kinds = greek_text_html(
+                greek, verse_variants(f'{book_abbreviations.get(book, book)}.{chapter_num}.{verse_num}'))
         interlinear = results['interlinear']  # NT
         hebrew = results['hebrew']
         rbt = results['rbt']
@@ -403,6 +409,9 @@ def handle_single_verse(request, book, chapter_num, verse_num, language):
             'litv': litv,
             'hebrew': hebrew,
             'greek': greek,
+            'greek_has_na27': 'na27' in greek_kinds,
+            'greek_legend': [GREEK_TEXT_LEGEND[kind] for kind in ('na27', 'wh', 'whh', 'whh_inside')
+                             if kind in greek_kinds],
             'greek_interlinear': interlinear,
             'error': None,
             'cache_hit': cached_hit,
