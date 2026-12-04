@@ -525,22 +525,13 @@ def get_context(book, chapter_num, verse_num):
         chapter_list = results['chapter_list']
         interlinear = results['interlinear']
         if interlinear:
-            strong_link_pattern = re.compile(
-                r'(<a href="https://biblehub\.com/greek/(\d+)\.htm" target="_blank">'
-                r'Strongs \2</a>)'
-            )
-
-            def add_occurrence_editor_link(match: re.Match[str]) -> str:
-                strongs_number = match.group(2)
-                return (
-                    f'{match.group(1)} '
-                    f'<a class="occurrence-icon" href="/translate/word-occurrences/?strongs={strongs_number}" '
-                    'target="_blank" rel="noopener noreferrer" '
-                    'title="View every NT occurrence" aria-label="View every NT occurrence">'
-                    '<i class="fas fa-list"></i></a>'
-                )
-
-            interlinear = strong_link_pattern.sub(add_occurrence_editor_link, interlinear)
+            # The count and bar beside each Strong's number link to the public word page; in the
+            # editor they open the page for editing every occurrence instead.
+            interlinear = re.sub(
+                r'<a class="nt-occ" href="/word/greek/(\d+)/"',
+                lambda m: (f'<a class="nt-occ" href="/translate/word-occurrences/?strongs={m.group(1)}" '
+                           'target="_blank" rel="noopener noreferrer"'),
+                interlinear)
         linear_english = results['linear_english']
         entries = results['entries']
         replacements = results['replacements']

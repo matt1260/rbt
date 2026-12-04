@@ -40,6 +40,7 @@ from translate.translator import (
     ot_prev_next_references, extract_footnote_references, load_json
 )
 from search.greek_headwords import logeion_headword, logeion_url, perseus_morph_url, plain_word
+from search.greek_occurrences import occurrence_link
 from search.greek_variants import splice_rbt_words, variants_note_html, verse_variants
 from search.seo_utils import _get_verse_url
 from search.seo_utils import book_to_slug
@@ -469,6 +470,7 @@ def greek_word_cell(word):
     if number and int(number) <= STRONGS_GREEK_MAX:
         html += (f'<span class="pos"><a href="https://biblehub.com/greek/{strongs}.htm" '
                  f'target="_blank">Strongs {strongs}</a></span>&nbsp;')
+        html += occurrence_link(number)     # count + bar -> /word/greek/<n>/
     else:
         html += '<span class="pos">&nbsp;</span>'
     html += '<br>\n'

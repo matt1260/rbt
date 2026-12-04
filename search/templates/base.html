@@ -1856,6 +1856,40 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
 	.pos {
 		font-size: smaller;
 	}
+	/* How often the word occurs in the NT: a log-scale bar and the count, linking to its page */
+	.nt-occ {
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
+		margin-left: 2px;
+		text-decoration: none;
+		vertical-align: middle;
+		line-height: 1;
+	}
+	.nt-occ-bar {
+		display: inline-block;
+		width: 22px;
+		height: 4px;
+		border-radius: 2px;
+		overflow: hidden;
+		background: rgba(160, 140, 102, 0.22);
+	}
+	.nt-occ-bar span {
+		display: block;
+		height: 100%;
+		background: #a08c66;
+	}
+	.nt-occ-n {
+		font-size: 10px;
+		color: #7a6440;
+	}
+	.nt-occ:hover .nt-occ-bar span,
+	.nt-occ:focus .nt-occ-bar span {
+		background: #7a6440;
+	}
+	.nt-occ:hover .nt-occ-n {
+		text-decoration: underline;
+	}
 
 	.morph {
 		cursor:pointer;
