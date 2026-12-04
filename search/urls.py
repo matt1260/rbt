@@ -3,6 +3,7 @@ from django.urls import path
 from . import views
 from .views.agent_api import agent_api
 from .views.word_views import greek_word_occurrences, hebrew_word_occurrences
+from .views.signs_views import sign_detail, sign_thumb, signs_page
 from translate import views as translate_views
 
 urlpatterns = [
@@ -74,6 +75,11 @@ urlpatterns = [
     # 'word/greek/<n>' for a book, chapter and verse)
     path('word/greek/<int:strongs>/', greek_word_occurrences, name='greek_word_occurrences'),
     path('word/hebrew/<int:strongs>/', hebrew_word_occurrences, name='hebrew_word_occurrences'),
+
+    # The signs catalogue: every picture and video in the verses (search/signs.py)
+    path('signs/', signs_page, name='signs'),
+    path('signs/api/<str:sign_id>/', sign_detail, name='sign_detail'),
+    path('signs/thumb/<str:sign_id>.jpg', sign_thumb, name='sign_thumb'),
 
     # SEO URLs
     # 4 segments

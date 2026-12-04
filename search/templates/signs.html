@@ -1,0 +1,545 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{% if og_image %}<meta property="og:image" content="{{ og_image }}">
+<meta name="twitter:image" content="{{ og_image }}">{% endif %}
+{% endblock %}
+{% block content %}
+<style>
+  /* the theme's .wrapper {overflow: hidden} would stop the canon bar from sticking; clip keeps
+     sideways overflow hidden without making .wrapper a scroll container */
+  .wrapper { overflow: visible !important; overflow-x: clip !important; }
+  .sg, .sg-panel, .sg-scrim {
+    --sg-ink: #1a1611;
+    --sg-ink-soft: #4a3f33;
+    --sg-stone: #8a7e70;
+    --sg-gold: #b78550;
+    --sg-gold-deep: #8c5f2e;
+    --sg-parchment: #faf7f2;
+    --sg-tile: #f0ebe3;
+    --sg-rule: rgba(183, 133, 80, 0.28);
+    --sg-stage: #15110d;
+  }
+  .sg {
+    max-width: 1240px; margin: 0 auto 64px; padding: 0 16px;
+    color: var(--sg-ink); font-family: 'Inter', system-ui, sans-serif; text-align: left;
+  }
+  .sg *, .sg *::before, .sg *::after { box-sizing: border-box; }
+  .sg-head { padding: 28px 0 8px; max-width: 46em; }
+  .sg-head h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(44px, 7vw, 76px); line-height: .95; letter-spacing: -.01em; margin: 0 0 14px; color: var(--sg-ink); }
+  .sg-lede { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px; line-height: 1.45; color: var(--sg-ink-soft); margin: 0; }
+  .sg-lede strong { font-weight: 600; color: var(--sg-ink); }
+
+  /* the canon: one bar per book, Genesis to Revelation */
+  .sg-bar { position: sticky; top: 0; z-index: 20; background: var(--sg-parchment); padding: 12px 0 10px; margin: 18px 0 6px; border-bottom: 1px solid var(--sg-rule); }
+  .sg-canon { display: flex; align-items: flex-end; gap: 2px; height: 46px; }
+  .sg-canon-gap { flex: 0 0 10px; }
+  .sg-book { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; position: relative; }
+  .sg-book span { display: block; width: 100%; background: var(--sg-gold); border-radius: 1px 1px 0 0; transition: background-color .15s; }
+  .sg-book.empty { cursor: default; }
+  .sg-book.empty span { height: 3px !important; background: none; border-top: 1px dashed rgba(138, 126, 112, .55); }
+  .sg-book:not(.empty):hover span, .sg-book:focus-visible span { background: var(--sg-gold-deep); }
+  .sg-book.here span { background: var(--sg-ink); }
+  .sg-book:focus-visible { outline: 2px solid var(--sg-ink); outline-offset: 2px; }
+  .sg-book.out span { opacity: .25; }
+  .sg-canon-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--sg-stone); margin-top: 5px; gap: 8px; }
+  .sg-canon-labels .now { color: var(--sg-ink); font-weight: 500; text-align: center; flex: 1; }
+  .sg-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 10px; }
+  .sg-search { flex: 1 1 260px; position: relative; }
+  .sg-search input { width: 100%; font: inherit; font-size: 15px; padding: 9px 12px 9px 34px; border: 1px solid #d9cdb9; border-radius: 6px; background: #fff; color: var(--sg-ink); }
+  .sg-search input:focus { outline: 2px solid var(--sg-gold); outline-offset: 0; border-color: transparent; }
+  .sg-search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--sg-stone); pointer-events: none; }
+  .sg-kinds { display: inline-flex; border: 1px solid #d9cdb9; border-radius: 6px; overflow: hidden; }
+  .sg-kinds button { font: inherit; font-size: 14px; padding: 8px 14px; border: 0; background: #fff; color: var(--sg-ink-soft); cursor: pointer; }
+  .sg-kinds button + button { border-left: 1px solid #d9cdb9; }
+  .sg-kinds button[aria-pressed="true"] { background: var(--sg-ink); color: var(--sg-parchment); }
+  .sg-kinds button:focus-visible { outline: 2px solid var(--sg-gold); outline-offset: -2px; }
+  .sg-count { font-size: 13px; color: var(--sg-stone); white-space: nowrap; }
+
+  /* the grid, a section per book */
+  .sg-section { padding-top: 26px; }
+  .sg-section h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 30px; text-transform: none; letter-spacing: 0; margin: 0 0 12px; display: flex; align-items: baseline; gap: 12px; color: var(--sg-ink); }
+  .sg-section h2 small { font-family: 'Inter', sans-serif; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--sg-stone); font-weight: 400; }
+  .sg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 22px 16px; list-style: none; margin: 0; padding: 0; }
+  .sg-tile, .sg-tile:hover, .sg-tile:focus, .sg-tile:active { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: left; cursor: pointer; color: inherit; font: inherit; text-transform: none; letter-spacing: 0; }
+  .sg-pic { position: relative; display: block; aspect-ratio: 1 / 1; background: var(--sg-tile); border-radius: 4px; overflow: hidden; }
+  .sg-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sg-pic .sg-none { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 10px; text-align: center; font-size: 12px; color: var(--sg-stone); word-break: break-word; }
+  .sg-pic.no-thumb img { display: none; }
+  .sg-pic.no-thumb .sg-none { display: flex; }
+  .sg-play { position: absolute; left: 8px; bottom: 8px; width: 26px; height: 26px; border-radius: 50%; background: rgba(21, 17, 13, .78); display: flex; align-items: center; justify-content: center; }
+  .sg-play::before { content: ''; margin-left: 2px; border-left: 9px solid #f3d9b0; border-top: 5.5px solid transparent; border-bottom: 5.5px solid transparent; }
+  .sg-tile:hover .sg-pic, .sg-tile:focus-visible .sg-pic { outline: 2px solid var(--sg-gold); outline-offset: 2px; }
+  .sg-tile:focus-visible { outline: none; }
+  .sg-tile[aria-current="true"] .sg-pic { outline: 3px solid var(--sg-ink); outline-offset: 2px; }
+  .sg-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; line-height: 1.35; margin-top: 8px; color: var(--sg-ink); }
+  .sg-ref { display: block; font-size: 12px; color: var(--sg-stone); margin-top: 2px; }
+  .sg-empty { padding: 40px 0; font-size: 16px; color: var(--sg-ink-soft); }
+  .sg-empty button { font: inherit; color: var(--sg-gold-deep); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+
+  /* the preview */
+  .sg-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(580px, 100vw); z-index: 10000; background: var(--sg-parchment); box-shadow: -18px 0 50px rgba(21, 17, 13, .28); display: flex; flex-direction: column; transform: translateX(102%); transition: transform .28s cubic-bezier(.2, .7, .2, 1); visibility: hidden; color: var(--sg-ink); font-family: 'Inter', system-ui, sans-serif; text-align: left; }
+  .sg-panel.open { transform: none; visibility: visible; }
+  .sg-panel-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--sg-stage); color: #e9dfcf; font-size: 13px; }
+  .sg-panel-bar .pos { flex: 1; color: #bfb19c; }
+  .sg-panel-bar button { font: inherit; font-size: 13px; color: #f3e6d0; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); border-radius: 5px; padding: 6px 11px; cursor: pointer; }
+  .sg-panel-bar button:hover { background: rgba(255, 255, 255, .16); }
+  .sg-panel-bar button:disabled { opacity: .35; cursor: default; }
+  .sg-panel-bar button:focus-visible { outline: 2px solid var(--sg-gold); outline-offset: 1px; }
+  .sg-panel-scroll { overflow-y: auto; flex: 1; overscroll-behavior: contain; }
+  .sg-stage { background: var(--sg-stage); display: flex; align-items: center; justify-content: center; min-height: 220px; max-height: 58vh; }
+  .sg-stage img, .sg-stage video { display: block; max-width: 100%; max-height: 58vh; width: auto; height: auto; }
+  .sg-body { padding: 18px 22px 40px; }
+  .sg-body h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 30px; text-transform: none; letter-spacing: 0; line-height: 1.1; margin: 0 0 4px; color: var(--sg-ink); }
+  .sg-file { font-size: 12px; color: var(--sg-stone); margin: 0 0 18px; word-break: break-all; }
+  .sg-file a { color: var(--sg-stone); }
+  .sg-use { border-top: 1px solid var(--sg-rule); padding: 16px 0 6px; }
+  .sg-use-ref { font-weight: 600; font-size: 15px; color: #17324f; text-decoration: none; }
+  .sg-use-ref:hover { text-decoration: underline; }
+  .sg-verse { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 20px; line-height: 1.5; margin: 6px 0 12px; color: var(--sg-ink); }
+  .sg-verse.empty { font-family: 'Inter', sans-serif; font-size: 14px; font-style: italic; color: var(--sg-stone); }
+  .sg-caption { font-size: 14.5px; line-height: 1.6; color: var(--sg-ink-soft); background: #fff; border: 1px solid #e6dccb; border-radius: 6px; padding: 12px 14px; margin: 0 0 12px; overflow-wrap: anywhere; }
+  .sg-caption img, .sg-caption video { max-width: 100%; height: auto; }
+  .sg-caption p { margin: .5em 0; }
+  .sg-loading { padding: 18px 0; color: var(--sg-stone); font-size: 14px; }
+  .sg-scrim { position: fixed; inset: 0; z-index: 9999; background: rgba(21, 17, 13, .35); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .sg-scrim.open { opacity: 1; pointer-events: auto; }
+  @media (min-width: 1100px) { .sg-scrim.open { background: rgba(21, 17, 13, .12); } }
+  @media (max-width: 640px) {
+    .sg-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 10px; }
+    .sg-name { font-size: 12.5px; }
+    .sg-canon { height: 34px; gap: 1px; }
+    .sg-canon-gap { flex-basis: 5px; }
+    .sg-body { padding: 16px 16px 40px; }
+    .sg-lede { font-size: 19px; }
+    .sg-bar { padding: 8px 0 8px; }
+    .sg-kinds button { padding: 7px 11px; font-size: 13px; }
+    /* scrolling down on a phone: keep only the canon pinned */
+    .sg-bar.compact .sg-tools { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sg-panel, .sg-scrim, .sg-book span { transition: none; }
+  }
+</style>
+
+<div class="sg" id="signs">
+  <header class="sg-head">
+    <h1>Signs</h1>
+    <p class="sg-lede">The pictures and moving images set into the verses of the Real Bible Translation, in the order the Scriptures give them. <strong>{{ total_shown }}</strong> so far, {{ videos_shown }} of them moving, in {{ verses_shown }} verses. More arrive as the remaining chapters are translated.</p>
+  </header>
+
+  <div class="sg-bar">
+    <div class="sg-canon" id="sgCanon" role="navigation" aria-label="Books of the Bible"></div>
+    <div class="sg-canon-labels" aria-hidden="true"><span>Genesis</span><span class="now" id="sgNow"></span><span>Revelation</span></div>
+    <div class="sg-tools">
+      <label class="sg-search">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+        <input id="sgQuery" type="search" placeholder="Search, or type John 3" aria-label="Search signs, or type a book and chapter" autocomplete="off">
+      </label>
+      <div class="sg-kinds" role="group" aria-label="Show">
+        <button type="button" data-kind="" aria-pressed="true">All</button>
+        <button type="button" data-kind="still" aria-pressed="false">Pictures</button>
+        <button type="button" data-kind="video" aria-pressed="false">Moving</button>
+      </div>
+      <span class="sg-count" id="sgCount" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <div id="sgGrid"></div>
+  <noscript><p class="sg-empty">The catalogue needs JavaScript to show the signs.</p></noscript>
+</div>
+
+<div class="sg-scrim" id="sgScrim"></div>
+<aside class="sg-panel" id="sgPanel" role="dialog" aria-modal="false" aria-labelledby="sgPanelTitle" aria-hidden="true">
+  <div class="sg-panel-bar">
+    <button type="button" id="sgPrev" aria-label="Previous sign">Previous</button>
+    <button type="button" id="sgNext" aria-label="Next sign">Next</button>
+    <span class="pos" id="sgPos"></span>
+    <button type="button" id="sgClose" aria-label="Close preview">Close</button>
+  </div>
+  <div class="sg-panel-scroll" id="sgPanelScroll">
+    <div class="sg-stage" id="sgStage"></div>
+    <div class="sg-body">
+      <h3 id="sgPanelTitle"></h3>
+      <p class="sg-file" id="sgFile"></p>
+      <div id="sgUses"></div>
+    </div>
+  </div>
+</aside>
+
+<script type="application/json" id="sgData">{{ signs_json|safe }}</script>
+<script>
+(function () {
+  'use strict';
+  var data = JSON.parse(document.getElementById('sgData').textContent);
+  var BOOKS = data.books, SIGNS = data.signs;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (id) { return document.getElementById(id); };
+  var grid = $('sgGrid'), canon = $('sgCanon'), query = $('sgQuery'), countEl = $('sgCount');
+  var panel = $('sgPanel'), scrim = $('sgScrim'), stage = $('sgStage');
+  // The site header is fixed: the canon bar sticks just below it, and jumps land below both.
+  var bar = document.querySelector('.sg-bar'), header = document.getElementById('site-header');
+  function headerHeight() {
+    if (!header) return 0;
+    var pos = getComputedStyle(header).position;
+    return pos === 'fixed' || pos === 'sticky' ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+  }
+  function pinned() { return headerHeight() + bar.offsetHeight; }
+  function placeBar() { bar.style.top = headerHeight() + 'px'; }
+  placeBar();
+  window.addEventListener('resize', function () { placeBar(); observeSections(); });
+  var state = { kind: '', q: '', list: SIGNS, current: -1, currentId: null };
+  var details = {}, pending = {};
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function key(s) {
+    return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+  }
+  function thumb(id) { return '/signs/thumb/' + id + '.jpg'; }
+  function refText(use, withBook) {
+    return (withBook ? BOOKS[use[0]].name + ' ' : '') + use[1] + ':' + use[2];
+  }
+
+  // search text, built once
+  SIGNS.forEach(function (s, i) {
+    s.i = i;
+    if (s.u.indexOf('://') === -1) s.u = data.uploads + s.u;
+    s.f = s.u.split('?')[0].split('/').pop();
+    try { s.f = decodeURIComponent(s.f); } catch (e) {}
+    s.hay = (s.t + ' ' + s.f + ' ' + s.x).toLowerCase();
+  });
+
+  // ---- references typed into the search box: "john 3", "1 cor 13:4", "ps 23"
+  var ALIASES = { jn: 'john', jhn: 'john', mt: 'matthew', mk: 'mark', lk: 'luke', ps: 'psalms', psa: 'psalms',
+    psalm: 'psalms', jas: 'james', song: 'song-of-solomon', songofsongs: 'song-of-solomon', jdg: 'judges',
+    eze: 'ezekiel', ezk: 'ezekiel', php: 'philippians', phil: 'philippians', phm: 'philemon', rev: 'revelation',
+    revelations: 'revelation', gen: 'genesis', gn: 'genesis', ex: 'exodus', dt: 'deuteronomy', pr: 'proverbs',
+    prov: 'proverbs', qoh: 'ecclesiastes', eccl: 'ecclesiastes', isa: 'isaiah', dan: 'daniel', rom: 'romans', heb: 'hebrews' };
+  BOOKS.forEach(function (b, i) { b.i = i; b.k = key(b.name); });
+  function findBook(text) {
+    var t = text.trim().replace(/^(first|i)\s+/, '1').replace(/^(second|ii)\s+/, '2').replace(/^(third|iii)\s+/, '3');
+    var k = key(t);
+    if (!k) return null;
+    if (ALIASES[k]) k = key(ALIASES[k].replace(/-/g, ' '));
+    var hit = null;
+    BOOKS.forEach(function (b) { if (!hit && b.k === k) hit = b; });
+    if (!hit && k.length >= 2) BOOKS.forEach(function (b) { if (!hit && b.k.indexOf(k) === 0) hit = b; });
+    return hit;
+  }
+  function parseRef(q) {
+    var m = q.match(/^\s*(.*?[a-z].*?)\s*(\d+)(?:\s*[:.,\s]\s*(\d+))?\s*$/i);
+    if (m) {
+      var b = findBook(m[1]);
+      if (b) return { book: b.i, chapter: +m[2], verse: m[3] ? +m[3] : 0 };
+    }
+    var whole = findBook(q);
+    if (whole && key(q).length >= 3 && (whole.k === key(q) || whole.k.indexOf(key(q)) === 0)) return { book: whole.i, chapter: 0, verse: 0 };
+    return null;
+  }
+
+  // ---- canon bar
+  var maxN = Math.max.apply(null, BOOKS.map(function (b) { return b.n; }).concat([1]));
+  var canonHtml = '';
+  BOOKS.forEach(function (b, i) {
+    if (i > 0 && b.t !== BOOKS[i - 1].t) canonHtml += '<span class="sg-canon-gap"></span>';
+    var h = b.n ? Math.max(12, Math.round(100 * Math.log(b.n + 1) / Math.log(maxN + 1))) : 0;
+    var label = b.name + (b.n ? ': ' + b.n + (b.n === 1 ? ' sign' : ' signs') : ': no signs yet');
+    canonHtml += '<button type="button" class="sg-book' + (b.n ? '' : ' empty') + '" data-book="' + i + '" title="' + esc(label) +
+      '" aria-label="' + esc(label) + '"' + (b.n ? '' : ' tabindex="-1" aria-disabled="true"') + '><span style="height:' + h + '%"></span></button>';
+  });
+  canon.innerHTML = canonHtml;
+  var bookButtons = canon.querySelectorAll('.sg-book');
+  canon.addEventListener('click', function (e) {
+    var btn = e.target.closest('.sg-book');
+    if (!btn || btn.classList.contains('empty')) return;
+    var section = document.getElementById('sg-book-' + btn.dataset.book);
+    if (!section) {               // filtered out: show the whole book
+      query.value = BOOKS[+btn.dataset.book].name;
+      setKind('');
+      apply();
+      section = document.getElementById('sg-book-' + btn.dataset.book);
+    }
+    if (section) {
+      window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - pinned() + 6,
+                        behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+  });
+
+  // ---- filtering and the grid
+  function filter() {
+    var q = state.q.trim(), ref = q ? parseRef(q) : null, words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    return SIGNS.filter(function (s) {
+      if (state.kind === 'video' && s.k !== 'video') return false;
+      if (state.kind === 'still' && s.k === 'video') return false;
+      if (!q) return true;
+      if (ref) {
+        return s.r.some(function (u) {
+          return u[0] === ref.book && (!ref.chapter || u[1] === ref.chapter) && (!ref.verse || u[2] === ref.verse);
+        });
+      }
+      return words.every(function (w) { return s.hay.indexOf(w) !== -1; });
+    });
+  }
+
+  // a sign sits in the section of its first verse that passes the filter
+  function placeOf(s, ref) {
+    if (!ref) return s.r[0];
+    for (var j = 0; j < s.r.length; j++) {
+      var u = s.r[j];
+      if (u[0] === ref.book && (!ref.chapter || u[1] === ref.chapter) && (!ref.verse || u[2] === ref.verse)) return u;
+    }
+    return s.r[0];
+  }
+
+  function tile(s, use) {
+    var more = s.r.length - 1;
+    return '<li><button type="button" class="sg-tile" data-i="' + s.i + '" aria-label="' + esc(s.t + ', ' + refText(use, true) + (s.k === 'video' ? ', moving image' : '')) + '">' +
+      '<span class="sg-pic" data-k="' + s.k + '"><img src="' + thumb(s.id) + '" alt="" loading="lazy" decoding="async" width="240" height="240">' +
+      '<span class="sg-none">' + esc(s.f) + '</span>' + (s.k === 'video' ? '<span class="sg-play"></span>' : '') + '</span>' +
+      '<span class="sg-name">' + esc(s.t) + '</span>' +
+      '<span class="sg-ref">' + refText(use) + (more ? ' and ' + more + ' more' : '') + '</span></button></li>';
+  }
+
+  function apply() {
+    state.q = query.value;
+    var q = state.q.trim(), ref = q ? parseRef(q) : null;
+    state.list = filter();
+    var groups = {}, order = [];
+    state.list.forEach(function (s) {
+      var use = placeOf(s, ref), b = use[0];
+      if (!groups[b]) { groups[b] = []; order.push(b); }
+      groups[b].push([s, use]);
+    });
+    order.sort(function (a, b) { return a - b; });
+    // keep the panel's prev/next in the order shown
+    state.list = [];
+    order.forEach(function (b) { groups[b].forEach(function (g) { state.list.push(g[0]); }); });
+
+    var html = '';
+    order.forEach(function (b) {
+      var items = groups[b];
+      html += '<section class="sg-section" id="sg-book-' + b + '" data-book="' + b + '"><h2>' + esc(BOOKS[b].name) +
+        '<small>' + items.length + (items.length === 1 ? ' sign' : ' signs') + '</small></h2><ul class="sg-grid">';
+      items.forEach(function (g) { html += tile(g[0], g[1]); });
+      html += '</ul></section>';
+    });
+    if (!order.length) {
+      html = '<p class="sg-empty">No signs match “' + esc(q) + '”' + (state.kind ? ' among the ' + (state.kind === 'video' ? 'moving images' : 'pictures') : '') +
+        '. <button type="button" id="sgReset">Show all signs</button></p>';
+    }
+    grid.innerHTML = html;
+    var reset = $('sgReset');
+    if (reset) reset.addEventListener('click', function () { query.value = ''; setKind(''); apply(); });
+    countEl.textContent = state.list.length === SIGNS.length ? '' : state.list.length.toLocaleString() + ' of ' + SIGNS.length.toLocaleString();
+    var shown = {};
+    order.forEach(function (b) { shown[b] = true; });
+    bookButtons.forEach(function (btn) { btn.classList.toggle('out', q !== '' || state.kind !== '' ? !shown[btn.dataset.book] : false); });
+    observeSections();
+    markCurrent();
+  }
+
+  function setKind(kind) {
+    state.kind = kind;
+    document.querySelectorAll('.sg-kinds button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.kind === kind ? 'true' : 'false'); });
+  }
+  document.querySelector('.sg-kinds').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    setKind(b.dataset.kind);
+    apply();
+  });
+  var typing;
+  query.addEventListener('input', function () { clearTimeout(typing); typing = setTimeout(apply, 120); });
+
+  // thumbnails that are not made yet: pictures fall back to the file itself, videos show
+  // their name and try again once (the server makes video frames in the background)
+  grid.addEventListener('error', function (e) {
+    var img = e.target;
+    if (img.tagName !== 'IMG') return;
+    var pic = img.parentNode, s = SIGNS[+pic.parentNode.dataset.i];
+    if (!s) return;
+    if (s.k !== 'video' && !img.dataset.fallback) { img.dataset.fallback = '1'; img.src = s.u; return; }
+    pic.classList.add('no-thumb');
+    if (!img.dataset.retried) {
+      img.dataset.retried = '1';
+      setTimeout(function () { img.src = thumb(s.id) + '?r=' + Date.now(); }, 45000);
+    }
+  }, true);
+  grid.addEventListener('load', function (e) {
+    if (e.target.tagName === 'IMG') e.target.parentNode.classList.remove('no-thumb');
+  }, true);
+
+  // which book is in view
+  var io = null, nowEl = $('sgNow'), visible = {};
+  function observeSections() {
+    if (!('IntersectionObserver' in window)) return;
+    if (io) io.disconnect();
+    visible = {};
+    io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { visible[en.target.dataset.book] = en.isIntersecting; });
+      var first = null;
+      Object.keys(visible).forEach(function (b) { if (visible[b] && (first === null || +b < first)) first = +b; });
+      bookButtons.forEach(function (btn) { btn.classList.toggle('here', first !== null && +btn.dataset.book === first); });
+      nowEl.textContent = first === null ? '' : BOOKS[first].name;
+    }, { rootMargin: '-' + (pinned() + 10) + 'px 0px -50% 0px' });
+    grid.querySelectorAll('.sg-section').forEach(function (s) { io.observe(s); });
+  }
+
+  // ---- the preview panel
+  function loadDetail(id) {
+    if (details[id]) return Promise.resolve(details[id]);
+    if (!pending[id]) {
+      pending[id] = fetch('/signs/api/' + id + '/', { headers: { Accept: 'application/json' } }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function (d) { details[id] = d; return d; }).catch(function (e) { delete pending[id]; throw e; });
+    }
+    return pending[id];
+  }
+
+  function stopMedia() {
+    var v = stage.querySelector('video');
+    if (v) { v.pause(); v.removeAttribute('src'); while (v.firstChild) v.removeChild(v.firstChild); v.load(); }
+    stage.innerHTML = '';
+  }
+
+  function showMedia(s) {
+    stopMedia();
+    if (s.k === 'video') {
+      var v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.controls = true;
+      v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+      v.preload = reduceMotion ? 'none' : 'auto';
+      v.poster = thumb(s.id);
+      v.src = s.u;
+      stage.appendChild(v);
+      if (!reduceMotion) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    } else {
+      var img = document.createElement('img');
+      img.alt = s.t;
+      img.src = s.u;
+      stage.appendChild(img);
+    }
+  }
+
+  function renderUses(d) {
+    var html = '';
+    d.uses.forEach(function (u) {
+      html += '<div class="sg-use"><a class="sg-use-ref" href="' + esc(u.url) + '">' + esc(u.reference) + '</a>' +
+        (u.text ? '<div class="sg-verse">' + u.text + '</div>' : '<div class="sg-verse empty">The verse text is not available.</div>');
+      u.captions.forEach(function (c) { html += '<div class="sg-caption">' + c + '</div>'; });
+      html += '</div>';
+    });
+    $('sgUses').innerHTML = html;
+  }
+
+  function open(i, fromKeys) {
+    var s = state.list[i];
+    if (!s) return;
+    state.current = i;
+    state.currentId = s.id;
+    document.querySelectorAll('.sg-tile[aria-current]').forEach(function (t) { t.removeAttribute('aria-current'); });
+    var t = grid.querySelector('.sg-tile[data-i="' + s.i + '"]');
+    if (t) {
+      t.setAttribute('aria-current', 'true');
+      if (fromKeys) {
+        var r = t.getBoundingClientRect(), top = pinned() + 8;
+        if (r.top < top || r.bottom > window.innerHeight - 8) {
+          window.scrollTo({ top: window.scrollY + r.top - top - 40, behavior: reduceMotion ? 'auto' : 'smooth' });
+        }
+      }
+    }
+    $('sgPanelTitle').textContent = s.t;
+    $('sgFile').innerHTML = '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.f) + '</a>';
+    $('sgPos').textContent = (i + 1).toLocaleString() + ' of ' + state.list.length.toLocaleString();
+    $('sgPrev').disabled = i === 0;
+    $('sgNext').disabled = i === state.list.length - 1;
+    showMedia(s);
+    $('sgPanelScroll').scrollTop = 0;
+    var uses = $('sgUses');
+    uses.innerHTML = '<div class="sg-loading">' + s.r.map(function (u) { return esc(refText(u, true)); }).join(', ') + '</div>';
+    loadDetail(s.id).then(function (d) { if (state.list[state.current] === s) renderUses(d); }).catch(function () {
+      if (state.list[state.current] !== s) return;
+      uses.innerHTML = '<div class="sg-use">' + s.r.map(function (u) {
+        return '<a class="sg-use-ref" href="/' + BOOKS[u[0]].slug + '/' + u[1] + '/' + u[2] + '/">' + esc(refText(u, true)) + '</a>';
+      }).join('<br>') + '<p class="sg-loading">The verse text could not be loaded. Open the verse to read it.</p></div>';
+    });
+    if (state.list[i + 1]) loadDetail(state.list[i + 1].id).catch(function () {});
+    if (!panel.classList.contains('open')) {
+      panel.classList.add('open');
+      panel.setAttribute('aria-hidden', 'false');
+      if (window.innerWidth < 1100) scrim.classList.add('open');
+      $('sgClose').focus({ preventScroll: true });
+    }
+    try { history.replaceState(null, '', location.pathname + '?s=' + s.id); } catch (e) {}
+  }
+
+  function close() {
+    stopMedia();
+    panel.classList.remove('open');
+    panel.setAttribute('aria-hidden', 'true');
+    scrim.classList.remove('open');
+    var t = grid.querySelector('.sg-tile[aria-current]');
+    if (t) t.focus({ preventScroll: true });
+    state.current = -1;
+    state.currentId = null;
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
+
+  // after a new filter, prev/next continue from the open sign's place in the new list
+  function markCurrent() {
+    if (!state.currentId) return;
+    state.current = state.list.findIndex(function (s) { return s.id === state.currentId; });
+    $('sgPrev').disabled = state.current <= 0;
+    $('sgNext').disabled = state.current < 0 || state.current === state.list.length - 1;
+    $('sgPos').textContent = state.current < 0 ? 'Not in this selection' : (state.current + 1).toLocaleString() + ' of ' + state.list.length.toLocaleString();
+    var t = grid.querySelector('.sg-tile[data-i="' + SIGNS.findIndex(function (s) { return s.id === state.currentId; }) + '"]');
+    if (t) t.setAttribute('aria-current', 'true');
+  }
+
+  grid.addEventListener('click', function (e) {
+    var t = e.target.closest('.sg-tile');
+    if (!t) return;
+    var s = SIGNS[+t.dataset.i];
+    open(state.list.indexOf(s));
+  });
+  $('sgPrev').addEventListener('click', function () { open(state.current - 1, true); });
+  $('sgNext').addEventListener('click', function () { open(state.current + 1, true); });
+  $('sgClose').addEventListener('click', close);
+  scrim.addEventListener('click', close);
+  document.addEventListener('keydown', function (e) {
+    if (!panel.classList.contains('open')) return;
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key === 'Escape') { close(); }
+    else if (e.key === 'ArrowRight' && state.current >= 0) { e.preventDefault(); open(state.current + 1, true); }
+    else if (e.key === 'ArrowLeft' && state.current > 0) { e.preventDefault(); open(state.current - 1, true); }
+  });
+
+  // phones: hide the search row while scrolling down, show it again on the way up
+  var lastY = window.scrollY, barTop = bar.getBoundingClientRect().top + window.scrollY;
+  var settleUntil = 0;
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    // hiding the row shrinks the bar and shifts the page; let that shift pass unread
+    if (Date.now() < settleUntil) { lastY = y; return; }
+    if (Math.abs(y - lastY) < 24) return;
+    var compact = window.innerWidth <= 640 && y > lastY && y > barTop + 40 && document.activeElement !== query;
+    if (compact !== bar.classList.contains('compact')) {
+      bar.classList.toggle('compact', compact);
+      settleUntil = Date.now() + 350;
+    }
+    lastY = y;
+  }, { passive: true });
+
+  apply();
+  var wanted = new URLSearchParams(location.search).get('s');
+  if (wanted) {
+    var at = state.list.findIndex(function (s) { return s.id === wanted; });
+    if (at >= 0) open(at, true);
+  }
+})();
+</script>
+{% endblock %}

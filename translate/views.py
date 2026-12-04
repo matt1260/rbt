@@ -235,6 +235,10 @@ def _clear_reader_cache(book: str | None, chapter: str | int | None, verse: str 
             deleted_keys.append(f'{sanitized_book}_{chapter_str}_{verse_str}_{lang}_{INTERLINEAR_CACHE_VERSION}')
         deleted_keys.append(f'{sanitized_book}_{chapter_str}_None_{lang}_{INTERLINEAR_CACHE_VERSION}')
 
+    # The signs catalogue reads its pictures and videos from the verse HTML; rebuild it on next view.
+    from search.signs import INDEX_KEY as SIGNS_INDEX_KEY
+    deleted_keys.append(SIGNS_INDEX_KEY)
+
     # One DELETE for all languages: the cache lives in Postgres, and a query per key was
     # ~80 round trips on every editor save.
     cache.delete_many(deleted_keys)

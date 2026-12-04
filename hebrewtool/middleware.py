@@ -23,6 +23,9 @@ HUMAN_COOKIE_SALT = 'hebrewtool.human_verified'
 HUMAN_VERIFIED_LIMIT_MULTIPLIER = 5
 
 LOGIN_PATHS = ('/accounts/login/', '/admin/login/')
+# Thumbnails and per-sign JSON of the signs catalogue (search/views/signs_views.py): no rate
+# limit, no visitor logging.
+SIGNS_ASSET_PREFIXES = ('/signs/thumb/', '/signs/api/')
 
 
 def _forwarded_chain(request):
@@ -164,6 +167,11 @@ class RateLimitMiddleware:
         # /api/agent/ is the token-authenticated API behind the WordPress rbt/ abilities; an agent
         # working through a book makes many calls, and unauthorised ones are refused in the view.
         if '/api/chapter-editor/' in path or '/api/paraphrase/' in path or path == '/api/agent/':
+            return self.get_response(request)
+
+        # The signs catalogue loads a thumbnail per tile and a small JSON per sign viewed (both
+        # cached); a visitor scrolling the grid would otherwise use up the page limit in seconds.
+        if path.startswith(SIGNS_ASSET_PREFIXES):
             return self.get_response(request)
         
         ip = self.get_client_ip(request)
@@ -521,7 +529,7 @@ class VisitorTrackingMiddleware:
         
         # Skip tracking for static files, media, and admin/edit paths
         path = request.path
-        if path.startswith('/static/') or path.startswith('/media/') or path.startswith('/edit') or path.startswith('/admin') or path.startswith('/visitor_locations/'):
+        if path.startswith('/static/') or path.startswith('/media/') or path.startswith('/edit') or path.startswith('/admin') or path.startswith('/visitor_locations/') or path.startswith(SIGNS_ASSET_PREFIXES):
             return response
             
         ip = self.get_client_ip(request)

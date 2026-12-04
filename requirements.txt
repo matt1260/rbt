@@ -25,3 +25,5 @@ PyJWT
 cryptography
 openai
 nh3==0.3.7
+Pillow==11.3.0
+imageio-ffmpeg==0.6.0
