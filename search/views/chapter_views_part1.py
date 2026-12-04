@@ -40,7 +40,7 @@ from translate.translator import (
     ot_prev_next_references, extract_footnote_references, load_json
 )
 from search.greek_headwords import logeion_headword, logeion_url, perseus_morph_url, plain_word
-from search.greek_occurrences import occurrence_link
+from search.word_occurrences import occurrence_link
 from search.greek_variants import splice_rbt_words, variants_note_html, verse_variants
 from search.seo_utils import _get_verse_url
 from search.seo_utils import book_to_slug

@@ -1,10 +1,10 @@
-"""The interlinear's occurrence bar and the public word page (search/greek_occurrences.py)."""
+"""The interlinears' occurrence bar and the public word pages (search/word_occurrences.py)."""
 from unittest import mock
 
 from django.test import RequestFactory, SimpleTestCase
 
-from search import greek_occurrences as occ
-from search.views import greek_word_views
+from search import word_occurrences as occ
+from search.views import word_views
 
 COUNTS = {'3588': 20035, '2424': 917, '689': 2, '9999': 1}
 
@@ -29,6 +29,14 @@ class OccurrenceBarTests(SimpleTestCase):
         self.assertIn('20,035', occ.occurrence_link('03588'))
         self.assertEqual(occ.occurrence_link('5624'), '')
 
+    def test_hebrew(self, _counts):
+        html = occ.occurrence_link('H02424', 'hebrew')
+        self.assertIn('href="/word/hebrew/2424/"', html)
+        self.assertIn('in the Hebrew Scriptures', html)
+        self.assertEqual(occ.occurrence_link('H9003', 'hebrew'), '')      # ב has no page
+        self.assertEqual(occ.main_strongs(['H9003', 'H7225', 'H9016']), 'H7225')
+        self.assertEqual(occ.main_strongs(['H9002']), '')
+
 
 class VerseTextTests(SimpleTestCase):
     def test_keeps_the_verse_text_only(self):
@@ -48,9 +56,10 @@ class VerseTextTests(SimpleTestCase):
 
 
 class StrongsVersesTests(SimpleTestCase):
+    @mock.patch.object(occ, 'safe_cache_set')
     @mock.patch.object(occ, 'cache')
     @mock.patch.object(occ, 'connection')
-    def test_groups_words_by_verse(self, connection, cache):
+    def test_groups_words_by_verse(self, connection, cache, cache_set):
         cache.get.return_value = None
         cursor = connection.cursor.return_value.__enter__.return_value
         cursor.fetchall.return_value = [
@@ -64,8 +73,24 @@ class StrongsVersesTests(SimpleTestCase):
             ('Mat.1.16', ['Ἰησοῦς'], ['Jesus'], 2),
         ])
         self.assertEqual(cursor.execute.call_args.args[1], ['2424'])
-        cache.set.assert_called_once()
+        cache_set.assert_called_once()
         self.assertEqual(occ.form_summary(verses), [('Ἰησοῦ', 1), ('Ἰησοῦς', 1)])
+
+    @mock.patch.object(occ, 'safe_cache_set')
+    @mock.patch.object(occ, 'cache')
+    @mock.patch.object(occ, 'connection')
+    def test_hebrew_word_with_prefixes(self, connection, cache, cache_set):
+        cache.get.return_value = None
+        cursor = connection.cursor.return_value.__enter__.return_value
+        cursor.fetchall.return_value = [
+            ('Gen.1.1-01', 'בְּרֵאשׁית', 'in the head/summit', 'H9003=ב=in/H7225=רֵאשִׁית=first'),
+            ('Jer.26.1-02', 'בְּרֵאשִׁית', 'in the head', 'H9003=ב=in/H7225=רֵאשִׁית=first'),
+        ]
+        verses = occ.strongs_verses('H7225', 'hebrew')
+        self.assertEqual([(v['ref'], v['forms'], v['count']) for v in verses],
+                         [('Gen.1.1', ['בְּרֵאשׁית'], 1), ('Jer.26.1', ['בְּרֵאשִׁית'], 1)])
+        self.assertEqual(cursor.execute.call_args.args[1], [r'H0*7225[a-z]?='])
+        self.assertEqual(occ.strongs_verses('H9003', 'hebrew'), [])
 
 
 class WordPageTests(SimpleTestCase):
@@ -75,15 +100,15 @@ class WordPageTests(SimpleTestCase):
     def get(self, path, verses):
         request = RequestFactory().get(path)
         request.user = mock.Mock(is_authenticated=False, is_staff=False)
-        with mock.patch.object(greek_word_views, 'strongs_verses', return_value=verses), \
-                mock.patch.object(greek_word_views, '_verse_texts',
-                                  return_value={('Mat', 1, 1): '<h5>Qxheading</h5>A roll'}):
-            return greek_word_views.greek_word_occurrences(request, 2424)
+        with mock.patch.object(word_views, 'strongs_verses', return_value=verses), \
+                mock.patch.object(word_views, '_greek_texts',
+                                  return_value={('Mat', 1, 1): ('<h5>Qxheading</h5>A roll', '')}):
+            return word_views.greek_word_occurrences(request, 2424)
 
     def test_lists_a_page_of_verses(self):
         html = self.get('/word/greek/2424/', self.VERSES).content.decode()
         self.assertIn("Strong's G2424", html)
-        self.assertIn('60 occurrences in 60 New Testament verses', html)
+        self.assertIn('60 occurrences in 60 verses of the New Testament', html)
         self.assertIn('Matthew 1:1', html)
         self.assertIn('Matthew 1:50', html)
         self.assertNotIn('Matthew 1:51<', html)
@@ -102,3 +127,28 @@ class WordPageTests(SimpleTestCase):
         from django.http import Http404
         with self.assertRaises(Http404):
             self.get('/word/greek/99999/', [])
+
+
+class HebrewWordPageTests(SimpleTestCase):
+    def test_paraphrase_or_literal(self):
+        verses = [{'ref': 'Psa.1.1', 'book': 'Psa', 'chapter': 1, 'verse': 1, 'forms': ['אַשְׁרֵי'],
+                   'glosses': ['Happy'], 'count': 1},
+                  {'ref': 'Joe.2.1', 'book': 'Joe', 'chapter': 2, 'verse': 1, 'forms': ['אַשְׁרֵי'],
+                   'glosses': ['Happy'], 'count': 1}]
+        request = RequestFactory().get('/word/hebrew/835/')
+        request.user = mock.Mock(is_authenticated=False, is_staff=False)
+        texts = {('Psa', 1, 1): ('<h5>Qxheading</h5>Happy the man', ''),
+                 ('Joe', 2, 1): ('Blow a horn', 'literal')}
+        with mock.patch.object(word_views, 'strongs_verses', return_value=verses), \
+                mock.patch.object(word_views, '_hebrew_texts', return_value=texts), \
+                mock.patch.object(word_views, '_hebrew_entry',
+                                  return_value=('אֶשֶׁר', 'esher', 'happiness')):
+            html = word_views.hebrew_word_occurrences(request, 835).content.decode()
+        self.assertIn("Strong's H835", html)
+        self.assertIn('<i>esher</i> — happiness', html)
+        self.assertIn('2 occurrences in 2 verses of the Hebrew Scriptures', html)
+        self.assertIn('Psalms 1:1', html)
+        self.assertIn('Joel 2:1', html)                      # 'Joe' is Joel
+        self.assertIn('/lexicon/hebrew/h835/', html)
+        self.assertIn('<span class="gw-kind">Literal</span> Blow a horn', html)
+        self.assertNotIn('Qxheading', html)

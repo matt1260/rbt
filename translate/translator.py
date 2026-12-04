@@ -1986,6 +1986,11 @@ def build_heb_interlinear(rows_data, show_edit_buttons: bool = False):
             strongs_references = f"{strongs_references} {ges_popup}"
         if bdb_popup:
             strongs_references = f"{strongs_references} {bdb_popup}"
+        # How often the word occurs: count + bar linking to /word/hebrew/<n>/ (search/word_occurrences.py)
+        from search.word_occurrences import main_strongs, occurrence_link
+        occurrences = occurrence_link(main_strongs(strong_refs), 'hebrew')
+        if occurrences:
+            strongs_references = f"{strongs_references} {occurrences}".strip()
 
         # Join parts without injecting extra spaces so prefixes stay attached to the word
         hebrew_parts = [heb1, heb2, heb3, heb4, heb5, heb6]

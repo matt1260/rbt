@@ -1,0 +1,154 @@
+"""Public pages listing every verse a Strong's number occurs in: /word/greek/<N>/, /word/hebrew/<N>/."""
+from django.db import connection
+from django.db.models import Q
+from django.http import Http404
+from django.shortcuts import render
+
+from search.greek_headwords import logeion_headword, logeion_url
+from search.models import Genesis
+from search.seo_utils import _get_verse_url
+from search.word_occurrences import form_summary, strongs_verses, verse_text_html
+from translate.translator import convert_book_name
+
+PAGE_SIZE = 50
+# hebrewdata codes convert_book_name does not know (search/scholarship.py)
+BOOK_CODES = {'Joe': 'Joel', 'Nah': 'Nahum'}
+
+
+def _book_name(code):
+    return convert_book_name(code) or BOOK_CODES.get(code) or code
+
+
+def _greek_texts(verses):
+    """{(book, chapter, verse): (RBT English html, '')} for one page of NT verses."""
+    keys = [(v['book'], v['chapter'], v['verse']) for v in verses]
+    placeholders = ', '.join(['(%s, %s, %s)'] * len(keys))
+    with connection.cursor() as cursor:
+        cursor.execute(f'SELECT book, chapter, startverse, rbt FROM new_testament.nt '
+                       f'WHERE (book, chapter, startverse) IN ({placeholders})',
+                       [part for key in keys for part in key])
+        return {(b, c, v): (rbt, '') for b, c, v, rbt in cursor.fetchall()}
+
+
+def _hebrew_texts(verses):
+    """
+    {(book, chapter, verse): (html, kind)} for one page of OT verses: the RBT paraphrase where there
+    is one (Genesis: genesis.rbt_reader; other books: the verse's -01 hebrewdata row), else the
+    RBT literal built from the word glosses, as the reader builds it (kind 'literal').
+    """
+    texts = {}
+    genesis = [v for v in verses if v['book'] == 'Gen']
+    if genesis:
+        query = Q()
+        for v in genesis:
+            query |= Q(chapter=v['chapter'], verse=v['verse'])
+        for g in Genesis.objects.filter(query).only('chapter', 'verse', 'rbt_reader', 'html'):
+            if (g.rbt_reader or '').strip():
+                texts[('Gen', g.chapter, g.verse)] = (g.rbt_reader, '')
+            elif (g.html or '').strip():
+                texts[('Gen', g.chapter, g.verse)] = (g.html, 'literal')
+    rest = [v for v in verses if (v['book'], v['chapter'], v['verse']) not in texts]
+    if rest:
+        prefixes = [f"{v['ref']}-%" for v in rest]
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT ref, eng, html FROM old_testament.hebrewdata WHERE '
+                           + ' OR '.join(['ref LIKE %s'] * len(prefixes)) + ' ORDER BY id', prefixes)
+            rows = cursor.fetchall()
+        words, paraphrase = {}, {}
+        for ref, eng, html in rows:
+            verse_ref, seq = ref.rsplit('-', 1)
+            words.setdefault(verse_ref, []).append((eng or '').replace('\xa0', ' ').strip())
+            if seq == '01' and (html or '').strip():
+                paraphrase[verse_ref] = html
+        for v in rest:
+            key = (v['book'], v['chapter'], v['verse'])
+            if v['ref'] in paraphrase:
+                texts[key] = (paraphrase[v['ref']], '')
+            elif words.get(v['ref']):
+                texts[key] = (' '.join(w for w in words[v['ref']] if w), 'literal')
+    return texts
+
+
+def _hebrew_entry(number):
+    """(lemma, transliteration, definition) from Strong's Hebrew dictionary."""
+    with connection.cursor() as cursor:
+        cursor.execute('SELECT lemma, xlit, strongs_def FROM old_testament.strongs_hebrew_dictionary '
+                       'WHERE strong_number = %s', [f'H{number}'])
+        row = cursor.fetchone()
+    return tuple((x or '').strip() for x in row) if row else ('', '', '')
+
+
+def word_occurrences_page(request, strongs, language):
+    number = str(int(strongs))
+    verses = strongs_verses(number, language)
+    if not verses:
+        raise Http404(f"Strong's {number} has no occurrences page.")
+    try:
+        page = max(1, int(request.GET.get('page', '1')))
+    except ValueError:
+        page = 1
+    pages = (len(verses) + PAGE_SIZE - 1) // PAGE_SIZE
+    page = min(page, pages)
+    shown = verses[(page - 1) * PAGE_SIZE:page * PAGE_SIZE]
+    texts = (_greek_texts if language == 'greek' else _hebrew_texts)(shown)
+    rows = []
+    for v in shown:
+        book_name = _book_name(v['book'])
+        html, kind = texts.get((v['book'], v['chapter'], v['verse']), ('', ''))
+        rows.append({
+            'reference': f'{book_name} {v["chapter"]}:{v["verse"]}',
+            'url': _get_verse_url('en', book_name, v['chapter'], v['verse']),
+            'forms': ' · '.join(v['forms']),
+            'glosses': '; '.join(v['glosses']),
+            'count': v['count'],
+            'text': verse_text_html(html),
+            'literal': kind == 'literal',
+        })
+    forms = form_summary(verses)
+    total = sum(v['count'] for v in verses)
+    if language == 'greek':
+        headword = logeion_headword('', number, forms[0][0] if forms else '')
+        code, xlit, definition = f'G{number}', '', ''
+        links = [('Λογεῖον', logeion_url(headword)), ('Biblehub', f'https://biblehub.com/greek/{number}.htm')]
+        testament = 'New Testament'
+        edit_url = f'/translate/word-occurrences/?strongs={number}'
+    else:
+        headword, xlit, definition = _hebrew_entry(number)
+        headword = headword or (forms[0][0] if forms else '')
+        code = f'H{number}'
+        links = [('Lexicon', f'/lexicon/hebrew/h{number}/'),
+                 ('Biblehub', f'https://biblehub.com/hebrew/{number}.htm')]
+        testament = 'Hebrew Scriptures'
+        edit_url = ''
+    return render(request, 'word_occurrences_public.html', {
+        'language': language,
+        'code': code,
+        'headword': headword,
+        'xlit': xlit,
+        'definition': definition,
+        'links': links,
+        'testament': testament,
+        'forms': forms[:24],
+        'more_forms': max(0, len(forms) - 24),
+        'total': total,
+        'total_shown': f'{total:,}',
+        'verse_count': len(verses),
+        'verse_count_shown': f'{len(verses):,}',
+        'rows': rows,
+        'page': page,
+        'pages': pages,
+        'first_number': (page - 1) * PAGE_SIZE + 1,
+        'last_number': (page - 1) * PAGE_SIZE + len(rows),
+        'edit_url': edit_url if request.user.is_authenticated and request.user.is_staff else '',
+        'meta_title': f"Strong's {code} {headword} — every occurrence in the {testament} | RBT",
+        'meta_description': (f"All {total:,} occurrences of Strong's {code} ({headword}) in "
+                             f"{len(verses):,} verses of the {testament}, with the Real Bible Translation."),
+    })
+
+
+def greek_word_occurrences(request, strongs):
+    return word_occurrences_page(request, strongs, 'greek')
+
+
+def hebrew_word_occurrences(request, strongs):
+    return word_occurrences_page(request, strongs, 'hebrew')

@@ -2,7 +2,7 @@ from django.urls import path
 
 from . import views
 from .views.agent_api import agent_api
-from .views.greek_word_views import greek_word_occurrences
+from .views.word_views import greek_word_occurrences, hebrew_word_occurrences
 from translate import views as translate_views
 
 urlpatterns = [
@@ -70,9 +70,10 @@ urlpatterns = [
     path('<str:lang_code>/judas/<int:codex_num>/', views.judas_view, name='judas_seo_view_lang'),
     path('<str:lang_code>/judas/<int:codex_num>/<str:panel_code>/', views.judas_view, name='judas_seo_view_panel_lang'),
 
-    # Every NT occurrence of a Greek Strong's number (before the SEO patterns, which would take
+    # Every occurrence of a Strong's number (before the SEO patterns, which would take
     # 'word/greek/<n>' for a book, chapter and verse)
     path('word/greek/<int:strongs>/', greek_word_occurrences, name='greek_word_occurrences'),
+    path('word/hebrew/<int:strongs>/', hebrew_word_occurrences, name='hebrew_word_occurrences'),
 
     # SEO URLs
     # 4 segments
