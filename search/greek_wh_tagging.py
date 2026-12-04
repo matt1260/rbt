@@ -51,7 +51,8 @@ def _strongs(tag):
 def parse_tagnt(lines):
     """
     TAGNT lines -> {'Joh.19.39': [word, ...]}, each word a dict: greek, translit, gloss, strongs,
-    morph (TAGNT's), wh (Westcott-Hort has it), main (the line's own word, not an alternate).
+    morph (TAGNT's), wh (Westcott-Hort has it), main (the line's own word, not an alternate),
+    editions (the set of editions that have it: {'NA27', 'SBL', 'TR', ...}).
     A verse numbered differently in other Bibles ('Act.2.11[2.10]') is filed under both.
     """
     verses = defaultdict(list)
@@ -75,7 +76,7 @@ def parse_tagnt(lines):
             found.append({
                 'greek': _strip_punct(word.group('greek')), 'translit': word.group('translit'),
                 'gloss': cols[2], 'strongs': _strongs(strongs), 'morph': morph.strip(),
-                'wh': 'WH' in _editions(cols[5]), 'main': True,
+                'wh': 'WH' in _editions(cols[5]), 'main': True, 'editions': _editions(cols[5]),
             })
         for alternate in (cols[6].split('¦') if len(cols) > 6 else []):
             alt = _ALTERNATE.match(alternate)
@@ -84,6 +85,7 @@ def parse_tagnt(lines):
                     'greek': _strip_punct(alt.group('greek')), 'translit': alt.group('translit'),
                     'gloss': alt.group('gloss'), 'strongs': _strongs(alt.group('strongs')),
                     'morph': alt.group('morph'), 'wh': 'WH' in _editions(alt.group('editions')),
+                    'editions': _editions(alt.group('editions')),
                     'main': False,
                 })
         for ref in refs:

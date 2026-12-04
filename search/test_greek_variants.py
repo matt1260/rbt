@@ -3,7 +3,7 @@ from django.test import SimpleTestCase
 
 from search.greek_variants import (
     bracket_spans, compare_texts_url, compare_verse, compare_with_rbt_text, double_bracket_verses,
-    edition_label, matched_words, na27_additions, splice_rbt_words, verse_variants,
+    edition_label, matched_words, na27_additions, splice_rbt_words, tagnt_reading, verse_variants,
 )
 from search.greek_wh_tagging import WhTagger, parse_tagnt, transliterate
 
@@ -91,6 +91,11 @@ class RbtWordsTests(SimpleTestCase):
 
     def test_edition_label(self):
         self.assertEqual(edition_label('καὶ: the SBL Greek NT reading; not in the RBT text'), 'SBL')
+        self.assertEqual(edition_label(
+            'Ἀμιναδὰβ: the reading of NA27/UBS4, SBL, Tyndale House, Tregelles, the Textus Receptus '
+            'and the Byzantine text; not in the RBT text'), 'NA27 · SBL · TR +3')
+        self.assertEqual(edition_label('καὶ: the reading of the Textus Receptus and the Byzantine '
+                                       'text; not in the RBT text'), 'TR · Byz')
         self.assertEqual(edition_label('This verse is not in the RBT Greek text; it comes from '
                                        'the Textus Receptus'), 'Textus Receptus')
 
@@ -131,10 +136,36 @@ class Na27WordsTests(SimpleTestCase):
                          [('text', False, None), ('text', True, '[Ἰησοῦν]: not in Westcott-Hort')])
 
     def test_built_table(self):
+        self.assertEqual(verse_variants('Luk.3.33')['na27'], {'01': 0, '02': 0})   # Amminadab
+        self.assertIn('the reading of NA27/UBS4', verse_variants('Joh.19.39')['notes'][0])
         entry = verse_variants('Mat.27.16')
         self.assertEqual(entry['na27'], {'07': 0})
         self.assertIn('[Ἰησοῦν]: not in Westcott-Hort', entry['notes'][0])
         self.assertIsNone(verse_variants('Php.2.26'))       # WH's own [ἰδεῖν]
+
+
+class TagntReadingTests(SimpleTestCase):
+    """A faded reading is named from the editions STEPBible's TAGNT finds it in."""
+    ALL = {'NA28', 'NA27', 'Tyn', 'SBL', 'Treg', 'TR', 'Byz'}
+
+    def word(self, greek, editions):
+        return {'greek': greek, 'wh': 'WH' in editions, 'main': True, 'editions': set(editions)}
+
+    def test_reading_of_every_edition_but_westcott_hort(self):   # Luke 3:33
+        tagnt = [self.word('τοῦ', self.ALL | {'WH'}), self.word('Ἀμιναδὰβ', self.ALL),
+                 self.word('τοῦ', self.ALL), self.word('Ἀδμὶν', {'NA27', 'WH'})]
+        self.assertEqual(tagnt_reading(['τοῦ', 'Ἀμιναδὰβ'], tagnt, 0, 4),
+                         'NA27/UBS4, SBL, Tyndale House, Tregelles, the Textus Receptus and the '
+                         'Byzantine text')
+
+    def test_each_word_in_its_own_place(self):   # 1Th 1:5: two ἐν, only the second in SBL
+        tagnt = [self.word('ἐν', self.ALL - {'SBL'}), self.word('πληροφορίᾳ', self.ALL | {'WH'}),
+                 self.word('οἷοι', self.ALL | {'WH'}), self.word('ἐν', self.ALL)]
+        self.assertNotIn('SBL', tagnt_reading(['ἐν'], tagnt, 0, 4))
+        self.assertIn('SBL', tagnt_reading(['ἐν'], tagnt, 3, 4))
+
+    def test_word_only_nestle_has(self):
+        self.assertIsNone(tagnt_reading(['οὖν'], [self.word('δὲ', self.ALL | {'WH'})]))
 
 
 class TaggingTests(SimpleTestCase):

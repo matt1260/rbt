@@ -81,7 +81,8 @@ class Command(BaseCommand):
             absent, notes, supplied = compare_verse(
                 [w for _s, w in verse_words], texts.get(ref),
                 texts.get(prev_ref, ''), texts.get(next_ref, ''),
-                [w for _s, w in words.get(prev_ref, [])], [w for _s, w in words.get(next_ref, [])])
+                [w for _s, w in words.get(prev_ref, [])], [w for _s, w in words.get(next_ref, [])],
+                tagnt.get(ref))
             entry_words = {seq: notes.index(note) for seq, note in zip(seqs, absent) if note}
             faded += len(entry_words)
             entry_supplied = []

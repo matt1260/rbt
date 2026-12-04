@@ -43,6 +43,16 @@ EDITION_MARKS = {          # opening mark -> edition named by BibleHub
     '[': 'Nestle-Aland',
     '‹': 'the SBL Greek NT',
 }
+# STEPBible TAGNT's edition codes, in the order a note lists them, with their names; UBS4 prints
+# the same text as NA27. NA28 is named only where NA27 is not there.
+TAGNT_EDITIONS = {
+    'NA27': 'NA27/UBS4', 'NA28': 'NA28', 'SBL': 'SBL', 'Tyn': 'Tyndale House', 'Treg': 'Tregelles',
+    'TR': 'the Textus Receptus', 'Byz': 'the Byzantine text',
+}
+# Short names for the label over a faded word, most telling first; the note has the full list
+TAGNT_SHORT = {'NA27/UBS4': 'NA27', 'NA28': 'NA28', 'SBL': 'SBL', 'the Textus Receptus': 'TR',
+               'the Byzantine text': 'Byz', 'Tyndale House': 'THGNT', 'Tregelles': 'Tregelles'}
+LABEL_EDITIONS = 3
 DOUBLE_BRACKET_NOTE = ('Westcott-Hort print this in double brackets [[ ]]: in their judgment it was '
                        'not part of the original text')
 _MARKS = re.compile(r"[‹›\[\]⧼⧽〈〉«»(){}*⇔‿¦ ]")
@@ -80,6 +90,19 @@ def _spelling(key):
     return re.sub(r'(.)\1', r'\1', key)
 
 
+def _letters(word):
+    """Unaccented letters, final ν kept: 'Ἑσρὼμ' -> 'εσρωμ'."""
+    word = unicodedata.normalize('NFD', _MARKS.sub('', word or ''))
+    return _PUNCT.sub('', ''.join(c for c in word if not unicodedata.combining(c))).lower()
+
+
+def _same_name(x, y):
+    """One name ending in μ in one edition and ν in the other (Ἑσρώμ / Ἑσρών), from the words
+    as printed: the keys drop a final ν, which would also pair Μαριάμ with Μαρία."""
+    x, y = _letters(x), _letters(y)
+    return len(x) >= 4 and len(x) == len(y) and x[:-1] == y[:-1] and {x[-1], y[-1]} == {'μ', 'ν'}
+
+
 def _same_word(a, b):
     """The same word spelt differently, not another form: συζητεῖν / συνζητεῖν, οὕτως / οὕτω,
     ἀπ' / ἀπό, τέσσαρα / τέσσερα are; πιστεύοντες / πιστεύσαντες, ἤκουον / ἤκουσεν are not."""
@@ -110,6 +133,38 @@ def _editions(words):
     return None
 
 
+def tagnt_reading(ours, tagnt_words, start=0, total=None):
+    """
+    The editions that read a run of interlinear words the RBT text lacks, named from STEPBible's
+    TAGNT ('NA27/UBS4, SBL, Tyndale House, Tregelles, the Textus Receptus and the Byzantine text'
+    for Ἀμιναδάβ in Luke 3:33, which only Westcott-Hort lack), or None when TAGNT does not have
+    every word outside Westcott-Hort (a Nestle 1904 reading no other edition shares).
+    tagnt_words: the verse's TAGNT words (parse_tagnt), with 'editions'; start / total: where the
+    run stands in the verse's interlinear words, so that of two such words (the two ἐν of
+    1Th 1:5) each is taken for the TAGNT word in its own place.
+    """
+    total = total or len(ours)
+    common = None
+    for k, word in enumerate(ours):
+        key = _spelling(_key(word))
+        if not key:
+            continue
+        found = [(n, w) for n, w in enumerate(tagnt_words)
+                 if not w['wh'] and _spelling(_key(w['greek'])) == key]
+        if not found:
+            return None
+        here = (start + k) / total
+        _n, best = min(found, key=lambda f: abs(f[0] / len(tagnt_words) - here))
+        common = set(best['editions']) if common is None else common & best['editions']
+    if common is None:
+        return None
+    codes = [c for c in TAGNT_EDITIONS if c in common and not (c == 'NA28' and 'NA27' in common)]
+    if not codes:
+        return None
+    names = [TAGNT_EDITIONS[c] for c in codes]
+    return names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
+
+
 def _folded(keys):
     return [_spelling(k) for k in keys]
 
@@ -126,7 +181,8 @@ def compare_with_rbt_text(words, rbt_text, prev_text='', next_text=''):
     return absent, notes
 
 
-def compare_verse(words, rbt_text, prev_text='', next_text='', prev_words=(), next_words=()):
+def compare_verse(words, rbt_text, prev_text='', next_text='', prev_words=(), next_words=(),
+                  tagnt_words=None):
     """
     compare_with_rbt_text, plus the RBT-text (Westcott-Hort) words the interlinear column needs:
     supplied is [(i, rbt_words, note index)], rbt_words standing before interlinear word i (or
@@ -134,6 +190,8 @@ def compare_verse(words, rbt_text, prev_text='', next_text='', prev_words=(), ne
     has ἕλιγμα) i is the first replaced word, which stays beside it, faded; for words the
     interlinear lacks the note is new. prev_words / next_words: the neighbouring verses'
     interlinear words, so words the editions put in another verse are not supplied twice.
+    tagnt_words: the verse's STEPBible TAGNT words, to name the editions a reading comes from
+    (tagnt_reading); without them, or where TAGNT cannot place it, the interlinear's mark names it.
     """
     absent = [None] * len(words)
     notes = []
@@ -185,7 +243,9 @@ def compare_verse(words, rbt_text, prev_text='', next_text='', prev_words=(), ne
         if not span:
             continue
         if tag == 'replace' and (
-                (len(ours) == len(theirs) and all(_same_word(x, y) for x, y in zip(a[i1:i2], b[j1:j2])))
+                (len(ours) == len(theirs) and all(
+                    _same_word(x, y) or _same_name(u, v)
+                    for x, y, u, v in zip(a[i1:i2], b[j1:j2], ours, text_words[j1:j2])))
                 or _spelling(''.join(a[i1:i2])) == _spelling(''.join(b[j1:j2]))):
             continue                                 # spelling or word division (ὅ τι / ὅτι)
         if tag == 'delete':
@@ -196,8 +256,12 @@ def compare_verse(words, rbt_text, prev_text='', next_text='', prev_words=(), ne
             if i1 == 0 and span and prev_keys[-len(span):] == span:
                 continue                             # verse division: ends the previous verse
         shown = ' '.join(w for w in (_strip_punct(w) for w in ours) if w.strip())
+        reading = tagnt_reading(ours, tagnt_words, i1, len(words)) if tagnt_words else None
         edition = _editions(ours)
-        source = f'{edition} reading' if edition else 'Nestle 1904 reading'
+        if reading:
+            source = f'the reading of {reading}'
+        else:
+            source = f'{edition} reading' if edition else 'Nestle 1904 reading'
         if theirs:
             note = f'{shown}: {source}; the RBT text has {" ".join(theirs)}'
         else:
@@ -272,8 +336,9 @@ def matched_words(words, rbt_text):
     b = [_key(w) for w in text_words]
     pairs = {}
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
-        if tag == 'equal' or (tag == 'replace' and i2 - i1 == j2 - j1
-                              and all(_same_word(x, y) for x, y in zip(a[i1:i2], b[j1:j2]))):
+        if tag == 'equal' or (tag == 'replace' and i2 - i1 == j2 - j1 and all(
+                _same_word(a[i], b[j]) or _same_name(words[i], text_words[j])
+                for i, j in zip(range(i1, i2), range(j1, j2)))):
             pairs.update(zip(range(i1, i2), range(j1, j2)))
     return pairs
 
@@ -345,7 +410,17 @@ SHORT_EDITIONS = {
 
 
 def edition_label(note):
-    """'μίγμα: Nestle 1904 reading; the RBT text has ἕλιγμα' -> 'Nestle 1904'"""
+    """'μίγμα: Nestle 1904 reading; the RBT text has ἕλιγμα' -> 'Nestle 1904';
+    'Ἀμιναδὰβ: the reading of NA27/UBS4, SBL, …, the Textus Receptus and the Byzantine text; …'
+    -> 'NA27 · SBL · TR +3'"""
+    m = re.search(r': the reading of (.+?);', note or '')
+    if m:
+        names = re.split(r', | and ', m.group(1))
+        short = sorted((TAGNT_SHORT.get(n, n) for n in names),
+                       key=lambda n: list(TAGNT_SHORT.values()).index(n)
+                       if n in TAGNT_SHORT.values() else 99)
+        more = len(short) - LABEL_EDITIONS
+        return ' · '.join(short[:LABEL_EDITIONS]) + (f' +{more}' if more > 0 else '')
     m = re.search(r': (.+?) reading;', note or '') or re.search(r'it comes from (.+)$', note or '')
     return SHORT_EDITIONS.get(m.group(1), m.group(1)) if m else ''
 
@@ -411,7 +486,7 @@ def variants_note_html(entry, book, chapter, verse):
                  'witnesses that NA27 and UBS4 add to it (in [ ] in the RBT\'s Greek). The interlinear '
                  'comes from the Nestle 1904 text with readings from other editions; where they '
                  'differ, the RBT text\'s word stands in the line and the other reading is kept '
-                 'beside it, faded and labelled with the edition it comes from. A faded word on its '
+                 'beside it, faded and labelled with the editions that read it. A faded word on its '
                  'own is not in the RBT\'s Greek text at all.')
     else:
         intro = 'About the Greek text of this verse:'

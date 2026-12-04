@@ -59,4 +59,5 @@ class InterlinearRenderTests(SimpleTestCase):
         self.assertEqual([w['logeion'] for w in words], ['ὁ', 'πιστεύω', 'πιστεύω'])
         self.assertIsNone(words[0]['variant'])
         self.assertIn('the RBT text has πιστεύσαντες', words[2]['variant'])
-        self.assertEqual(words[2]['edition'], 'SBL')
+        # named from STEPBible's TAGNT: every edition but Westcott-Hort reads it, not SBL alone
+        self.assertEqual(words[2]['edition'], 'NA27 · SBL · TR +3')
