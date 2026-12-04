@@ -1,6 +1,7 @@
 """
 Textual variants in the New Testament interlinear, measured against the Greek text the RBT
-translates (new_testament.nt.versetext, Westcott-Hort based).
+translates (new_testament.nt.versetext: Westcott-Hort, with the words NA27/UBS4 add in [ ],
+as BibleHub's "Westcott and Hort / [NA27 and UBS4 variants]" prints them).
 
 The interlinear (rbt_greek.strongs_greek) comes from BibleHub's interlinear, whose base is the
 Nestle 1904 text. Words Nestle lacks are wrapped in a mark naming the latest edition that has them
@@ -330,11 +331,12 @@ def variants_note_html(entry, book, chapter, verse):
         return ''
     items = ''.join(f'<li>{escape(n)}</li>' for n in entry['notes'])
     if entry.get('words') or entry.get('supplied'):
-        intro = ('The RBT translates the Westcott-Hort Greek text. The interlinear comes from the '
-                 'Nestle 1904 text with readings from other editions; where they differ, the '
-                 'Westcott-Hort word stands in the line and the other reading is kept beside it, '
-                 'faded and labelled with the edition it comes from. A faded word on its own is '
-                 'not in Westcott-Hort at all.')
+        intro = ('The RBT translates the Westcott-Hort Greek text, keeping the words of the earliest '
+                 'witnesses that NA27 and UBS4 add to it (in [ ] in the RBT\'s Greek). The interlinear '
+                 'comes from the Nestle 1904 text with readings from other editions; where they '
+                 'differ, the RBT text\'s word stands in the line and the other reading is kept '
+                 'beside it, faded and labelled with the edition it comes from. A faded word on its '
+                 'own is not in the RBT\'s Greek text at all.')
     else:
         intro = 'About the Greek text of this verse:'
     credit = ''

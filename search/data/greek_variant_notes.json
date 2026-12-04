@@ -69,30 +69,6 @@
 }
 ]
 },
-"Mat.3.2": {
-"notes": [
-"καὶ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"01": 0
-}
-},
-"Mat.3.7": {
-"notes": [
-"αὐτοῦ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"12": 0
-}
-},
-"Mat.3.14": {
-"notes": [
-"Ἰωάννης: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
 "Mat.3.15": {
 "notes": [
 "πρὸς αὐτόν: the SBL Greek NT reading; the RBT text has αὐτῷ"
@@ -118,20 +94,6 @@
 ]
 }
 ]
-},
-"Mat.3.16": {
-"notes": [
-"αὐτῷ: Nestle-Aland reading; not in the RBT text",
-"τὸ: Nestle-Aland reading; not in the RBT text",
-"τοῦ: Nestle-Aland reading; not in the RBT text",
-"καὶ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"13": 0,
-"18": 1,
-"20": 2,
-"25": 3
-}
 },
 "Mat.4.3": {
 "notes": [
@@ -208,14 +170,6 @@
 }
 ]
 },
-"Mat.4.24": {
-"notes": [
-"καὶ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"22": 0
-}
-},
 "Mat.5.44": {
 "notes": [
 "εὐλογεῖτε τοὺς καταρωμένους ὑμᾶς καλῶς ποιεῖτε τοῖς ἐπηρεαζόντων ὑμᾶς καὶ μισοῦσιν ὑμᾶς: the Byzantine Majority Text reading; not in the RBT text"
@@ -255,32 +209,6 @@
 "25": 0,
 "26": 0,
 "27": 0
-}
-},
-"Mat.6.33": {
-"notes": [
-"τοῦ θεοῦ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"06": 0,
-"07": 0
-}
-},
-"Mat.7.9": {
-"notes": [
-"ἐστιν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
-"Mat.7.13": {
-"notes": [
-"ἡ πύλη: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"08": 0,
-"09": 0
 }
 },
 "Mat.7.18": {
@@ -358,41 +286,9 @@
 }
 ]
 },
-"Mat.8.7": {
-"notes": [
-"Καὶ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"01": 0
-}
-},
-"Mat.8.13": {
-"notes": [
-"αὐτοῦ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"16": 0
-}
-},
 "Mat.8.18": {
 "notes": [
 "πολλοὺς: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
-},
-"Mat.8.21": {
-"notes": [
-"αὐτοῦ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
-},
-"Mat.8.23": {
-"notes": [
-"τὸ: Nestle 1904 reading; not in the RBT text"
 ],
 "words": {
 "05": 0
@@ -423,14 +319,6 @@
 }
 ]
 },
-"Mat.9.14": {
-"notes": [
-"πολλά: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"15": 0
-}
-},
 "Mat.9.18": {
 "notes": [
 "ἐλθὼν: Nestle-Aland and SBL reading; the RBT text has προσελθὼν"
@@ -458,18 +346,16 @@
 },
 "Mat.9.27": {
 "notes": [
-"αὐτῷ: the SBL Greek NT reading; not in the RBT text",
 "υἱὸς Δαυίδ: Nestle 1904 reading; the RBT text has υἱὲ Δαυείδ"
 ],
 "words": {
-"07": 0,
-"15": 1,
-"16": 1
+"15": 0,
+"16": 0
 },
 "supplied": [
 {
 "before": "15",
-"note": 1,
+"note": 0,
 "words": [
 {
 "lemma": "υἱὲ",
@@ -492,14 +378,6 @@
 ]
 }
 ]
-},
-"Mat.9.32": {
-"notes": [
-"ἄνθρωπον: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"07": 0
-}
 },
 "Mat.10.13": {
 "notes": [
@@ -525,14 +403,6 @@
 ]
 }
 ]
-},
-"Mat.10.23": {
-"notes": [
-"ἂν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"25": 0
-}
 },
 "Mat.10.25": {
 "notes": [
@@ -586,11 +456,10 @@
 },
 "Mat.10.33": {
 "notes": [
-"δ ἂν: Nestle 1904 reading; the RBT text has δὲ"
+"δ: Nestle 1904 reading; the RBT text has δὲ"
 ],
 "words": {
-"02": 0,
-"03": 0
+"02": 0
 },
 "supplied": [
 {
@@ -635,14 +504,6 @@
 }
 ]
 },
-"Mat.11.8": {
-"notes": [
-"εἰσίν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"19": 0
-}
-},
 "Mat.12.10": {
 "notes": [
 "θεραπεῦσαι: Nestle 1904 reading; the RBT text has θεραπεύειν"
@@ -667,22 +528,6 @@
 ]
 }
 ]
-},
-"Mat.12.15": {
-"notes": [
-"ὄχλοι: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"10": 0
-}
-},
-"Mat.12.18": {
-"notes": [
-"εἰς: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"10": 0
-}
 },
 "Mat.12.22": {
 "notes": [
@@ -792,28 +637,12 @@
 }
 ]
 },
-"Mat.13.11": {
-"notes": [
-"αὐτοῖς: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
-},
 "Mat.13.22": {
 "notes": [
 "τούτου: the SBL Greek NT reading; not in the RBT text"
 ],
 "words": {
 "18": 0
-}
-},
-"Mat.13.28": {
-"notes": [
-"δοῦλοι: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"11": 0
 }
 },
 "Mat.13.30": {
@@ -841,38 +670,6 @@
 }
 ]
 },
-"Mat.13.35": {
-"notes": [
-"κόσμου: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"19": 0
-}
-},
-"Mat.13.44": {
-"notes": [
-"πάντα: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"24": 0
-}
-},
-"Mat.13.45": {
-"notes": [
-"ἀνθρώπῳ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"08": 0
-}
-},
-"Mat.14.3": {
-"notes": [
-"αὐτὸν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"08": 0
-}
-},
 "Mat.14.7": {
 "notes": [
 "μεθ: Nestle 1904 reading; the RBT text has μετὰ"
@@ -898,62 +695,12 @@
 }
 ]
 },
-"Mat.14.10": {
-"notes": [
-"τὸν Ἰωάννην: the SBL Greek NT reading; the RBT text has Ἰωάνην"
-],
-"words": {
-"04": 0,
-"05": 0
-},
-"supplied": [
-{
-"before": "04",
-"note": 0,
-"words": [
-{
-"lemma": "Ἰωάνην",
-"strongs": "2491",
-"translit": "Iōanēn",
-"english": "Favored",
-"morph": "N-AMS",
-"morph_desc": "Noun - Accusative Masculine Singular",
-"source": "interlinear"
-}
-]
-}
-]
-},
 "Mat.14.15": {
 "notes": [
 "οὖν: Nestle 1904 reading; not in the RBT text"
 ],
 "words": {
 "19": 0
-}
-},
-"Mat.14.22": {
-"notes": [
-"τὸ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"08": 0
-}
-},
-"Mat.14.29": {
-"notes": [
-"ὁ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"10": 0
-}
-},
-"Mat.14.30": {
-"notes": [
-"ἰσχυρὸν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"05": 0
 }
 },
 "Mat.14.34": {
@@ -981,14 +728,6 @@
 }
 ]
 },
-"Mat.15.2": {
-"notes": [
-"αὐτῶν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"16": 0
-}
-},
 "Mat.15.6": {
 "notes": [
 "οὐ μὴ τιμήσει τὸν πατέρα αὐτοῦ ἢ τὴν μητέρα αὐτοῦ: Nestle 1904 reading; not in the RBT text"
@@ -1004,31 +743,6 @@
 "08": 0,
 "09": 0,
 "10": 0
-}
-},
-"Mat.15.14": {
-"notes": [
-"τυφλῶν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"06": 0
-}
-},
-"Mat.15.15": {
-"notes": [
-"ταύτην: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"11": 0
-}
-},
-"Mat.15.31": {
-"notes": [
-"κυλλοὺς ὑγιεῖς: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"08": 0,
-"09": 0
 }
 },
 "Mat.15.37": {
@@ -1117,14 +831,6 @@
 ]
 }
 ]
-},
-"Mat.16.21": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"04": 0
-}
 },
 "Mat.17.15": {
 "notes": [
@@ -1226,15 +932,6 @@
 }
 ]
 },
-"Mat.18.15": {
-"notes": [
-"εἰς σὲ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"04": 0,
-"05": 0
-}
-},
 "Mat.18.24": {
 "notes": [
 "προσηνέχθη: Nestle-Aland and SBL reading; the RBT text has προσήχθη"
@@ -1276,22 +973,6 @@
 "16": 0
 }
 },
-"Mat.19.3": {
-"notes": [
-"ἀνθρώπῳ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"11": 0
-}
-},
-"Mat.19.7": {
-"notes": [
-"αὐτήν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"12": 0
-}
-},
 "Mat.19.9": {
 "notes": [
 "καὶ ὁ ἀπολελυμένην γαμήσας μοιχᾶται: the SBL Greek NT reading; not in the RBT text"
@@ -1302,22 +983,6 @@
 "20": 0,
 "21": 0,
 "22": 0
-}
-},
-"Mat.19.10": {
-"notes": [
-"αὐτοῦ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
-},
-"Mat.19.11": {
-"notes": [
-"τοῦτον: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"10": 0
 }
 },
 "Mat.19.17": {
@@ -1372,12 +1037,10 @@
 },
 "Mat.19.24": {
 "notes": [
-"τρυπήματος: Nestle 1904 reading; the RBT text has τρήματος",
-"εἰσελθεῖν: Nestle-Aland reading; not in the RBT text"
+"τρυπήματος: Nestle 1904 reading; the RBT text has τρήματος"
 ],
 "words": {
-"09": 0,
-"14": 1
+"09": 0
 },
 "supplied": [
 {
@@ -1455,14 +1118,6 @@
 "20": 0
 }
 },
-"Mat.20.8": {
-"notes": [
-"αὐτοῖς: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"17": 0
-}
-},
 "Mat.20.9": {
 "notes": [
 "Καὶ: Nestle-Aland and SBL reading; not in the RBT text",
@@ -1488,14 +1143,6 @@
 ]
 }
 ]
-},
-"Mat.20.15": {
-"notes": [
-"ἢ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"01": 0
-}
 },
 "Mat.20.16": {
 "notes": [
@@ -1564,14 +1211,6 @@
 "18": 0
 }
 },
-"Mat.20.21": {
-"notes": [
-"σου: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"20": 0
-}
-},
 "Mat.20.22": {
 "notes": [
 "ἢ τὸ βάπτισμα ὃ ἐγὼ βαπτίζομαι βαπτισθῆναι: the Byzantine Majority Text reading; not in the RBT text"
@@ -1588,16 +1227,14 @@
 },
 "Mat.20.23": {
 "notes": [
-"βάπτισμα ὃ ἐγὼ βαπτίζομαι βαπτισθήσεσθε: the Byzantine Majority Text reading; not in the RBT text",
-"τοῦτο: Nestle 1904 reading; not in the RBT text"
+"βάπτισμα ὃ ἐγὼ βαπτίζομαι βαπτισθήσεσθε: the Byzantine Majority Text reading; not in the RBT text"
 ],
 "words": {
 "08": 0,
 "09": 0,
 "10": 0,
 "11": 0,
-"12": 0,
-"25": 1
+"12": 0
 }
 },
 "Mat.20.26": {
@@ -1691,14 +1328,6 @@
 ]
 }
 ]
-},
-"Mat.21.28": {
-"notes": [
-"καὶ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"09": 0
-}
 },
 "Mat.21.29": {
 "notes": [
@@ -1859,45 +1488,12 @@
 }
 ]
 },
-"Mat.22.21": {
-"notes": [
-"αὐτῷ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"02": 0
-}
-},
 "Mat.22.30": {
 "notes": [
 "θεοῦ: the SBL Greek NT reading; not in the RBT text"
 ],
 "words": {
 "12": 0
-}
-},
-"Mat.22.37": {
-"notes": [
-"τῇ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"12": 0
-}
-},
-"Mat.22.39": {
-"notes": [
-"δὲ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"02": 0
-}
-},
-"Mat.23.4": {
-"notes": [
-"καὶ δυσβάστακτα: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"05": 0,
-"06": 0
 }
 },
 "Mat.23.23": {
@@ -1924,22 +1520,6 @@
 ]
 }
 ]
-},
-"Mat.23.24": {
-"notes": [
-"οἱ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
-"Mat.23.38": {
-"notes": [
-"ἔρημος: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"07": 0
-}
 },
 "Mat.24.3": {
 "notes": [
@@ -1999,22 +1579,6 @@
 "11": 0
 }
 },
-"Mat.24.39": {
-"notes": [
-"καὶ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"13": 0
-}
-},
-"Mat.25.6": {
-"notes": [
-"αὐτοῦ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"12": 0
-}
-},
 "Mat.25.13": {
 "notes": [
 "ἐν ᾗ ὁ υἱὸς τοῦ ἀνθρώπου ἔρχεται: the Byzantine Majority Text reading; not in the RBT text"
@@ -2027,30 +1591,6 @@
 "15": 0,
 "16": 0,
 "17": 0
-}
-},
-"Mat.25.22": {
-"notes": [
-"δὲ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"02": 0
-}
-},
-"Mat.25.41": {
-"notes": [
-"οἱ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"10": 0
-}
-},
-"Mat.26.45": {
-"notes": [
-"τὸ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"10": 0
 }
 },
 "Mat.26.74": {
@@ -2128,22 +1668,6 @@
 }
 ]
 },
-"Mat.27.16": {
-"notes": [
-"Ἰησοῦν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"07": 0
-}
-},
-"Mat.27.17": {
-"notes": [
-"Ἰησοῦν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"12": 0
-}
-},
 "Mat.27.24": {
 "notes": [
 "ἀπέναντι: Nestle-Aland and SBL reading; the RBT text has κατέναντι"
@@ -2193,14 +1717,6 @@
 "26": 0,
 "27": 0,
 "28": 0
-}
-},
-"Mat.27.40": {
-"notes": [
-"καὶ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"19": 0
 }
 },
 "Mat.27.44": {
@@ -2306,14 +1822,6 @@
 }
 ]
 },
-"Mat.27.64": {
-"notes": [
-"αὐτοῦ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"15": 0
-}
-},
 "Mat.28.1": {
 "notes": [
 "Μαριὰμ: Nestle 1904 reading; the RBT text has Μαρία"
@@ -2351,47 +1859,6 @@
 "05": 0,
 "06": 0,
 "07": 0
-}
-},
-"Mat.28.14": {
-"notes": [
-"αὐτὸν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"10": 0
-}
-},
-"Mat.28.15": {
-"notes": [
-"τὰ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"04": 0
-}
-},
-"Mar.1.1": {
-"notes": [
-"Υἱοῦ Θεοῦ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"06": 0,
-"07": 0
-}
-},
-"Mar.1.4": {
-"notes": [
-"καὶ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"08": 0
-}
-},
-"Mar.1.8": {
-"notes": [
-"ἐν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"09": 0
 }
 },
 "Mar.1.16": {
@@ -2530,14 +1997,6 @@
 }
 ]
 },
-"Mar.1.40": {
-"notes": [
-"καὶ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"10": 0
-}
-},
 "Mar.2.9": {
 "notes": [
 "Ἔγειρε: Nestle 1904 reading; the RBT text has Ἐγείρου"
@@ -2587,14 +2046,6 @@
 ]
 }
 ]
-},
-"Mar.3.1": {
-"notes": [
-"τὴν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
 },
 "Mar.3.4": {
 "notes": [
@@ -2730,33 +2181,6 @@
 ]
 }
 ]
-},
-"Mar.3.32": {
-"notes": [
-"καὶ αἱ ἀδελφαί σου: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"17": 0,
-"18": 0,
-"19": 0,
-"20": 0
-}
-},
-"Mar.3.33": {
-"notes": [
-"μου: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"13": 0
-}
-},
-"Mar.3.35": {
-"notes": [
-"γὰρ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"02": 0
-}
 },
 "Mar.4.8": {
 "notes": [
@@ -2916,14 +2340,6 @@
 }
 ]
 },
-"Mar.6.23": {
-"notes": [
-"Πολλά: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"04": 0
-}
-},
 "Mar.6.29": {
 "notes": [
 "ἦλθον: Nestle-Aland and SBL reading; the RBT text has ἦλθαν"
@@ -3016,14 +2432,6 @@
 }
 ]
 },
-"Mar.6.41": {
-"notes": [
-"αὐτοῦ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"23": 0
-}
-},
 "Mar.6.50": {
 "notes": [
 "εἶδον: Nestle-Aland and SBL reading; the RBT text has εἶδαν"
@@ -3049,24 +2457,12 @@
 }
 ]
 },
-"Mar.6.51": {
-"notes": [
-"ἐκ περισσοῦ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"14": 0,
-"15": 0
-}
-},
 "Mar.7.4": {
 "notes": [
-"βαπτίσωνται: Nestle-Aland and SBL reading; the RBT text has ῥαντίσωνται",
-"καὶ κλινῶν: the SBL Greek NT reading; not in the RBT text"
+"βαπτίσωνται: Nestle-Aland and SBL reading; the RBT text has ῥαντίσωνται"
 ],
 "words": {
-"06": 0,
-"22": 1,
-"23": 1
+"06": 0
 },
 "supplied": [
 {
@@ -3130,19 +2526,29 @@
 },
 "Mar.7.35": {
 "notes": [
+"εὐθέως: in the RBT text; missing from the interlinear's text",
 "εὐθὺς: Nestle 1904 reading; not in the RBT text"
 ],
 "words": {
-"07": 0
-}
+"07": 1
 },
-"Mar.7.37": {
-"notes": [
-"τοὺς: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"14": 0
+"supplied": [
+{
+"before": "02",
+"note": 0,
+"words": [
+{
+"lemma": "εὐθέως",
+"strongs": "2112",
+"translit": "eutheōs",
+"english": "straightly",
+"morph": "Adv",
+"morph_desc": "Adverb",
+"source": "interlinear"
 }
+]
+}
+]
 },
 "Mar.8.3": {
 "notes": [
@@ -3219,14 +2625,6 @@
 }
 ]
 },
-"Mar.8.12": {
-"notes": [
-"ὑμῖν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"15": 0
-}
-},
 "Mar.8.20": {
 "notes": [
 "καὶ: the SBL Greek NT reading; not in the RBT text",
@@ -3291,32 +2689,6 @@
 "17": 0,
 "18": 0
 }
-},
-"Mar.9.2": {
-"notes": [
-"τὸν Ἰωάννην: Nestle-Aland reading; the RBT text has Ἰωάνην"
-],
-"words": {
-"14": 0,
-"15": 0
-},
-"supplied": [
-{
-"before": "14",
-"note": 0,
-"words": [
-{
-"lemma": "Ἰωάνην",
-"strongs": "2491",
-"translit": "Iōanēn",
-"english": "Favored",
-"morph": "N-AMS",
-"morph_desc": "Noun - Accusative Masculine Singular",
-"source": "interlinear"
-}
-]
-}
-]
 },
 "Mar.9.8": {
 "notes": [
@@ -3456,15 +2828,6 @@
 "17": 0
 }
 },
-"Mar.9.42": {
-"notes": [
-"εἰς ἐμέ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"11": 0,
-"12": 0
-}
-},
 "Mar.9.43": {
 "notes": [
 "σκανδαλίζῃ: Nestle-Aland and SBL reading; the RBT text has σκανδαλίσῃ"
@@ -3502,14 +2865,6 @@
 "31": 0
 }
 },
-"Mar.9.47": {
-"notes": [
-"τὴν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"26": 0
-}
-},
 "Mar.9.49": {
 "notes": [
 "καὶ πᾶσα θυσία ἁλὶ ἁλισθήσεται: the Byzantine Majority Text reading; not in the RBT text"
@@ -3522,19 +2877,6 @@
 "09": 0
 }
 },
-"Mar.10.7": {
-"notes": [
-"καὶ προσκολληθήσεται πρὸς τὴν γυναῖκα αὐτοῦ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"11": 0,
-"12": 0,
-"13": 0,
-"14": 0,
-"15": 0,
-"16": 0
-}
-},
 "Mar.10.24": {
 "notes": [
 "τοὺς πεποιθότας ἐπὶ χρήμασιν: the Byzantine Majority Text reading; not in the RBT text"
@@ -3544,16 +2886,6 @@
 "27": 0,
 "28": 0,
 "29": 0
-}
-},
-"Mar.10.25": {
-"notes": [
-"τῆς: Nestle 1904 reading; not in the RBT text",
-"τῆς: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"05": 0,
-"07": 0
 }
 },
 "Mar.10.26": {
@@ -3581,14 +2913,6 @@
 }
 ]
 },
-"Mar.10.36": {
-"notes": [
-"με: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"07": 0
-}
-},
 "Mar.11.3": {
 "notes": [
 "Ὅτι: the SBL Greek NT reading; not in the RBT text"
@@ -3597,79 +2921,12 @@
 "10": 0
 }
 },
-"Mar.11.17": {
-"notes": [
-"αὐτοῖς: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
-},
 "Mar.11.31": {
 "notes": [
 "Τί εἴπωμεν: the SBL Greek NT reading; not in the RBT text"
 ],
 "words": {
 "06": 0,
-"07": 0
-}
-},
-"Mar.12.9": {
-"notes": [
-"οὖν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"02": 0
-}
-},
-"Mar.12.17": {
-"notes": [
-"αὐτοῖς: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
-},
-"Mar.12.23": {
-"notes": [
-"ὅταν ἀναστῶσιν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"04": 0,
-"05": 0
-}
-},
-"Mar.12.26": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text",
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"27": 0,
-"31": 0
-}
-},
-"Mar.12.30": {
-"notes": [
-"τῆς: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"09": 0
-}
-},
-"Mar.12.32": {
-"notes": [
-"Καὶ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"01": 0
-}
-},
-"Mar.12.33": {
-"notes": [
-"τῆς: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
 "07": 0
 }
 },
@@ -3711,22 +2968,6 @@
 "13": 0
 }
 },
-"Mar.13.15": {
-"notes": [
-"δὲ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"02": 0
-}
-},
-"Mar.13.31": {
-"notes": [
-"μὴ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"12": 0
-}
-},
 "Mar.14.27": {
 "notes": [
 "ἐν ἐμοὶ ἐν τῇ νυκτὶ ταύτῃ: the Byzantine Majority Text reading; not in the RBT text"
@@ -3740,16 +2981,6 @@
 "14": 0
 }
 },
-"Mar.14.68": {
-"notes": [
-"καὶ ἀλέκτωρ ἐφώνησεν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"18": 0,
-"19": 0,
-"20": 0
-}
-},
 "Mar.14.70": {
 "notes": [
 "καὶ ἡ λαλιά σου ὁμοιάζει: the SBL Greek NT reading; not in the RBT text"
@@ -3760,14 +2991,6 @@
 "24": 0,
 "25": 0,
 "26": 0
-}
-},
-"Mar.15.12": {
-"notes": [
-"θέλετε: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"10": 0
 }
 },
 "Mar.15.20": {
@@ -3813,14 +3036,6 @@
 }
 ]
 },
-"Mar.15.36": {
-"notes": [
-"καὶ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"04": 0
-}
-},
 "Mar.15.40": {
 "notes": [
 "Μαρία: Nestle 1904 reading; the RBT text has Μαριὰμ"
@@ -3845,14 +3060,6 @@
 ]
 }
 ]
-},
-"Mar.15.43": {
-"notes": [
-"ὁ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
 },
 "Mar.15.44": {
 "notes": [
@@ -3979,32 +3186,9 @@
 },
 "Mar.16.17": {
 "notes": [
-"ἀκολουθήσει: in the RBT text; missing from the interlinear's text",
-"παρακολουθήσει: Nestle 1904 reading; not in the RBT text",
-"καιναῖς: Nestle 1904 reading; not in the RBT text",
 "Westcott-Hort print this in double brackets [[ ]]: in their judgment it was not part of the original text"
 ],
-"words": {
-"06": 1,
-"15": 2
-},
-"supplied": [
-{
-"before": "05",
-"note": 0,
-"words": [
-{
-"lemma": "ἀκολουθήσει",
-"strongs": "190",
-"translit": "akolouthēsei",
-"english": "will accompany",
-"morph": "V-FIA-3S",
-"morph_desc": "Verb - Future Indicative Active - 3rd Person Singular",
-"source": "tagnt"
-}
-]
-}
-]
+"words": {}
 },
 "Mar.16.18": {
 "notes": [
@@ -4025,14 +3209,6 @@
 ],
 "words": {
 "50": 0
-}
-},
-"Luk.1.15": {
-"notes": [
-"τοῦ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"05": 0
 }
 },
 "Luk.1.17": {
@@ -4146,22 +3322,6 @@
 }
 ]
 },
-"Luk.2.12": {
-"notes": [
-"τὸ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"04": 0
-}
-},
-"Luk.2.35": {
-"notes": [
-"δὲ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
 "Luk.2.39": {
 "notes": [
 "Ναζαρέθ: Nestle 1904 reading; the RBT text has Ναζαρέτ"
@@ -4264,30 +3424,6 @@
 ]
 }
 ]
-},
-"Luk.2.52": {
-"notes": [
-"ἐν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"04": 0
-}
-},
-"Luk.3.3": {
-"notes": [
-"τὴν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
-},
-"Luk.3.20": {
-"notes": [
-"καὶ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"06": 0
-}
 },
 "Luk.3.24": {
 "notes": [
@@ -4511,14 +3647,6 @@
 "17": 0
 }
 },
-"Luk.4.25": {
-"notes": [
-"ἐπὶ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"20": 0
-}
-},
 "Luk.4.41": {
 "notes": [
 "κραυγάζοντα: Nestle 1904 reading; the RBT text has κράζοντα"
@@ -4594,31 +3722,13 @@
 }
 ]
 },
-"Luk.5.10": {
-"notes": [
-"ὁ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"19": 0
-}
-},
-"Luk.5.39": {
-"notes": [
-"καὶ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"01": 0
-}
-},
 "Luk.6.3": {
 "notes": [
-"Δαυὶδ ὁπότε: Nestle 1904 reading; the RBT text has Δαυεὶδ ὅτε",
-"ὄντες: Nestle 1904 reading; not in the RBT text"
+"Δαυὶδ ὁπότε: Nestle 1904 reading; the RBT text has Δαυεὶδ ὅτε"
 ],
 "words": {
 "13": 0,
-"14": 0,
-"21": 1
+"14": 0
 },
 "supplied": [
 {
@@ -4671,14 +3781,6 @@
 ]
 }
 ]
-},
-"Luk.6.36": {
-"notes": [
-"καὶ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"04": 0
-}
 },
 "Luk.6.45": {
 "notes": [
@@ -4830,26 +3932,6 @@
 }
 ]
 },
-"Luk.8.41": {
-"notes": [
-"τοῦ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"19": 0
-}
-},
-"Luk.8.43": {
-"notes": [
-"ἰατροῖς προσαναλώσασα ὅλον τὸν βίον: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"11": 0,
-"12": 0,
-"13": 0,
-"14": 0,
-"15": 0
-}
-},
 "Luk.8.45": {
 "notes": [
 "καὶ λέγεις Tίς ὁ ἁψάμενός μου: the Byzantine Majority Text reading; not in the RBT text"
@@ -4861,31 +3943,6 @@
 "25": 0,
 "26": 0,
 "27": 0
-}
-},
-"Luk.9.2": {
-"notes": [
-"τοὺς ἀσθενεῖς: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"11": 0,
-"12": 0
-}
-},
-"Luk.9.3": {
-"notes": [
-"ἀνὰ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"19": 0
-}
-},
-"Luk.9.28": {
-"notes": [
-"καὶ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"10": 0
 }
 },
 "Luk.9.32": {
@@ -4989,14 +4046,6 @@
 }
 ]
 },
-"Luk.9.50": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
-},
 "Luk.9.55": {
 "notes": [
 "καὶ εἴπεν Οὐκ οἴδατε οἵου πνεύματός ἐστε ὑμεῖς: the Byzantine Majority Text reading; not in the RBT text"
@@ -5029,14 +4078,6 @@
 "10": 0,
 "11": 0,
 "12": 0
-}
-},
-"Luk.9.59": {
-"notes": [
-"Κύριε: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"10": 0
 }
 },
 "Luk.10.1": {
@@ -5072,14 +4113,6 @@
 }
 ]
 },
-"Luk.10.21": {
-"notes": [
-"ἐν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"06": 0
-}
-},
 "Luk.10.22": {
 "notes": [
 "ἐὰν: Nestle 1904 reading; the RBT text has ἂν"
@@ -5105,14 +4138,6 @@
 }
 ]
 },
-"Luk.10.27": {
-"notes": [
-"τῆς: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"12": 0
-}
-},
 "Luk.10.30": {
 "notes": [
 "δὲ: the SBL Greek NT reading; not in the RBT text"
@@ -5120,32 +4145,6 @@
 "words": {
 "02": 0
 }
-},
-"Luk.10.32": {
-"notes": [
-"Λευίτης γενόμενος: Nestle-Aland reading; the RBT text has Λευείτης"
-],
-"words": {
-"04": 0,
-"05": 0
-},
-"supplied": [
-{
-"before": "04",
-"note": 0,
-"words": [
-{
-"lemma": "Λευείτης",
-"strongs": "3019",
-"translit": "Leueitēs",
-"english": "a Levite",
-"morph": "Adj-NMS",
-"morph_desc": "Adjective - Nominative Masculine Singular",
-"source": "tagnt"
-}
-]
-}
-]
 },
 "Luk.10.40": {
 "notes": [
@@ -5233,16 +4232,6 @@
 ]
 }
 ]
-},
-"Luk.11.14": {
-"notes": [
-"καὶ αὐτὸ ἦν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"05": 0,
-"06": 0,
-"07": 0
-}
 },
 "Luk.11.15": {
 "notes": [
@@ -5386,22 +4375,6 @@
 }
 ]
 },
-"Luk.12.53": {
-"notes": [
-"τὴν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"11": 0
-}
-},
-"Luk.12.54": {
-"notes": [
-"τὴν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"08": 0
-}
-},
 "Luk.13.5": {
 "notes": [
 "μετανοῆτε: Nestle-Aland and SBL reading; the RBT text has μετανοήσητε"
@@ -5427,14 +4400,6 @@
 }
 ]
 },
-"Luk.13.7": {
-"notes": [
-"οὖν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"22": 0
-}
-},
 "Luk.13.15": {
 "notes": [
 "ἀπαγαγὼν: Nestle 1904 reading; the RBT text has ἀπάγων"
@@ -5459,31 +4424,6 @@
 ]
 }
 ]
-},
-"Luk.13.27": {
-"notes": [
-"ὑμᾶς: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"07": 0
-}
-},
-"Luk.13.35": {
-"notes": [
-"ἥξει ὅτε: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"15": 0,
-"16": 0
-}
-},
-"Luk.14.32": {
-"notes": [
-"τὰ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"11": 0
-}
 },
 "Luk.15.16": {
 "notes": [
@@ -5515,17 +4455,15 @@
 },
 "Luk.17.12": {
 "notes": [
-"αὐτῷ: Nestle-Aland reading; not in the RBT text",
 "ἔστησαν: Nestle 1904 reading; the RBT text has ἀνέστησαν"
 ],
 "words": {
-"08": 0,
-"13": 1
+"13": 0
 },
 "supplied": [
 {
 "before": "13",
-"note": 1,
+"note": 0,
 "words": [
 {
 "lemma": "ἀνέστησαν",
@@ -5539,17 +4477,6 @@
 ]
 }
 ]
-},
-"Luk.17.24": {
-"notes": [
-"ἐν τῇ ἡμέρᾳ αὐτοῦ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"22": 0,
-"23": 0,
-"24": 0,
-"25": 0
-}
 },
 "Luk.17.36": {
 "notes": [
@@ -5568,14 +4495,6 @@
 "10": 0,
 "11": 0,
 "12": 0
-}
-},
-"Luk.18.10": {
-"notes": [
-"ὁ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"08": 0
 }
 },
 "Luk.18.12": {
@@ -5611,15 +4530,6 @@
 "09": 0
 }
 },
-"Luk.18.24": {
-"notes": [
-"περίλυπον γενόμενον: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"06": 0,
-"07": 0
-}
-},
 "Luk.18.30": {
 "notes": [
 "ἀπολάβῃ: Nestle-Aland and SBL reading; the RBT text has λάβῃ"
@@ -5645,14 +4555,6 @@
 }
 ]
 },
-"Luk.18.40": {
-"notes": [
-"ὁ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
 "Luk.19.15": {
 "notes": [
 "τίς: Nestle 1904 reading; not in the RBT text"
@@ -5667,14 +4569,6 @@
 ],
 "words": {
 "06": 0
-}
-},
-"Luk.20.9": {
-"notes": [
-"τις: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"11": 0
 }
 },
 "Luk.20.26": {
@@ -5740,14 +4634,6 @@
 "09": 0
 }
 },
-"Luk.20.45": {
-"notes": [
-"αὐτοῦ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"09": 0
-}
-},
 "Luk.21.11": {
 "notes": [
 "φόβητρά: Nestle 1904 reading; the RBT text has φόβηθρά"
@@ -5773,28 +4659,12 @@
 }
 ]
 },
-"Luk.22.7": {
-"notes": [
-"ἐν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"07": 0
-}
-},
 "Luk.22.16": {
 "notes": [
 "οὐκέτι: Nestle 1904 reading; not in the RBT text"
 ],
 "words": {
 "05": 0
-}
-},
-"Luk.22.18": {
-"notes": [
-"ὅτι: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"04": 0
 }
 },
 "Luk.22.19": {
@@ -5891,14 +4761,6 @@
 "08": 0
 }
 },
-"Luk.23.11": {
-"notes": [
-"καὶ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"04": 0
-}
-},
 "Luk.23.18": {
 "notes": [
 "παμπληθεὶ: Nestle-Aland and SBL reading; the RBT text has πανπληθεὶ"
@@ -5932,22 +4794,6 @@
 "14": 0,
 "15": 0,
 "16": 0
-}
-},
-"Luk.23.28": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
-},
-"Luk.23.31": {
-"notes": [
-"τῷ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"04": 0
 }
 },
 "Luk.23.33": {
@@ -6012,22 +4858,6 @@
 "15": 0,
 "16": 0,
 "17": 0
-}
-},
-"Luk.23.39": {
-"notes": [
-"λέγων: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"08": 0
-}
-},
-"Luk.23.50": {
-"notes": [
-"καὶ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"08": 0
 }
 },
 "Luk.24.1": {
@@ -6098,23 +4928,6 @@
 }
 ]
 },
-"Luk.24.24": {
-"notes": [
-"καὶ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"14": 0
-}
-},
-"Luk.24.32": {
-"notes": [
-"ἐν ἡμῖν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"11": 0,
-"12": 0
-}
-},
 "Luk.24.36": {
 "notes": [
 "Westcott-Hort print “καὶ λέγει αὐτοῖς Εἰρήνη ὑμῖν” in double brackets [[ ]]: in their judgment it was not part of the original text"
@@ -6133,14 +4946,6 @@
 ],
 "words": {
 "02": 0
-}
-},
-"Luk.24.50": {
-"notes": [
-"ἔξω: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"04": 0
 }
 },
 "Luk.24.51": {
@@ -6215,66 +5020,6 @@
 }
 ]
 },
-"Joh.1.27": {
-"notes": [
-"ὁ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"01": 0
-}
-},
-"Joh.1.35": {
-"notes": [
-"εἱστήκει ὁ Ἰωάννης: Nestle 1904 reading; the RBT text has ἱστήκει Ἰωάνης"
-],
-"words": {
-"04": 0,
-"05": 0,
-"06": 0
-},
-"supplied": [
-{
-"before": "04",
-"note": 0,
-"words": [
-{
-"lemma": "ἱστήκει",
-"strongs": "2476",
-"translit": "histēkei",
-"english": "had been standing",
-"morph": "V-LIA-3S",
-"morph_desc": "Verb - Pluperfect Indicative Active - 3rd Person Singular",
-"source": "tagnt"
-},
-{
-"lemma": "Ἰωάνης",
-"strongs": "2491",
-"translit": "Iōanēs",
-"english": "Favored",
-"morph": "N-NMS",
-"morph_desc": "Noun - Nominative Masculine Singular",
-"source": "tagnt"
-}
-]
-}
-]
-},
-"Joh.1.47": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"02": 0
-}
-},
-"Joh.2.12": {
-"notes": [
-"αὐτοῦ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"14": 0
-}
-},
 "Joh.3.13": {
 "notes": [
 "ὁ ὢν ἐν τῷ οὐρανῷ: the Byzantine Majority Text reading; not in the RBT text"
@@ -6286,40 +5031,6 @@
 "21": 0,
 "22": 0
 }
-},
-"Joh.3.18": {
-"notes": [
-"δὲ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"08": 0
-}
-},
-"Joh.3.24": {
-"notes": [
-"ὁ Ἰωάννης: the SBL Greek NT reading; the RBT text has Ἰωάνης"
-],
-"words": {
-"08": 0,
-"09": 0
-},
-"supplied": [
-{
-"before": "08",
-"note": 0,
-"words": [
-{
-"lemma": "Ἰωάνης",
-"strongs": "2491",
-"translit": "Iōanēs",
-"english": "Favored",
-"morph": "N-NMS",
-"morph_desc": "Noun - Nominative Masculine Singular",
-"source": "tagnt"
-}
-]
-}
-]
 },
 "Joh.3.26": {
 "notes": [
@@ -6379,15 +5090,6 @@
 }
 ]
 },
-"Joh.4.11": {
-"notes": [
-"ἡ γυνή: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"03": 0,
-"04": 0
-}
-},
 "Joh.4.17": {
 "notes": [
 "εἶπας: Nestle-Aland and SBL reading; the RBT text has εἶπες"
@@ -6438,14 +5140,6 @@
 }
 ]
 },
-"Joh.4.53": {
-"notes": [
-"ἐν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"06": 0
-}
-},
 "Joh.5.3": {
 "notes": [
 "ἐκδεχομένων τὴν τοῦ ὕδατος κίνησιν: Nestle 1904 reading; not in the RBT text"
@@ -6456,14 +5150,6 @@
 "12": 0,
 "13": 0,
 "14": 0
-}
-},
-"Joh.5.10": {
-"notes": [
-"σου: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"16": 0
 }
 },
 "Joh.5.12": {
@@ -6499,14 +5185,6 @@
 }
 ]
 },
-"Joh.5.17": {
-"notes": [
-"Ἰησοῦς: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
 "Joh.5.19": {
 "notes": [
 "ἐὰν: Nestle-Aland and SBL reading; the RBT text has ἂν"
@@ -6531,24 +5209,6 @@
 ]
 }
 ]
-},
-"Joh.5.29": {
-"notes": [
-"δὲ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"11": 0
-}
-},
-"Joh.6.7": {
-"notes": [
-"ὁ: Nestle 1904 reading; not in the RBT text",
-"τι: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"03": 0,
-"14": 1
-}
 },
 "Joh.6.14": {
 "notes": [
@@ -6625,22 +5285,6 @@
 }
 ]
 },
-"Joh.6.39": {
-"notes": [
-"ἐν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"21": 0
-}
-},
-"Joh.6.40": {
-"notes": [
-"ἐν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"26": 0
-}
-},
 "Joh.6.64": {
 "notes": [
 "ᾔδει: Nestle 1904 reading; the RBT text has Ἤιδει"
@@ -6715,14 +5359,6 @@
 ]
 }
 ]
-},
-"Joh.7.16": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"04": 0
-}
 },
 "Joh.7.19": {
 "notes": [
@@ -6809,14 +5445,6 @@
 "10": 0,
 "11": 0,
 "12": 0
-}
-},
-"Joh.7.50": {
-"notes": [
-"τὸ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"09": 0
 }
 },
 "Joh.7.53": {
@@ -6925,12 +5553,10 @@
 "Joh.8.11": {
 "notes": [
 "αὐτῇ: Nestle 1904 reading; not in the RBT text",
-"καὶ: Nestle 1904 reading; not in the RBT text",
 "Westcott-Hort print this in double brackets [[ ]]: in their judgment it was not part of the original text"
 ],
 "words": {
-"08": 0,
-"16": 1
+"08": 0
 }
 },
 "Joh.8.12": {
@@ -6957,14 +5583,6 @@
 ]
 }
 ]
-},
-"Joh.8.28": {
-"notes": [
-"αὐτοῖς: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
 },
 "Joh.8.39": {
 "notes": [
@@ -6993,18 +5611,16 @@
 },
 "Joh.8.41": {
 "notes": [
-"οὖν: Nestle-Aland reading; not in the RBT text",
 "οὐ γεγεννήμεθα: the SBL Greek NT reading; the RBT text has οὐκ ἐγεννήθημεν"
 ],
 "words": {
-"09": 0,
-"14": 1,
-"15": 1
+"14": 0,
+"15": 0
 },
 "supplied": [
 {
 "before": "14",
-"note": 1,
+"note": 0,
 "words": [
 {
 "lemma": "οὐκ",
@@ -7030,11 +5646,10 @@
 },
 "Joh.8.52": {
 "notes": [
-"Εἶπον οὖν: Nestle-Aland reading; the RBT text has εἶπαν"
+"Εἶπον: Nestle-Aland reading; the RBT text has εἶπαν"
 ],
 "words": {
-"01": 0,
-"02": 0
+"01": 0
 },
 "supplied": [
 {
@@ -7220,12 +5835,10 @@
 },
 "Joh.10.7": {
 "notes": [
-"αὐτοῖς: the SBL Greek NT reading; not in the RBT text",
-"ὅτι: Nestle 1904 reading; not in the RBT text"
+"αὐτοῖς: the SBL Greek NT reading; not in the RBT text"
 ],
 "words": {
-"04": 0,
-"11": 1
+"04": 0
 }
 },
 "Joh.10.18": {
@@ -7286,30 +5899,6 @@
 "02": 0
 }
 },
-"Joh.11.18": {
-"notes": [
-"ἡ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
-"Joh.11.21": {
-"notes": [
-"τὸν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"06": 0
-}
-},
-"Joh.11.22": {
-"notes": [
-"ἀλλὰ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"01": 0
-}
-},
 "Joh.11.28": {
 "notes": [
 "εἰποῦσα: Nestle 1904 reading; the RBT text has εἴπασα"
@@ -7360,14 +5949,6 @@
 }
 ]
 },
-"Joh.12.4": {
-"notes": [
-"ἐκ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"07": 0
-}
-},
 "Joh.12.9": {
 "notes": [
 "ἦλθον: Nestle 1904 reading; the RBT text has ἦλθαν"
@@ -7392,14 +5973,6 @@
 ]
 }
 ]
-},
-"Joh.12.12": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"14": 0
-}
 },
 "Joh.12.32": {
 "notes": [
@@ -7451,14 +6024,6 @@
 }
 ]
 },
-"Joh.13.10": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
 "Joh.13.19": {
 "notes": [
 "πιστεύσητε: Nestle-Aland and SBL reading; the RBT text has πιστεύητε"
@@ -7483,14 +6048,6 @@
 ]
 }
 ]
-},
-"Joh.13.21": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
 },
 "Joh.13.24": {
 "notes": [
@@ -7534,51 +6091,6 @@
 ]
 }
 ]
-},
-"Joh.13.25": {
-"notes": [
-"οὖν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"02": 0
-}
-},
-"Joh.13.27": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"14": 0
-}
-},
-"Joh.13.29": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"12": 0
-}
-},
-"Joh.13.32": {
-"notes": [
-"εἰ ὁ Θεὸς ἐδοξάσθη ἐν αὐτῷ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"01": 0,
-"02": 0,
-"03": 0,
-"04": 0,
-"05": 0,
-"06": 0
-}
-},
-"Joh.13.36": {
-"notes": [
-"αὐτῷ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"09": 0
-}
 },
 "Joh.13.37": {
 "notes": [
@@ -7632,22 +6144,6 @@
 }
 ]
 },
-"Joh.14.6": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
-"Joh.14.7": {
-"notes": [
-"αὐτόν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"16": 0
-}
-},
 "Joh.14.14": {
 "notes": [
 "ἐγὼ: Nestle 1904 reading; the RBT text has τοῦτο"
@@ -7698,14 +6194,6 @@
 }
 ]
 },
-"Joh.14.22": {
-"notes": [
-"καὶ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"08": 0
-}
-},
 "Joh.14.31": {
 "notes": [
 "ἐνετείλατο: Nestle 1904 reading; the RBT text has ἐντολὴν"
@@ -7730,14 +6218,6 @@
 ]
 }
 ]
-},
-"Joh.15.10": {
-"notes": [
-"μου: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"15": 0
-}
 },
 "Joh.15.14": {
 "notes": [
@@ -7843,22 +6323,6 @@
 "14": 0,
 "15": 0,
 "16": 0
-}
-},
-"Joh.16.18": {
-"notes": [
-"Τὸ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"08": 0
-}
-},
-"Joh.16.19": {
-"notes": [
-"ὁ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"02": 0
 }
 },
 "Joh.16.22": {
@@ -7986,49 +6450,6 @@
 }
 ]
 },
-"Joh.18.29": {
-"notes": [
-"κατὰ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"13": 0
-}
-},
-"Joh.18.31": {
-"notes": [
-"ὁ Πιλᾶτος: Nestle 1904 reading; the RBT text has Πειλᾶτος"
-],
-"words": {
-"04": 0,
-"05": 0
-},
-"supplied": [
-{
-"before": "04",
-"note": 0,
-"words": [
-{
-"lemma": "Πειλᾶτος",
-"strongs": "4091",
-"translit": "Peilatos",
-"english": "Pilate",
-"morph": "N-NMS",
-"morph_desc": "Noun - Nominative Masculine Singular",
-"source": "tagnt"
-}
-]
-}
-]
-},
-"Joh.19.24": {
-"notes": [
-"ἡ λέγουσα: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"18": 0,
-"19": 0
-}
-},
 "Joh.19.32": {
 "notes": [
 "συσταυρωθέντος: Nestle 1904 reading; the RBT text has συνσταυρωθέντος"
@@ -8054,14 +6475,6 @@
 }
 ]
 },
-"Joh.19.38": {
-"notes": [
-"ὁ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"08": 0
-}
-},
 "Joh.19.39": {
 "notes": [
 "μίγμα: Nestle 1904 reading; the RBT text has ἕλιγμα"
@@ -8086,38 +6499,6 @@
 ]
 }
 ]
-},
-"Joh.20.30": {
-"notes": [
-"αὐτοῦ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"13": 0
-}
-},
-"Joh.21.1": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"06": 0
-}
-},
-"Joh.21.5": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"04": 0
-}
-},
-"Joh.21.12": {
-"notes": [
-"δὲ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"08": 0
-}
 },
 "Joh.21.13": {
 "notes": [
@@ -8162,17 +6543,15 @@
 },
 "Joh.21.17": {
 "notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text",
 "πρόβατά: Nestle 1904 reading; the RBT text has προβάτιά"
 ],
 "words": {
-"33": 0,
-"37": 1
+"37": 0
 },
 "supplied": [
 {
 "before": "37",
-"note": 1,
+"note": 0,
 "words": [
 {
 "lemma": "προβάτιά",
@@ -8186,30 +6565,6 @@
 ]
 }
 ]
-},
-"Act.1.1": {
-"notes": [
-"ὁ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"12": 0
-}
-},
-"Act.1.7": {
-"notes": [
-"δὲ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"02": 0
-}
-},
-"Act.1.19": {
-"notes": [
-"ἰδίᾳ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"14": 0
-}
 },
 "Act.2.5": {
 "notes": [
@@ -8294,14 +6649,6 @@
 "12": 0
 }
 },
-"Act.2.34": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"12": 0
-}
-},
 "Act.2.37": {
 "notes": [
 "εἶπόν: Nestle 1904 reading; the RBT text has εἶπάν"
@@ -8329,17 +6676,15 @@
 },
 "Act.2.38": {
 "notes": [
-"φησίν: Nestle-Aland reading; not in the RBT text",
 "ἐπὶ: Nestle 1904 reading; the RBT text has ἐν"
 ],
 "words": {
-"06": 0,
-"11": 1
+"11": 0
 },
 "supplied": [
 {
 "before": "11",
-"note": 1,
+"note": 0,
 "words": [
 {
 "lemma": "ἐν",
@@ -8406,43 +6751,6 @@
 ]
 }
 ]
-},
-"Act.3.6": {
-"notes": [
-"ἔγειρε καὶ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"23": 0,
-"24": 0
-}
-},
-"Act.3.13": {
-"notes": [
-"ὁ θεὸς: Nestle-Aland reading; not in the RBT text",
-"ὁ θεὸς: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"05": 0,
-"06": 0,
-"09": 0,
-"10": 0
-}
-},
-"Act.3.16": {
-"notes": [
-"ἐπὶ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"02": 0
-}
-},
-"Act.3.22": {
-"notes": [
-"ὑμῶν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"11": 0
-}
 },
 "Act.3.23": {
 "notes": [
@@ -8519,22 +6827,6 @@
 }
 ]
 },
-"Act.4.4": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"10": 0
-}
-},
-"Act.4.18": {
-"notes": [
-"τὸ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
-},
 "Act.4.19": {
 "notes": [
 "εἶπον: Nestle 1904 reading; the RBT text has εἶπαν"
@@ -8559,22 +6851,6 @@
 ]
 }
 ]
-},
-"Act.4.28": {
-"notes": [
-"σου: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"09": 0
-}
-},
-"Act.4.30": {
-"notes": [
-"σου: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
 },
 "Act.4.37": {
 "notes": [
@@ -8626,14 +6902,6 @@
 }
 ]
 },
-"Act.5.28": {
-"notes": [
-"Οὐ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"02": 0
-}
-},
 "Act.6.15": {
 "notes": [
 "εἶδον: Nestle 1904 reading; the RBT text has εἶδαν"
@@ -8658,14 +6926,6 @@
 ]
 }
 ]
-},
-"Act.7.3": {
-"notes": [
-"ἐκ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"11": 0
-}
 },
 "Act.7.7": {
 "notes": [
@@ -8692,22 +6952,12 @@
 }
 ]
 },
-"Act.7.10": {
-"notes": [
-"ἐφ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"26": 0
-}
-},
 "Act.7.13": {
 "notes": [
-"ἀνεγνωρίσθη: Nestle-Aland and SBL reading; the RBT text has ἐγνωρίσθη",
-"τοῦ: Nestle-Aland reading; not in the RBT text"
+"ἀνεγνωρίσθη: Nestle-Aland and SBL reading; the RBT text has ἐγνωρίσθη"
 ],
 "words": {
-"05": 0,
-"17": 1
+"05": 0
 },
 "supplied": [
 {
@@ -8752,30 +7002,6 @@
 ]
 }
 ]
-},
-"Act.7.19": {
-"notes": [
-"ἡμῶν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"09": 0
-}
-},
-"Act.7.22": {
-"notes": [
-"ἐν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"04": 0
-}
-},
-"Act.7.25": {
-"notes": [
-"αὐτοῦ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"06": 0
-}
 },
 "Act.7.31": {
 "notes": [
@@ -8854,25 +7080,24 @@
 },
 "Act.7.43": {
 "notes": [
-"ὑμῶν Ῥαιφάν: Nestle-Aland reading; the RBT text has Ῥομφά"
+"Ῥαιφάν: Nestle 1904 reading; the RBT text has Ῥομφά"
 ],
 "words": {
-"12": 0,
 "13": 0
 },
 "supplied": [
 {
-"before": "12",
+"before": "13",
 "note": 0,
 "words": [
 {
 "lemma": "Ῥομφά",
-"strongs": "",
+"strongs": "4481",
 "translit": "Rhompha",
-"english": "",
-"morph": "",
-"morph_desc": "",
-"source": "none"
+"english": "Rephan",
+"morph": "N-GMS",
+"morph_desc": "Noun - Genitive Masculine Singular",
+"source": "counterpart"
 }
 ]
 }
@@ -8928,14 +7153,6 @@
 ]
 }
 ]
-},
-"Act.8.33": {
-"notes": [
-"αὐτοῦ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"04": 0
-}
 },
 "Act.8.37": {
 "notes": [
@@ -9039,14 +7256,6 @@
 }
 ]
 },
-"Act.9.22": {
-"notes": [
-"τοὺς: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"07": 0
-}
-},
 "Act.9.25": {
 "notes": [
 "σπυρίδι: Nestle 1904 reading; the RBT text has σφυρίδι"
@@ -9071,30 +7280,6 @@
 ]
 }
 ]
-},
-"Act.9.27": {
-"notes": [
-"τοῦ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"31": 0
-}
-},
-"Act.9.37": {
-"notes": [
-"αὐτὴν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"13": 0
-}
-},
-"Act.9.42": {
-"notes": [
-"τῆς: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"06": 0
-}
 },
 "Act.10.6": {
 "notes": [
@@ -9135,14 +7320,6 @@
 }
 ]
 },
-"Act.10.19": {
-"notes": [
-"αὐτῷ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"09": 0
-}
-},
 "Act.10.21": {
 "notes": [
 "τοῦς ἀπεσταλμένους ἀπὸ τοῦ Κορνηλίου πρὸς αὑτόν: the Textus Receptus reading; not in the RBT text"
@@ -9155,30 +7332,6 @@
 "11": 0,
 "12": 0,
 "13": 0
-}
-},
-"Act.10.36": {
-"notes": [
-"ὃν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
-"Act.10.39": {
-"notes": [
-"ἐν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"14": 0
-}
-},
-"Act.10.40": {
-"notes": [
-"ἐν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"05": 0
 }
 },
 "Act.10.45": {
@@ -9206,22 +7359,6 @@
 }
 ]
 },
-"Act.11.22": {
-"notes": [
-"διελθεῖν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"19": 0
-}
-},
-"Act.12.3": {
-"notes": [
-"αἱ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"14": 0
-}
-},
 "Act.12.6": {
 "notes": [
 "προαγαγεῖν: Nestle 1904 reading; the RBT text has προσαγαγεῖν"
@@ -9246,14 +7383,6 @@
 ]
 }
 ]
-},
-"Act.12.21": {
-"notes": [
-"καὶ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"09": 0
-}
 },
 "Act.12.24": {
 "notes": [
@@ -9330,22 +7459,6 @@
 }
 ]
 },
-"Act.13.19": {
-"notes": [
-"καὶ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"01": 0
-}
-},
-"Act.13.20": {
-"notes": [
-"τοῦ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"13": 0
-}
-},
 "Act.13.33": {
 "notes": [
 "αὐτῶν: Nestle-Aland reading; not in the RBT text"
@@ -9403,14 +7516,6 @@
 ]
 }
 ]
-},
-"Act.14.3": {
-"notes": [
-"ἐπὶ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"12": 0
-}
 },
 "Act.14.9": {
 "notes": [
@@ -9501,27 +7606,17 @@
 "10": 0
 }
 },
-"Act.15.20": {
-"notes": [
-"τοῦ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"14": 0
-}
-},
 "Act.15.24": {
 "notes": [
-"ἐξελθόντες: the SBL Greek NT reading; not in the RBT text",
 "λέγοντες περιτέμνεσθαι καὶ τηρεῖν τὸν νόμον: the Byzantine Majority Text reading; not in the RBT text"
 ],
 "words": {
-"07": 0,
-"15": 1,
-"16": 1,
-"17": 1,
-"18": 1,
-"19": 1,
-"20": 1
+"15": 0,
+"16": 0,
+"17": 0,
+"18": 0,
+"19": 0,
+"20": 0
 }
 },
 "Act.15.34": {
@@ -9535,14 +7630,6 @@
 "04": 0,
 "05": 0,
 "06": 0
-}
-},
-"Act.16.9": {
-"notes": [
-"τῆς: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"04": 0
 }
 },
 "Act.16.11": {
@@ -9570,14 +7657,6 @@
 }
 ]
 },
-"Act.16.14": {
-"notes": [
-"τοῦ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"23": 0
-}
-},
 "Act.16.23": {
 "notes": [
 "τε: Nestle-Aland and SBL reading; the RBT text has δὲ"
@@ -9602,22 +7681,6 @@
 ]
 }
 ]
-},
-"Act.16.28": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
-"Act.16.29": {
-"notes": [
-"τῷ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"12": 0
-}
 },
 "Act.16.32": {
 "notes": [
@@ -9669,14 +7732,6 @@
 }
 ]
 },
-"Act.16.36": {
-"notes": [
-"τούτους: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"07": 0
-}
-},
 "Act.17.19": {
 "notes": [
 "τε: Nestle-Aland and SBL reading; the RBT text has δὲ"
@@ -9701,14 +7756,6 @@
 ]
 }
 ]
-},
-"Act.17.22": {
-"notes": [
-"ὁ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
 },
 "Act.17.30": {
 "notes": [
@@ -9800,22 +7847,6 @@
 "12": 0,
 "13": 0,
 "14": 0
-}
-},
-"Act.19.6": {
-"notes": [
-"τὰς: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"06": 0
-}
-},
-"Act.19.8": {
-"notes": [
-"τὰ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"13": 0
 }
 },
 "Act.20.5": {
@@ -9976,30 +8007,6 @@
 }
 ]
 },
-"Act.23.1": {
-"notes": [
-"ὁ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
-"Act.23.6": {
-"notes": [
-"ἐγὼ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"31": 0
-}
-},
-"Act.23.8": {
-"notes": [
-"μὲν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"02": 0
-}
-},
 "Act.23.9": {
 "notes": [
 "μὴ θεομαχῶμεν: the Byzantine Majority Text reading; not in the RBT text"
@@ -10007,14 +8014,6 @@
 "words": {
 "30": 0,
 "31": 0
-}
-},
-"Act.23.10": {
-"notes": [
-"τε: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"24": 0
 }
 },
 "Act.23.18": {
@@ -10066,14 +8065,6 @@
 ]
 }
 ]
-},
-"Act.23.30": {
-"notes": [
-"τὰ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"18": 0
-}
 },
 "Act.24.6": {
 "notes": [
@@ -10148,50 +8139,6 @@
 }
 ]
 },
-"Act.25.17": {
-"notes": [
-"αὐτῶν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
-"Act.26.4": {
-"notes": [
-"τὴν: the SBL Greek NT reading; not in the RBT text",
-"οἱ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"06": 0,
-"22": 1
-}
-},
-"Act.26.21": {
-"notes": [
-"ὄντα: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"06": 0
-}
-},
-"Act.26.26": {
-"notes": [
-"καὶ: Nestle 1904 reading; not in the RBT text",
-"τι: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"09": 0,
-"15": 1
-}
-},
-"Act.26.31": {
-"notes": [
-"τι: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"13": 0
-}
-},
 "Act.27.2": {
 "notes": [
 "Ἀδραμυττηνῷ: Nestle 1904 reading; the RBT text has Ἁδραμυντηνῷ"
@@ -10216,14 +8163,6 @@
 ]
 }
 ]
-},
-"Act.27.23": {
-"notes": [
-"ἐγώ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"11": 0
-}
 },
 "Act.27.37": {
 "notes": [
@@ -10274,15 +8213,6 @@
 ]
 }
 ]
-},
-"Act.27.41": {
-"notes": [
-"τῶν κυμάτων: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"23": 0,
-"24": 0
-}
 },
 "Act.28.1": {
 "notes": [
@@ -10406,48 +8336,6 @@
 }
 ]
 },
-"Rom.3.11": {
-"notes": [
-"ὁ: Nestle 1904 reading; not in the RBT text",
-"ὁ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"03": 0,
-"07": 0
-}
-},
-"Rom.3.12": {
-"notes": [
-"ὁ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"07": 0
-}
-},
-"Rom.3.25": {
-"notes": [
-"τῆς: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"07": 0
-}
-},
-"Rom.4.1": {
-"notes": [
-"εὑρηκέναι: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"04": 0
-}
-},
-"Rom.4.11": {
-"notes": [
-"καὶ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"27": 0
-}
-},
 "Rom.5.6": {
 "notes": [
 "Ἔτι γὰρ: Nestle 1904 reading; the RBT text has εἴ γε"
@@ -10508,14 +8396,6 @@
 }
 ]
 },
-"Rom.7.20": {
-"notes": [
-"ἐγὼ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"06": 0
-}
-},
 "Rom.8.1": {
 "notes": [
 "μὴ κατὰ σάρκα περιπατοῦσιν ἀλλὰ κατὰ πνεῦμα: the Byzantine Majority Text reading; not in the RBT text"
@@ -10563,14 +8443,6 @@
 "15": 0
 }
 },
-"Rom.8.34": {
-"notes": [
-"καί: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"14": 0
-}
-},
 "Rom.9.13": {
 "notes": [
 "καθὼς: Nestle-Aland and SBL reading; the RBT text has καθάπερ"
@@ -10596,53 +8468,24 @@
 }
 ]
 },
-"Rom.9.19": {
-"notes": [
-"οὖν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
-},
-"Rom.9.23": {
-"notes": [
-"καὶ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"01": 0
-}
-},
-"Rom.10.3": {
-"notes": [
-"δικαιοσύνην: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"10": 0
-}
-},
 "Rom.10.5": {
 "notes": [
-"τοῦ: the SBL Greek NT reading; not in the RBT text",
-"ὅτι: Nestle-Aland reading; not in the RBT text",
-"αὐτὰ: Nestle-Aland reading; not in the RBT text"
+"ὅτι: Nestle-Aland reading; not in the RBT text"
 ],
 "words": {
-"09": 0,
-"11": 1,
-"14": 2
+"11": 0
 }
 },
 "Rom.10.15": {
 "notes": [
 "καθὼς: Nestle-Aland and SBL reading; the RBT text has καθάπερ",
-"εἰρήνην τῶν εὐαγγελιζομένων τὰ: the SBL Greek NT reading; not in the RBT text"
+"εἰρήνην τῶν εὐαγγελιζομένων: Nestle 1904 reading; not in the RBT text"
 ],
 "words": {
 "07": 0,
 "15": 1,
 "16": 1,
-"17": 1,
-"18": 1
+"17": 1
 },
 "supplied": [
 {
@@ -10661,14 +8504,6 @@
 ]
 }
 ]
-},
-"Rom.10.20": {
-"notes": [
-"ἐν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"07": 0
-}
 },
 "Rom.11.6": {
 "notes": [
@@ -10715,15 +8550,6 @@
 }
 ]
 },
-"Rom.11.21": {
-"notes": [
-"μή πως: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"11": 0,
-"12": 0
-}
-},
 "Rom.12.2": {
 "notes": [
 "συσχηματίζεσθε: Nestle 1904 reading; the RBT text has συνσχηματίζεσθε"
@@ -10748,14 +8574,6 @@
 ]
 }
 ]
-},
-"Rom.12.14": {
-"notes": [
-"ὑμᾶς: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"04": 0
-}
 },
 "Rom.14.6": {
 "notes": [
@@ -11908,31 +9726,6 @@
 }
 ]
 },
-"Gal.5.7": {
-"notes": [
-"τῇ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"06": 0
-}
-},
-"Eph.1.15": {
-"notes": [
-"ἀγάπην τὴν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"15": 0,
-"16": 0
-}
-},
-"Eph.3.9": {
-"notes": [
-"πάντας: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
 "Eph.3.14": {
 "notes": [
 "τοῦ κυρίου ἡμῶν Ἰησοῦ χριστοῦ: the Byzantine Majority Text reading; not in the RBT text"
@@ -11943,22 +9736,6 @@
 "12": 0,
 "13": 0,
 "14": 0
-}
-},
-"Eph.4.26": {
-"notes": [
-"τῷ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"10": 0
-}
-},
-"Eph.4.28": {
-"notes": [
-"ἰδίαις: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"10": 0
 }
 },
 "Eph.5.2": {
@@ -12003,14 +9780,6 @@
 }
 ]
 },
-"Eph.5.19": {
-"notes": [
-"ἐν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
 "Eph.5.30": {
 "notes": [
 "ἐκ τῆς σαρκὸς αὐτοῦ καὶ ἐκ τῶν ὀστέων αὐτοῦ: the Byzantine Majority Text reading; not in the RBT text"
@@ -12025,14 +9794,6 @@
 "13": 0,
 "14": 0,
 "15": 0
-}
-},
-"Php.1.24": {
-"notes": [
-"ἐν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"04": 0
 }
 },
 "Php.2.25": {
@@ -12110,16 +9871,6 @@
 }
 ]
 },
-"Php.3.10": {
-"notes": [
-"τὴν: Nestle-Aland reading; not in the RBT text",
-"τῶν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"11": 0,
-"13": 1
-}
-},
 "Php.3.13": {
 "notes": [
 "οὐ: Nestle-Aland and SBL reading; the RBT text has οὔπω"
@@ -12189,14 +9940,6 @@
 }
 ]
 },
-"Col.2.13": {
-"notes": [
-"ἐν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
-},
 "Col.3.4": {
 "notes": [
 "ὑμῶν: Nestle-Aland and SBL reading; the RBT text has ἡμῶν"
@@ -12221,34 +9964,6 @@
 ]
 }
 ]
-},
-"Col.3.6": {
-"notes": [
-"ἐπὶ τοὺς υἱοὺς τῆς ἀπειθείας: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"08": 0,
-"09": 0,
-"10": 0,
-"11": 0,
-"12": 0
-}
-},
-"Col.3.11": {
-"notes": [
-"τὰ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"15": 0
-}
-},
-"Col.3.16": {
-"notes": [
-"τῇ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"21": 0
-}
 },
 "Col.4.18": {
 "notes": [
@@ -12550,14 +10265,6 @@
 "11": 0
 }
 },
-"Tit.1.10": {
-"notes": [
-"καὶ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"04": 0
-}
-},
 "Tit.3.15": {
 "notes": [
 "Ἀμήν: the Byzantine Majority Text reading; not in the RBT text"
@@ -12616,14 +10323,6 @@
 }
 ]
 },
-"Phm.1.11": {
-"notes": [
-"καὶ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"07": 0
-}
-},
 "Phm.1.25": {
 "notes": [
 "Ἀμήν: the Byzantine Majority Text reading; not in the RBT text"
@@ -12664,38 +10363,6 @@
 ]
 }
 ]
-},
-"Heb.5.12": {
-"notes": [
-"καὶ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"29": 0
-}
-},
-"Heb.6.2": {
-"notes": [
-"τε: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"07": 0
-}
-},
-"Heb.6.18": {
-"notes": [
-"τὸν: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"10": 0
-}
-},
-"Heb.7.4": {
-"notes": [
-"καὶ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"06": 0
-}
 },
 "Heb.9.17": {
 "notes": [
@@ -12772,14 +10439,6 @@
 }
 ]
 },
-"Heb.11.11": {
-"notes": [
-"στεῖρα: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
-},
 "Heb.12.3": {
 "notes": [
 "ἑαυτὸν: Nestle 1904 reading; the RBT text has ἑαυτοὺς"
@@ -12804,14 +10463,6 @@
 ]
 }
 ]
-},
-"Heb.12.9": {
-"notes": [
-"δὲ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"14": 0
-}
 },
 "Heb.12.11": {
 "notes": [
@@ -12838,30 +10489,6 @@
 }
 ]
 },
-"Heb.12.19": {
-"notes": [
-"μὴ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"11": 0
-}
-},
-"Heb.13.6": {
-"notes": [
-"καὶ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"08": 0
-}
-},
-"Heb.13.15": {
-"notes": [
-"οὖν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
 "Heb.13.25": {
 "notes": [
 "Ἀμήν: the Byzantine Majority Text reading; not in the RBT text"
@@ -12876,39 +10503,6 @@
 ],
 "words": {
 "01": 0
-}
-},
-"Jam.2.14": {
-"notes": [
-"τὸ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"02": 0
-}
-},
-"Jam.2.16": {
-"notes": [
-"τὸ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"22": 0
-}
-},
-"Jam.2.19": {
-"notes": [
-"ὁ Θεός: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"06": 0,
-"07": 0
-}
-},
-"Jam.2.26": {
-"notes": [
-"γὰρ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"02": 0
 }
 },
 "Jam.4.8": {
@@ -12935,24 +10529,6 @@
 ]
 }
 ]
-},
-"Jam.4.12": {
-"notes": [
-"ὁ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"03": 0
-}
-},
-"Jam.4.14": {
-"notes": [
-"τὸ: the SBL Greek NT reading; not in the RBT text",
-"ἡ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"04": 0,
-"14": 1
-}
 },
 "Jam.4.15": {
 "notes": [
@@ -13003,14 +10579,6 @@
 ]
 }
 ]
-},
-"Jam.5.14": {
-"notes": [
-"αὐτὸν: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"15": 0
-}
 },
 "Jam.5.16": {
 "notes": [
@@ -13761,16 +11329,15 @@
 "Jud.1.5": {
 "notes": [
 "ὑμᾶς: the SBL Greek NT reading; not in the RBT text",
-"ὁ Ἰησοῦς: Nestle-Aland reading; the RBT text has Κύριος"
+"Ἰησοῦς: Nestle 1904 reading; the RBT text has Κύριος"
 ],
 "words": {
 "06": 0,
-"10": 1,
 "11": 1
 },
 "supplied": [
 {
-"before": "10",
+"before": "11",
 "note": 1,
 "words": [
 {
@@ -13811,16 +11378,6 @@
 }
 ]
 },
-"Jud.1.18": {
-"notes": [
-"ὅτι: Nestle-Aland reading; not in the RBT text",
-"τοῦ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"04": 0,
-"07": 1
-}
-},
 "Jud.1.23": {
 "notes": [
 "οὓς δὲ σῴζετε ἐκ πυρὸς ἁρπάζοντες: the SBL Greek NT reading; not in the RBT text"
@@ -13832,15 +11389,6 @@
 "04": 0,
 "05": 0,
 "06": 0
-}
-},
-"Rev.1.6": {
-"notes": [
-"τῶν αἰώνων: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"20": 0,
-"21": 0
 }
 },
 "Rev.1.8": {
@@ -13965,14 +11513,6 @@
 }
 ]
 },
-"Rev.2.15": {
-"notes": [
-"τῶν: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"08": 0
-}
-},
 "Rev.2.18": {
 "notes": [
 "τῆς: Nestle 1904 reading; the RBT text has τῷ"
@@ -14023,14 +11563,6 @@
 }
 ]
 },
-"Rev.3.2": {
-"notes": [
-"τὰ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"14": 0
-}
-},
 "Rev.3.17": {
 "notes": [
 "ἐλεεινὸς: Nestle 1904 reading; the RBT text has ἐλεινὸς"
@@ -14056,22 +11588,12 @@
 }
 ]
 },
-"Rev.3.20": {
-"notes": [
-"καὶ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"18": 0
-}
-},
 "Rev.4.4": {
 "notes": [
-"θρόνους: Nestle 1904 reading; the RBT text has θρόνοι",
-"ἐν: Nestle 1904 reading; not in the RBT text"
+"θρόνους: Nestle 1904 reading; the RBT text has θρόνοι"
 ],
 "words": {
-"05": 0,
-"17": 1
+"05": 0
 },
 "supplied": [
 {
@@ -14299,14 +11821,6 @@
 }
 ]
 },
-"Rev.9.13": {
-"notes": [
-"τεσσάρων: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"12": 0
-}
-},
 "Rev.9.20": {
 "notes": [
 "οὐδὲ: Nestle 1904 reading; the RBT text has οὐ"
@@ -14365,14 +11879,6 @@
 "14": 0,
 "15": 0,
 "16": 0
-}
-},
-"Rev.12.12": {
-"notes": [
-"οἱ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"04": 0
 }
 },
 "Rev.12.17": {
@@ -14578,18 +12084,6 @@
 }
 ]
 },
-"Rev.18.2": {
-"notes": [
-"φυλακὴ παντὸς θηρίου ἀκαθάρτου καὶ: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"27": 0,
-"28": 0,
-"29": 0,
-"30": 0,
-"31": 0
-}
-},
 "Rev.18.3": {
 "notes": [
 "πέπωκαν: Nestle 1904 reading; the RBT text has πέπτωκαν"
@@ -14665,22 +12159,6 @@
 }
 ]
 },
-"Rev.19.5": {
-"notes": [
-"καὶ: the SBL Greek NT reading; not in the RBT text"
-],
-"words": {
-"16": 0
-}
-},
-"Rev.19.12": {
-"notes": [
-"ὡς: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"05": 0
-}
-},
 "Rev.19.13": {
 "notes": [
 "βεβαμμένον: Nestle 1904 reading; the RBT text has ῤεραντισμένον"
@@ -14730,48 +12208,6 @@
 ]
 }
 ]
-},
-"Rev.21.3": {
-"notes": [
-"αὐτῶν θεός: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"33": 0,
-"34": 0
-}
-},
-"Rev.21.4": {
-"notes": [
-"ὅτι: Nestle 1904 reading; not in the RBT text"
-],
-"words": {
-"24": 0
-}
-},
-"Rev.21.6": {
-"notes": [
-"εἰμι: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"06": 0
-}
-},
-"Rev.21.12": {
-"notes": [
-"τὰ ὀνόματα: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"20": 0,
-"21": 0
-}
-},
-"Rev.21.16": {
-"notes": [
-"καὶ: Nestle-Aland reading; not in the RBT text"
-],
-"words": {
-"11": 0
-}
 },
 "Rev.21.24": {
 "notes": [

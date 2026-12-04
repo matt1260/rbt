@@ -454,8 +454,8 @@ def greek_word_cell(word):
                f'{escape(word["edition"] or "variant")}</span>')
     elif word['kind'] == 'rbt':
         classes += ' nt-variant-rbt'
-        tag = ('<span class="nt-variant-tag" title="Westcott-Hort, the Greek text the RBT '
-               'translates">Westcott-Hort</span>')
+        tag = ('<span class="nt-variant-tag" title="The Greek text the RBT translates: Westcott-Hort, '
+               'with the words NA27 and UBS4 add">Westcott-Hort</span>')
     title = f' title="{escape(word["note"])}"' if word.get('note') else ''
     html = f'<table class="{classes}"{title}>\n<tbody>\n'
     html += '<tr>\n<td class="interlinear" height="160" valign="middle" align="left">\n'
