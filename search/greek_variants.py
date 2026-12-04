@@ -282,7 +282,7 @@ def _bracketed_form(word):
 
 
 NA27_NOTE = ('{words}: not in Westcott-Hort; NA27 and UBS4 have it from the earliest witnesses, '
-             'and the RBT translates it (in [ ] in the RBT\'s Greek)')
+             'and the RBT keeps it (in [ ] in the RBT\'s Greek)')
 
 
 def bracket_spans(rbt_text):

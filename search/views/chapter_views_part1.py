@@ -456,7 +456,7 @@ def greek_word_cell(word):
         # A word NA27/UBS4 add to Westcott-Hort, which the RBT keeps ([Ἰησοῦν] in Mat 27:16)
         classes += ' nt-variant-na27' + (' nt-variant-rbt' if word['kind'] == 'rbt' else '')
         tag = ('<span class="nt-variant-tag" title="Not in Westcott-Hort; NA27 and UBS4 have it '
-               'from the earliest witnesses, and the RBT translates it">NA27 · UBS4</span>')
+               'from the earliest witnesses, and the RBT keeps it">NA27 · UBS4</span>')
     elif word['kind'] == 'rbt':
         classes += ' nt-variant-rbt'
         tag = ('<span class="nt-variant-tag" title="The Greek text the RBT translates: Westcott-Hort, '
