@@ -211,6 +211,73 @@ def compare_verse(words, rbt_text, prev_text='', next_text='', prev_words=(), ne
     return absent, notes, supplied
 
 
+def _bracketed_form(word):
+    """Punctuation off but the single brackets kept: '[παρ]ἀκολουθήσει', 'αὐτὸ],' -> 'αὐτὸ]'."""
+    word = unicodedata.normalize('NFC', word.replace('[[', '').replace(']]', ''))
+    return ''.join(c for c in word if c in '[]' or not unicodedata.category(c).startswith('P'))
+
+
+NA27_NOTE = ('{words}: not in Westcott-Hort; NA27 and UBS4 have it from the earliest witnesses, '
+             'and the RBT translates it (in [ ] in the RBT\'s Greek)')
+
+
+def bracket_spans(rbt_text):
+    """
+    The stretches of the verse inside single brackets [ ], as lists of indices into the verse's
+    words (the words compare_verse matches: rbt_text.split() less those with no letters).
+    [[ ]] passages are not included. '[παρ]ἀκολουθήσει' is a stretch of one word.
+    """
+    text_words = [w for w in (rbt_text or '').split() if _key(w)]
+    spans, current = [], None
+    for j, word in enumerate(text_words):
+        word = word.replace('[[', '').replace(']]', '')
+        if '[' in word:
+            current = []
+        if current is not None:
+            current.append(j)
+        if ']' in word and current is not None:
+            spans.append(current)
+            current = None
+    return spans
+
+
+def na27_additions(rbt_text, tagnt_words):
+    """
+    The bracket stretches of the verse that are words NA27/UBS4 add to Westcott-Hort (Mat 27:16
+    [Ἰησοῦν]), as against Westcott-Hort's own brackets for words they doubted (1Co 7:5 [ἂν]).
+    tagnt_words: the verse's words in STEPBible's TAGNT (parse_tagnt), each with 'wh' (Westcott-
+    Hort has it). A stretch is an addition when its words occur in the verse more often than
+    Westcott-Hort has them. Returns [(indices, the words as printed: '[Ἰησοῦν]')].
+    """
+    text_words = [w for w in (rbt_text or '').split() if _key(w)]
+    keys = [_spelling(_key(w)) for w in text_words]
+    in_wh = Counter(_spelling(_key(w['greek'])) for w in tagnt_words if w['wh'])
+    surplus = Counter(keys)
+    surplus.subtract(in_wh)
+    found = []
+    for span in bracket_spans(rbt_text):
+        span_keys = [keys[j] for j in span]
+        if all(surplus[k] > 0 for k in span_keys):
+            for k in span_keys:
+                surplus[k] -= 1
+            found.append((span, ' '.join(_bracketed_form(text_words[j]) for j in span)))
+    return found
+
+
+def matched_words(words, rbt_text):
+    """{interlinear word index: RBT-text word index} for the words the two have in common
+    (matched as compare_verse matches them; a spelling difference still counts as the same word)."""
+    text_words = [w for w in (rbt_text or '').split() if _key(w)]
+    a = [_key(w) for w in words]
+    b = [_key(w) for w in text_words]
+    pairs = {}
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if tag == 'equal' or (tag == 'replace' and i2 - i1 == j2 - j1
+                              and all(_same_word(x, y) for x, y in zip(a[i1:i2], b[j1:j2]))):
+            pairs.update(zip(range(i1, i2), range(j1, j2)))
+    return pairs
+
+
 def double_bracket_verses(verses):
     """
     verses: [(verse_ref, rbt_text)] in reading order. {ref: note} for the verses whose text lies,
@@ -290,11 +357,13 @@ def splice_rbt_words(words, entry):
     kind 'text' (in both), 'variant' (not in the RBT text: shown faded, beside the word that
     replaced it) or 'rbt' (an RBT-text word the interlinear lacks, a dict of entry['supplied']
     with 'supplied' True); group is the note index joining a reading to the words it replaces,
-    variant the note, edition the short name of the variant's edition.
+    variant the note, edition the short name of the variant's edition. na27 is True for a word
+    NA27/UBS4 add to Westcott-Hort that the RBT keeps (in [ ] in its Greek), note then saying so.
     """
     entry = entry or {}
     notes = entry.get('notes') or []
     faded = entry.get('words') or {}
+    added = entry.get('na27') or {}                  # seq -> note index: NA27/UBS4 words
     supplied = defaultdict(list)                     # seq ('' = after the last word) -> groups
     for group in entry.get('supplied') or []:
         supplied[group.get('before', '')].append(group)
@@ -303,8 +372,11 @@ def splice_rbt_words(words, entry):
         for group in supplied.get(at, []):
             note = notes[group['note']] if group['note'] < len(notes) else None
             for word in group['words']:
+                na27 = word.get('na27')
+                if na27 is not None and na27 < len(notes):
+                    note = notes[na27]
                 yield dict(word, kind='rbt', supplied=True, group=group['note'],
-                           variant=None, note=note, edition='')
+                           variant=None, note=note, edition='', na27=na27 is not None)
 
     column = []
     for word in words:
@@ -312,9 +384,13 @@ def splice_rbt_words(words, entry):
         if word['seq'] in faded:
             note = notes[faded[word['seq']]]
             column.append(dict(word, kind='variant', group=faded[word['seq']], variant=note,
-                               note=note, edition=edition_label(note)))
+                               note=note, edition=edition_label(note), na27=False))
+        elif word['seq'] in added:
+            column.append(dict(word, kind='text', group=None, variant=None,
+                               note=notes[added[word['seq']]], edition='', na27=True))
         else:
-            column.append(dict(word, kind='text', group=None, variant=None, note=None, edition=''))
+            column.append(dict(word, kind='text', group=None, variant=None, note=None, edition='',
+                               na27=False))
     column.extend(rbt_words(''))
     return column
 

@@ -2,8 +2,8 @@
 from django.test import SimpleTestCase
 
 from search.greek_variants import (
-    compare_texts_url, compare_verse, compare_with_rbt_text, double_bracket_verses, edition_label,
-    splice_rbt_words, verse_variants,
+    bracket_spans, compare_texts_url, compare_verse, compare_with_rbt_text, double_bracket_verses,
+    edition_label, matched_words, na27_additions, splice_rbt_words, verse_variants,
 )
 from search.greek_wh_tagging import WhTagger, parse_tagnt, transliterate
 
@@ -93,6 +93,48 @@ class RbtWordsTests(SimpleTestCase):
         self.assertEqual(edition_label('καὶ: the SBL Greek NT reading; not in the RBT text'), 'SBL')
         self.assertEqual(edition_label('This verse is not in the RBT Greek text; it comes from '
                                        'the Textus Receptus'), 'Textus Receptus')
+
+
+class Na27WordsTests(SimpleTestCase):
+    """Words NA27/UBS4 add to Westcott-Hort, kept in [ ] in the RBT text, are labelled."""
+
+    @staticmethod
+    def tagnt(words):
+        return [{'greek': w, 'wh': wh, 'main': True} for w, wh in words]
+
+    def test_bracket_spans(self):
+        self.assertEqual(bracket_spans('ὁ [Ἰησοῦς] καὶ [τὸ αὐτὸ], [[καὶ]] [παρ]ἀκολουθήσει'),
+                         [[1], [3, 4], [6]])
+
+    def test_addition_against_westcott_horts_own_brackets(self):
+        # Mat 27:16 [Ἰησοῦν] is in NA27 but not WH; 1Co 7:5 [ἂν] is WH's own doubtful word
+        found = na27_additions('λεγόμενον [Ἰησοῦν] Βαραββᾶν.', self.tagnt(
+            [('λεγόμενον', True), ('Ἰησοῦν', False), ('Βαραββᾶν', True)]))
+        self.assertEqual(found, [([1], '[Ἰησοῦν]')])
+        self.assertEqual(na27_additions('μήτι [ἂν] ἐκ', self.tagnt(
+            [('μήτι', True), ('ἂν', True), ('ἐκ', True)])), [])
+
+    def test_partial_word_keeps_its_brackets(self):   # Mar 16:17
+        found = na27_additions('[παρ]ἀκολουθήσει ταῦτα,', self.tagnt(
+            [('παρακολουθήσει', False), ('ἀκολουθήσει', True), ('ταῦτα', True)]))
+        self.assertEqual(found, [([0], '[παρ]ἀκολουθήσει')])
+
+    def test_matched_words(self):
+        self.assertEqual(matched_words('ὁ Ἰησοῦς λέγει'.split(), 'ὁ [Ἰησοῦς] λέγει'),
+                         {0: 0, 1: 1, 2: 2})
+
+    def test_splice_labels_the_word(self):
+        entry = {'notes': ['[Ἰησοῦν]: not in Westcott-Hort'], 'words': {}, 'na27': {'02': 0}}
+        column = splice_rbt_words([{'seq': '01', 'lemma': 'λεγόμενον'}, {'seq': '02', 'lemma': 'Ἰησοῦν'}],
+                                  entry)
+        self.assertEqual([(w['kind'], w['na27'], w['note']) for w in column],
+                         [('text', False, None), ('text', True, '[Ἰησοῦν]: not in Westcott-Hort')])
+
+    def test_built_table(self):
+        entry = verse_variants('Mat.27.16')
+        self.assertEqual(entry['na27'], {'07': 0})
+        self.assertIn('[Ἰησοῦν]: not in Westcott-Hort', entry['notes'][0])
+        self.assertIsNone(verse_variants('Php.2.26'))       # WH's own [ἰδεῖν]
 
 
 class TaggingTests(SimpleTestCase):

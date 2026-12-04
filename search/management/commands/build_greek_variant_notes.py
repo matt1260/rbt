@@ -19,7 +19,10 @@ from collections import Counter, defaultdict
 from django.core.management.base import BaseCommand
 from django.db import connection
 
-from search.greek_variants import TABLE_PATH, compare_verse, double_bracket_verses
+from search.greek_variants import (
+    NA27_NOTE, TABLE_PATH, _key, _spelling, compare_verse, double_bracket_verses, matched_words,
+    na27_additions,
+)
 from search.greek_wh_tagging import WhTagger, parse_tagnt
 
 NT_BOOKS = ('Mat Mar Luk Joh Act Rom 1Co 2Co Gal Eph Php Col 1Th 2Th 1Ti 2Ti Tit Phm Heb Jam '
@@ -67,6 +70,8 @@ class Command(BaseCommand):
         table = {}
         report = []
         faded = 0
+        na27_words = 0
+        unplaced = []                            # NA27/UBS4 words not found in the column
         sources = Counter()
         for n, ref in enumerate(refs):
             prev_ref = refs[n - 1] if n else None
@@ -94,12 +99,43 @@ class Command(BaseCommand):
                 })
                 report.extend((ref, f'  WH word {t["lemma"]}: {t["source"]} {t["strongs"]} '
                                     f'{t["morph"]} "{t["english"]}"') for t in tagged)
+            # Words NA27/UBS4 add to Westcott-Hort, kept in [ ] in the RBT text: labelled where
+            # they stand in the column (TAGNT tells them from Westcott-Hort's own [ ]).
+            entry_na27 = {}
+            text = texts.get(ref)
+            additions = na27_additions(text, tagnt.get(ref, [])) if text and tagnt.get(ref) else []
+            if additions:
+                notes = list(notes)
+                text_words = [w for w in text.split() if _key(w)]
+                column_at = {j: i for i, j in matched_words([w for _s, w in verse_words], text).items()}
+                supplied_words = [w for group in entry_supplied for w in group['words']]
+                for span, shown in additions:
+                    notes.append(NA27_NOTE.format(words=shown))
+                    na27_words += len(span)
+                    for j in span:
+                        key = _spelling(_key(text_words[j]))
+                        i = column_at.get(j)
+                        if i is None:                # in another place (Mar 16:17 word order)
+                            paired = set(column_at.values())
+                            i = next((k for k, (_s, w) in enumerate(verse_words)
+                                      if k not in paired and _spelling(_key(w)) == key), None)
+                        if i is not None and seqs[i] not in entry_words:
+                            entry_na27[seqs[i]] = len(notes) - 1
+                            continue
+                        for w in supplied_words:
+                            if 'na27' not in w and _spelling(_key(w['lemma'])) == key:
+                                w['na27'] = len(notes) - 1
+                                break
+                        else:
+                            unplaced.append((ref, text_words[j]))
             if ref in bracketed:
                 notes = notes + [bracketed[ref]]
             if notes:
                 table[ref] = {'notes': notes, 'words': entry_words}
                 if entry_supplied:
                     table[ref]['supplied'] = entry_supplied
+                if entry_na27:
+                    table[ref]['na27'] = entry_na27
                 report.extend((ref, note) for note in notes)
 
         with open(TABLE_PATH, 'w', encoding='utf-8') as fh:
@@ -111,4 +147,6 @@ class Command(BaseCommand):
         self.stdout.write(
             f'{len(table)} verses with notes, {faded} faded words, '
             f'{sum(sources.values())} Westcott-Hort words supplied ({dict(sources)}), '
-            f'{len(bracketed)} verses in [[ ]] -> {TABLE_PATH}')
+            f'{len(bracketed)} verses in [[ ]], {na27_words} NA27/UBS4 words -> {TABLE_PATH}')
+        for ref, word in unplaced:
+            self.stdout.write(f'  NA27/UBS4 word not in the interlinear column: {ref} {word}')
