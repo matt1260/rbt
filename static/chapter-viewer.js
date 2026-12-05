@@ -132,8 +132,8 @@ document.addEventListener("DOMContentLoaded", function() {
     const isMobile = window.innerWidth <= 768;
     
     // Font size management
-    // LSV passage sizes (18/21/25px) map to these relative presets.
-    const FONT_SIZE_PRESETS = { small: 86, medium: 100, large: 119 };
+    // Keep Small at the old Medium size, Medium at the old Large size, and Large at 25px on desktop.
+    const FONT_SIZE_PRESETS = { small: 100, medium: 119, large: 147.05882352941177 };
     let currentFontSizePreset = 'medium';
     let currentFontSize = FONT_SIZE_PRESETS.medium;
 
