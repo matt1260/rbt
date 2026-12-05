@@ -160,13 +160,16 @@ class RateLimitMiddleware:
         if path.startswith('/api/translation/status'):
             return self.get_response(request)
 
-        # The inline chapter editor autosaves and prefetches interlinear data on hover, and the
-        # Paraphrase Studio polls while generating; both would trip the verse/API limits.
-        # These endpoints are staff-only (403 otherwise),
-        # and request.user isn't populated yet at this point in the middleware stack.
+        # Editor APIs autosave or poll frequently. They are staff-only (403 otherwise), and
+        # their request volume should not trigger IP bans if authentication expires mid-session.
         # /api/agent/ is the token-authenticated API behind the WordPress rbt/ abilities; an agent
         # working through a book makes many calls, and unauthorised ones are refused in the view.
-        if '/api/chapter-editor/' in path or '/api/paraphrase/' in path or path == '/api/agent/':
+        if (
+            '/api/chapter-editor/' in path
+            or '/api/paraphrase/' in path
+            or path.startswith('/translate/api/word-rewrite/')
+            or path == '/api/agent/'
+        ):
             return self.get_response(request)
 
         # The signs catalogue loads a thumbnail per tile and a small JSON per sign viewed (both

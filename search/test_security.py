@@ -146,6 +146,15 @@ class RateLimitTests(SimpleTestCase):
                     '/api/live/', {'q': 'x'}, HTTP_X_FORWARDED_FOR=f'10.{i}.{i}.{i}, 8.8.8.8', REMOTE_ADDR='10.0.0.1'))
         self.assertNotEqual(response.status_code, 200)
 
+    def test_word_rewrite_polling_does_not_trigger_ip_rate_limits(self):
+        responses = [
+            self.middleware(self.factory.get(
+                '/translate/api/word-rewrite/state/', {'strongs': '4190'}, REMOTE_ADDR='7.7.7.7'))
+            for _ in range(25)
+        ]
+        self.assertTrue(all(response.status_code == 200 for response in responses))
+        self.assertIsNone(caches['default'].get('strikes:api:7.7.7.7'))
+
     @override_settings(CACHES={**LOCMEM, 'ratelimit': {
         'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'security-tests-counters'}})
     def test_counters_stay_out_of_the_shared_cache_but_strikes_do_not(self):
@@ -217,6 +226,10 @@ class RateLimitTests(SimpleTestCase):
 
 
 class TranslationRouteTests(FreshCounters, TestCase):
+    def test_word_rewrite_state_remains_staff_only(self):
+        response = Client().get('/translate/api/word-rewrite/state/', {'strongs': '4190'})
+        self.assertEqual(response.status_code, 403)
+
     def test_translation_routes_reject_unknown_books_and_chapters(self):
         client = Client()
         with mock.patch('search.views.translation_views.invalidate_cached_render') as invalidate:
