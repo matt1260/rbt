@@ -4,7 +4,7 @@ Theme URI: https://www.realbible.tech
 Description: Standalone WordPress theme for the Real Bible Translation Project. Gold-and-parchment editorial design with React-powered front page.
 Author: Real Bible Translation Project
 Author URI: https://www.realbible.tech
-Version: 1.3.5
+Version: 1.4.10
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: rbt-sanctum
@@ -967,3 +967,138 @@ img {
 .rbt-essay p.re-equation{font-size:1.3rem;padding:.75rem .6rem}
 .rbt-essay p.re-define-main{font-size:1.4rem}
 }
+/* Contents box (1.3.6): .re-toc > p.re-toc-title + ol of links to the essay's h2/h3 ids */
+.rbt-essay .re-toc{margin:0 0 2.4rem;padding:1rem 1.3rem 1.1rem;background:var(--re-card);border:1px solid var(--re-line);border-radius:12px}
+.rbt-essay p.re-toc-title{margin:0 0 .6rem;font:600 .72rem/1.4 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--re-teal-ink)}
+.rbt-essay .re-toc ol{margin:0;padding-left:1.4rem;columns:2;column-gap:2.2rem;font-variant-numeric:lining-nums}
+.rbt-essay .re-toc li{margin:0 0 .4rem;font-size:.95rem;line-height:1.45;color:var(--stone);break-inside:avoid}
+.rbt-essay .re-toc a{color:var(--ink-soft);text-decoration:none;border-bottom:1px solid var(--re-line)}
+.rbt-essay .re-toc a:hover,.rbt-essay .re-toc a:focus-visible{color:var(--gold);border-bottom-color:var(--gold)}
+.rbt-essay h2[id],.rbt-essay h3[id],.rbt-essay [id].re-note{scroll-margin-top:5.5rem}
+@media (max-width:620px){.rbt-essay .re-toc ol{columns:1}}
+/* Speaker/reader positions figure (.re-stance): HTML text over text-free row graphics whose three stations sit at 1/6, 1/2 and 5/6 of the width, so the 3-column header lines up at any size. */
+.rbt-essay .re-stance{max-width:none;margin:2.4rem 0;padding:1rem 0 .6rem;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.rbt-essay p.re-stance-cols{display:grid;grid-template-columns:repeat(3,1fr);margin:0;text-align:center}
+.rbt-essay p.re-stance-cols span{display:block}
+.rbt-essay p.re-stance-cols strong{display:block;font:600 .68rem/1.5 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--stone)}
+.rbt-essay p.re-stance-cols em{display:block;font-size:.98rem;line-height:1.4;color:var(--ink-soft)}
+.rbt-essay p.re-stance-legend{margin:.7rem 0 .2rem;text-align:center;font:600 .74rem/1.4 Inter,system-ui,sans-serif;letter-spacing:.05em;color:var(--ink-soft)}
+.rbt-essay p.re-stance-legend img{display:inline-block;width:auto;height:22px !important;margin:0 .3rem 0 .9rem;vertical-align:-6px}
+.rbt-essay .re-stance-row{margin-top:.8rem;padding-top:.9rem;border-top:1px solid var(--re-line)}
+.rbt-essay p.re-stance-quote{margin:0 0 .4rem;font-size:1.06rem;line-height:1.45;color:var(--ink)}
+.rbt-essay p.re-stance-quote .re-k{margin:0 0 .2rem;color:var(--gold)}
+.rbt-essay p.re-stance-fig{position:relative;margin:0;line-height:0;container-type:inline-size}
+.rbt-essay p.re-stance-fig img{display:block;width:100%;margin:0;border-radius:0;box-shadow:none}
+.rbt-essay p.re-stance-fig .re-stance-event{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);margin:0;line-height:1;font-size:21px;font-size:min(25px,4.6cqw);color:var(--ink)}
+.rbt-essay p.re-stance-fig .re-stance-event.is-closed{color:var(--stone)}
+.rbt-essay p.re-stance-note{margin:.4rem 0 0;font-size:.94rem;line-height:1.55;color:var(--ink-soft)}
+.rbt-essay p.re-stance-caption{margin:1rem 0 0;text-align:center;font-size:.84rem;font-style:italic;color:var(--stone)}
+@media (max-width:480px){.rbt-essay p.re-stance-cols em{font-size:.84rem}.rbt-essay p.re-stance-legend img{margin-left:.6rem}}
+/* Right-to-left translations: the row graphics are not mirrored, so keep the Before/Within/Beyond grid in left-to-right order (its text stays RTL). */
+.rbt-rtl-content .rbt-essay p.re-stance-cols{direction:ltr}
+.rbt-rtl-content .rbt-essay p.re-stance-cols span{direction:rtl;unicode-bidi:isolate}
+/* WordPress toolbar (logged-in only, 1.4.1): a small dock in the bottom-left corner instead of a full-width strip over the fixed site nav. Shows the WordPress logo and "Edit"; the rest opens on hover or keyboard focus, and menus open upward. */
+html:root{margin-top:0 !important}
+html body #wpadminbar{position:fixed;top:auto;bottom:16px;left:16px;right:auto;width:auto;min-width:0;max-width:calc(100vw - 32px);border-radius:10px;box-shadow:0 6px 24px rgba(26,22,18,.28);opacity:.82;transition:opacity .2s}
+html body #wpadminbar:hover,html body #wpadminbar:focus-within{opacity:1}
+html body #wpadminbar .quicklinks{display:flex;align-items:flex-start}
+html body #wpadminbar .quicklinks>ul{float:none}
+html body #wpadminbar .quicklinks>ul:first-child>li:first-child>.ab-item{border-radius:10px 0 0 10px}
+html body #wpadminbar:not(:hover):not(:focus-within) #wp-admin-bar-root-default>li:not(#wp-admin-bar-wp-logo):not(#wp-admin-bar-edit),
+html body #wpadminbar:not(:hover):not(:focus-within) #wp-admin-bar-top-secondary{display:none}
+html body #wpadminbar .quicklinks>ul>li>.ab-sub-wrapper{top:auto;bottom:100%}
+/* Nav (1.4.2): collapse to the hamburger whenever the links do not fit on one row (header.php adds .is-compact). */
+@media (min-width:901px){
+.sanctum-wp-nav{column-gap:2rem}
+.sanctum-wp-nav-logo{flex-shrink:0}
+.sanctum-wp-nav-logo span,.sanctum-wp-nav-links a{white-space:nowrap}
+.sanctum-wp-nav.is-compact{padding:.75rem 1.5rem}
+.sanctum-wp-nav.is-compact .sanctum-wp-nav-links{display:none;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:rgba(250,247,242,.98);backdrop-filter:blur(20px);padding:1rem 1.5rem;border-bottom:1px solid var(--rule);gap:1rem}
+.sanctum-wp-nav.is-compact .sanctum-wp-nav-links.open{display:flex}
+.sanctum-wp-nav.is-compact .sanctum-wp-hamburger{display:flex}
+}
+/* Support page (1.4.3): page-support.php, the front page's former "Help the Cause" section plus the crypto addresses. */
+.rbt-support{max-width:760px;text-align:center}
+.sanctum-wp-content.rbt-support img.rbt-support-nun{display:block;height:48px !important;width:auto;margin:0 auto 1.5rem;opacity:.75}
+.rbt-support h1{margin-bottom:1.5rem}
+.rbt-support p.rbt-support-desc{font-size:1rem;line-height:1.75;color:var(--ink-soft);margin:0 0 2rem;text-align:start}
+.rbt-support p.rbt-support-story{margin:0 0 2.25rem;font-size:1.05rem}
+.rbt-support-story a{color:var(--gold);text-decoration:none;border-bottom:1px solid transparent}
+.rbt-support-story a:hover{border-bottom-color:currentColor}
+.rbt-support-story i{margin-inline-end:.5em;opacity:.8}
+.rbt-support p.rbt-support-actions{margin:0 0 3.5rem}
+.rbt-support-paypal{display:inline-flex;align-items:center;padding:.9rem 2.5rem;background:var(--gold);color:#fff;font:600 .78rem/1.2 'Inter',sans-serif;letter-spacing:.15em;text-transform:uppercase;text-decoration:none;transition:background .3s}
+.rbt-support-paypal:hover{background:var(--gold-light);color:#fff}
+.rbt-support-crypto{max-width:520px;margin:0 auto;padding:1.75rem 1.5rem 1.25rem;border:1px solid var(--rule);border-radius:12px;background:#fff;text-align:left}
+.sanctum-wp-content .rbt-support-crypto h2{padding:0;border:0;margin:0 0 .25rem;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:1.5rem;color:var(--ink)}
+.rbt-support p.rbt-support-crypto-sub{margin:0 0 1.25rem;font-size:.85rem;color:var(--stone)}
+.rbt-support-coin{display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;margin-bottom:.75rem;background:var(--parchment);border:1px solid var(--rule);border-radius:8px}
+.rbt-support-coin-icon{flex-shrink:0;width:2rem;text-align:center;font-size:1.5rem;color:var(--gold)}
+.rbt-support-coin-info{flex:1;min-width:0}
+.rbt-support-coin-name{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.2rem;font:600 .9rem/1.4 'Inter',sans-serif;color:var(--ink)}
+.rbt-support-coin-balance{padding:.1rem .45rem;border-radius:99px;background:rgba(46,140,95,.12);color:#2e7d57;font-size:.75rem;font-weight:500}
+.sanctum-wp-content code.rbt-support-coin-addr{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.74rem;line-height:1.4;color:var(--ink-soft);background:none;border:0;padding:0;white-space:normal;word-break:break-all;overflow:visible}
+.rbt-support-copy{flex-shrink:0;padding:.35rem .75rem;border:1px solid var(--gold);border-radius:6px;background:transparent;color:var(--gold);font:500 .78rem/1.2 'Inter',sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.rbt-support-copy:hover{background:var(--gold);color:#fff}
+.rbt-support-copy.is-copied{border-color:#2e7d57;background:rgba(46,140,95,.12);color:#2e7d57}
+.rbt-support-mempool{display:inline-block;margin-top:.5rem;font-size:.8rem;color:var(--stone);text-decoration:none}
+.rbt-support-mempool:hover{color:var(--gold)}
+/* Hosea answer chain in the אֵת study (1.4.5): the badge between steps reads "selfwise" instead of "× 10". */
+.rbt-essay .re-et-ladder p.re-step + p.re-step::before{content:'selfwise'}
+.rbt-essay .re-et-ladder .re-num{display:block;font:600 .66rem/1.4 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--stone)}
+.rbt-essay .re-et-ladder .re-letter{font-size:1.9rem}
+/* Scene grid (1.4.6): numbered story images with real-text titles under each, 3 across, 2 on phones. */
+.rbt-essay .re-scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:2rem 0 1.2rem}
+.rbt-essay p.re-scene{margin:0;background:var(--re-card);border:1px solid var(--re-line);border-radius:10px;overflow:hidden;line-height:1.35}
+.rbt-essay p.re-scene img{display:block;width:100%;height:auto;margin:0;border-radius:0;box-shadow:none}
+.rbt-essay p.re-scene .re-scene-t{display:block;padding:.65rem .8rem 0;font:600 .7rem/1.35 Inter,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--ink)}
+.rbt-essay p.re-scene .re-scene-s{display:block;padding:.3rem .8rem .75rem;font-size:.9rem;line-height:1.45;color:var(--ink-soft)}
+@media (max-width:620px){.rbt-essay .re-scenes{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.rbt-essay p.re-scene .re-scene-s{font-size:.82rem}}
+/* Narrow figure (1.4.7): square images capped at a comfortable width, centred. */
+.rbt-essay p.re-stance-fig.is-narrow img{max-width:420px;margin:0 auto}
+/* Nav (1.4.8): Help carries the nav's one outline, as on the front page and the reader; the language toggle loses its own; inside the dropdown menu Help is a plain link. */
+.sanctum-wp-lang-toggle{border-color:transparent}
+.sanctum-wp-nav-links a.sanctum-wp-nav-help{display:inline-block;padding:.4rem .8rem;margin:-.4rem 0;border:1px solid var(--rule);transition:color .2s,border-color .2s}
+.sanctum-wp-nav-links a.sanctum-wp-nav-help:hover{border-color:var(--gold)}
+@media (max-width:900px){.sanctum-wp-nav-links a.sanctum-wp-nav-help{padding:0;margin:0;border:0}}
+.sanctum-wp-nav.is-compact .sanctum-wp-nav-links a.sanctum-wp-nav-help{padding:0;margin:0;border:0}
+/* Support page (1.4.8): the reader's former Help popup text, a monthly meter, the budget and measured unit costs. */
+.rbt-support p.rbt-support-lede{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.45rem;line-height:1.45;color:var(--ink);margin:0 0 1.5rem;text-align:start}
+.rbt-support-goal{margin:0 0 2rem;padding:1.5rem 1.5rem 1.1rem;background:#fff;border:1px solid var(--rule);border-radius:12px;text-align:left}
+.rbt-support p.rbt-support-goal-figures{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .75rem;margin:0 0 1rem}
+.rbt-support-given{font-family:'Cormorant Garamond',Georgia,serif;font-size:2.6rem;line-height:1;font-weight:500;color:var(--ink);font-variant-numeric:lining-nums}
+.rbt-support-given-label{font-size:.95rem;color:var(--ink-soft)}
+.rbt-support-given-label strong{color:var(--ink);font-weight:600}
+.rbt-support-meter{position:relative;height:10px;border-radius:99px;background:#efe7da;overflow:visible}
+.rbt-support-meter-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:var(--gold);transition:width .8s ease-out}
+.rbt-support-meter-mark{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px}
+.rbt-support p.rbt-support-meter-legend{position:relative;height:1.2rem;margin:.55rem 0 0;font-size:.78rem;color:var(--stone)}
+.rbt-support-meter-legend span{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%)}
+.rbt-support-meter-legend span:first-child{transform:none}
+.rbt-support-meter-legend span.end{right:0;transform:none}
+.rbt-support p.rbt-support-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1rem 1.5rem}
+.rbt-support-share{font:500 .85rem/1.2 'Inter',sans-serif;color:var(--ink-soft);text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:2px}
+.rbt-support-share:hover{color:var(--gold);border-bottom-color:currentColor}
+.rbt-support-budget,.rbt-support-units{margin:0 0 3rem;text-align:left}
+.sanctum-wp-content .rbt-support-budget h2,.sanctum-wp-content .rbt-support-units h2{padding:0;border:0;margin:0 0 .25rem;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:1.75rem;color:var(--ink)}
+.rbt-support p.rbt-support-section-sub{margin:0 0 1.1rem;font-size:.88rem;color:var(--stone)}
+.sanctum-wp-content table.rbt-support-table{width:100%;border-collapse:collapse;margin:0;border:0;background:none;font-size:.95rem}
+.rbt-support-table th,.rbt-support-table td{border:0;border-top:1px solid var(--rule);padding:.8rem 0;vertical-align:top;background:none;text-align:left;text-transform:none;letter-spacing:normal;font-family:inherit}
+.rbt-support-table td{text-align:right;white-space:nowrap;padding-left:1.5rem;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.rbt-support-table tbody th{font-weight:600;color:var(--ink)}
+.rbt-support-table th small{display:block;margin-top:.2rem;font-size:.82rem;font-weight:400;line-height:1.45;color:var(--ink-soft)}
+.rbt-support-table tr.rbt-support-group th{padding:1.4rem 0 .5rem;border-top:0;font:600 .72rem/1.2 'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.rbt-support-table tfoot th,.rbt-support-table tfoot td{border-top:2px solid var(--ink);padding-top:.9rem;font-size:1.05rem;font-weight:700;color:var(--ink)}
+.rbt-support-units ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.75rem}
+.rbt-support-units li{margin:0;padding:1rem 1.1rem;background:#fff;border:1px solid var(--rule);border-radius:10px}
+.rbt-support-unit-amount{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.7rem;line-height:1.1;font-weight:500;color:var(--ink);font-variant-numeric:lining-nums}
+.rbt-support-unit-what{display:block;margin-top:.3rem;font-weight:600;font-size:.92rem;color:var(--ink)}
+.rbt-support-unit-note{display:block;margin-top:.3rem;font-size:.8rem;line-height:1.45;color:var(--ink-soft)}
+.rbt-support p.rbt-support-wallet{margin:.25rem 0 .5rem;font-size:.82rem;color:var(--stone)}
+.rbt-support p.rbt-support-wallet span{color:var(--ink);font-weight:600}
+@media (max-width:600px){.rbt-support-goal{padding:1.2rem 1.1rem 1rem}.rbt-support-given{font-size:2.2rem}.rbt-support-meter-legend span:first-child{display:none}}
+@media (prefers-reduced-motion:reduce){.rbt-support-meter-fill{transition:none}}
+/* Support page (1.4.9): budget rows for services that are unfunded right now. */
+.rbt-support-off{display:inline-block;margin-left:.5rem;padding:.1rem .5rem;border-radius:99px;background:rgba(160,52,40,.09);color:#9a3a2e;font:600 .68rem/1.5 'Inter',sans-serif;letter-spacing:.02em;vertical-align:.1em;white-space:nowrap}
+.rbt-support p.rbt-support-lede a{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:.18em;text-decoration-thickness:1px}
+.rbt-support p.rbt-support-lede a:hover{color:var(--gold)}

@@ -1,3 +1,40 @@
+/* Keep the verse text readable on desktop and phones. Both chapter templates use
+   one of these roots, and the reader's percentage control scales from this base. */
+#container,
+#mainTextArea {
+    font-size: 17px;
+}
+
+@media (max-width: 768px) {
+    #container,
+    #mainTextArea {
+        font-size: 16px;
+    }
+}
+
+/* The reader scales h5 directly; let Hebrew and Greek heading spans inherit it. */
+#container h5 .greek-header,
+#container h5 .hebrew-header,
+#mainTextArea h5 .greek-header,
+#mainTextArea h5 .hebrew-header {
+    font-size: inherit;
+}
+
+/* Keep reader section headings compact without changing heading margins elsewhere. */
+#container h5,
+#mainTextArea h5 {
+    margin: 0.7em 0 0.2em;
+    line-height: 1.2;
+}
+
+/* Base styles fix verse references at 12pt; keep them tied to the reader scale. */
+#container .verse_ref,
+#container .verse_ref a,
+#mainTextArea .verse_ref,
+#mainTextArea .verse_ref a {
+    font-size: inherit;
+}
+
 /* Language Modal Styles */
 .language-modal-overlay {
     display: none;

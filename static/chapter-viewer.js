@@ -110,27 +110,32 @@ document.addEventListener("DOMContentLoaded", function() {
     const notesToggleButton = document.getElementById("notesToggleButton");
     const toggleDivContainer = document.getElementById("toggleDivContainer");
 
-    // Toolbar labels are rendered server-side in the page's language. Toggling a
-    // button rewrites its innerHTML, so read the label back off data-label
-    // instead of hardcoding English here -- otherwise the first toggle (or a
-    // restored saved state) silently reverts a translated page to English.
-    function toggleLabel(button, iconClass, fallbackLabel) {
+    // Keep the tool's icon fixed and expose its state through aria-pressed.
+    function toggleLabel(button, isPressed, fallbackLabel) {
         const label = (button && button.dataset && button.dataset.label) || fallbackLabel;
-        return '<i class="fas ' + iconClass + '"></i> ' + label;
+        if (button) {
+            button.setAttribute('aria-label', label);
+            button.setAttribute('aria-pressed', isPressed ? 'true' : 'false');
+        }
+        return button ? button.innerHTML : '';
     }
     // Accept multiple possible IDs used across templates for the paraphrase/literal panes
     const paraphraseContainer = document.getElementById("paraphraseContainer") || document.getElementById("paraphrase-area") || document.getElementById("paraphrase");
     const container = document.getElementById("container") || document.getElementById("mainTextArea");
+    const baseFontSize = container ? parseFloat(window.getComputedStyle(container).fontSize) || 16 : 16;
     const verseRefs = document.querySelectorAll(".verse_ref");
     const literalPane = document.getElementById("literal-pane") || document.getElementById("literal-area") || document.getElementById("literal");
     const notesPane = document.getElementById("notes-pane");
-    const fontDecreaseButton = document.getElementById("fontDecreaseButton");
-    const fontIncreaseButton = document.getElementById("fontIncreaseButton");
+    const fontSizeButtons = document.querySelectorAll(".rbt-dock__size-option");
+    const mobileFontSizeButton = document.querySelector(".rbt-dock__size-current");
     
     const isMobile = window.innerWidth <= 768;
     
     // Font size management
-    let currentFontSize = 100;
+    // LSV passage sizes (18/21/25px) map to these relative presets.
+    const FONT_SIZE_PRESETS = { small: 86, medium: 100, large: 119 };
+    let currentFontSizePreset = 'medium';
+    let currentFontSize = FONT_SIZE_PRESETS.medium;
 
     // Scalable <h5> headings: remember original computed sizes so scaling is consistent
     const scalableH5s = [];
@@ -182,15 +187,24 @@ document.addEventListener("DOMContentLoaded", function() {
         });
         h5Observer.observe(document.body, { childList: true, subtree: true });
     }
-    const MIN_FONT_SIZE = 80;
-    const MAX_FONT_SIZE = 150;
-    const FONT_STEP = 10;
-    
     function updateFontSize() {
         const targetContainer = document.getElementById('container') || document.getElementById('mainTextArea');
         if (targetContainer) {
-            targetContainer.style.fontSize = currentFontSize + '%';
-            localStorage.setItem('chapterFontSize', currentFontSize);
+            targetContainer.style.fontSize = (baseFontSize * currentFontSize / 100) + 'px';
+            localStorage.setItem('chapterFontSizePreset', currentFontSizePreset);
+        }
+
+        fontSizeButtons.forEach(button => {
+            const isSelected = button.dataset.fontSize === currentFontSizePreset;
+            button.classList.toggle('is-active', isSelected);
+            button.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        });
+        if (mobileFontSizeButton) {
+            const label = currentFontSizePreset.charAt(0).toUpperCase() + currentFontSizePreset.slice(1);
+            mobileFontSizeButton.querySelector('.rbt-dock__size-current-label').textContent =
+                label === 'Medium' ? 'Med' : label;
+            mobileFontSizeButton.setAttribute('aria-label', `Text size: ${label}. Tap to change.`);
+            mobileFontSizeButton.setAttribute('title', `Text size: ${label}. Tap to change.`);
         }
 
         // Also scale any collected <h5> headings proportionally to preserve layout
@@ -202,9 +216,10 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
     
-    const savedFontSize = localStorage.getItem('chapterFontSize');
-    if (savedFontSize) {
-        currentFontSize = parseInt(savedFontSize);
+    const savedFontSizePreset = localStorage.getItem('chapterFontSizePreset');
+    if (Object.prototype.hasOwnProperty.call(FONT_SIZE_PRESETS, savedFontSizePreset)) {
+        currentFontSizePreset = savedFontSizePreset;
+        currentFontSize = FONT_SIZE_PRESETS[currentFontSizePreset];
         updateFontSize();
     }
     
@@ -223,7 +238,7 @@ document.addEventListener("DOMContentLoaded", function() {
     function updateLiteralButtonLabel() {
         if (literalToggleButton) {
             literalToggleButton.innerHTML = toggleLabel(literalToggleButton,
-                isLiteralVisible ? 'fa-eye-slash' : 'fa-eye', 'Literal (L)');
+                isLiteralVisible, 'Literal (L)');
         }
     }
 
@@ -236,7 +251,8 @@ document.addEventListener("DOMContentLoaded", function() {
                 literalPane.style.display = "none";
                 toggleDivContainer.style.display = "block";
                 paraphraseContainer.style.width = isWideScreen ? "50%" : "100%";
-                notesToggleButton.innerHTML = '<i class="fas fa-book-open"></i> Notes (N)';
+                notesToggleButton.innerHTML = '<i class="fas fa-book-open" aria-hidden="true"></i>';
+                notesToggleButton.setAttribute('aria-pressed', 'true');
             } else {
                 notesPane.style.display = "none";
                 literalPane.style.display = isLiteralVisible ? "block" : "none";
@@ -249,7 +265,8 @@ document.addEventListener("DOMContentLoaded", function() {
                     paraphraseContainer.style.width = "100%";
                 }
 
-                notesToggleButton.innerHTML = '<i class="fas fa-book"></i> Notes (N)';
+                notesToggleButton.innerHTML = '<i class="fas fa-book" aria-hidden="true"></i>';
+                notesToggleButton.setAttribute('aria-pressed', 'false');
             }
         }
 
@@ -265,7 +282,7 @@ document.addEventListener("DOMContentLoaded", function() {
         isVerseRefVisible = !isVerseRefVisible;
         if (verseRefToggleButton) {
             verseRefToggleButton.innerHTML = toggleLabel(verseRefToggleButton,
-                isVerseRefVisible ? 'fa-eye-slash' : 'fa-eye', 'Verse References (V)');
+                isVerseRefVisible, 'Verse References (V)');
         }
     }
 
@@ -289,7 +306,7 @@ document.addEventListener("DOMContentLoaded", function() {
         isH5Visible = !isH5Visible;
         if (h5ToggleButton) {
             h5ToggleButton.innerHTML = toggleLabel(h5ToggleButton,
-                isH5Visible ? 'fa-eye-slash' : 'fa-eye', 'Headers (H)');
+                isH5Visible, 'Headers (H)');
         }
     }
 
@@ -304,13 +321,12 @@ document.addEventListener("DOMContentLoaded", function() {
             tooltipContainers.forEach(function(container) {
                 if (isImageVisible) {
                     container.style.display = "none";
-                    imageToggleButton.innerHTML = toggleLabel(imageToggleButton, 'fa-eye', 'Images (I)');
                 } else {
                     container.style.display = "";
-                    imageToggleButton.innerHTML = toggleLabel(imageToggleButton, 'fa-eye-slash', 'Images (I)');
                 }
             });
             isImageVisible = !isImageVisible;
+            imageToggleButton.setAttribute('aria-pressed', isImageVisible ? 'true' : 'false');
         });
     }
 
@@ -368,7 +384,7 @@ document.addEventListener("DOMContentLoaded", function() {
         isParenthesesVisible = willShow;
         if (parenthesesToggleButton) {
             parenthesesToggleButton.innerHTML = toggleLabel(parenthesesToggleButton,
-                isParenthesesVisible ? 'fa-eye-slash' : 'fa-eye', 'Names (P)');
+                isParenthesesVisible, 'Names (P)');
         }
     }
     
@@ -407,6 +423,7 @@ document.addEventListener("DOMContentLoaded", function() {
             } else {
                 blueToggleButton.classList.remove('active');
             }
+            blueToggleButton.setAttribute('aria-pressed', isBlueVisible ? 'true' : 'false');
         }
     }
 
@@ -445,6 +462,7 @@ document.addEventListener("DOMContentLoaded", function() {
             } else {
                 magentaToggleButton.classList.remove('active');
             }
+            magentaToggleButton.setAttribute('aria-pressed', isMagentaVisible ? 'true' : 'false');
         }
     }
 
@@ -452,21 +470,24 @@ document.addEventListener("DOMContentLoaded", function() {
         magentaToggleButton.addEventListener("click", toggleMagenta);
     }
     
-    if (fontIncreaseButton) {
-        fontIncreaseButton.addEventListener("click", function() {
-            if (currentFontSize < MAX_FONT_SIZE) {
-                currentFontSize += FONT_STEP;
+    fontSizeButtons.forEach(button => {
+        button.addEventListener("click", function() {
+            const preset = button.dataset.fontSize;
+            if (Object.prototype.hasOwnProperty.call(FONT_SIZE_PRESETS, preset)) {
+                currentFontSizePreset = preset;
+                currentFontSize = FONT_SIZE_PRESETS[preset];
                 updateFontSize();
             }
         });
-    }
-    
-    if (fontDecreaseButton) {
-        fontDecreaseButton.addEventListener("click", function() {
-            if (currentFontSize > MIN_FONT_SIZE) {
-                currentFontSize -= FONT_STEP;
-                updateFontSize();
-            }
+    });
+
+    if (mobileFontSizeButton) {
+        mobileFontSizeButton.addEventListener("click", function() {
+            const presets = Object.keys(FONT_SIZE_PRESETS);
+            const nextPreset = presets[(presets.indexOf(currentFontSizePreset) + 1) % presets.length];
+            currentFontSizePreset = nextPreset;
+            currentFontSize = FONT_SIZE_PRESETS[nextPreset];
+            updateFontSize();
         });
     }
 
@@ -491,10 +512,6 @@ document.addEventListener("DOMContentLoaded", function() {
             toggleMagenta();
         } else if (event.key === "n") {
             if (notesToggleButton) notesToggleButton.click();
-        } else if (event.key === "+" || event.key === "=") {
-            if (fontIncreaseButton) fontIncreaseButton.click();
-        } else if (event.key === "-" || event.key === "_") {
-            if (fontDecreaseButton) fontDecreaseButton.click();
         }
     }
     document.addEventListener("keydown", handleKeyDown);

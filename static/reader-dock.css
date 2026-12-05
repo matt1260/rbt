@@ -1,202 +1,144 @@
-/* Reader controls on chapter pages (search/templates/chapter.html, nt_chapter.html): a
-   floating dock instead of a toolbar row. Collapsed it shows the view switch and a
-   "Reading options" button; expanded, a panel of grouped toggles opens above it.
-   The toggles keep the ids chapter-viewer.js drives, so their behaviour and keyboard
-   shortcuts are unchanged. Opening and closing: static/reader-dock.js. */
-
+/* Persistent reader controls and passage search for chapter pages. */
 .rbt-dock {
     position: fixed;
-    left: 16px;
-    bottom: 16px;
+    top: 50%;
+    left: 10px;
     z-index: 900;
+    width: 48px;
+    max-height: calc(100vh - 24px);
+    transform: translateY(-50%);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.rbt-chapter-page {
+    box-sizing: border-box;
+    padding-left: 64px;
+}
+
+.rbt-dock__rail {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    max-width: calc(100vw - 32px);
-    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    font-size: 13px;
-    color: var(--sanctum-ink, #2b2520);
-}
-
-/* Room at the bottom of the page so the dock never covers the last lines. */
-body:has(.rbt-dock) {
-    padding-bottom: 76px;
-}
-
-.rbt-dock__bar {
-    display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px;
-    background: var(--sanctum-parchment, #faf7f2);
+    gap: 5px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    padding: 7px 5px;
     border: 1px solid var(--sanctum-rule, rgba(183, 133, 80, 0.25));
-    border-radius: 999px;
+    border-radius: 16px;
+    background: var(--sanctum-parchment, #faf7f2);
     box-shadow: 0 6px 24px rgba(43, 37, 32, 0.16), 0 1px 3px rgba(43, 37, 32, 0.12);
-    white-space: nowrap;
 }
 
-/* Shared look for every clickable control in the dock. */
-.rbt-dock__toggle,
-.rbt-dock [role="button"] {
+.rbt-dock__more-content {
+    display: contents;
+}
+
+.rbt-dock__more-toggle span {
+    display: none;
+}
+
+.rbt-dock__tool {
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
-    gap: 7px;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    box-sizing: border-box;
     margin: 0;
-    padding: 7px 12px;
+    padding: 0;
     border: 1px solid transparent;
-    border-radius: 999px;
+    border-radius: 10px;
     background: transparent;
     color: var(--sanctum-ink, #2b2520);
-    font: 600 12px/1.2 'Inter', system-ui, sans-serif;
-    letter-spacing: 0.02em;
+    font: 600 14px/1 'Inter', system-ui, sans-serif;
+    text-decoration: none;
     cursor: pointer;
-    user-select: none;
     transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 
-.rbt-dock__toggle:hover,
-.rbt-dock [role="button"]:hover {
-    background: var(--sanctum-cream, #f0ebe3);
-}
-
-.rbt-dock__toggle:focus-visible,
-.rbt-dock [role="button"]:focus-visible {
-    outline: 2px solid var(--sanctum-gold, #b78550);
-    outline-offset: 2px;
-}
-
-.rbt-dock i {
-    font-size: 12px;
-    color: inherit;
-}
-
-.rbt-dock__chevron {
-    transition: transform 0.2s;
-}
-
-.rbt-dock[data-state="open"] .rbt-dock__chevron {
-    transform: rotate(180deg);
-}
-
-.rbt-dock[data-state="open"] .rbt-dock__toggle {
-    background: var(--sanctum-cream, #f0ebe3);
-}
-
-.rbt-dock__toggle-short {
+.rbt-dock__more-toggle,
+.rbt-dock__size-current,
+.rbt-dock__mobile-prev,
+.rbt-dock__mobile-next {
     display: none;
 }
 
-/* Previous / next chapter, at either end of the bar. */
-.rbt-dock__chapter {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    border: 1px solid var(--sanctum-rule, rgba(183, 133, 80, 0.3));
-    border-radius: 50%;
-    background: #fff;
-    color: var(--sanctum-gold, #b78550);
-    text-decoration: none;
-    transition: background-color 0.15s, color 0.15s, transform 0.15s;
-}
-
-.rbt-dock__chapter:hover {
-    background: var(--sanctum-gold, #b78550);
+.rbt-dock__tool:hover,
+.rbt-dock__tool.is-active,
+.rbt-dock__item[aria-pressed="true"],
+.rbt-dock .color-toggle.active {
     border-color: var(--sanctum-gold, #b78550);
-    color: #fff;
-}
-
-.rbt-dock__chapter:first-child:hover {
-    transform: translateX(-2px);
-}
-
-.rbt-dock__chapter:last-child:hover {
-    transform: translateX(2px);
-}
-
-.rbt-dock__chapter:focus-visible {
-    outline: 2px solid var(--sanctum-gold, #b78550);
-    outline-offset: 2px;
-}
-
-/* ---- Panel ------------------------------------------------------------------ */
-
-.rbt-dock__panel {
-    width: min(380px, calc(100vw - 32px));
-    max-height: calc(100vh - 110px);
-    overflow-y: auto;
-    padding: 14px;
-    background: #fff;
-    border: 1px solid var(--sanctum-rule, rgba(183, 133, 80, 0.25));
-    border-radius: 14px;
-    box-shadow: 0 10px 36px rgba(43, 37, 32, 0.2), 0 1px 3px rgba(43, 37, 32, 0.12);
-    transform-origin: bottom left;
-}
-
-.rbt-dock__panel[hidden] {
-    display: none;
-}
-
-.rbt-dock[data-state="open"] .rbt-dock__panel {
-    animation: rbt-dock-in 0.16s ease-out;
-}
-
-@keyframes rbt-dock-in {
-    from { opacity: 0; transform: translateY(6px) scale(0.98); }
-    to { opacity: 1; transform: none; }
-}
-
-.rbt-dock__section + .rbt-dock__section {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--sanctum-rule, rgba(183, 133, 80, 0.2));
-}
-
-.rbt-dock__heading {
-    margin: 0 0 8px;
-    font: 600 10.5px/1.2 'Inter', system-ui, sans-serif;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--sanctum-stone, #8a7e70);
-}
-
-.rbt-dock__grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
-}
-
-/* Toggles in the panel: a full-width tile; "on" ones are tinted. chapter-viewer.js shows
-   an eye-slash (or open book) icon when the thing is currently visible. */
-.rbt-dock__panel .rbt-dock__item {
-    justify-content: flex-start;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 9px 11px;
-    border: 1px solid var(--sanctum-rule, rgba(183, 133, 80, 0.25));
-    border-radius: 9px;
-    color: var(--sanctum-stone, #8a7e70);
-    font-weight: 500;
-    white-space: nowrap;
-}
-
-.rbt-dock__panel .rbt-dock__item:has(> .fa-eye-slash),
-.rbt-dock__panel .rbt-dock__item:has(> .fa-book-open),
-.rbt-dock__panel .rbt-dock__item.color-toggle.active {
     background: var(--sanctum-cream, #f0ebe3);
-    border-color: var(--sanctum-gold, #b78550);
     color: var(--sanctum-ink, #2b2520);
 }
 
-/* Color coding dots. */
+.rbt-dock__tool:focus-visible {
+    outline: 2px solid var(--sanctum-gold, #b78550);
+    outline-offset: 2px;
+}
+
+.rbt-dock__tool i {
+    color: inherit;
+    font-size: 15px;
+}
+
+.rbt-dock__chapter {
+    color: var(--sanctum-gold, #9c6e3f);
+}
+
+.rbt-dock__divider {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 1px;
+    margin: 2px 0;
+    background: var(--sanctum-rule, rgba(183, 133, 80, 0.3));
+}
+
+.rbt-dock__size {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.rbt-dock__size-option {
+    border-color: var(--sanctum-rule, rgba(183, 133, 80, 0.25));
+    color: var(--sanctum-stone, #8a7e70);
+}
+
+.rbt-dock__size-option[data-font-size="small"] {
+    font-size: 11px;
+}
+
+.rbt-dock__size-option[data-font-size="medium"] {
+    font-size: 14px;
+}
+
+.rbt-dock__size-option[data-font-size="large"] {
+    font-size: 17px;
+}
+
+.rbt-dock__size-current {
+    gap: 2px;
+    flex-direction: column;
+    width: 48px;
+}
+
+.rbt-dock__size-current-letter {
+    font-size: 17px;
+    line-height: 16px;
+}
+
+.rbt-dock__size-current-label {
+    color: var(--sanctum-stone, #8a7e70);
+    font-size: 9px;
+    line-height: 10px;
+}
+
 .rbt-dock .color-dot {
     display: block;
-    flex-shrink: 0;
-    width: 13px;
-    height: 13px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
     transition: opacity 0.2s;
 }
@@ -213,84 +155,292 @@ body:has(.rbt-dock) {
     opacity: 0.25;
 }
 
-.rbt-dock__row {
+.rbt-dock #languageSelector {
+    border-color: var(--sanctum-rule, rgba(183, 133, 80, 0.25));
+}
+
+.rbt-dock #paraphraseViewToggle {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid var(--sanctum-gold, #b78550);
+    border-radius: 10px;
+    background: #ba8666;
+    color: #fff;
+    cursor: pointer;
+}
+
+.rbt-dock #paraphraseViewToggle .pp-toggle__label,
+.rbt-dock #paraphraseViewToggle .pp-toggle__key {
+    display: none;
+}
+
+.rbt-dock__search {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+    border-radius: 10px;
+    transition: width 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
 }
 
-.rbt-dock__size {
+.rbt-dock__search-form.is-expanded {
     display: flex;
     align-items: center;
-    gap: 4px;
+    position: fixed;
+    z-index: 1000;
+    box-sizing: border-box;
+    gap: 6px;
+    width: min(280px, calc(100vw - 80px));
+    height: 44px;
+    padding: 4px 5px 4px 12px;
+    border: 1px solid var(--sanctum-rule, rgba(183, 133, 80, 0.25));
+    border-radius: 14px;
+    background: var(--sanctum-parchment, #faf7f2);
+    box-shadow: 0 8px 24px rgba(43, 37, 32, 0.16), 0 2px 6px rgba(43, 37, 32, 0.08);
+    opacity: 1;
+    transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
-.rbt-dock__size-label {
-    margin-right: 4px;
-    color: var(--sanctum-stone, #8a7e70);
-    font-weight: 500;
+.rbt-dock__search-toggle {
+    flex: 0 0 36px;
 }
 
-.rbt-dock__panel .rbt-dock__icon-btn {
+.rbt-dock__search-form {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 0;
+    margin: 0;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.rbt-dock__search-form.is-expanded {
+    transform: translateX(0);
+}
+
+.rbt-dock__search-form.is-expanded:focus-within {
+    border-color: var(--sanctum-gold, #b78550);
+    box-shadow: 0 0 0 3px rgba(183, 133, 80, 0.14), 0 8px 24px rgba(43, 37, 32, 0.16);
+}
+
+.rbt-dock__search-form input[type="search"] {
+    display: block;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--sanctum-ink, #2b2520);
+    font: 500 14px/1.3 'Inter', system-ui, sans-serif;
+    appearance: none;
+}
+
+.rbt-dock__search-submit {
+    display: inline-flex;
+    flex: 0 0 34px;
+    align-items: center;
     justify-content: center;
     width: 34px;
     height: 34px;
     padding: 0;
-    border: 1px solid var(--sanctum-rule, rgba(183, 133, 80, 0.25));
-    border-radius: 50%;
+    border: 0;
+    border-radius: 10px;
+    background: var(--sanctum-gold, #9c6e3f);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-.rbt-dock__panel #languageSelector {
-    border: 1px solid var(--sanctum-rule, rgba(183, 133, 80, 0.25));
+.rbt-dock__search-submit:hover {
+    background: #80582f;
 }
 
-/* ---- Phones: a full-width strip at the bottom, the panel as a sheet above it ---- */
+.rbt-dock__search-submit:active {
+    transform: scale(0.96);
+}
+
+.rbt-dock__search-submit:focus-visible {
+    outline: 2px solid var(--sanctum-ink, #2b2520);
+    outline-offset: 2px;
+}
+
+.rbt-dock__search-form input[type="search"]::placeholder {
+    color: var(--sanctum-stone, #8a7e70);
+}
 
 @media (max-width: 600px) {
     .rbt-dock {
-        left: 8px;
+        top: auto;
         right: 8px;
         bottom: 8px;
-        max-width: none;
-        align-items: stretch;
-    }
-
-    .rbt-dock__bar {
-        justify-content: space-between;
-    }
-
-    .rbt-dock__panel {
+        left: 8px;
         width: auto;
-        max-height: 62vh;
-        border-radius: 16px;
+        max-width: none;
+        transform: none;
     }
 
-    .rbt-dock__toggle-label {
+    .rbt-dock__rail {
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 3px;
+        box-sizing: border-box;
+        width: 100%;
+        max-height: none;
+        overflow: visible;
+        padding: 5px 8px;
+        border-radius: 14px;
+    }
+
+    .rbt-dock__size {
         display: none;
     }
 
-    .rbt-dock__toggle-short {
+    .rbt-dock__more-content {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + 8px);
+        display: none;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: max-content;
+        max-width: 100%;
+        padding: 10px;
+        border: 1px solid var(--sanctum-rule, rgba(183, 133, 80, 0.25));
+        border-radius: 14px;
+        background: var(--sanctum-parchment, #faf7f2);
+        box-shadow: 0 8px 24px rgba(43, 37, 32, 0.16), 0 2px 6px rgba(43, 37, 32, 0.08);
+    }
+
+    .rbt-dock__rail.is-more-open .rbt-dock__more-content {
+        display: flex;
+    }
+
+    .rbt-dock__more-content > .rbt-dock__divider,
+    .rbt-dock__more-content > .rbt-dock__chapter {
+        display: none;
+    }
+
+    .rbt-dock__more-toggle,
+    .rbt-dock__size-current,
+    .rbt-dock__mobile-prev,
+    .rbt-dock__mobile-next {
+        display: inline-flex;
+    }
+
+    .rbt-dock__more-toggle {
+        flex-direction: row;
+        gap: 4px;
+        width: auto;
+        min-width: 54px;
+        padding: 0 7px;
+        border-color: var(--sanctum-rule, rgba(183, 133, 80, 0.25));
+        font-size: 11px;
+    }
+
+    .rbt-dock__more-toggle span {
         display: inline;
     }
 
-    /* Sit above the staff editor bar, which also spans the bottom on phones. */
+    .rbt-dock__size-current {
+        min-width: 46px;
+        border-color: var(--sanctum-rule, rgba(183, 133, 80, 0.25));
+    }
+
+    .rbt-dock__more-content .rbt-dock__divider {
+        width: 1px;
+        height: 24px;
+        margin: 0 2px;
+    }
+
+    .rbt-chapter-page {
+        padding-left: 0;
+        padding-bottom: 64px;
+    }
+
+    body:has(.rbt-dock) {
+        padding-bottom: 76px;
+    }
+
     body:has(.rbt-ce-status) .rbt-dock {
         bottom: 66px;
     }
 
-    body:has(.rbt-dock) {
-        padding-bottom: 72px;
+    .rbt-dock__search-form.is-expanded {
+        max-width: calc(100vw - 16px);
+        height: 46px;
+        border-radius: 14px;
+    }
+
+    .rbt-dock__search-form.is-expanded input[type="search"] {
+        height: 100%;
+    }
+
+    .rbt-dock__more-content .rbt-dock__size {
+        display: flex;
+        flex-direction: row;
+    }
+
+    .rbt-dock__more-content .rbt-dock__size-option {
+        width: 32px;
+        height: 36px;
+    }
+}
+
+@media (max-width: 360px) {
+    .rbt-dock__rail {
+        gap: 2px;
+        padding-right: 6px;
+        padding-left: 6px;
+    }
+
+    .rbt-dock__tool,
+    .rbt-dock #paraphraseViewToggle {
+        width: 32px;
+        height: 34px;
+    }
+
+    .rbt-dock__search {
+        flex-basis: 34px;
+        width: 34px;
+        height: 34px;
+    }
+
+    .rbt-dock__search-toggle {
+        flex-basis: 34px;
+    }
+
+    .rbt-dock__more-toggle {
+        min-width: 50px;
+        padding: 0 5px;
+    }
+
+    .rbt-dock__size-current {
+        min-width: 42px;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .rbt-dock[data-state="open"] .rbt-dock__panel {
-        animation: none;
-    }
-
-    .rbt-dock__chevron {
+    .rbt-dock__tool,
+    .rbt-dock__search,
+    .rbt-dock__search-form,
+    .rbt-dock__search-submit {
         transition: none;
     }
 }

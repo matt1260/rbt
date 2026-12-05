@@ -217,57 +217,58 @@ function hideTranslationLoading() {
   {{ chapters|safe }}
 </div>
 
-{% comment %}
-Reader controls: a floating dock (static/reader-dock.css/.js). The toggles keep the ids
-chapter-viewer.js drives; bracketed letters are keyboard shortcuts and data-label is what
-chapter-viewer.js re-renders on toggle.
-{% endcomment %}
-<div id="toggleButtonsContainer" class="rbt-dock" data-state="closed">
-    <div class="rbt-dock__panel" id="rbtDockPanel" role="group" aria-label="Reading options" hidden>
-        <div class="rbt-dock__section">
-            <p class="rbt-dock__heading">Show</p>
-            <div class="rbt-dock__grid">
-                <div id="h5ToggleButton" class="rbt-dock__item" role="button" tabindex="0" data-label="{{ ui.ui_headers|default:'Headers' }} (H)"><i class="fas fa-eye-slash"></i> {{ ui.ui_headers|default:"Headers" }} (H)</div>
-                <div id="imageToggleButton" class="rbt-dock__item" role="button" tabindex="0" data-label="{{ ui.ui_images|default:'Images' }} (I)"><i class="fas fa-eye-slash"></i> {{ ui.ui_images|default:"Images" }} (I)</div>
-                <div id="literalToggleButton" class="rbt-dock__item" role="button" tabindex="0" data-label="Literal (L)"><i class="fas fa-eye"></i> Literal (L)</div>
-                <div id="verseRefToggleButton" class="rbt-dock__item" role="button" tabindex="0" data-label="{{ ui.ui_verse_refs|default:'Verse References' }} (V)"><i class="fas fa-eye-slash"></i> {{ ui.ui_verse_refs|default:"Verse References" }} (V)</div>
-                <div id="parenthesesToggleButton" class="rbt-dock__item" role="button" tabindex="0" data-label="{{ ui.ui_names|default:'Names' }} (P)"><i class="fas fa-eye"></i> {{ ui.ui_names|default:"Names" }} (P)</div>
-                <div id="notesToggleButton" class="rbt-dock__item" role="button" tabindex="0"><i class="fas fa-book"></i> Notes (N)</div>
-            </div>
-        </div>
-        <div class="rbt-dock__section rbt-dock__row">
-            <div class="rbt-dock__size" role="group" aria-label="Text size">
-                <span class="rbt-dock__size-label">Text size</span>
-                <div id="fontDecreaseButton" class="rbt-dock__icon-btn" role="button" tabindex="0" aria-label="Smaller text (-)" title="Smaller text (-)"><i class="fas fa-minus"></i></div>
-                <div id="fontIncreaseButton" class="rbt-dock__icon-btn" role="button" tabindex="0" aria-label="Larger text (+)" title="Larger text (+)"><i class="fas fa-plus"></i></div>
-            </div>
-            {% if paraphrase %}
-            <div id="languageSelector" class="language-selector" onclick="openLanguageModal()" aria-haspopup="dialog" role="button" tabindex="0" title="Select language">
-                <i class="fas fa-language"></i> <span class="language-label">{{ supported_languages|get_item:current_language|default:'English' }}</span>
-            </div>
-            {% endif %}
-        </div>
-    </div>
-    <div class="rbt-dock__bar">
+{# Persistent reader rail. Buttons keep the IDs chapter-viewer.js already drives. #}
+<nav id="toggleButtonsContainer" class="rbt-dock" aria-label="Reader tools">
+    <div class="rbt-dock__rail">
         {% if prev_chapter %}
-        <a class="rbt-dock__chapter" href="{{ prev_chapter.url }}" aria-label="Previous chapter ({{ prev_chapter.number }})" title="Chapter {{ prev_chapter.number }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+        <a class="rbt-dock__tool rbt-dock__chapter" href="{{ prev_chapter.url }}" aria-label="Previous chapter ({{ prev_chapter.number }})" title="Previous chapter ({{ prev_chapter.number }})"><i class="fas fa-chevron-up" aria-hidden="true"></i></a>
         {% endif %}
-        {% if paraphrase_view %}
-        {# Switches between the word-for-word view and the published AI paraphrase (static/reader-paraphrase.js). #}
-        <div id="paraphraseViewToggle" role="button" tabindex="0" aria-label="Read paraphrase (R)" title="You are reading the word-for-word translation. Read paraphrase (R)">
-            <i class="fas fa-book-open" aria-hidden="true"></i><span class="pp-toggle__label">Read paraphrase</span><span class="pp-toggle__key" aria-hidden="true">R</span>
+        <div class="rbt-dock__search">
+            <button type="button" class="rbt-dock__tool rbt-dock__search-toggle" aria-label="Search passages" title="Search passages" aria-controls="rbtReaderReference" aria-expanded="false"><i class="fas fa-search" aria-hidden="true"></i></button>
+            <form class="rbt-dock__search-form" id="rbtReaderSearch" action="/search/" method="get">
+                <input type="hidden" name="lang" value="{{ current_language|default:'en' }}">
+                <input id="rbtReaderReference" type="search" name="ref" aria-label="Book, chapter, or verse" placeholder="e.g. John 3:16" autocomplete="off" enterkeyhint="go" required tabindex="-1">
+                <button class="rbt-dock__search-submit" type="submit" aria-label="Go to passage" tabindex="-1"><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+            </form>
         </div>
+        <button type="button" class="rbt-dock__tool rbt-dock__size-current" aria-label="Text size: Medium. Tap to change." title="Text size: Medium. Tap to change." aria-live="polite"><span class="rbt-dock__size-current-letter" aria-hidden="true">A</span><span class="rbt-dock__size-current-label" aria-hidden="true">Med</span></button>
+        {% if prev_chapter %}
+        <a class="rbt-dock__tool rbt-dock__chapter rbt-dock__mobile-prev" href="{{ prev_chapter.url }}" aria-label="Previous chapter ({{ prev_chapter.number }})" title="Previous chapter ({{ prev_chapter.number }})"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
         {% endif %}
-        <button type="button" class="rbt-dock__toggle" aria-expanded="false" aria-controls="rbtDockPanel" title="Reading options (O)">
-            <i class="fas fa-sliders-h"></i>
-            <span class="rbt-dock__toggle-label">Reading options</span><span class="rbt-dock__toggle-short">Options</span>
-            <i class="fas fa-chevron-up rbt-dock__chevron"></i>
-        </button>
         {% if next_chapter %}
-        <a class="rbt-dock__chapter" href="{{ next_chapter.url }}" aria-label="Next chapter ({{ next_chapter.number }})" title="Chapter {{ next_chapter.number }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+        <a class="rbt-dock__tool rbt-dock__chapter rbt-dock__mobile-next" href="{{ next_chapter.url }}" aria-label="Next chapter ({{ next_chapter.number }})" title="Next chapter ({{ next_chapter.number }})"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
         {% endif %}
+        <button type="button" class="rbt-dock__tool rbt-dock__more-toggle" aria-label="More reader options" title="More reader options" aria-controls="rbtReaderMoreOptions" aria-expanded="false"><i class="fas fa-ellipsis-h" aria-hidden="true"></i><span>More</span></button>
+        <div class="rbt-dock__more-content" id="rbtReaderMoreOptions">
+        <span class="rbt-dock__divider" aria-hidden="true"></span>
+        <button type="button" id="h5ToggleButton" class="rbt-dock__tool rbt-dock__item" data-label="{{ ui.ui_headers|default:'Headers' }} (H)" aria-label="{{ ui.ui_headers|default:'Headers' }}" title="{{ ui.ui_headers|default:'Headers' }} (H)" aria-pressed="true"><i class="fas fa-heading" aria-hidden="true"></i></button>
+        <button type="button" id="imageToggleButton" class="rbt-dock__tool rbt-dock__item" data-label="{{ ui.ui_images|default:'Images' }} (I)" aria-label="{{ ui.ui_images|default:'Images' }}" title="{{ ui.ui_images|default:'Images' }} (I)" aria-pressed="true"><i class="fas fa-image" aria-hidden="true"></i></button>
+        <button type="button" id="literalToggleButton" class="rbt-dock__tool rbt-dock__item" data-label="Literal (L)" aria-label="Literal" title="Literal (L)"><i class="fas fa-book-open" aria-hidden="true"></i></button>
+        <button type="button" id="verseRefToggleButton" class="rbt-dock__tool rbt-dock__item" data-label="{{ ui.ui_verse_refs|default:'Verse References' }} (V)" aria-label="{{ ui.ui_verse_refs|default:'Verse References' }}" title="{{ ui.ui_verse_refs|default:'Verse References' }} (V)"><i class="fas fa-list-ol" aria-hidden="true"></i></button>
+        <button type="button" id="parenthesesToggleButton" class="rbt-dock__tool rbt-dock__item" data-label="{{ ui.ui_names|default:'Names' }} (P)" aria-label="{{ ui.ui_names|default:'Names' }}" title="{{ ui.ui_names|default:'Names' }} (P)" aria-pressed="false"><i class="fas fa-user" aria-hidden="true"></i></button>
+        <button type="button" id="notesToggleButton" class="rbt-dock__tool rbt-dock__item" aria-label="Notes" title="Notes (N)" aria-pressed="false"><i class="fas fa-sticky-note" aria-hidden="true"></i></button>
+        <span class="rbt-dock__divider" aria-hidden="true"></span>
+        <div class="rbt-dock__size" role="group" aria-label="Text size">
+            <button type="button" class="rbt-dock__tool rbt-dock__size-option" data-font-size="small" aria-label="Small text" title="Small text" aria-pressed="false"><span aria-hidden="true">A</span></button>
+            <button type="button" class="rbt-dock__tool rbt-dock__size-option is-active" data-font-size="medium" aria-label="Medium text" title="Medium text" aria-pressed="true"><span aria-hidden="true">A</span></button>
+            <button type="button" class="rbt-dock__tool rbt-dock__size-option" data-font-size="large" aria-label="Large text" title="Large text" aria-pressed="false"><span aria-hidden="true">A</span></button>
+        </div>
+        {% if paraphrase %}
+        <button type="button" id="languageSelector" class="rbt-dock__tool" onclick="openLanguageModal()" aria-label="Select language" title="Select language" aria-haspopup="dialog"><i class="fas fa-language" aria-hidden="true"></i></button>
+        {% endif %}
+        <button type="button" id="blueToggleButton" class="rbt-dock__tool color-toggle active" aria-label="Toggle blue text" title="Toggle blue text (B)" aria-pressed="true"><span class="color-dot blue-dot" aria-hidden="true"></span></button>
+        <button type="button" id="magentaToggleButton" class="rbt-dock__tool color-toggle active" aria-label="Toggle magenta text" title="Toggle magenta text (M)" aria-pressed="true"><span class="color-dot magenta-dot" aria-hidden="true"></span></button>
+        {% if paraphrase_view %}
+        <button type="button" id="paraphraseViewToggle" aria-label="Read paraphrase (R)" title="You are reading the word-for-word translation. Read paraphrase (R)">
+            <i class="fas fa-book-open" aria-hidden="true"></i><span class="pp-toggle__label">Read paraphrase</span><span class="pp-toggle__key" aria-hidden="true">R</span>
+        </button>
+        {% endif %}
+        {% if next_chapter %}
+        <a class="rbt-dock__tool rbt-dock__chapter" href="{{ next_chapter.url }}" aria-label="Next chapter ({{ next_chapter.number }})" title="Next chapter ({{ next_chapter.number }})"><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+        {% endif %}
+        </div>
     </div>
-</div>
+</nav>
 {% if paraphrase_view %}
 {% comment %}
 Pick the reader view before the text paints, so a chapter opened in the paraphrase view

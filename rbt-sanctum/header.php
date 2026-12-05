@@ -31,11 +31,12 @@ $paypal_url = 'https://www.paypal.com/donate/?hosted_button_id=6LHHSLKJCY4RY';
   <div class="sanctum-wp-nav-right">
     <ul class="sanctum-wp-nav-links" id="sanctum-nav-links">
       <li><a href="https://read.realbible.tech/lexicon/hebrew/">Lexicon</a></li>
+      <li><a href="https://www.realbible.tech/notes/">Word Commentary</a></li>
       <li><a href="https://read.realbible.tech/statistics/">Statistics</a></li>
       <li><a href="https://www.realbible.tech/let-there-be-science/">Science</a></li>
       <li><a href="https://www.realbible.tech/about/">About</a></li>
       <li><a href="https://www.realbible.tech/methodology/">Methodology</a></li>
-      <li><a href="#support-this-work">Support</a></li>
+      <li><a class="sanctum-wp-nav-help" href="<?php echo esc_url( home_url( ( $lang && $lang !== 'en' ) ? "/{$lang}/support/" : '/support/' ) ); ?>">Help</a></li>
     </ul>
 
     <?php if ( $lang && $lang !== 'en' ) : ?>
@@ -50,3 +51,17 @@ $paypal_url = 'https://www.paypal.com/donate/?hosted_button_id=6LHHSLKJCY4RY';
     </button>
   </div>
 </nav>
+<script>
+/* Collapse the nav links into the hamburger whenever they do not fit on one row. */
+(function () {
+  var nav = document.getElementById('sanctum-nav');
+  if (!nav) return;
+  function fit() {
+    nav.classList.remove('is-compact');
+    if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add('is-compact');
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+</script>
