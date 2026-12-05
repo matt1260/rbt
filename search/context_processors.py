@@ -59,6 +59,12 @@ FOOTER_LANGUAGE_LINKS = [
 ]
 
 
+# Languages of the WordPress /support/ page (rbt-sanctum/assets/support-i18n.json), English excluded.
+SUPPORT_PAGE_LANGUAGES = frozenset(
+    'am ar bn cs de el es fa fr ha he hi hr hu id ig it ja ko mr nl om pa pl pt ro ru sr sv sw ta th tr uk ur vi yo zh'.split()
+)
+
+
 def seo_context(request):
     """
     Context processor to inject dynamic SEO metadata based on the current page 
@@ -98,6 +104,9 @@ def seo_context(request):
     # Translated nav/footer labels; empty for English so templates keep their
     # literal wording via |default.
     context['ui'] = ui_strings(page_lang)
+    # The nav's Help link: the WordPress support page in the reader's language where it has one.
+    context['support_url'] = ('https://www.realbible.tech/support/' if page_lang not in SUPPORT_PAGE_LANGUAGES
+                              else f'https://www.realbible.tech/{page_lang}/support/')
 
     if not book and book_slug:
         book = slug_to_book(book_slug) or book_slug.replace('-', ' ').title()
