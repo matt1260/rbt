@@ -30,6 +30,15 @@ class FreshCounters:
 
 
 class AeonAccessTests(FreshCounters, TestCase):
+    @override_settings(DEBUG=False, RATE_LIMIT_GENERAL_LIMIT=1, RATE_LIMIT_PROCESSES=1)
+    def test_authenticated_users_are_not_rate_limited(self):
+        client = Client()
+        client.force_login(User.objects.create_user('editor', password='x'))
+
+        responses = [client.get('/not-a-real-path/') for _ in range(3)]
+
+        self.assertEqual([response.status_code for response in responses], [404, 404, 404])
+
     def test_anonymous_cannot_reach_aeon(self):
         client = Client()
         for path in ('/api/aeon/ingest/', '/api/aeon/ingest-wordpress/', '/api/aeon/query/'):

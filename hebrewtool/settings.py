@@ -160,12 +160,12 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'hebrewtool.middleware.BotFilterMiddleware',  # Block bad bots early
-    'hebrewtool.middleware.RateLimitMiddleware',  # Rate limit after bot filtering
     'hebrewtool.middleware.VisitorTrackingMiddleware', # Track visitor locations
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'hebrewtool.middleware.RateLimitMiddleware',  # Run after authentication so logged-in users can be exempted
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
