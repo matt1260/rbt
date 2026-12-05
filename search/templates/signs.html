@@ -29,32 +29,49 @@
   .sg-lede { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px; line-height: 1.45; color: var(--sg-ink-soft); margin: 0; }
   .sg-lede strong { font-weight: 600; color: var(--sg-ink); }
 
-  /* the canon: one bar per book, Genesis to Revelation */
-  .sg-bar { position: sticky; top: 0; z-index: 20; padding: 12px 0 10px; margin: 18px 0 6px; isolation: isolate; }
+  /* ---- the pinned bar: books of the Bible, search, filter */
+  .sg-bar { position: sticky; top: 0; z-index: 20; padding: 12px 0 14px; margin: 18px 0 6px; isolation: isolate; }
   /* the bar's paper and rule run the full width of the window, so the grid never shows beside it */
   .sg-bar::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); z-index: -1; background: var(--sg-parchment); border-bottom: 1px solid var(--sg-rule); box-shadow: 0 6px 12px -10px rgba(21, 17, 13, .25); }
-  .sg-canon { display: flex; align-items: flex-end; gap: 2px; height: 46px; }
-  .sg-canon-gap { flex: 0 0 10px; }
-  .sg-book { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; position: relative; }
-  .sg-book span { display: block; width: 100%; background: var(--sg-gold); border-radius: 1px 1px 0 0; transition: background-color .15s, height .25s ease-out; }
-  .sg-book.empty { cursor: default; }
-  .sg-book.empty span { height: 3px !important; background: none; border-top: 1px dashed rgba(138, 126, 112, .55); }
-  .sg-book:not(.empty):hover span, .sg-book:focus-visible span { background: var(--sg-gold-deep); }
-  .sg-book.here span { background: var(--sg-ink); }
-  .sg-book:focus-visible { outline: 2px solid var(--sg-ink); outline-offset: 2px; }
-  .sg-canon-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--sg-stone); margin-top: 5px; gap: 8px; }
-  .sg-canon-labels .now { color: var(--sg-ink); font-weight: 500; text-align: center; flex: 1; }
-  .sg-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 10px; }
-  .sg-search { flex: 1 1 260px; position: relative; }
-  .sg-search input { width: 100%; font: inherit; font-size: 15px; padding: 9px 12px 9px 34px; border: 1px solid #d9cdb9; border-radius: 6px; background: #fff; color: var(--sg-ink); }
-  .sg-search input:focus { outline: 2px solid var(--sg-gold); outline-offset: 0; border-color: transparent; }
-  .sg-search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--sg-stone); pointer-events: none; }
-  .sg-kinds { display: inline-flex; border: 1px solid #d9cdb9; border-radius: 6px; overflow: hidden; }
-  .sg-kinds button { font: inherit; font-size: 14px; padding: 8px 14px; border: 0; background: #fff; color: var(--sg-ink-soft); cursor: pointer; }
-  .sg-kinds button + button { border-left: 1px solid #d9cdb9; }
-  .sg-kinds button[aria-pressed="true"] { background: var(--sg-ink); color: var(--sg-parchment); }
-  .sg-kinds button:focus-visible { outline: 2px solid var(--sg-gold); outline-offset: -2px; }
-  .sg-count { font-size: 13px; color: var(--sg-stone); white-space: nowrap; }
+  /* the site theme styles every <button> and <input> (padding, borders, hover colours); start from nothing */
+  .sg-bar button, .sg-bar input { all: unset; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .sg-bar button { cursor: pointer; }
+  .sg-bar button:focus-visible { outline: 2px solid var(--sg-gold); outline-offset: 2px; }
+
+  /* the books: one ribbon, each book as wide as its signs (square root, so short books stay visible);
+     a label rides under the book in view, or under the one the pointer is on */
+  .sg-bar .sg-canon { position: relative; display: flex; align-items: center; height: 22px; gap: 2px; }
+  .sg-bar .sg-canon-gap { flex: 0 0 10px; }
+  .sg-bar .sg-book { position: relative; flex: var(--w) 1 0; min-width: 4px; height: 100%; display: flex; align-items: center; transition: flex-grow .3s ease-out; }
+  .sg-bar .sg-book-bar { display: block; width: 100%; height: 8px; border-radius: 2px; background: #cfae86; transition: height .15s, background-color .12s; }
+  .sg-bar .sg-book.alt .sg-book-bar { background: #bf9a6c; }
+  .sg-bar .sg-book:hover .sg-book-bar { height: 16px; background: var(--sg-gold-deep); }
+  .sg-bar .sg-book.here .sg-book-bar { height: 14px; background: var(--sg-ink); }
+  .sg-bar .sg-book.empty { min-width: 3px; cursor: default; }
+  .sg-bar .sg-book.empty .sg-book-bar { height: 4px; background: #e2d8c7; }
+  .sg-bar .sg-book.empty:hover .sg-book-bar { height: 8px; background: #cbbfa9; }
+  .sg-bar .sg-readout { position: relative; height: 16px; margin-top: 4px; font-size: 11.5px; line-height: 16px; }
+  .sg-bar .sg-readout .now { position: absolute; top: 0; left: var(--x, 50%); transform: translateX(-50%); color: var(--sg-ink); font-weight: 500; white-space: nowrap; transition: left .2s ease-out; }
+
+  /* search and filter */
+  .sg-tools { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .sg-search { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 6px 0 15px; background: #fff; border: 1px solid #ddd2c0; border-radius: 999px; }
+  .sg-search:focus-within { border-color: var(--sg-gold); box-shadow: 0 0 0 3px rgba(183, 133, 80, .16); }
+  .sg-search .sg-glass { flex: none; color: var(--sg-stone); }
+  .sg-bar .sg-search input { flex: 1 1 auto; min-width: 0; height: 100%; font: 15px/1 'Inter', system-ui, sans-serif; color: var(--sg-ink); cursor: text; }
+  .sg-bar .sg-search input, .sg-bar .sg-search input:hover, .sg-bar .sg-search input:focus { border: 0 !important; outline: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important; }
+  .sg-search input::placeholder { color: #9d9182; opacity: 1; }
+  .sg-search input::-webkit-search-cancel-button, .sg-search input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+  .sg-count { flex: none; font-size: 12.5px; color: var(--sg-stone); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sg-count:empty { display: none; }
+  .sg-bar .sg-clear { flex: none; display: none; width: 26px; height: 26px; border-radius: 50%; color: var(--sg-stone); align-items: center; justify-content: center; }
+  .sg-bar .sg-search.has-text .sg-clear { display: inline-flex; }
+  .sg-bar .sg-clear:hover { color: var(--sg-ink); background: rgba(26, 22, 17, .07); }
+  .sg-kinds { flex: none; display: flex; align-items: center; gap: 6px; }
+  .sg-bar .sg-kinds button { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 16px; border-radius: 999px; background: #fff; border: 1px solid #ddd2c0; white-space: nowrap; font: 400 14px/1 'Inter', system-ui, sans-serif; color: var(--sg-ink-soft); transition: background-color .12s, color .12s, border-color .12s; }
+  .sg-bar .sg-kinds button:hover { border-color: #c2b092; color: var(--sg-ink); }
+  .sg-bar .sg-kinds button[aria-pressed="true"] { background: #f4e9da; border-color: var(--sg-gold); color: var(--sg-ink); }
+  .sg-kinds .sg-ic { display: block; flex: none; color: var(--sg-gold-deep); }
 
   /* the grid, a section per book */
   .sg-section { padding-top: 26px; }
@@ -108,17 +125,21 @@
   @media (max-width: 640px) {
     .sg-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 10px; }
     .sg-name { font-size: 12.5px; }
-    .sg-canon { height: 34px; gap: 1px; }
-    .sg-canon-gap { flex-basis: 5px; }
+    .sg-bar .sg-canon-gap { flex-basis: 6px; }
+    .sg-bar .sg-canon { gap: 1px; }
+    .sg-bar .sg-book { min-width: 2px; }
+    .sg-tools { flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .sg-search { flex-basis: 100%; }
+    .sg-kinds { flex: 1 1 100%; }
+    .sg-bar .sg-kinds button { flex: 1 1 0; justify-content: center; height: 38px; padding: 0 8px; }
     .sg-body { padding: 16px 16px 40px; }
     .sg-lede { font-size: 19px; }
-    .sg-bar { padding: 8px 0 8px; }
-    .sg-kinds button { padding: 7px 11px; font-size: 13px; }
+    .sg-bar { padding: 8px 0 10px; }
     /* scrolling down on a phone: keep only the canon pinned */
     .sg-bar.compact .sg-tools { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .sg-panel, .sg-scrim, .sg-book span { transition: none; }
+    .sg-panel, .sg-scrim, .sg-book, .sg-book-bar, .sg-readout .now { transition: none !important; }
   }
 </style>
 
@@ -129,19 +150,20 @@
   </header>
 
   <div class="sg-bar">
-    <div class="sg-canon" id="sgCanon" role="navigation" aria-label="Books of the Bible"></div>
-    <div class="sg-canon-labels" aria-hidden="true"><span>Genesis</span><span class="now" id="sgNow"></span><span>Revelation</span></div>
+    <nav class="sg-canon" id="sgCanon" aria-label="Books of the Bible"></nav>
+    <div class="sg-readout" aria-hidden="true"><span class="now" id="sgNow"></span></div>
     <div class="sg-tools">
-      <label class="sg-search">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
-        <input id="sgQuery" type="search" placeholder="Search, or type John 3" aria-label="Search signs, or type a book and chapter" autocomplete="off">
-      </label>
+      <div class="sg-search">
+        <svg class="sg-glass" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+        <input id="sgQuery" type="search" placeholder="Search, or type John 3" aria-label="Search signs, or type a book and chapter" autocomplete="off" enterkeyhint="search">
+        <span class="sg-count" id="sgCount" aria-live="polite"></span>
+        <button type="button" class="sg-clear" id="sgClear" aria-label="Clear the search"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+      </div>
       <div class="sg-kinds" role="group" aria-label="Show">
         <button type="button" data-kind="" aria-pressed="true">All</button>
-        <button type="button" data-kind="still" aria-pressed="false">Pictures</button>
-        <button type="button" data-kind="video" aria-pressed="false">Moving</button>
+        <button type="button" data-kind="still" aria-pressed="false"><svg class="sg-ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="1.5"/><path d="M2.5 12l3.8-4 2.7 2.7 1.8-1.7 2.7 3"/><circle cx="10.6" cy="6" r="1.1"/></svg>Pictures</button>
+        <button type="button" data-kind="video" aria-pressed="false"><svg class="sg-ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M6.6 5.4v5.2L10.8 8z" fill="currentColor" stroke="none"/></svg>Moving</button>
       </div>
-      <span class="sg-count" id="sgCount" aria-live="polite"></span>
     </div>
   </div>
 
@@ -175,10 +197,11 @@
   var BOOKS = data.books, SIGNS = data.signs;
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (id) { return document.getElementById(id); };
-  var grid = $('sgGrid'), canon = $('sgCanon'), query = $('sgQuery'), countEl = $('sgCount');
+  var grid = $('sgGrid'), canon = $('sgCanon'), query = $('sgQuery'), countEl = $('sgCount'), nowEl = $('sgNow');
   var panel = $('sgPanel'), scrim = $('sgScrim'), stage = $('sgStage');
   // The site header is fixed: the canon bar sticks just below it, and jumps land below both.
   var bar = document.querySelector('.sg-bar'), header = document.getElementById('site-header');
+  function pageUrl(sign) { return location.pathname + (sign ? '?s=' + sign : ''); }
   function headerHeight() {
     if (!header) return 0;
     var pos = getComputedStyle(header).position;
@@ -245,27 +268,55 @@
   var canonHtml = '';
   BOOKS.forEach(function (b, i) {
     if (i > 0 && b.t !== BOOKS[i - 1].t) canonHtml += '<span class="sg-canon-gap"></span>';
-    canonHtml += '<button type="button" class="sg-book" data-book="' + i + '"><span></span></button>';
+    canonHtml += '<button type="button" class="sg-book' + (i % 2 ? ' alt' : '') + '" data-book="' + i + '"><span class="sg-book-bar"></span></button>';
   });
   canon.innerHTML = canonHtml;
   var bookButtons = canon.querySelectorAll('.sg-book');
 
   // Bars show what the grid shows: with a search or filter on, each book's bar is its number of
   // matching signs, on a scale set by the selection, and books with none drop to the stub.
+  var bookCounts = [], filteredView = false, currentBook = null, hoverBook = null;
+  function bookLabel(i) {
+    var n = bookCounts[i] || 0;
+    if (!n) return BOOKS[i].name + (filteredView ? ': none match' : ': no signs yet');
+    return BOOKS[i].name + ': ' + n + (n === 1 ? ' sign' : ' signs');
+  }
   function drawCanon(counts, filtered) {
-    var maxN = Math.max.apply(null, counts.concat([1]));
+    bookCounts = counts; filteredView = filtered;
     bookButtons.forEach(function (btn) {
-      var i = +btn.dataset.book, n = counts[i] || 0, b = BOOKS[i];
-      var h = n ? Math.max(12, Math.round(100 * Math.log(n + 1) / Math.log(maxN + 1))) : 0;
-      var label = b.name + ': ' + (n ? n + (n === 1 ? ' sign' : ' signs') + (filtered ? ' match' + (n === 1 ? 'es' : '') : '')
-                                     : (filtered ? 'none match' : 'no signs yet'));
-      btn.firstChild.style.height = h + '%';
+      var i = +btn.dataset.book, n = counts[i] || 0;
+      btn.style.setProperty('--w', n ? Math.sqrt(n).toFixed(2) : '0');
       btn.classList.toggle('empty', !n);
-      btn.title = label;
-      btn.setAttribute('aria-label', label);
+      btn.setAttribute('aria-label', bookLabel(i));
       if (n) { btn.removeAttribute('tabindex'); btn.removeAttribute('aria-disabled'); }
       else { btn.setAttribute('tabindex', '-1'); btn.setAttribute('aria-disabled', 'true'); }
     });
+    showReadout();
+  }
+  // the readout names the book under the pointer, else the book in view
+  function showReadout() {
+    var i = hoverBook !== null ? hoverBook : currentBook;
+    nowEl.textContent = i === null ? '' : (hoverBook !== null ? bookLabel(i) : BOOKS[i].name);
+    if (i !== null) {
+      var btn = bookButtons[i], box = canon.getBoundingClientRect(), r = btn.getBoundingClientRect();
+      var half = nowEl.offsetWidth / 2, x = r.left - box.left + r.width / 2;
+      nowEl.style.setProperty('--x', Math.min(Math.max(x, half), box.width - half) + 'px');
+    }
+  }
+  canon.addEventListener('pointerover', function (e) {
+    var btn = e.target.closest('.sg-book');
+    if (btn) { hoverBook = +btn.dataset.book; showReadout(); }
+  });
+  canon.addEventListener('pointerleave', function () { hoverBook = null; showReadout(); });
+  canon.addEventListener('focusin', function (e) {
+    var btn = e.target.closest('.sg-book');
+    if (btn) { hoverBook = +btn.dataset.book; showReadout(); }
+  });
+  canon.addEventListener('focusout', function () { hoverBook = null; showReadout(); });
+  function markHere(i) {
+    currentBook = i;
+    bookButtons.forEach(function (btn) { btn.classList.toggle('here', i !== null && +btn.dataset.book === i); });
+    showReadout();
   }
   canon.addEventListener('click', function (e) {
     var btn = e.target.closest('.sg-book');
@@ -273,6 +324,7 @@
     var section = document.getElementById('sg-book-' + btn.dataset.book);
     if (!section) {               // filtered out: show the whole book
       query.value = BOOKS[+btn.dataset.book].name;
+      searchBox.classList.add('has-text');
       setKind('');
       apply();
       section = document.getElementById('sg-book-' + btn.dataset.book);
@@ -347,7 +399,7 @@
     }
     grid.innerHTML = html;
     var reset = $('sgReset');
-    if (reset) reset.addEventListener('click', function () { query.value = ''; setKind(''); apply(); });
+    if (reset) reset.addEventListener('click', function () { query.value = ''; searchBox.classList.remove('has-text'); setKind(''); apply(); });
     countEl.textContent = state.list.length === SIGNS.length ? '' : state.list.length.toLocaleString() + ' of ' + SIGNS.length.toLocaleString();
     var counts = BOOKS.map(function () { return 0; });
     order.forEach(function (b) { counts[b] = groups[b].length; });
@@ -367,7 +419,14 @@
     apply();
   });
   var typing;
-  query.addEventListener('input', function () { clearTimeout(typing); typing = setTimeout(apply, 120); });
+  var searchBox = query.parentNode;
+  query.addEventListener('input', function () {
+    searchBox.classList.toggle('has-text', query.value !== '');
+    clearTimeout(typing); typing = setTimeout(apply, 120);
+  });
+  $('sgClear').addEventListener('click', function () {
+    query.value = ''; searchBox.classList.remove('has-text'); apply(); query.focus();
+  });
 
   // thumbnails that are not made yet: pictures fall back to the file itself, videos show
   // their name and try again once (the server makes video frames in the background)
@@ -388,7 +447,7 @@
   }, true);
 
   // which book is in view
-  var io = null, nowEl = $('sgNow'), visible = {};
+  var io = null, visible = {};
   function observeSections() {
     if (!('IntersectionObserver' in window)) return;
     if (io) io.disconnect();
@@ -397,8 +456,7 @@
       entries.forEach(function (en) { visible[en.target.dataset.book] = en.isIntersecting; });
       var first = null;
       Object.keys(visible).forEach(function (b) { if (visible[b] && (first === null || +b < first)) first = +b; });
-      bookButtons.forEach(function (btn) { btn.classList.toggle('here', first !== null && +btn.dataset.book === first); });
-      nowEl.textContent = first === null ? '' : BOOKS[first].name;
+      if (first !== currentBook) markHere(first);
     }, { rootMargin: '-' + (pinned() + 10) + 'px 0px -50% 0px' });
     grid.querySelectorAll('.sg-section').forEach(function (s) { io.observe(s); });
   }
@@ -489,7 +547,7 @@
       if (window.innerWidth < 1100) scrim.classList.add('open');
       $('sgClose').focus({ preventScroll: true });
     }
-    try { history.replaceState(null, '', location.pathname + '?s=' + s.id); } catch (e) {}
+    try { history.replaceState(null, '', pageUrl(s.id)); } catch (e) {}
   }
 
   function close() {
@@ -501,7 +559,7 @@
     if (t) t.focus({ preventScroll: true });
     state.current = -1;
     state.currentId = null;
-    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    try { history.replaceState(null, '', pageUrl()); } catch (e) {}
   }
 
   // after a new filter, prev/next continue from the open sign's place in the new list
