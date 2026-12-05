@@ -30,7 +30,9 @@
   .sg-lede strong { font-weight: 600; color: var(--sg-ink); }
 
   /* the canon: one bar per book, Genesis to Revelation */
-  .sg-bar { position: sticky; top: 0; z-index: 20; background: var(--sg-parchment); padding: 12px 0 10px; margin: 18px 0 6px; border-bottom: 1px solid var(--sg-rule); }
+  .sg-bar { position: sticky; top: 0; z-index: 20; padding: 12px 0 10px; margin: 18px 0 6px; isolation: isolate; }
+  /* the bar's paper and rule run the full width of the window, so the grid never shows beside it */
+  .sg-bar::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); z-index: -1; background: var(--sg-parchment); border-bottom: 1px solid var(--sg-rule); box-shadow: 0 6px 12px -10px rgba(21, 17, 13, .25); }
   .sg-canon { display: flex; align-items: flex-end; gap: 2px; height: 46px; }
   .sg-canon-gap { flex: 0 0 10px; }
   .sg-book { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; position: relative; }
@@ -78,14 +80,14 @@
   /* the preview */
   .sg-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(580px, 100vw); z-index: 10000; background: var(--sg-parchment); box-shadow: -18px 0 50px rgba(21, 17, 13, .28); display: flex; flex-direction: column; transform: translateX(102%); transition: transform .28s cubic-bezier(.2, .7, .2, 1); visibility: hidden; color: var(--sg-ink); font-family: 'Inter', system-ui, sans-serif; text-align: left; }
   .sg-panel.open { transform: none; visibility: visible; }
-  .sg-panel-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--sg-stage); color: #e9dfcf; font-size: 13px; }
-  .sg-panel-bar .pos { flex: 1; color: #bfb19c; }
-  .sg-panel-bar button { font: inherit; font-size: 13px; color: #f3e6d0; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); border-radius: 5px; padding: 6px 11px; cursor: pointer; }
-  .sg-panel-bar button:hover { background: rgba(255, 255, 255, .16); }
-  .sg-panel-bar button:disabled { opacity: .35; cursor: default; }
+  .sg-panel-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--sg-parchment); border-bottom: 1px solid var(--sg-rule); color: var(--sg-ink-soft); font-size: 13px; }
+  .sg-panel-bar .pos { flex: 1; color: var(--sg-stone); }
+  .sg-panel-bar button, .sg-panel-bar button:hover, .sg-panel-bar button:focus { font: inherit; font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--sg-ink); background: #fff; border: 1px solid #d9cdb9; border-radius: 5px; padding: 6px 11px; cursor: pointer; box-shadow: none; }
+  .sg-panel-bar button:hover { background: var(--sg-tile); }
+  .sg-panel-bar button:disabled { opacity: .4; cursor: default; background: #fff; }
   .sg-panel-bar button:focus-visible { outline: 2px solid var(--sg-gold); outline-offset: 1px; }
   .sg-panel-scroll { overflow-y: auto; flex: 1; overscroll-behavior: contain; }
-  .sg-stage { background: var(--sg-stage); display: flex; align-items: center; justify-content: center; min-height: 220px; max-height: 58vh; }
+  .sg-stage { background: #fff; border-bottom: 1px solid var(--sg-rule); display: flex; align-items: center; justify-content: center; min-height: 220px; max-height: 58vh; }
   .sg-stage img, .sg-stage video { display: block; max-width: 100%; max-height: 58vh; width: auto; height: auto; }
   .sg-body { padding: 18px 22px 40px; }
   .sg-body h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 30px; text-transform: none; letter-spacing: 0; line-height: 1.1; margin: 0 0 4px; color: var(--sg-ink); }
@@ -523,6 +525,11 @@
   $('sgNext').addEventListener('click', function () { open(state.current + 1, true); });
   $('sgClose').addEventListener('click', close);
   scrim.addEventListener('click', close);
+  // a click anywhere outside the panel closes it; a click on another tile shows that sign instead
+  document.addEventListener('click', function (e) {
+    if (!panel.classList.contains('open') || panel.contains(e.target) || e.target.closest('.sg-tile')) return;
+    close();
+  });
   document.addEventListener('keydown', function (e) {
     if (!panel.classList.contains('open')) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
