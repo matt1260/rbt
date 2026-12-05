@@ -34,13 +34,12 @@
   .sg-canon { display: flex; align-items: flex-end; gap: 2px; height: 46px; }
   .sg-canon-gap { flex: 0 0 10px; }
   .sg-book { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; position: relative; }
-  .sg-book span { display: block; width: 100%; background: var(--sg-gold); border-radius: 1px 1px 0 0; transition: background-color .15s; }
+  .sg-book span { display: block; width: 100%; background: var(--sg-gold); border-radius: 1px 1px 0 0; transition: background-color .15s, height .25s ease-out; }
   .sg-book.empty { cursor: default; }
   .sg-book.empty span { height: 3px !important; background: none; border-top: 1px dashed rgba(138, 126, 112, .55); }
   .sg-book:not(.empty):hover span, .sg-book:focus-visible span { background: var(--sg-gold-deep); }
   .sg-book.here span { background: var(--sg-ink); }
   .sg-book:focus-visible { outline: 2px solid var(--sg-ink); outline-offset: 2px; }
-  .sg-book.out span { opacity: .25; }
   .sg-canon-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--sg-stone); margin-top: 5px; gap: 8px; }
   .sg-canon-labels .now { color: var(--sg-ink); font-weight: 500; text-align: center; flex: 1; }
   .sg-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 10px; }
@@ -241,17 +240,31 @@
   }
 
   // ---- canon bar
-  var maxN = Math.max.apply(null, BOOKS.map(function (b) { return b.n; }).concat([1]));
   var canonHtml = '';
   BOOKS.forEach(function (b, i) {
     if (i > 0 && b.t !== BOOKS[i - 1].t) canonHtml += '<span class="sg-canon-gap"></span>';
-    var h = b.n ? Math.max(12, Math.round(100 * Math.log(b.n + 1) / Math.log(maxN + 1))) : 0;
-    var label = b.name + (b.n ? ': ' + b.n + (b.n === 1 ? ' sign' : ' signs') : ': no signs yet');
-    canonHtml += '<button type="button" class="sg-book' + (b.n ? '' : ' empty') + '" data-book="' + i + '" title="' + esc(label) +
-      '" aria-label="' + esc(label) + '"' + (b.n ? '' : ' tabindex="-1" aria-disabled="true"') + '><span style="height:' + h + '%"></span></button>';
+    canonHtml += '<button type="button" class="sg-book" data-book="' + i + '"><span></span></button>';
   });
   canon.innerHTML = canonHtml;
   var bookButtons = canon.querySelectorAll('.sg-book');
+
+  // Bars show what the grid shows: with a search or filter on, each book's bar is its number of
+  // matching signs, on a scale set by the selection, and books with none drop to the stub.
+  function drawCanon(counts, filtered) {
+    var maxN = Math.max.apply(null, counts.concat([1]));
+    bookButtons.forEach(function (btn) {
+      var i = +btn.dataset.book, n = counts[i] || 0, b = BOOKS[i];
+      var h = n ? Math.max(12, Math.round(100 * Math.log(n + 1) / Math.log(maxN + 1))) : 0;
+      var label = b.name + ': ' + (n ? n + (n === 1 ? ' sign' : ' signs') + (filtered ? ' match' + (n === 1 ? 'es' : '') : '')
+                                     : (filtered ? 'none match' : 'no signs yet'));
+      btn.firstChild.style.height = h + '%';
+      btn.classList.toggle('empty', !n);
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+      if (n) { btn.removeAttribute('tabindex'); btn.removeAttribute('aria-disabled'); }
+      else { btn.setAttribute('tabindex', '-1'); btn.setAttribute('aria-disabled', 'true'); }
+    });
+  }
   canon.addEventListener('click', function (e) {
     var btn = e.target.closest('.sg-book');
     if (!btn || btn.classList.contains('empty')) return;
@@ -334,9 +347,9 @@
     var reset = $('sgReset');
     if (reset) reset.addEventListener('click', function () { query.value = ''; setKind(''); apply(); });
     countEl.textContent = state.list.length === SIGNS.length ? '' : state.list.length.toLocaleString() + ' of ' + SIGNS.length.toLocaleString();
-    var shown = {};
-    order.forEach(function (b) { shown[b] = true; });
-    bookButtons.forEach(function (btn) { btn.classList.toggle('out', q !== '' || state.kind !== '' ? !shown[btn.dataset.book] : false); });
+    var counts = BOOKS.map(function () { return 0; });
+    order.forEach(function (b) { counts[b] = groups[b].length; });
+    drawCanon(counts, q !== '' || state.kind !== '');
     observeSections();
     markCurrent();
   }
