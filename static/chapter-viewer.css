@@ -27,10 +27,13 @@
     line-height: 1.2;
 }
 
-/* Base styles fix verse references at 12pt; keep them tied to the reader scale. */
+/* Keep verse numbers smaller than the text while scaling with the reader preset. */
 #container .verse_ref,
+#mainTextArea .verse_ref {
+    font-size: 0.75em;
+}
+
 #container .verse_ref a,
-#mainTextArea .verse_ref,
 #mainTextArea .verse_ref a {
     font-size: inherit;
 }
