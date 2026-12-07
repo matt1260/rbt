@@ -12,6 +12,25 @@
     var body = document.getElementById('vsInspectorBody');
     var aside = document.getElementById('vsInspector');
     if (!root || !body) return;
+
+    // The side columns scroll on their own, so each must end at the bottom of the window.
+    // Before the page is scrolled they start below the header; a fixed 100vh height would push
+    // their last sections (e.g. "How the RBT renders it") out of reach until the page scrolls.
+    var panes = Array.prototype.slice.call(root.querySelectorAll('.vs-texts__in, .vs-insp__in'));
+    var fitting = false;
+    function fit() {
+        fitting = false;
+        panes.forEach(function (el) {
+            if (getComputedStyle(el).position !== 'sticky') { el.style.maxHeight = ''; return; }
+            var top = Math.max(0, el.getBoundingClientRect().top);
+            el.style.maxHeight = Math.max(200, window.innerHeight - top) + 'px';
+        });
+    }
+    function queueFit() { if (!fitting) { fitting = true; window.requestAnimationFrame(fit); } }
+    window.addEventListener('scroll', queueFit, { passive: true });
+    window.addEventListener('resize', queueFit);
+    window.addEventListener('load', queueFit);
+    fit();
     var words = Array.prototype.slice.call(root.querySelectorAll('.vs-w'));
     if (!words.length) { if (aside) aside.hidden = true; return; }
 
