@@ -12,6 +12,7 @@ The helpers here reshape data the verse view already has:
     inspector. Fetched by the page after it loads (one request per verse), never during the
     page render, because the reader is scraped continuously.
 """
+import html as html_lib
 import re
 from collections import Counter
 
@@ -175,26 +176,37 @@ def _gender(text):
     return ''
 
 
+_OCC = re.compile(r'<a[^>]*class="nt-occ"[^>]*href="/word/hebrew/(\d+)/"[^>]*>(.*?)</a>', re.S)
+_OCC_N = re.compile(r'class="nt-occ-n">([^<]*)<')
+_OCC_W = re.compile(r'width:\s*(\d+)%')
+_HEADWORD = re.compile(r'class="strongs-headword">([^<]*)<')
+_XLIT = re.compile(r'class="strong-xlit">([^<]*)<')
+_TAG = re.compile(r'<[^>]+>')
+
+
 def hebrew_word_info(card):
-    """Strong's number, occurrence count, lemma, transliteration and gender for one OT card."""
-    soup = BeautifulSoup(card.get('strongs') or '', 'html.parser')
-    link = soup.select_one('a.nt-occ')
-    number = ''
-    if link and link.get('href'):
-        m = re.search(r'/word/hebrew/(\d+)/', link['href'])
-        number = m.group(1) if m else ''
-    count = link.select_one('.nt-occ-n').get_text(strip=True) if link and link.select_one('.nt-occ-n') else ''
-    width = ''
-    if link:
-        bar = link.select_one('.nt-occ-bar span')
-        m = re.search(r'width:\s*(\d+)%', (bar.get('style') or '') if bar else '')
-        width = m.group(1) if m else ''
-    entries = soup.select('.strongs-popup-content .strongs-entry')
-    main = entries[-1] if entries else None
-    lemma = main.select_one('.strongs-headword').get_text(strip=True) if main and main.select_one('.strongs-headword') else ''
-    xlit = main.select_one('.strong-xlit').get_text(strip=True) if main and main.select_one('.strong-xlit') else ''
+    """
+    Strong's number, occurrence count, lemma, transliteration and gender for one OT card.
+    Regular expressions over the stored HTML, not a parser: a verse's cards carry ~200KB of
+    lexicon popups, and parsing them on every request (the reader is scraped continuously)
+    took 0.2-0.35s of CPU per verse and saturated the workers.
+    """
+    strongs = card.get('strongs') or ''
+    number = count = width = ''
+    occ = _OCC.search(strongs)
+    if occ:
+        number = occ.group(1)
+        n = _OCC_N.search(occ.group(2))
+        w = _OCC_W.search(occ.group(2))
+        count = html_lib.unescape(n.group(1)).strip() if n else ''
+        width = w.group(1) if w else ''
+    # Strong's entries come prefixes first, the word itself last
+    heads = _HEADWORD.findall(strongs)
+    xlits = _XLIT.findall(strongs)
+    lemma = html_lib.unescape(heads[-1]).strip() if heads else ''
+    xlit = html_lib.unescape(xlits[-1]).strip() if xlits else ''
     # the stored parse carries colour spans for gender (<span style="color:#FF1493;">Verb ...</span>)
-    morph = ' '.join(BeautifulSoup(card.get('morph') or '', 'html.parser').get_text(' ').split())
+    morph = ' '.join(html_lib.unescape(_TAG.sub(' ', card.get('morph') or '')).split())
     morph = re.sub(r'\s+,', ',', morph)
     last = morph.split(',')[-1] if morph else ''
     return {
