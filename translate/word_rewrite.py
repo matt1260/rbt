@@ -34,6 +34,7 @@ import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from threading import Event
 
 from django.core.cache import cache
 from django.db import close_old_connections, connection, connections, transaction
@@ -51,8 +52,14 @@ MAX_INSTRUCTION_CHARS = 4000
 MAX_GLOSS_CHARS = 60
 LARGE_CHANGE_WORDS = 12
 HISTORY_LIMIT = 10
-# A running run with no progress for this long was interrupted (deploy, worker restart).
-STALE_SECONDS = 1800
+# A run's work happens on a thread inside one gunicorn worker. Workers are recycled every ~1000
+# requests (Procfile --max-requests) and on every deploy, which kills the thread silently. The
+# thread writes a heartbeat every HEARTBEAT_SECONDS, also while waiting on a long model call; a
+# 'running' run whose heartbeat is older than ORPHAN_SECONDS lost its worker, and the next state
+# poll takes it over (resume_run). After MAX_RESUMES takeovers it is marked failed instead.
+HEARTBEAT_SECONDS = 20
+ORPHAN_SECONDS = 90
+MAX_RESUMES = 5
 
 # The default cache is a DatabaseCache capped by row count; when full, Django deletes the
 # alphabetically first quarter of its keys. A run's review can take days, so these keys start
@@ -61,6 +68,7 @@ RUN_KEY = 'zz_word_rewrite:{strongs}:run'
 BATCH_KEY = 'zz_word_rewrite:{run}:batch:{index}'
 GLOSS_KEY = 'zz_word_rewrite:{run}:glosses'
 CANCEL_KEY = 'zz_word_rewrite:{run}:cancel'
+LEASE_KEY = 'zz_word_rewrite:{run}:lease'
 DECISION_KEY = 'zz_word_rewrite:{run}:decision:{verse_id}'
 HISTORY_KEY = 'zz_word_rewrite:{strongs}:history'
 
@@ -480,11 +488,38 @@ def _sample(verses, count=SAMPLE_SIZE):
 
 
 def get_run(number):
-    run = cache.get(RUN_KEY.format(strongs=number))
-    if run and run.get('status') == 'running' and time.time() - run.get('heartbeat', run['started']) > STALE_SECONDS:
-        run = {**run, 'status': 'failed', 'error': 'Interrupted: the server restarted before this finished. Run it again.'}
-        cache.set(RUN_KEY.format(strongs=number), run, TTL)
-    return run
+    return cache.get(RUN_KEY.format(strongs=number))
+
+
+def _orphaned(run):
+    return (run and run.get('status') == 'running'
+            and time.time() - run.get('heartbeat', run['started']) > ORPHAN_SECONDS)
+
+
+def resume_run(number):
+    """Take over a run whose worker died: finish its unfinished batches and glosses here."""
+    run = get_run(number)
+    if not _orphaned(run):
+        return run
+    if run.get('resumes', 0) >= MAX_RESUMES:
+        run.update(status='failed', finished=time.time(),
+                   error='Interrupted too many times (server restarts). What came back can still be reviewed and applied.')
+        _save_run(run)
+        return run
+    # Only one worker may take it over; the lease lapses on its own if that worker dies too.
+    if not cache.add(LEASE_KEY.format(run=run['id']), uuid.uuid4().hex, ORPHAN_SECONDS):
+        return run
+    with _run_lock:
+        run = _current_run(number, run['id'])
+        if not _orphaned(run):
+            return run
+        run['resumes'] = run.get('resumes', 0) + 1
+        run['heartbeat'] = time.time()
+        _save_run(run)
+    logger.warning("Resuming word rewrite run %s for Strong's %s (takeover %s)", run['id'], number, run['resumes'])
+    threading.Thread(target=_run, args=(number, run['id'], None), name=f"word-rewrite-{run['id']}-resume",
+                     daemon=True).start()
+    return get_run(number)
 
 
 def _save_run(run):
@@ -502,7 +537,7 @@ def start_run(number, provider, model_name, instruction, must_contain='', gloss_
     if not is_allowed_model(provider, model_name):
         raise RewriteError('Choose one of the listed models.')
     current = get_run(number)
-    if current and current.get('status') == 'running':
+    if current and current.get('status') == 'running' and not _orphaned(current):
         raise RewriteError('A run for this word is already in progress.')
     verses = load_occurrences(number)
     if not verses:
@@ -548,7 +583,7 @@ def _add_usage(number, run_id, usage):
     _save_run(run)
 
 
-_usage_lock = threading.Lock()
+_run_lock = threading.Lock()  # guards read-modify-write of the run record in this process
 
 
 def _run_batch(number, run_id, index, provider, model_name, instruction, must_contain):
@@ -567,7 +602,7 @@ def _run_batch(number, run_id, index, provider, model_name, instruction, must_co
         answers = parse_verse_answer(raw, verses)
         proposals = [review_proposal(v, answers.get(v['id']), must_contain) for v in verses]
         cache.set(key, {'status': 'done', 'verses': verses, 'proposals': proposals, 'finished': time.time()}, TTL)
-        with _usage_lock:
+        with _run_lock:
             _add_usage(number, run_id, usage)
     except Exception as exc:
         logger.exception('Word rewrite batch %s/%s failed', run_id, index)
@@ -577,34 +612,66 @@ def _run_batch(number, run_id, index, provider, model_name, instruction, must_co
         connections.close_all()
 
 
+def _heartbeat(number, run_id, stop):
+    """Keep the run's heartbeat (and the takeover lease) fresh while this worker works on it."""
+    try:
+        while not stop.wait(HEARTBEAT_SECONDS):
+            with _run_lock:
+                run = _current_run(number, run_id)
+                if not run or run.get('status') != 'running':
+                    return
+                run['heartbeat'] = time.time()
+                _save_run(run)
+            cache.set(LEASE_KEY.format(run=run_id), 'alive', ORPHAN_SECONDS)
+    except Exception:
+        logger.exception('Word rewrite heartbeat %s failed', run_id)
+    finally:
+        connections.close_all()
+
+
+def _finish(number, run_id, **fields):
+    with _run_lock:
+        run = _current_run(number, run_id)
+        if run:
+            run.update(finished=time.time(), heartbeat=time.time(), **fields)
+            _save_run(run)
+
+
 def _run(number, run_id, forms):
+    """Propose every batch not yet done, then the glosses. Also used to resume (forms=None)."""
     close_old_connections()
+    stop = Event()
     try:
         run = _current_run(number, run_id)
         if not run:
             return
+        threading.Thread(target=_heartbeat, args=(number, run_id, stop), name=f'word-rewrite-{run_id}-heartbeat',
+                         daemon=True).start()
         args = (run['provider'], run['model'], run['instruction'], run['must_contain'])
+        # A fresh run has every batch pending; a resumed one skips what already came back
+        # ('running' here means the dead worker was in the middle of it).
+        todo = [i for i, b in enumerate(batches_of(run)) if b.get('status') in ('pending', 'running')]
         with ThreadPoolExecutor(PARALLEL_BATCHES) as pool:
-            for future in [pool.submit(_run_batch, number, run_id, i, *args) for i in range(run['batch_count'])]:
+            for future in [pool.submit(_run_batch, number, run_id, i, *args) for i in todo]:
                 future.result()
         cancelled = bool(cache.get(CANCEL_KEY.format(run=run_id)))
-        # No verse came back (the model or its quota is down): a gloss request would fail too.
-        if run['glosses'] and forms and not cancelled and proposals_of(run):
-            _run_glosses(number, run_id, forms)
-        elif run['glosses']:
-            reason = 'Stopped before the glosses.' if cancelled else 'Skipped: no verse proposals came back.'
-            cache.set(GLOSS_KEY.format(run=run_id), {'status': 'failed', 'error': reason}, TTL)
-        run = _current_run(number, run_id)
-        if run:
-            run.update(status='cancelled' if cancelled else 'done', finished=time.time(), heartbeat=time.time())
-            _save_run(run)
+        gloss_state = (cache.get(GLOSS_KEY.format(run=run_id)) or {}).get('status')
+        if run['glosses'] and gloss_state not in ('done', 'failed'):
+            if forms is None:
+                forms = forms_of(load_occurrences(number))
+            # No verse came back (the model or its quota is down): a gloss request would fail too.
+            if forms and not cancelled and proposals_of(run):
+                _run_glosses(number, run_id, forms)
+            else:
+                reason = 'Stopped before the glosses.' if cancelled else 'Skipped: no verse proposals came back.'
+                cache.set(GLOSS_KEY.format(run=run_id), {'status': 'failed', 'error': reason}, TTL)
+        _finish(number, run_id, status='cancelled' if cancelled else 'done')
     except Exception as exc:
         logger.exception('Word rewrite run %s failed', run_id)
-        run = _current_run(number, run_id)
-        if run:
-            run.update(status='failed', error=f'{type(exc).__name__}: {exc}'[:500], finished=time.time())
-            _save_run(run)
+        _finish(number, run_id, status='failed', error=f'{type(exc).__name__}: {exc}'[:500])
     finally:
+        stop.set()
+        cache.delete(LEASE_KEY.format(run=run_id))
         connections.close_all()
 
 
@@ -623,7 +690,7 @@ def _run_glosses(number, run_id, forms):
             gloss_prompt(number, run['instruction'], run['gloss_instruction'], forms, examples),
         )
         cache.set(key, {'status': 'done', 'glosses': parse_gloss_answer(raw, forms)}, TTL)
-        with _usage_lock:
+        with _run_lock:
             _add_usage(number, run_id, usage)
     except Exception as exc:
         logger.exception('Word rewrite glosses %s failed', run_id)
@@ -859,7 +926,7 @@ def undo(number, record_id, username):
 # The dashboard's view of a run
 
 def state(number):
-    run = get_run(number)
+    run = resume_run(number)
     if not run:
         return {'run': None}
     batches = batches_of(run)

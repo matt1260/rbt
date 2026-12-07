@@ -6,6 +6,7 @@ lexicon tables are faked; the cache is local memory.
     python manage.py test translate.test_word_rewrite
 """
 import json
+import time
 from types import SimpleNamespace
 from unittest import mock
 
@@ -191,7 +192,10 @@ class RunTests(SimpleTestCase):
         self.addCleanup(mock.patch.stopall)
 
     @staticmethod
-    def inline_thread(target, args, **kwargs):
+    def inline_thread(target, args, name='', **kwargs):
+        # The heartbeat loops until its run ends; run inline it would never return.
+        if name.endswith('-heartbeat'):
+            return SimpleNamespace(start=lambda: None)
         return SimpleNamespace(start=lambda: target(*args))
 
     def model(self, model_name, system, user):
@@ -269,3 +273,73 @@ class RunTests(SimpleTestCase):
         state = wr.state('3530')
         self.assertEqual(state['progress']['failed'][0]['error'], 'RuntimeError: quota')
         self.assertEqual(state['proposals'], [])
+
+    def orphan(self, run, batch_status='running', gloss_status='running', age=None):
+        """Make the run look like its worker died: still 'running', heartbeat gone quiet."""
+        stored = wr.get_run('3530')
+        stored.update(status='running', finished=None, heartbeat=time.time() - (age or wr.ORPHAN_SECONDS + 5))
+        wr._save_run(stored)
+        key = wr.BATCH_KEY.format(run=run['id'], index=0)
+        if batch_status != 'done':
+            cache.set(key, {'status': batch_status, 'verses': cache.get(key)['verses']}, wr.TTL)
+        cache.set(wr.GLOSS_KEY.format(run=run['id']), {'status': gloss_status}, wr.TTL)
+
+    def test_run_whose_worker_died_is_finished_by_the_next_poll(self):
+        run = self.start()
+        self.orphan(run)
+        calls = []
+        def model(*args):
+            calls.append(args[1] == wr.GLOSS_SYSTEM)
+            return self.model(*args)
+        with mock.patch.dict('search.paraphrase.PROVIDERS', {'openai': model}):
+            state = wr.state('3530')
+        self.assertEqual(state['run']['status'], 'done')
+        self.assertEqual(state['run']['resumes'], 1)
+        self.assertEqual(calls, [False, True])  # the unfinished batch, then the glosses
+        self.assertEqual([p['status'] for p in state['proposals']], ['change', 'change'])
+        self.assertEqual(state['glosses']['status'], 'done')
+        wr.decide('3530', run['id'], 'JN3_1', 'approve')
+        record = wr.apply('3530', run['id'], ['JN3_1'], [], 'keep', 'matt')
+        self.assertEqual([v['verse_id'] for v in record['verses']], ['JN3_1'])
+
+    def test_resume_redoes_only_what_is_missing(self):
+        run = self.start()
+        self.orphan(run, batch_status='done', gloss_status='running')
+        calls = []
+        def model(*args):
+            calls.append(args[1] == wr.GLOSS_SYSTEM)
+            return self.model(*args)
+        with mock.patch.dict('search.paraphrase.PROVIDERS', {'openai': model}):
+            state = wr.state('3530')
+        self.assertEqual(calls, [True])
+        self.assertEqual(state['run']['status'], 'done')
+
+    def test_live_run_is_left_alone(self):
+        run = self.start()
+        self.orphan(run, age=5)
+        with mock.patch.dict('search.paraphrase.PROVIDERS', {'openai': mock.Mock(side_effect=AssertionError)}):
+            state = wr.state('3530')
+        self.assertEqual(state['run']['status'], 'running')
+        with self.assertRaises(wr.RewriteError):
+            wr.apply('3530', run['id'], ['JN3_1'], [], 'keep', 'matt')
+
+    def test_too_many_takeovers_ends_the_run_but_keeps_its_proposals(self):
+        run = self.start()
+        stored = wr.get_run('3530')
+        stored['resumes'] = wr.MAX_RESUMES
+        wr._save_run(stored)
+        self.orphan(run, batch_status='done', gloss_status='done')
+        state = wr.state('3530')
+        self.assertEqual(state['run']['status'], 'failed')
+        self.assertEqual(len(state['proposals']), 2)
+        wr.decide('3530', run['id'], 'JN3_1', 'approve')
+        self.assertEqual(len(wr.apply('3530', run['id'], ['JN3_1'], [], 'keep', 'matt')['verses']), 1)
+
+    def test_only_one_worker_takes_over(self):
+        run = self.start()
+        self.orphan(run)
+        cache.set(wr.LEASE_KEY.format(run=run['id']), 'other-worker', wr.ORPHAN_SECONDS)
+        with mock.patch.dict('search.paraphrase.PROVIDERS', {'openai': mock.Mock(side_effect=AssertionError)}):
+            state = wr.state('3530')
+        self.assertEqual(state['run']['status'], 'running')
+        self.assertNotIn('resumes', state['run'])

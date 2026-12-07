@@ -519,7 +519,7 @@
       const pct = p.batches ? Math.round(100 * (p.done + p.failed.length) / p.batches) : 0;
       $('wr-progress-bar').style.width = pct + '%';
       const secs = Math.round(((run.finished || Date.now() / 1000) - run.started));
-      $('wr-progress-text').textContent = `${p.done} of ${p.batches} requests done${p.running ? `, ${p.running} running` : ''} · ${proposals().length} of ${run.verse_count} verses proposed · ${secs}s · ${Math.round(run.usage.input_tokens / 1000)}k tokens in, ${Math.round(run.usage.output_tokens / 1000)}k out`;
+      $('wr-progress-text').textContent = `${p.done} of ${p.batches} requests done${p.running ? `, ${p.running} running` : ''} · ${proposals().length} of ${run.verse_count} verses proposed · ${secs}s · ${Math.round(run.usage.input_tokens / 1000)}k tokens in, ${Math.round(run.usage.output_tokens / 1000)}k out${run.resumes ? ` · picked up again after ${run.resumes === 1 ? 'a server restart' : run.resumes + ' server restarts'}` : ''}`;
       $('wr-cancel').hidden = !running;
       $('wr-progress-failed').innerHTML = p.failed.map((f) => `<div class="wr-banner wr-banner--bad">A request failed (${esc(f.refs.join(', '))}): ${esc(f.error || 'unknown error')}</div>`).join('');
       const status = {running: 'running', done: 'finished', failed: 'failed', cancelled: 'stopped'}[run.status] || run.status;
