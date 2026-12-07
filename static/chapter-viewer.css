@@ -20,23 +20,50 @@
     font-size: inherit;
 }
 
-/* Keep reader section headings compact without changing heading margins elsewhere. */
+/* Reading rhythm. The theme's body line-height (1.9) was meant for 16px prose; at the
+   reader's larger sizes it spread every verse out, and each blank line between
+   paragraphs (a <br>) grew with it. 1.7 keeps wrapped lines and paragraph gaps even
+   at every size preset, because it is a ratio and scales with the text. */
+#container,
+#mainTextArea {
+    line-height: 1.7;
+}
+
+/* Verse HTML is a mix of bare text, <p> and <div> wrappers, each followed by a <br>.
+   The wrappers' own margins added a second, larger gap after some verses only; the
+   <br>s alone now set the spacing, so every verse break looks the same. */
+#container p:not(.rbt-paraphrase p),
+#mainTextArea p:not(.rbt-paraphrase p) {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+/* See markBlockBreaks() in chapter-viewer.js. */
+#container br.rbt-br-after-block,
+#mainTextArea br.rbt-br-after-block {
+    display: none;
+}
+/* Images toggled off (chapter-viewer.js): the block stays, at zero height, so the next
+   verse still starts on a new line. */
+.rbt-media-collapsed {
+    display: block !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden;
+}
+
+/* Section headings: clearly apart from the verses above, close to the ones they head. */
 #container h5,
 #mainTextArea h5 {
-    margin: 0.7em 0 0.2em;
-    line-height: 1.2;
+    margin: 1em 0 0.3em;
+    line-height: 1.3;
 }
 
-/* Keep verse numbers smaller than the text while scaling with the reader preset. */
-#container .verse_ref,
-#mainTextArea .verse_ref {
-    font-size: 0.75em;
-}
-
-#container .verse_ref a,
-#mainTextArea .verse_ref a {
-    font-size: inherit;
-}
+/* Verse numbers are styled in reader-verses.css. */
 
 /* Language Modal Styles */
 .language-modal-overlay {
@@ -340,100 +367,195 @@ a[href*="footnote="]:hover sup {
     color: #333;
 }
 
-/* Footnote Popup */
+/* Note pop-up (chapter-viewer.js initializeFootnotePopups): a parchment card in the site's
+   colours, wide enough to read a long note on a desktop; a sheet that slides up on a phone. */
 .footnote-popup-overlay {
     display: none;
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.5);
+    inset: 0;
     z-index: 10000;
-    opacity: 0;
-    transition: opacity 0.25s ease;
+    background: rgba(43, 37, 32, 0.34);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
 }
-
 .footnote-popup-overlay.active {
     display: block;
-    opacity: 1;
+    animation: rbt-note-fade 0.2s ease both;
 }
+.footnote-popup-overlay.is-closing { animation: rbt-note-fade 0.18s ease reverse both; }
 
 .footnote-popup {
     display: none;
     position: fixed;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%) scale(0.9);
-    background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-    padding: 0;
-    width: 90%;
-    max-width: 500px;
-    max-height: 80vh;
-    overflow: hidden;
     z-index: 10001;
-    opacity: 0;
-    transition: opacity 0.25s ease, transform 0.25s ease;
+    width: min(760px, calc(100vw - 48px));
+    max-height: min(82vh, 900px);
+    flex-direction: column;
+    box-sizing: border-box;
+    border: 1px solid rgba(183, 133, 80, 0.32);
+    border-radius: 16px;
+    background: var(--sanctum-parchment, #faf7f2);
+    box-shadow: 0 24px 60px rgba(43, 37, 32, 0.28), 0 2px 8px rgba(43, 37, 32, 0.12);
+    overflow: hidden;
+    transform: translate(-50%, -50%);
+    color: var(--sanctum-ink, #2b2520);
 }
-
 .footnote-popup.active {
-    display: block;
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    display: flex;
+    animation: rbt-note-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+.footnote-popup.is-closing { animation: rbt-note-in 0.16s ease reverse both; }
 
 .footnote-popup-header {
+    position: relative;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 16px 20px;
-    background: linear-gradient(135deg, #b78550, #d4a574);
-    color: #fff;
+    gap: 14px;
+    padding: 20px 28px 16px;
+    border-bottom: 1px solid rgba(183, 133, 80, 0.28);
+    background: transparent;
+    color: inherit;
 }
-
-.footnote-popup-title {
-    font-size: 15px;
-    font-weight: 600;
+.footnote-popup-eyebrow {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--sanctum-gold, #b78550);
+    font: 600 11px/1 'Inter', system-ui, sans-serif;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+.footnote-popup-heading { flex: 1; min-width: 0; }
+html body .footnote-popup-title {
     margin: 0;
+    padding: 0;
+    color: var(--sanctum-ink, #2b2520);
+    font: 600 26px/1.1 'Cormorant Garamond', Georgia, serif;
+    letter-spacing: 0.01em;
+    text-transform: none;
 }
-
-.footnote-popup-close {
-    width: 28px;
-    height: 28px;
-    border: none;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
+.footnote-popup-esc {
+    padding: 3px 6px;
+    border: 1px solid rgba(183, 133, 80, 0.35);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: #fff;
+    color: var(--sanctum-stone, #8a7e70);
+    font: 600 10.5px/1 'Inter', system-ui, sans-serif;
+}
+html body .footnote-popup-close {
+    display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
-    color: #fff;
-    transition: background 0.2s ease;
+    width: 34px;
+    height: 34px;
+    min-height: 0;
+    padding: 0;
+    border: 1px solid rgba(183, 133, 80, 0.35);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--sanctum-ink, #2b2520);
+    box-shadow: none;
+    line-height: 0;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
-
-.footnote-popup-close:hover {
-    background: rgba(255, 255, 255, 0.35);
+html body .footnote-popup-close svg { display: block; }
+html body .footnote-popup-close:hover {
+    background: var(--sanctum-cream, #f0ebe3);
+    border-color: var(--sanctum-gold, #b78550);
+    color: var(--sanctum-gold, #b78550);
 }
+html body .footnote-popup-close:focus-visible {
+    outline: 2px solid var(--sanctum-gold, #b78550);
+    outline-offset: 2px;
+}
+.footnote-popup-handle { display: none; }
 
 .footnote-popup-content {
-    padding: 20px;
-    font-size: 16px;
-    line-height: 1.7;
-    color: #333;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 20px 32px 30px;
     overflow-y: auto;
-    max-height: calc(80vh - 100px);
+    overscroll-behavior: contain;
+    color: var(--sanctum-ink, #2b2520);
+    font-size: 17px;
+    line-height: 1.7;
+}
+.footnote-popup-content > :first-child,
+.footnote-popup-content > :first-child > :first-child { margin-top: 0; }
+.footnote-popup-content > :last-child { margin-bottom: 0; }
+.footnote-popup-content p { margin: 0 0 0.75em; }
+.footnote-popup-content :is(h1, h2, h3, h4, h5, h6) {
+    margin: 1.1em 0 0.45em;
+    color: var(--sanctum-ink, #2b2520);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 600;
+    line-height: 1.2;
+}
+.footnote-popup-content a { color: #9a6d3c; text-decoration-color: rgba(183, 133, 80, 0.45); text-underline-offset: 2px; }
+.footnote-popup-content a:hover { color: var(--sanctum-gold, #b78550); }
+.footnote-popup-content .hebrew_footnote { font-size: 1.35em; }
+.footnote-popup-content :is(ol, ul) { margin: 0.6em 0; padding-left: 1.4em; }
+.footnote-popup-content li { margin: 0.35em 0; padding-left: 0.2em; }
+.footnote-popup-content li::marker { color: var(--sanctum-gold, #b78550); }
+.footnote-popup-content blockquote {
+    margin: 1em 0;
+    padding: 0.6em 1.1em;
+    border-left: 3px solid var(--sanctum-gold, #b78550);
+    border-radius: 0 8px 8px 0;
+    background: rgba(183, 133, 80, 0.07);
+    font-style: italic;
+}
+.footnote-popup-content blockquote::before,
+.footnote-popup-content blockquote::after { content: none; }
+.footnote-popup-content img { max-width: 100%; height: auto; }
+
+@keyframes rbt-note-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rbt-note-in {
+    from { opacity: 0; transform: translate(-50%, calc(-50% + 14px)) scale(0.985); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 
-.footnote-popup-hint {
-    padding: 10px 20px;
-    background: #f8f8f8;
-    border-top: 1px solid #eee;
-    font-size: 12px;
-    color: #999;
-    text-align: center;
+/* Phones: a sheet from the bottom, with a grab handle; swipe it down to close. */
+@media (max-width: 700px) {
+    .footnote-popup {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-height: 86vh;
+        border-width: 1px 0 0;
+        border-radius: 20px 20px 0 0;
+        transform: none;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+    .footnote-popup.active { animation: rbt-note-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+    .footnote-popup.is-closing { animation: rbt-note-up 0.2s ease reverse both; }
+    .footnote-popup.is-dragging { animation: none; transition: none; }
+    .footnote-popup-handle {
+        display: block;
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        width: 40px;
+        height: 4px;
+        margin-left: -20px;
+        border-radius: 2px;
+        background: rgba(138, 126, 112, 0.35);
+    }
+    .footnote-popup-header { padding: 24px 20px 12px; touch-action: none; }
+    html body .footnote-popup-title { font-size: 23px; }
+    .footnote-popup-esc { display: none; }
+    .footnote-popup-content { padding: 16px 20px 24px; font-size: 16px; }
+}
+@keyframes rbt-note-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .footnote-popup.active, .footnote-popup.is-closing,
+    .footnote-popup-overlay.active, .footnote-popup-overlay.is-closing { animation: none; }
 }
 
 /* Footnote Zoom */
@@ -538,19 +660,6 @@ a[href*="footnote="]:hover sup {
 
 /* Mobile Styles */
 @media (max-width: 768px) {
-    .footnote-popup {
-        width: 94%;
-        max-height: 85vh;
-    }
-    
-    .footnote-popup-content {
-        font-size: 15px;
-        max-height: calc(85vh - 100px);
-    }
-    
-    .footnote-popup-hint {
-        display: none;
-    }
 
     .footnote-zoom-container {
         width: 92vw;

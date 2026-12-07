@@ -1,0 +1,56 @@
+/* Word-for-word verse numbers and the verse highlight (static/reader-verses.js). */
+
+/* ---- Verse numbers: superscript, gold -------------------------------------------------- */
+
+/* base.html floats the numbers left; a floated number can land on an earlier line than its
+   verse (John 1:7 beside 1:6 with images hidden). Here they sit in the text, raised. */
+:is(#container, #mainTextArea) .verse_ref {
+    float: none !important;
+    margin-right: 0;
+    padding-right: 0.2em;
+    font-size: 0.62em;
+    font-weight: 700;
+    vertical-align: super;
+    line-height: 0;
+}
+:is(#container, #mainTextArea) .verse_ref :is(a, b) {
+    float: none !important;
+    margin: 0;
+    color: var(--sanctum-gold, #b78550) !important;
+    font-size: inherit;
+    line-height: 0;
+    text-decoration: none !important;
+}
+:is(#container, #mainTextArea) .verse_ref a:hover { color: #8f6332 !important; }
+
+/* ---- Verse highlight -------------------------------------------------------------------- */
+
+.rv-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+.rv-layer > div { position: absolute; box-sizing: border-box; }
+.rv-pointer { cursor: pointer; }
+.rv-pointer :is(img, video, .tooltip-container, .rbt-media-row) { cursor: auto; }
+.rv-pointer a { cursor: pointer; }
+.rv-hot :is(a, b) { color: #8f6332 !important; }
+
+/* rule: thin gold rule on the left, faint tint */
+.rv-rule {
+    border-left: 3px solid var(--sanctum-gold, #b78550);
+    border-radius: 0 6px 6px 0;
+    background: rgba(183, 133, 80, 0.07);
+    mix-blend-mode: multiply;
+}
+
+/* No highlight on touch screens or in the paraphrase. */
+@media (hover: none) {
+    .rv-layer { display: none; }
+    .rv-pointer { cursor: auto; }
+}
+body.rbt-paraphrase-view .rv-layer { display: none; }

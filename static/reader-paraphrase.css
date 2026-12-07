@@ -105,13 +105,113 @@
     line-height: 1.75;
 }
 
-.rbt-paraphrase p {
-    margin: 0 0 1.05em;
+/* ---- Book typography ----------------------------------------------------------------
+   Set like a printed book: justified and hyphenated, paragraphs marked by a first-line
+   indent rather than a gap, a drop cap and small capitals opening the chapter, section
+   headings centred in small capitals under a small ornament.
+   html[data-pp-layout] picks how verses form paragraphs (reader-toolbar.js):
+     indent  every verse its own indented paragraph (as in many printed Bibles)
+     flow    a section's verses run on as one paragraph, as in a novel */
+.rbt-paraphrase {
+    text-align: justify;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 7 3 3;
+    text-wrap: pretty;
+    font-variant-numeric: oldstyle-nums;
 }
 
-/* Paragraph headings (added in the inline editor), sized for the paraphrase's larger text. */
+.rbt-paraphrase p {
+    margin: 0;
+    text-indent: 1.6em;
+}
+
+/* No indent where a section or the chapter begins, or straight after a quote or poem. */
+.rbt-paraphrase :is(h1, h2, h3, h4, h5, h6, blockquote, .tooltip-container) + p,
+.rbt-paraphrase > p:first-child,
+.rbt-paraphrase > .pp-media-store + p,
+.rbt-paraphrase > template + p {
+    text-indent: 0;
+}
+
+/* The chapter opens with a gold drop cap and its first line in small capitals. The verse
+   range label (an inline-block ::before, below) would take ::first-letter's place, so
+   the opening paragraph goes without it. */
+html:not([data-pp-layout="flow"]) .rbt-paraphrase > p:first-of-type[data-v]::before {
+    content: none;
+}
+.rbt-paraphrase > p:first-of-type::first-letter {
+    float: left;
+    margin: 0.06em 0.09em 0 -0.02em;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 3.7em;
+    font-weight: 600;
+    line-height: 0.82;
+    color: var(--sanctum-gold, #b78550);
+}
+.rbt-paraphrase > p:first-of-type::first-line {
+    font-variant: small-caps;
+    letter-spacing: 0.035em;
+}
+
+/* Section headings: centred small capitals under a small ornament. */
 .rbt-paraphrase h5 {
-    font-size: 23px;
+    margin: 2.1em 0 0.9em;
+    text-align: center;
+    text-indent: 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.02em;
+    font-weight: 600;
+    font-variant: small-caps;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    color: var(--sanctum-ink, #2b2520);
+    -webkit-hyphens: manual;
+    hyphens: manual;
+}
+.rbt-paraphrase h5::before {
+    content: '\2766';
+    display: block;
+    margin-bottom: 0.35em;
+    font-size: 0.9em;
+    letter-spacing: 0;
+    color: var(--sanctum-gold, #b78550);
+    opacity: 0.8;
+}
+.rbt-paraphrase > h5:first-child {
+    margin-top: 0.4em;
+}
+
+@media (max-width: 600px) {
+    .rbt-paraphrase { text-align: left; }
+}
+
+/* flow: a section's verses run on as one paragraph. Each verse <p> becomes inline; a
+   space separates them, and a heading, quote or poem still starts a new block. */
+html[data-pp-layout="flow"] .rbt-paraphrase p {
+    display: inline;
+    text-indent: 0;
+}
+html[data-pp-layout="flow"] .rbt-paraphrase p + p::before {
+    content: ' ';
+}
+html[data-pp-layout="flow"] .rbt-paraphrase p:first-of-type::first-letter {
+    float: none;
+    font-size: inherit;
+    line-height: inherit;
+    margin: 0;
+    color: inherit;
+}
+/* A drop cap needs a block paragraph; the opening line keeps its small capitals here via
+   the first verse's own words. */
+html[data-pp-layout="flow"] .rbt-paraphrase [data-v]::before {
+    display: none;
+}
+html[data-pp-layout="flow"] .rbt-paraphrase :is(h5, blockquote, .tooltip-container) {
+    margin-top: 1.6em;
+}
+html[data-pp-layout="flow"] .rbt-paraphrase h5 {
+    margin-top: 2.1em;
 }
 
 .rbt-paraphrase .pp-indent {
@@ -200,21 +300,39 @@
 }
 
 /* Verse ranges stay out of the reading flow; hovering a passage shows them in the margin.
-   An inline-block with a net width of zero (-4.6em margin + 4.1em width + 0.5em gap), so
-   the paragraph itself needn't be positioned. 4.1em fits ranges up to "100-102". */
+   An inline-block with a net width of zero, so the paragraph itself needn't be positioned:
+   it is sized in the paragraph's own em (font-size: inherit) so its margins can cancel the
+   paragraph's first-line indent exactly, then shrunk visually with a transform that keeps
+   its right edge in place. Its right edge sits 0.6em left of the text, indented or not. */
 .rbt-paraphrase [data-v]::before {
+    --pp-label-indent: 1.6em;   /* = .rbt-paraphrase p text-indent */
     content: attr(data-v);
     display: inline-block;
-    width: 4.1em;
-    margin-left: -4.6em;
-    margin-right: 0.5em;
+    box-sizing: border-box;
+    width: 3.6em;
+    margin-left: calc(-3.6em - 0.6em - var(--pp-label-indent));
+    margin-right: calc(0.6em + var(--pp-label-indent));
     white-space: nowrap;
     text-align: right;
-    font: 600 0.68rem/1 'Inter', system-ui, sans-serif;
+    text-indent: 0;
+    font: 600 1em/1 'Inter', system-ui, sans-serif;
+    font-size: inherit;
+    font-variant: normal;
+    letter-spacing: 0;
+    transform: scale(0.6);
+    transform-origin: right center;
     color: var(--sanctum-gold, #b78550);
     opacity: 0;
     transition: opacity 0.15s;
     pointer-events: none;
+}
+
+/* Paragraphs that start without an indent (after a heading, quote or the chapter's start). */
+.rbt-paraphrase :is(h1, h2, h3, h4, h5, h6, blockquote, .tooltip-container) + p[data-v]::before,
+.rbt-paraphrase > p:first-child[data-v]::before,
+.rbt-paraphrase > .pp-media-store + p[data-v]::before,
+.rbt-paraphrase > template + p[data-v]::before {
+    --pp-label-indent: 0em;
 }
 
 .rbt-paraphrase [data-v]:hover::before {
@@ -274,6 +392,11 @@
 }
 
 @container (max-width: 560px) {
+    /* Justified lines this narrow open up wide gaps; ragged right reads better. */
+    .rbt-paraphrase :is(p, blockquote, div) {
+        text-align: left;
+    }
+
     .rbt-paraphrase .pp-indent {
         padding-left: 1em;
     }
@@ -308,73 +431,25 @@
 }
 
 /* ---- Switching between word-for-word and paraphrase (reader-paraphrase.js show()) ----
-   The outgoing text blurs, drifts up and dissolves; the incoming one sharpens out of a
-   blur behind a soft top-to-bottom wipe. The shared name is set only while switching. */
-html.rbt-view-switching #paraphrase-area,
-html.rbt-view-switching [data-reader-verses],
-html.rbt-view-switching #reader-paraphrase {
-    view-transition-name: rbt-reading;
-}
-
-::view-transition-group(rbt-reading) {
-    animation-duration: 0.55s;
-    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
-}
-
-::view-transition-old(rbt-reading) {
-    animation: rbt-view-blur-out 0.32s cubic-bezier(0.4, 0, 1, 1) both;
-}
-
-::view-transition-new(rbt-reading) {
-    animation:
-        rbt-view-blur-in 0.55s cubic-bezier(0.2, 0, 0, 1) 0.08s both,
-        rbt-view-wipe 0.6s cubic-bezier(0.2, 0, 0, 1) 0.04s both;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 60%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 40%, transparent 60%, transparent 100%);
-    -webkit-mask-size: 100% 250%;
-    mask-size: 100% 250%;
-}
-
-@keyframes rbt-view-blur-out {
-    to {
-        opacity: 0;
-        filter: blur(14px);
-        transform: translateY(-8px) scale(0.985);
-    }
-}
-
-@keyframes rbt-view-blur-in {
-    from {
-        opacity: 0;
-        filter: blur(14px);
-        transform: translateY(10px) scale(1.01);
-    }
-}
-
-@keyframes rbt-view-wipe {
-    from {
-        -webkit-mask-position: 0 100%;
-        mask-position: 0 100%;
-    }
-    to {
-        -webkit-mask-position: 0 0;
-        mask-position: 0 0;
-    }
-}
-
-/* Without view transitions (and in Firefox): the outgoing text blurs out, then the
-   incoming one sharpens in. */
+   A short, quiet crossfade: the outgoing text fades out, the incoming one fades in while
+   rising a few pixels. */
 .rbt-view-leave {
-    animation: rbt-view-blur-out 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+    animation: rbt-view-out 0.12s ease-in both;
 }
 
 .rbt-view-enter {
-    animation: rbt-view-blur-in 0.45s cubic-bezier(0.2, 0, 0, 1) both;
+    animation: rbt-view-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes rbt-view-out {
+    to { opacity: 0; }
+}
+
+@keyframes rbt-view-in {
+    from { opacity: 0; transform: translateY(4px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    ::view-transition-old(rbt-reading),
-    ::view-transition-new(rbt-reading),
     .rbt-view-leave,
     .rbt-view-enter {
         animation: none;

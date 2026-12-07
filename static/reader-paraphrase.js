@@ -140,13 +140,9 @@
         }
 
         // ---- Switching views ---------------------------------------------------------
-        // The outgoing text blurs and dissolves while the incoming one sharpens in behind a
-        // soft wipe (a view transition, styled in reader-paraphrase.css), and the toggle's
-        // label decodes from scrambled glyphs. Firefox, whose view transitions drop the blur
-        // and jump the scroll position, and browsers without them get the same blur out and
-        // in as plain CSS animations, one after the other; reduced motion switches instantly.
+        // A short, quiet crossfade (reader-paraphrase.css): the outgoing text fades out, then
+        // the incoming one fades in, rising a few pixels. Reduced motion switches instantly.
         var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
-        var useViewTransition = !!document.startViewTransition && !/\bFirefox\//.test(navigator.userAgent);
         var leaving = null;
         // The view being switched to, while a switch is still animating.
         var pendingOn = null;
@@ -164,61 +160,13 @@
             window.scrollTo(window.scrollX, y);
             document.documentElement.style.overflowAnchor = '';
         }
-        var GLYPHS = 'ΑΒΓΔΘΛΞΠΣΦΨΩאבגדהוזחטמנסעפצקרשת';
-        var scrambleTimer = 0;
-
-        function scrambleLabel() {
-            var label = button.querySelector('.pp-toggle__label');
-            if (!label) return;
-            var target = label.textContent;
-            var start = performance.now();
-            var duration = 420;
-            // Hold the label at its final width so the glyphs don't resize the dock.
-            label.style.display = 'inline-block';
-            label.style.width = label.getBoundingClientRect().width + 'px';
-            label.style.overflow = 'hidden';
-            label.style.verticalAlign = 'bottom';
-            window.cancelAnimationFrame(scrambleTimer);
-            (function frame(now) {
-                var settled = Math.floor(target.length * Math.min(1, (now - start) / duration));
-                var text = target.slice(0, settled);
-                for (var i = settled; i < target.length; i++) {
-                    text += target[i] === ' ' ? ' ' : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-                }
-                label.textContent = text;
-                if (settled < target.length) {
-                    scrambleTimer = window.requestAnimationFrame(frame);
-                } else {
-                    label.removeAttribute('style');
-                }
-            })(start);
-        }
 
         function show(on, remember) {
             if (!remember || (reducedMotion && reducedMotion.matches)) {
                 apply(on, remember);
                 return;
             }
-            var root = document.documentElement;
-            if (useViewTransition) {
-                // The two texts share a transition name only while switching, so moving
-                // between chapters keeps its plain crossfade.
-                root.classList.add('rbt-view-switching');
-                pendingOn = on;
-                var transition = document.startViewTransition(function () {
-                    pendingOn = null;
-                    applyKeepingScroll(on, remember);
-                });
-                // A transition skipped by a quicker second press is fine.
-                transition.ready.catch(function () {});
-                transition.finished.then(
-                    function () { root.classList.remove('rbt-view-switching'); },
-                    function () { root.classList.remove('rbt-view-switching'); }
-                );
-            } else {
-                swapWithAnimations(on, remember);
-            }
-            scrambleLabel();
+            swapWithAnimations(on, remember);
         }
 
         function swapWithAnimations(on, remember) {
@@ -243,7 +191,7 @@
                 incoming.classList.add('rbt-view-enter');
             };
             outgoing.addEventListener('animationend', onEnd);
-            setTimeout(leaving, 300);
+            setTimeout(leaving, 180);
             outgoing.classList.add('rbt-view-leave');
         }
 

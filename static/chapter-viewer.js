@@ -1,5 +1,33 @@
 // Chapter viewer UI interactions
 document.addEventListener("DOMContentLoaded", function() {
+    // Verse HTML puts a <br> after every verse, also after verses wrapped in <p> or <div>.
+    // After a block that <br> is an empty line, so those verses got an extra gap. Mark such
+    // <br>s (only when nothing but whitespace sits between) and chapter-viewer.css hides them.
+    // Only the rendered page changes: the editors load verse HTML from their own API.
+    function markBlockBreaks(root) {
+        if (!root || !root.querySelectorAll) return;
+        root.querySelectorAll('br').forEach(function (br) {
+            if (br.classList.contains('rbt-br-after-block') || br.closest('.ProseMirror, .rbt-paraphrase')) return;
+            var prev = br.previousSibling;
+            while (prev && prev.nodeType === Node.TEXT_NODE && !prev.textContent.trim()) prev = prev.previousSibling;
+            if (prev && prev.nodeType === Node.ELEMENT_NODE && /^(P|DIV|H[1-6]|UL|OL|TABLE|BLOCKQUOTE)$/.test(prev.tagName)) {
+                br.classList.add('rbt-br-after-block');
+            }
+        });
+    }
+    (function () {
+        var textRoot = document.getElementById('container') || document.getElementById('mainTextArea');
+        if (!textRoot) return;
+        markBlockBreaks(textRoot);
+        if (!window.MutationObserver) return;
+        var pending = false;
+        new MutationObserver(function () {
+            if (pending) return;
+            pending = true;
+            window.requestAnimationFrame(function () { pending = false; markBlockBreaks(textRoot); });
+        }).observe(textRoot, { childList: true, subtree: true });
+    })();
+
     // Parentheses toggle logic
     function wrapParenthesesText(element) {
         if (!element) return;
@@ -193,6 +221,12 @@ document.addEventListener("DOMContentLoaded", function() {
             targetContainer.style.fontSize = (baseFontSize * currentFontSize / 100) + 'px';
             localStorage.setItem('chapterFontSizePreset', currentFontSizePreset);
         }
+        // The paraphrase (reader-paraphrase.css sets it 1.145em of its parent) sits outside
+        // the text root on OT pages, so it follows the size here; on NT pages it's inside.
+        const readerParaphrase = document.getElementById('reader-paraphrase');
+        if (readerParaphrase && targetContainer && !targetContainer.contains(readerParaphrase)) {
+            readerParaphrase.style.fontSize = (baseFontSize * currentFontSize / 100 * 1.145) + 'px';
+        }
 
         fontSizeButtons.forEach(button => {
             const isSelected = button.dataset.fontSize === currentFontSizePreset;
@@ -216,12 +250,15 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
     
+    // Apply the size on every load, not only when one was saved: otherwise a first visit
+    // showed the bare base size (= Small) while Medium was marked, and picking Small changed
+    // nothing.
     const savedFontSizePreset = localStorage.getItem('chapterFontSizePreset');
     if (Object.prototype.hasOwnProperty.call(FONT_SIZE_PRESETS, savedFontSizePreset)) {
         currentFontSizePreset = savedFontSizePreset;
         currentFontSize = FONT_SIZE_PRESETS[currentFontSizePreset];
-        updateFontSize();
     }
+    updateFontSize();
     
     // Determine if current book is Genesis by reading the URL query parameters
     const urlParams = new URLSearchParams(window.location.search);
@@ -318,12 +355,10 @@ document.addEventListener("DOMContentLoaded", function() {
         imageToggleButton.addEventListener("click", function() {
             // Image blocks, and the thumbnail rows media-modal.js gathers them into.
             const tooltipContainers = document.querySelectorAll(".rbt-media-row, .tooltip-container");
+            // Collapsed, not display:none: the media block is what puts the next verse on a
+            // new line (media-modal.js drops the <br> after it), so it stays a zero-height block.
             tooltipContainers.forEach(function(container) {
-                if (isImageVisible) {
-                    container.style.display = "none";
-                } else {
-                    container.style.display = "";
-                }
+                container.classList.toggle('rbt-media-collapsed', isImageVisible);
             });
             isImageVisible = !isImageVisible;
             imageToggleButton.setAttribute('aria-pressed', isImageVisible ? 'true' : 'false');
@@ -392,78 +427,59 @@ document.addEventListener("DOMContentLoaded", function() {
         parenthesesToggleButton.addEventListener("click", toggleParentheses);
     }
 
-    // Blue color toggle
-    const blueToggleButton = document.getElementById("blueToggleButton");
-    let isBlueVisible = true;
+    // Blue and magenta highlighting toggles.
+    // The verse HTML is meant to mark words with color: blue and color: #ff00aa, but some
+    // verses were pasted with other spellings of the same colours (#0000ff, rgb(0, 0, 255),
+    // #ff1493, #ff00ff, a <font color> tag). Each list holds the browser's normalised form
+    // (style.color reports rgb()). Other colours (commentary in notes, black) are left as they are.
+    const HIGHLIGHT_COLOURS = {
+        blue: ['blue', 'rgb(0, 0, 255)'],
+        magenta: ['rgb(255, 0, 170)', 'rgb(255, 20, 147)', 'rgb(255, 0, 255)', 'rgb(255, 50, 204)'],
+    };
+    const highlightVisible = { blue: true, magenta: true };
 
-    function toggleBlue() {
+    function highlightKind(node) {
+        let colour = node.style.color;
+        if (!colour && node.tagName === 'FONT' && node.getAttribute('color')) {
+            const probe = document.createElement('span');
+            probe.style.color = node.getAttribute('color');
+            colour = probe.style.color;
+        }
+        if (!colour) return null;
+        if (HIGHLIGHT_COLOURS.blue.indexOf(colour) >= 0) return 'blue';
+        if (HIGHLIGHT_COLOURS.magenta.indexOf(colour) >= 0) return 'magenta';
+        return null;
+    }
+
+    function toggleHighlight(kind, button) {
         const root = document.getElementById('mainTextArea') || document.getElementById('container') || document.body;
-        const spans = root.querySelectorAll('span');
-        spans.forEach(function(span) {
-            if (isBlueVisible) {
-                // Hide blue: match computed color 'blue'
-                if (span.style.color === 'blue' || span.dataset.origColorBlue) {
-                    if (!span.dataset.origColorBlue) {
-                        span.dataset.origColorBlue = span.style.color;
-                    }
-                    span.style.color = 'inherit';
+        const hide = highlightVisible[kind];
+        const flag = kind === 'blue' ? 'origColorBlue' : 'origColorMagenta';
+        root.querySelectorAll('span, font').forEach(function(node) {
+            if (hide) {
+                if (node.dataset[flag] === undefined && highlightKind(node) === kind) {
+                    node.dataset[flag] = node.style.color;
+                    node.style.color = 'inherit';
                 }
-            } else {
-                // Restore blue
-                if (span.dataset.origColorBlue) {
-                    span.style.color = span.dataset.origColorBlue;
-                    delete span.dataset.origColorBlue;
-                }
+            } else if (node.dataset[flag] !== undefined) {
+                node.style.color = node.dataset[flag];
+                delete node.dataset[flag];
             }
         });
-        isBlueVisible = !isBlueVisible;
-        if (blueToggleButton) {
-            if (isBlueVisible) {
-                blueToggleButton.classList.add('active');
-            } else {
-                blueToggleButton.classList.remove('active');
-            }
-            blueToggleButton.setAttribute('aria-pressed', isBlueVisible ? 'true' : 'false');
+        highlightVisible[kind] = !hide;
+        if (button) {
+            button.classList.toggle('active', !hide);
+            button.setAttribute('aria-pressed', !hide ? 'true' : 'false');
         }
     }
+
+    const blueToggleButton = document.getElementById("blueToggleButton");
+    const magentaToggleButton = document.getElementById("magentaToggleButton");
+    function toggleBlue() { toggleHighlight('blue', blueToggleButton); }
+    function toggleMagenta() { toggleHighlight('magenta', magentaToggleButton); }
 
     if (blueToggleButton) {
         blueToggleButton.addEventListener("click", toggleBlue);
-    }
-
-    // Magenta color toggle
-    const magentaToggleButton = document.getElementById("magentaToggleButton");
-    let isMagentaVisible = true;
-
-    function toggleMagenta() {
-        const root = document.getElementById('mainTextArea') || document.getElementById('container') || document.body;
-        const spans = root.querySelectorAll('span');
-        spans.forEach(function(span) {
-            if (isMagentaVisible) {
-                // Hide magenta: match computed color 'rgb(255, 0, 170)' (#ff00aa)
-                if (span.style.color === 'rgb(255, 0, 170)' || span.dataset.origColorMagenta) {
-                    if (!span.dataset.origColorMagenta) {
-                        span.dataset.origColorMagenta = span.style.color;
-                    }
-                    span.style.color = 'inherit';
-                }
-            } else {
-                // Restore magenta
-                if (span.dataset.origColorMagenta) {
-                    span.style.color = span.dataset.origColorMagenta;
-                    delete span.dataset.origColorMagenta;
-                }
-            }
-        });
-        isMagentaVisible = !isMagentaVisible;
-        if (magentaToggleButton) {
-            if (isMagentaVisible) {
-                magentaToggleButton.classList.add('active');
-            } else {
-                magentaToggleButton.classList.remove('active');
-            }
-            magentaToggleButton.setAttribute('aria-pressed', isMagentaVisible ? 'true' : 'false');
-        }
     }
 
     if (magentaToggleButton) {
@@ -670,13 +686,19 @@ function initializeFootnotePopups() {
 
     let footnotePopup = document.createElement('div');
     footnotePopup.className = 'footnote-popup';
+    footnotePopup.setAttribute('role', 'dialog');
+    footnotePopup.setAttribute('aria-modal', 'true');
     footnotePopup.innerHTML = `
         <div class="footnote-popup-header">
-            <h3 class="footnote-popup-title">Footnote</h3>
-            <button class="footnote-popup-close" aria-label="Close">&times;</button>
+            <span class="footnote-popup-handle" aria-hidden="true"></span>
+            <div class="footnote-popup-heading">
+                <span class="footnote-popup-eyebrow">Note</span>
+                <h3 class="footnote-popup-title">Footnote</h3>
+            </div>
+            <kbd class="footnote-popup-esc" title="Press Escape to close">Esc</kbd>
+            <button class="footnote-popup-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
         </div>
         <div class="footnote-popup-content"></div>
-        <div class="footnote-popup-hint">Press Escape or click outside to close</div>
     `;
     document.body.appendChild(footnotePopup);
 
@@ -705,6 +727,14 @@ function initializeFootnotePopups() {
         const sanitized = sanitizeFootnoteContent(content || '<p>Loading footnote content...</p>');
         footnotePopupContent.innerHTML = sanitized;
         
+        if (closeTimer) {
+            clearTimeout(closeTimer);
+            closeTimer = null;
+            footnotePopup.classList.remove('is-closing');
+            footnotePopupOverlay.classList.remove('is-closing');
+        }
+        footnotePopup.style.transform = '';
+        footnotePopupContent.scrollTop = 0;
         requestAnimationFrame(() => {
             footnotePopupOverlay.classList.add('active');
             footnotePopup.classList.add('active');
@@ -712,11 +742,47 @@ function initializeFootnotePopups() {
         });
     }
 
+    let closeTimer = null;
     function closeFootnotePopup() {
-        footnotePopupOverlay.classList.remove('active');
-        footnotePopup.classList.remove('active');
-        document.body.style.overflow = '';
+        if (!footnotePopup.classList.contains('active') || closeTimer) return;
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        footnotePopup.classList.add('is-closing');
+        footnotePopupOverlay.classList.add('is-closing');
+        closeTimer = setTimeout(function() {
+            closeTimer = null;
+            footnotePopupOverlay.classList.remove('active', 'is-closing');
+            footnotePopup.classList.remove('active', 'is-closing');
+            footnotePopup.style.transform = '';
+            document.body.style.overflow = '';
+        }, reduced ? 0 : 190);
     }
+
+    // Phones: drag the sheet down by its header to close it.
+    (function () {
+        const header = footnotePopup.querySelector('.footnote-popup-header');
+        let startY = null, dy = 0;
+        header.addEventListener('touchstart', function (e) {
+            if (e.target.closest('button')) return;
+            startY = e.touches[0].clientY;
+            dy = 0;
+            footnotePopup.classList.add('is-dragging');
+        }, { passive: true });
+        header.addEventListener('touchmove', function (e) {
+            if (startY === null) return;
+            dy = Math.max(0, e.touches[0].clientY - startY);
+            footnotePopup.style.transform = 'translateY(' + dy + 'px)';
+        }, { passive: true });
+        header.addEventListener('touchend', function () {
+            if (startY === null) return;
+            startY = null;
+            footnotePopup.classList.remove('is-dragging');
+            if (dy > 90) {
+                closeFootnotePopup();
+            } else {
+                footnotePopup.style.transform = '';
+            }
+        });
+    })();
 
     footnotePopupClose.addEventListener('click', function(e) {
         e.stopPropagation();
