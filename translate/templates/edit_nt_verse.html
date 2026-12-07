@@ -894,7 +894,7 @@ Cached: {{ cached_hit }}
                 <button type="button" class="secondary" data-action="close" aria-label="Close">&times;</button>
             </div>
             <div class="nve-media-dialog__layout">
-                <div class="nve-media-dialog__preview" id="nveMediaPreview"></div>
+                <div class="nve-media-dialog__preview" id="nveMediaPreview" data-videos-play></div>
                 <div class="nve-media-dialog__fields">
                     <label id="nveMediaUrlLabel">Image URL <input type="text" id="nveMediaUrl" placeholder="https://…" autocomplete="off"></label>
                     <span style="font-size:12px; font-weight:600; color:#4a3f33;">Notes</span>
@@ -1006,6 +1006,7 @@ Cached: {{ cached_hit }}
 
 
     <script src="{% static 'nt-verse-editor.js' %}"></script>
+    <script src="{% static 'hold-videos.js' %}" defer></script>
 
         {{ default_greek_prompt|json_script:"defaultGreekGeminiPrompt" }}
 

@@ -344,7 +344,7 @@
     <div class="gemini-modal__content ote-media-dialog" role="dialog" aria-labelledby="oteMediaTitle">
       <div class="ote-modal__head"><h3 id="oteMediaTitle">Image</h3><button type="button" class="ote-panel__close" data-action="close" aria-label="Close">×</button></div>
       <div class="ote-media-dialog__layout">
-        <div class="ote-media-dialog__preview" id="oteMediaPreview"></div>
+        <div class="ote-media-dialog__preview" id="oteMediaPreview" data-videos-play></div>
         <div class="ote-media-dialog__fields">
           <label class="ote-label" id="oteMediaUrlLabel">Image URL <input type="text" id="oteMediaUrl" class="ote-input" placeholder="https://…" autocomplete="off"></label>
           <span class="ote-field__label">Notes</span>
@@ -439,5 +439,6 @@
 
   <div id="oteToast" class="ote-toast" role="status" aria-live="polite" hidden></div>
 </div>
+<script src="{% static 'hold-videos.js' %}" defer></script>
 <script src="{% static 'ot-editor.js' %}" defer></script>
 {% endblock %}

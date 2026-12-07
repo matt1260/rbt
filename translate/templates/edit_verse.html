@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load custom_tags %}
+{% load static %}
 {% block content %}
 <p><a href="./">Back to Edit Search</a></p>
 
@@ -2234,4 +2235,5 @@ function openMappingModal(buttonElement) {
 })();
 </script>
 
+<script src="{% static 'hold-videos.js' %}" defer></script>
 {% endblock %}
