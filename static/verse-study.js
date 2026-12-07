@@ -1,0 +1,284 @@
+// Verse page word inspector (search/templates/verse.html, static/verse-study.css).
+//
+// Each word column (.vs-w) carries its data in data-* attributes and two <template>s: the
+// lexicon popups the server renders for the OT (Strong's, Fürst, Gesenius, BDB) and the LXX
+// statistics. Selecting a word fills the inspector from them. Hovering a word lights up the
+// same word in the Hebrew line. How the RBT renders each word elsewhere comes from one
+// request per page (/word/<language>/renderings/?n=...), made after the page has loaded.
+(function () {
+    'use strict';
+
+    var root = document.getElementById('verseStudy');
+    var body = document.getElementById('vsInspectorBody');
+    var aside = document.getElementById('vsInspector');
+    if (!root || !body) return;
+    var words = Array.prototype.slice.call(root.querySelectorAll('.vs-w'));
+    if (!words.length) { if (aside) aside.hidden = true; return; }
+
+    var isNT = root.classList.contains('vs--nt');
+    var language = root.dataset.lang;
+    var NAMES = { STRONGS: "Strong's", 'STRONG\'S': "Strong's", 'FÜRST': 'Fürst', FURST: 'Fürst', GESENIUS: 'Gesenius', BDB: 'BDB' };
+    var state = { sel: -1, tab: null, renderings: null };
+    var mobile = window.matchMedia('(max-width: 760px)');
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+        });
+    }
+
+    // ---- data from a word column -----------------------------------------------------
+    function lexicons(w) {
+        var list = [];
+        var tpl = w.querySelector('template.vs-w__lex');
+        if (tpl) {
+            var frag = tpl.content;
+            frag.querySelectorAll('.popup-container').forEach(function (box) {
+                if (box.parentElement && box.parentElement.closest('.popup-container')) return;
+                var trigger = box.firstElementChild;
+                var content = box.querySelector('.popup-content');
+                if (!trigger || !content) return;
+                var raw = trigger.textContent.trim();
+                list.push({ label: NAMES[raw.toUpperCase()] || raw, html: content.innerHTML });
+            });
+        }
+        var links = w.querySelector('template.vs-w__links');
+        if (links) list.push({ label: 'Links', html: links.innerHTML });
+        return list;
+    }
+
+    function chips(w) {
+        var g = function (t) { return /feminine/i.test(t) ? ' g-f' : /masculine/i.test(t) ? ' g-m' : ''; };
+        if (isNT) {
+            var parts = (w.dataset.morphDesc || '').split(' - ').filter(Boolean);
+            return parts.map(function (seg, i) {
+                var bits = i === 0 ? [seg] : seg
+                    .replace(/(\d\w\w) Person/, '$1 person')
+                    .replace('Middle or Passive', 'Middle or Passive')
+                    .replace(/ \/ /g, ' / ')
+                    .split(' ');
+                return bits.map(function (b) { return '<span class="vs-chip' + g(b) + '">' + esc(b.replace(/ /g, ' ')) + '</span>'; }).join('');
+            }).join('');
+        }
+        var segs = (w.dataset.morph || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        return segs.map(function (seg, si) {
+            var parts;
+            if (/^Particle definite article/.test(seg)) parts = ['Definite article'];
+            else {
+                seg = seg.replace('third person', '3rd person').replace('second person', '2nd person')
+                    .replace('first person', '1st person').replace(/^Noun common/, 'Noun').replace(/ both /, ' common-gender ');
+                parts = seg.split(/\s+(?=(?:Qal|Piel|Pual|Niphal|Hiphil|Hophal|Hithpael|perfect|imperfect|sequential|participle|infinitive|imperative|jussive|cohortative|active|passive|[123](?:st|nd|rd) person|masculine|feminine|common-gender|singular|plural|dual|absolute|construct)\b)/);
+            }
+            return parts.map(function (p) {
+                return '<span class="vs-chip' + g(p) + '">' + esc(p.replace('common-gender', 'common gender')) + '</span>';
+            }).join('') + (si < segs.length - 1 ? '<span class="vs-plus">+</span>' : '');
+        }).join('');
+    }
+
+    function lxxBars(w) {
+        var tpl = w.querySelector('template.vs-w__lxx');
+        if (!tpl) return '';
+        var rows = [];
+        tpl.content.querySelectorAll('.lxx-stats-row').forEach(function (r) {
+            var label = r.querySelector('.stat-label');
+            var info = r.querySelector('.stat-info');
+            var m = info && info.textContent.match(/([\d.]+)%/);
+            if (label && m) rows.push({ w: label.textContent.trim(), p: parseFloat(m[1]), href: (label.querySelector('a') || {}).href });
+        });
+        if (!rows.length) {
+            var plain = tpl.content.textContent.replace(/\s+/g, ' ').trim();
+            return plain ? '<div class="vs-lex">' + esc(plain) + '</div>' : '';
+        }
+        var max = Math.max.apply(null, rows.map(function (r) { return r.p; })) || 1;
+        return '<div class="vs-bars vs-bars--lxx">' + rows.slice(0, 6).map(function (r) {
+            var t = r.href ? '<a href="' + esc(r.href) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">' + esc(r.w) + '</a>' : esc(r.w);
+            return '<div class="vs-bar"><span class="vs-bar__t" style="--w:' + Math.max(4, r.p / max * 100) + '%">' + t + '</span><span class="vs-bar__n">' + r.p + '%</span></div>';
+        }).join('') + '</div>';
+    }
+
+    function glossText(w) {
+        var g = w.querySelector('.vs-w__gl');
+        return g ? g.textContent.replace(/\s+/g, ' ').trim().toLowerCase() : '';
+    }
+
+    function renderingsHTML(w) {
+        var n = w.dataset.number;
+        if (!n) return '<div class="vs-empty">No Strong’s number for this word.</div>';
+        if (!state.renderings) return '<div class="vs-empty">Loading…</div>';
+        var r = state.renderings[n];
+        if (!r || !r.rows.length) return '<div class="vs-empty">No other renderings tagged yet.</div>';
+        var max = Math.max.apply(null, r.rows.map(function (x) { return x[1]; })) || 1;
+        var here = glossText(w);
+        return '<div class="vs-bars">' + r.rows.map(function (x) {
+            return '<div class="vs-bar' + (x[0] === here ? ' is-cur' : '') + '"' + (x[0] === here ? ' title="The rendering in this verse"' : '') +
+                '><span class="vs-bar__t" style="--w:' + Math.max(4, x[1] / max * 100) + '%">' + esc(x[0]) +
+                '</span><span class="vs-bar__n">' + x[1].toLocaleString() + '</span></div>';
+        }).join('') + '</div>';
+    }
+
+    function renderingsLabel(w) {
+        var n = w.dataset.number;
+        var r = n && state.renderings && state.renderings[n];
+        var meta = r ? '<small>' + r.verses.toLocaleString() + ' verses · ' + r.forms.toLocaleString() + ' renderings</small>' : '';
+        return '<div class="vs-insp__lbl">How the RBT renders it' + meta + '</div>';
+    }
+
+    // ---- inspector -------------------------------------------------------------------
+    function render() {
+        var i = state.sel, w = words[i];
+        var lex = lexicons(w);
+        if (!lex.some(function (l) { return l.label === state.tab; })) state.tab = lex.length ? lex[0].label : null;
+        var current = lex.filter(function (l) { return l.label === state.tab; })[0];
+        var num = w.dataset.number;
+        var code = num ? (isNT ? 'G' : 'H') + num : '';
+        var pointed = w.querySelector('.hebrew-with-niqqud');
+        var shown = isNT ? w.querySelector('.vs-w__o').textContent.trim() : (pointed ? pointed.textContent.trim() : w.querySelector('.vs-w__o').textContent.trim());
+        var gloss = w.querySelector('.vs-w__gl');
+        var lxx = isNT ? '' : lxxBars(w);
+        var note = w.dataset.note || '';
+
+        var html =
+            '<div class="vs-insp__head">' +
+                '<div class="vs-insp__nav">' +
+                    '<button type="button" class="vs-round" data-step="' + (isNT ? -1 : 1) + '" aria-label="' + (isNT ? 'Previous' : 'Next') + ' word">‹</button>' +
+                    '<span>Word ' + (i + 1) + ' of ' + words.length + '</span>' +
+                    '<span class="vs-btns"><button type="button" class="vs-round" data-step="' + (isNT ? 1 : -1) + '" aria-label="' + (isNT ? 'Next' : 'Previous') + ' word">›</button>' +
+                    '<button type="button" class="vs-round vs-insp__close" data-close aria-label="Close">×</button></span>' +
+                '</div>' +
+                '<div class="vs-insp__word"><div>' +
+                    (w.dataset.lemma ? '<div class="vs-insp__lemma">' + esc(w.dataset.lemma) + '</div>' : '') +
+                    (w.dataset.xlit ? '<div class="vs-insp__xlit">' + esc(w.dataset.xlit) + '</div>' : '') +
+                '</div><div class="vs-insp__o" lang="' + (isNT ? 'grc' : 'he') + '">' + esc(shown) + '</div></div>' +
+                '<div class="vs-insp__gloss ' + (w.dataset.gender ? 'g-' + w.dataset.gender : '') + '">' + (gloss ? gloss.innerHTML : '') + '</div>' +
+            '</div>' +
+            '<div class="vs-insp__sec"><div class="vs-insp__lbl">Parse<small>' + esc(w.dataset.short || '') + '</small></div><div class="vs-chips">' + chips(w) + '</div></div>' +
+            (num ? '<div class="vs-insp__sec"><div class="vs-stats">' +
+                (w.dataset.count ? '<span><strong>' + esc(w.dataset.count) + '</strong> occurrences</span>' : '') +
+                '<span>Strong’s <b>' + code + '</b></span>' +
+                '<a href="/word/' + language + '/' + num + '/">Every occurrence →</a></div></div>' : '') +
+            (note ? '<div class="vs-insp__sec"><div class="vs-insp__lbl">Note</div><div class="vs-lex">' + esc(note) + '</div></div>' : '') +
+            (lex.length ? '<div class="vs-insp__sec"><div class="vs-insp__lbl">' + (isNT ? 'Lexicons' : 'Lexicons') + '</div>' +
+                (lex.length < 2 ? '' : '<div class="vs-tabs" role="tablist" aria-label="Lexicons">' + lex.map(function (l, k) {
+                    return '<button type="button" role="tab" class="vs-tab" data-tab="' + esc(l.label) + '" aria-selected="' + (l === current) + '">' + esc(l.label) + '<kbd>' + (k + 1) + '</kbd></button>';
+                }).join('') + '</div>') +
+                '<div class="vs-lex"' + (lex.length < 2 ? '' : ' role="tabpanel"') + '>' + (current ? current.html : '') + '</div></div>' : '') +
+            '<div class="vs-insp__sec" data-part="renderings">' + renderingsLabel(w) + renderingsHTML(w) + '</div>' +
+            (lxx ? '<div class="vs-insp__sec"><div class="vs-insp__lbl">Septuagint equivalents</div>' + lxx + '</div>' : '') +
+            '<div class="vs-kbd"><kbd>←</kbd> <kbd>→</kbd> step through words' + (lex.length > 1 ? ' · <kbd>1</kbd>–<kbd>' + lex.length + '</kbd> lexicon' : '') + '</div>';
+        body.innerHTML = html;
+    }
+
+    function mark() {
+        words.forEach(function (w, k) { w.classList.toggle('is-sel', k === state.sel); w.setAttribute('aria-pressed', String(k === state.sel)); });
+        root.querySelectorAll('.vs-ow').forEach(function (o) { o.classList.toggle('is-sel', +o.dataset.w === state.sel); });
+    }
+
+    function select(i, opts) {
+        opts = opts || {};
+        var n = words.length;
+        if (i < 0 || i >= n) return;
+        state.sel = i;
+        render();
+        mark();
+        // a new word starts at the top of the inspector
+        if (body.parentElement) body.parentElement.scrollTop = 0;
+        if (opts.open && mobile.matches && aside) aside.classList.add('is-open');
+        if (opts.reveal) {
+            var w = words[i], r = w.getBoundingClientRect();
+            if (r.top < 0 || r.bottom > window.innerHeight) w.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+    }
+
+    // ---- events ------------------------------------------------------------------------
+    var hovered = null;
+    root.addEventListener('mouseover', function (e) {
+        var t = e.target.closest('[data-w]');
+        var key = t ? t.dataset.w : null;
+        if (key === hovered) return;
+        hovered = key;
+        root.querySelectorAll('.is-hl').forEach(function (x) { x.classList.remove('is-hl'); });
+        if (key !== null) root.querySelectorAll('[data-w="' + key + '"]').forEach(function (x) { x.classList.add('is-hl'); });
+    });
+    root.addEventListener('mouseleave', function () {
+        hovered = null;
+        root.querySelectorAll('.is-hl').forEach(function (x) { x.classList.remove('is-hl'); });
+    });
+
+    root.addEventListener('click', function (e) {
+        var b;
+        if ((b = e.target.closest('[data-step]'))) { select(state.sel + (+b.dataset.step), { reveal: true }); return; }
+        if (e.target.closest('[data-close]')) { aside.classList.remove('is-open'); return; }
+        if ((b = e.target.closest('.vs-tab'))) {
+            state.tab = b.dataset.tab;
+            var top = body.parentElement.scrollTop;
+            render();
+            body.parentElement.scrollTop = top;
+            var tab = body.querySelector('.vs-tab[aria-selected="true"]');
+            if (tab) tab.focus({ preventScroll: true });
+            return;
+        }
+        var w = e.target.closest('[data-w]');
+        if (w && !e.target.closest('a')) select(+w.dataset.w, { open: true, top: true });
+    });
+
+    root.addEventListener('keydown', function (e) {
+        var w = e.target.closest && e.target.closest('.vs-w');
+        if (w && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(+w.dataset.w, { open: true, top: true }); }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+        var t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        if (document.querySelector('dialog[open]')) return;
+        // Reading order: Hebrew runs right to left, so → goes back a word.
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            var forward = (e.key === 'ArrowLeft') === !isNT;
+            select(state.sel + (forward ? 1 : -1), { reveal: true });
+            e.preventDefault();
+        } else if (/^[1-9]$/.test(e.key)) {
+            var lex = lexicons(words[state.sel]);
+            var pick = lex[+e.key - 1];
+            if (pick) { state.tab = pick.label; render(); }
+        } else if (e.key === 'Escape' && aside) {
+            aside.classList.remove('is-open');
+        }
+    });
+
+    // Footnote numbers in the texts jump to (and mark) their note.
+    root.addEventListener('click', function (e) {
+        var a = e.target.closest('a.sdfootnoteanc');
+        if (!a) return;
+        var id = (a.getAttribute('href') || '').match(/footnote=([^&"]+)/);
+        if (!id) return;
+        var link = root.querySelector('.vs-notes a[href*="footnote=' + id[1] + '"]');
+        var row = link && link.closest('tr');
+        if (!row) return;
+        e.preventDefault();
+        e.stopPropagation();
+        root.querySelectorAll('.vs-notes tr.is-target').forEach(function (r) { r.classList.remove('is-target'); });
+        row.classList.add('is-target');
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, true);
+
+    // ---- start ----------------------------------------------------------------------------
+    var first = 0;
+    for (var k = 0; k < words.length; k++) { if (words[k].dataset.number) { first = k; break; } }
+    select(first);
+
+    function loadRenderings() {
+        var url = root.dataset.renderings;
+        var numbers = words.map(function (w) { return w.dataset.number; }).filter(Boolean);
+        if (!url || !numbers.length || !window.fetch) { state.renderings = {}; return refresh(); }
+        fetch(url + '?n=' + Array.from(new Set(numbers)).join(','), { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .catch(function () { return {}; })
+            .then(function (data) { state.renderings = data || {}; refresh(); });
+    }
+    function refresh() {
+        var part = body.querySelector('[data-part="renderings"]');
+        if (part && state.sel >= 0) part.innerHTML = renderingsLabel(words[state.sel]) + renderingsHTML(words[state.sel]);
+    }
+    if (document.readyState === 'complete') setTimeout(loadRenderings, 200);
+    else window.addEventListener('load', function () { setTimeout(loadRenderings, 200); });
+})();

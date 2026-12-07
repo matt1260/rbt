@@ -348,6 +348,17 @@ def handle_single_verse(request, book, chapter_num, verse_num, language):
                     translated_verse = trans.verse_text
                     translated_language_label = dict(SUPPORTED_LANGUAGES).get(language, language)
 
+        # Study layout (search/verse_study.py): the verse's pictures and videos get a section of
+        # their own instead of sitting full width inside the texts; the chapter's Reader's
+        # Paraphrase contributes the paragraph holding this verse; word columns get their
+        # Strong's number, count and lemma as fields.
+        from search import verse_study
+        (rbt, rbt_paraphrase, translated_verse), verse_signs = verse_study.split_signs(
+            rbt, rbt_paraphrase, translated_verse)
+        verse_paraphrase = verse_study.paraphrase_passage(book, chapter_num, verse_num, language)
+        hebrew_words = [dict(card, info=verse_study.hebrew_word_info(card)) for card in hebrew_cards]
+        nt_words = verse_study.greek_words(interlinear) if interlinear else []
+
         # The 'RBT Translation' heading is in the template, styled like the page's other headings.
 
         # Short headings for the parallel translation columns on the verse page.
@@ -420,6 +431,11 @@ def handle_single_verse(request, book, chapter_num, verse_num, language):
             'hebrew_row': hebrew_row,
             'hebrew_clean': hebrew_clean,
             'hebrew_interlinear_cards': hebrew_cards,
+            'hebrew_words': hebrew_words,
+            'greek_words': nt_words,
+            'verse_signs': verse_signs,
+            'verse_paraphrase': verse_paraphrase,
+            'is_nt': is_nt,
             'meta_title': meta_title,
             'meta_description': meta_description,
             # the "go to" picker in the header (components/bible_jump.html)

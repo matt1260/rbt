@@ -7,6 +7,10 @@
 {% static_version 'media-modal.js' 'media-modal.css' as media_modal_version %}
 <link rel="stylesheet" href="{% static 'media-modal.css' %}?v={{ media_modal_version }}">
 <script src="{% static 'media-modal.js' %}?v={{ media_modal_version }}" defer></script>
+{# The study layout: texts | words | word inspector. #}
+{% static_version 'verse-study.js' 'verse-study.css' as verse_study_version %}
+<link rel="stylesheet" href="{% static 'verse-study.css' %}?v={{ verse_study_version }}">
+<script src="{% static 'verse-study.js' %}?v={{ verse_study_version }}" defer></script>
 {% endblock %}
 {% block content %}
 
@@ -464,138 +468,6 @@
 
     /* ---- Hebrew interlinear: compact word cards in balanced rows ----------- */
     /* Columns are evened out by balanceInterlinear() below (7 words in room for 4 → 4 + 3). */
-    .hebrew-interlinear-grid {
-        display: grid;
-        --hi-min: 180px;
-        grid-template-columns: repeat(var(--hi-cols, auto-fill), minmax(min(100%, var(--hi-min)), 1fr));
-        gap: 8px;
-        direction: rtl;
-        align-items: stretch;
-        margin: 12px 0 24px;
-    }
-
-    .interlinear-card {
-        direction: ltr;
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-        background: #fff;
-        border: 1px solid #e6dfd3;
-        border-radius: 9px;
-        box-shadow: 0 1px 2px rgba(43, 37, 32, 0.05);
-        text-align: left;
-    }
-
-    .interlinear-card .card-hebrew {
-        direction: rtl;
-        text-align: right;
-        font-size: 26px;
-        line-height: 1.3;
-        padding: 8px 10px 0;
-        overflow-wrap: anywhere;
-    }
-
-    .card-hebrew > span {
-        display: block;
-    }
-
-    .card-hebrew .hebrew-with-niqqud {
-        display: none;
-    }
-
-    .interlinear-card .card-english {
-        font-size: 15px;
-        font-weight: 500;
-        line-height: 1.35;
-        color: #1a1611;
-        padding: 2px 10px 0;
-        overflow-wrap: anywhere;
-    }
-
-    .interlinear-card .card-morph {
-        font-size: 11.5px;
-        line-height: 1.4;
-        color: #6b6156;
-        padding: 2px 10px 4px;
-    }
-
-    /* LXX: one line; hovering it shows the usage statistics. */
-    .interlinear-card .card-lxx {
-        font-size: 12px;
-        color: #2e5984;
-        padding: 0 10px 4px;
-    }
-
-    .interlinear-card .card-lxx .lxx-popup-container {
-        display: flex;
-        align-items: baseline;
-        gap: 4px;
-        min-width: 0;
-    }
-
-    .interlinear-card .card-lxx .lxx-label {
-        flex: none;
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        color: #a69782;
-    }
-
-    .interlinear-card .card-lxx .lxx-words {
-        flex: 1;
-        min-width: 0;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .interlinear-card .card-lxx a {
-        color: #2e5984;
-        text-decoration: none;
-        margin-right: 3px;
-        font-family: 'Palatino Linotype', Georgia, serif;
-        font-size: 12.5px;
-    }
-
-    .interlinear-card .card-lxx a:hover {
-        text-decoration: underline;
-    }
-
-    /* Lexicon chips: one row along the card's foot, so a row of cards lines up. */
-    .interlinear-card .card-strongs {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 3px;
-        margin-top: auto;
-        padding: 5px 6px 6px;
-        border-top: 1px dashed #f0e7da;
-        font-size: 12px;
-    }
-
-    .interlinear-card .card-strongs .nt-occ {
-        margin-left: auto;  /* the occurrence count sits at the row's far end */
-    }
-
-    .interlinear-card .card-strongs .popup-container {
-        display: inline-flex;
-        margin: 0;  /* the older pop-up rules space each chip out */
-    }
-
-    .interlinear-card .card-strongs .strongs-trigger,
-    .interlinear-card .card-strongs .fuerst-trigger,
-    .interlinear-card .card-strongs .gesenius-trigger,
-    .interlinear-card .card-strongs .bdb-trigger {
-        display: inline-flex;
-        align-items: center;
-        height: 19px;
-        padding: 0 6px;
-        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-        font-size: 9.5px;
-        letter-spacing: 0.03em;
-        line-height: 1;
-        margin: 0;
-    }
 
     /* LXX popup tooltip container */
     .lxx-popup-container {
@@ -818,320 +690,9 @@
         outline: none;
     }
 
-    @media only screen and (max-width: 767px) {
-        .hebrew-interlinear-grid {
-            --hi-min: 145px;
-            gap: 6px;
-        }
-
-
-        .interlinear-card .card-hebrew {
-            font-size: 24px;
-        }
-    }
 .hebrew_footnote {
         font-size: 1.5em;
     }  
-
-    /* ---- Section headings ---------------------------------------------------- */
-    /* Every section of the verse page (interlinear, translations, paraphrase, footnotes)
-       has the same heading: the site's heading face, as written (not the theme's uppercase h2),
-       over a thin rule. */
-    h2.verse-section-title {
-        margin: 30px 0 12px;
-        padding-bottom: 6px;
-        border-bottom: 1px solid rgba(183, 133, 80, 0.25);
-        font-family: 'Cormorant Garamond', 'Frank Ruhl Libre', Georgia, serif !important;
-        font-size: 1.45rem;
-        font-weight: 600;
-        text-transform: none;
-        letter-spacing: 0.01em;
-        line-height: 1.3;
-        color: #4a3f33;
-        clear: both;
-    }
-
-    .single_verse > #englishReader,
-    .single_verse > #paraphraseReader,
-    .single_verse > #translatedReader {
-        display: block;
-    }
-
-    /* ---- Smith, LITV and Brenton in parallel columns ------------------------ */
-    .translations-parallel {
-        display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: minmax(0, 1fr);
-        margin: 18px 0;
-        border-top: 1px solid rgba(183, 133, 80, 0.25);
-        border-bottom: 1px solid rgba(183, 133, 80, 0.25);
-    }
-
-    .translations-parallel > .single_verse {
-        min-width: 0;
-        margin: 0;
-        padding: 14px 16px 16px;
-        overflow-wrap: anywhere;
-    }
-
-    .translations-parallel > .single_verse:first-child {
-        padding-left: 0;
-    }
-
-    .translations-parallel > .single_verse:last-child {
-        padding-right: 0;
-    }
-
-    .translations-parallel > .single_verse + .single_verse {
-        border-left: 1px solid rgba(183, 133, 80, 0.2);
-    }
-
-    /* Each block's own label as a small-caps column title. */
-    .translations-parallel > .single_verse > strong:first-child {
-        display: block;
-        margin-bottom: 8px;
-        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: #8a7e70;
-    }
-
-    .translations-parallel > .single_verse > strong:first-child + br {
-        display: none;
-    }
-
-    /* Phones: one above another. */
-    @media (max-width: 699px) {
-        .translations-parallel {
-            grid-auto-flow: row;
-            grid-auto-columns: auto;
-        }
-
-        .translations-parallel > .single_verse {
-            padding: 12px 0;
-        }
-
-        .translations-parallel > .single_verse + .single_verse {
-            border-left: none;
-            border-top: 1px solid rgba(183, 133, 80, 0.2);
-        }
-    }
-
-    /* ---- Lexicon side panel ------------------------------------------------- */
-    /* A card's chips (Strong's, Fürst, Gesenius, BDB, LXX) open this panel instead of
-       hover pop-ups; the pop-up content is shown here unchanged. */
-    .interlinear-card .popup-content,
-    .interlinear-card .lxx-popup-content {
-        display: none !important;
-    }
-
-    .interlinear-card .card-strongs .popup-container > :first-child,
-    .interlinear-card .lxx-label.has-stats {
-        cursor: pointer;
-    }
-
-    .interlinear-card .card-strongs .popup-container > :first-child:focus-visible,
-    .interlinear-card .lxx-label.has-stats:focus-visible {
-        outline: 2px solid #b78550;
-        outline-offset: 1px;
-    }
-
-    .interlinear-card .card-strongs .popup-container.is-open > :first-child {
-        background: #b78550;
-        border-color: #b78550;
-        color: #fff;
-    }
-
-    .interlinear-card .lxx-label.has-stats {
-        padding: 1px 5px;
-        border: 1px solid #c9d6e6;
-        border-radius: 999px;
-        color: #2e5984;
-    }
-
-    .interlinear-card.is-lex-open {
-        border-color: #b78550;
-        box-shadow: 0 0 0 3px rgba(183, 133, 80, 0.14);
-    }
-
-    .lex-panel {
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        width: 440px;
-        max-width: 100vw;
-        z-index: 3000;
-        display: flex;
-        flex-direction: column;
-        background: #fff;
-        box-shadow: -6px 0 28px rgba(43, 37, 32, 0.18);
-        transform: translateX(100%);
-        visibility: hidden;
-        transition: transform 0.26s ease, visibility 0s linear 0.26s;
-        font-size: 14px;
-        text-align: left;
-    }
-
-    .lex-panel.is-open {
-        transform: translateX(0);
-        visibility: visible;
-        transition: transform 0.26s ease;
-    }
-
-    .lex-panel__head {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-shrink: 0;
-        padding: 10px 12px 10px 16px;
-        background: #1a1611;
-        color: #faf7f2;
-        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    }
-
-    .lex-panel__title {
-        flex: 1;
-        min-width: 0;
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0.02em;
-    }
-
-    .lex-panel__head button {
-        width: 30px;
-        height: 30px;
-        padding: 0;
-        border: none;
-        border-radius: 6px;
-        background: transparent;
-        color: #faf7f2;
-        font-size: 18px;
-        line-height: 1;
-        cursor: pointer;
-    }
-
-    .lex-panel .lex-panel__head button,
-    .lex-panel .lex-panel__head button:focus {
-        background: transparent !important;
-        color: #faf7f2 !important;
-        box-shadow: none !important;
-    }
-
-    .lex-panel .lex-panel__head button:hover:not(:disabled) {
-        background: rgba(255, 255, 255, 0.12) !important;
-    }
-
-    .lex-panel__head button:disabled {
-        opacity: 0.35;
-        cursor: default;
-    }
-
-    .lex-panel__head .lex-panel__close {
-        font-size: 24px;
-    }
-
-    .lex-panel__word {
-        padding: 14px 18px 0;
-        direction: rtl;
-        text-align: right;
-        font-family: 'SBL Hebrew', 'Ezra SIL', 'Times New Roman', serif;
-        font-size: 34px;
-        line-height: 1.3;
-        color: #1a1611;
-    }
-
-    .lex-panel__gloss {
-        padding: 2px 18px 0;
-        font-size: 16px;
-        color: #4a3f33;
-    }
-
-    .lex-panel__tabs {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 2px;
-        flex-shrink: 0;
-        margin-top: 10px;
-        padding: 0 12px;
-        border-bottom: 1px solid rgba(183, 133, 80, 0.25);
-        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    }
-
-    .lex-panel__tab {
-        padding: 8px 10px;
-        margin-bottom: -1px;
-        border: none;
-        border-bottom: 2px solid transparent;
-        background: none;
-        color: #8a7e70;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        cursor: pointer;
-    }
-
-    /* The theme fills buttons on hover/focus and sets its own font; tabs stay plain. */
-    .lex-panel .lex-panel__tab,
-    .lex-panel .lex-panel__tab:hover,
-    .lex-panel .lex-panel__tab:focus,
-    .lex-panel .lex-panel__tab:active {
-        background: none !important;
-        box-shadow: none !important;
-        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
-    }
-
-    .lex-panel .lex-panel__tab:hover,
-    .lex-panel .lex-panel__tab:focus {
-        color: #1a1611 !important;
-    }
-
-    .lex-panel .lex-panel__tab:focus-visible {
-        outline: 2px solid #b78550;
-        outline-offset: -2px;
-    }
-
-    .lex-panel .lex-panel__tab[aria-selected="true"] {
-        color: #b78550 !important;
-        border-bottom-color: #b78550;
-    }
-
-    .lex-panel__body {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        padding: 14px 18px 24px;
-        font-size: 14px;
-        line-height: 1.55;
-        color: #2f2f2f;
-    }
-
-    .lex-panel__body .bdb-definition {
-        max-height: none !important;
-        overflow: visible !important;
-    }
-
-    .lex-scrim {
-        position: fixed;
-        inset: 0;
-        z-index: 2900;
-        background: rgba(26, 22, 17, 0.25);
-    }
-
-    .lex-scrim[hidden] {
-        display: none;
-    }
-
-    /* Phones: nearly full width, leaving a strip of the dimmed page to tap to close. */
-    @media (max-width: 699px) {
-        .lex-panel {
-            width: calc(100vw - 44px);
-        }
-    }
 
     /* The Greek text's brackets, marked by kind (search/greek_variants.greek_text_html). */
     .gk-heading-plus {
@@ -1198,269 +759,212 @@
 </style>
 
 
-
 {% if error %}
 <p style="margin-top: 20px;" class="callout-red"> ⚠️ <strong>Error</strong>:&nbsp;{{ error }}</p>
-
 {% endif %}
 
-<div class="arrow-links">
-    <a href="{{ chapter_url }}">Chapter {{ chapter_num }}</a>
-    <h3 class="verse-view">
-        {% if previous_verse %}
-        <a href="{{ previous_verse }}">{% endif %}<img src="http://www.realbible.tech/wp-content/uploads/2023/12/left_arrow.png" style="height: 30px; vertical-align: middle;"> </a>
+{# Study layout: texts | words | word inspector (static/verse-study.css, static/verse-study.js). #}
+<div class="vs {% if is_nt %}vs--nt{% else %}vs--ot{% endif %}" id="verseStudy"
+     data-lang="{% if is_nt %}greek{% else %}hebrew{% endif %}"
+     data-renderings="{% if is_nt %}{% url 'word_renderings' 'greek' %}{% else %}{% url 'word_renderings' 'hebrew' %}{% endif %}">
 
-        {% include 'components/bible_jump.html' %}
-        {% if next_verse %}<a href="{{ next_verse }}">{% endif %} <img src="http://www.realbible.tech/wp-content/uploads/2023/12/right_arrow-1-e1702991328715.png" style="height: 30px; vertical-align: middle;"></a>
-    </h3>
-</div>
+<div class="vs-top">
+    <div class="vs-top__side"><span class="vs-kicker">{{ book }} {{ chapter_num }} · Verse {{ verse_num }}</span></div>
+    <div class="arrow-links">
+        <a href="{{ chapter_url }}">Chapter {{ chapter_num }}</a>
+        <h3 class="verse-view">
+            {% if previous_verse %}<a href="{{ previous_verse }}" aria-label="Previous verse">{% endif %}<img src="http://www.realbible.tech/wp-content/uploads/2023/12/left_arrow.png" alt="" style="height: 30px; vertical-align: middle;">{% if previous_verse %}</a>{% endif %}
 
-{% if hebrew %}
-<div class="toggles-container" aria-hidden="false">
-    <label class="toggle-switch" title="Toggle custom Paleo Hebrew font">
-        <input id="toggleHebrewFont" type="checkbox" aria-checked="false" />
-        <span class="slider" role="switch" aria-labelledby="toggleHebrewLabel"></span>
-        <span class="label-text" id="toggleHebrewLabel">Paleo Hebrew</span>
-    </label>
-
-    <label class="toggle-switch" title="Show or hide niqqud (vowel marks)">
-        <input id="niqqudSwitch" type="checkbox" aria-checked="false" />
-        <span class="slider" role="switch" aria-labelledby="toggleNiqqudLabel"></span>
-        <span class="label-text" id="toggleNiqqudLabel">Niqqud</span>
-    </label>
-</div>
-<div>
-    <div style="display: flex; justify-content: flex-end;">
-        <div style="font-size: 34px;text-align: right; margin-bottom: 1em;" id="hebText"></div>
+            {% include 'components/bible_jump.html' %}
+            {% if next_verse %}<a href="{{ next_verse }}" aria-label="Next verse">{% endif %}<img src="http://www.realbible.tech/wp-content/uploads/2023/12/right_arrow-1-e1702991328715.png" alt="" style="height: 30px; vertical-align: middle;">{% if next_verse %}</a>{% endif %}
+        </h3>
     </div>
-</div>
-{% endif %}
-
-{% if hebrew_interlinear_cards %}
-<h2 class="verse-section-title">RBT Hebrew Interlinear</h2>
-<div class="hebrew-interlinear-grid">
-    {% for cell in hebrew_interlinear_cards %}
-    <div class="interlinear-card">
-        <div class="card-hebrew">
-            <span class="hebrew-no-niqqud">{{ cell.hebrew|safe }}</span>
-            <span class="hebrew-with-niqqud">{{ cell.hebrew_niqqud|safe }}</span>
-        </div>
-        <div class="card-english">{{ cell.english|safe }}</div>
-        {% if cell.morph %}
-        <div class="card-morph">{{ cell.morph|safe }}</div>
-        {% endif %}
-        {% if cell.lxx_words or cell.lxx %}
-        <div class="card-lxx">
-            <span class="lxx-popup-container">
-                <span class="lxx-label">LXX</span>
-                <span class="lxx-words">
-                {% if cell.lxx_words %}
-                    {% for word in cell.lxx_words %}<a href="https://logeion.uchicago.edu/{{ word }}" target="_blank">{{ word }}</a> {% endfor %}
-                {% else %}
-                    {% for word in cell.lxx.split %}<a href="https://logeion.uchicago.edu/{{ word }}" target="_blank">{{ word }}</a> {% endfor %}
-                {% endif %}
-                </span>
-                {% if cell.lxx_data %}
-                <div class="lxx-popup-content">
-                    <div class="lxx-popup-header">LXX Usage Statistics <a href="https://en.wikipedia.org/wiki/Septuagint" target="_blank" title="Learn about the Septuagint"><i class="fas fa-up-right-from-square"></i></a></div>
-                    {% for lxx_item in cell.lxx_data %}
-                    <div class="lxx-stats-section">
-                        <div class="strongs-label">{{ lxx_item.strongs }}:</div>
-                        {% for stat in lxx_item.stats %}
-                        <div class="lxx-stats-row">
-                            <span class="stat-label"><a href="https://logeion.uchicago.edu/{{ stat.0 }}" target="_blank">{{ stat.0 }}</a></span>
-                            <span class="stat-bar-container"><span class="stat-bar" data-width="{{ stat.2 }}"></span></span> 
-                            <span class="stat-info">{{ stat.1 }}× ({{ stat.2 }}%)</span>
-                        </div>
-                        {% empty %}
-                        <div class="lxx-stats-row">No stats available</div>
-                        {% endfor %}
-                    </div>
-                    {% endfor %}
-                </div>
-                {% endif %}
-            </span>
+    <div class="vs-top__side vs-top__side--end">
+        {% if hebrew_words %}
+        <div class="toggles-container" aria-hidden="false">
+            <label class="toggle-switch" title="Toggle custom Paleo Hebrew font">
+                <input id="toggleHebrewFont" type="checkbox" aria-checked="false" />
+                <span class="slider" role="switch" aria-labelledby="toggleHebrewLabel"></span>
+                <span class="label-text" id="toggleHebrewLabel">Paleo Hebrew</span>
+            </label>
+            <label class="toggle-switch" title="Show or hide niqqud (vowel marks)">
+                <input id="niqqudSwitch" type="checkbox" aria-checked="false" />
+                <span class="slider" role="switch" aria-labelledby="toggleNiqqudLabel"></span>
+                <span class="label-text" id="toggleNiqqudLabel">Niqqud</span>
+            </label>
         </div>
         {% endif %}
-        {% if cell.strongs %}
-        <div class="card-strongs">{{ cell.strongs|safe }}</div>
-        {% endif %}
     </div>
-    {% endfor %}
 </div>
-{% endif %}
 
+<div class="vs-grid">
 
-
-{% if greek %}
-<h2 class="verse-section-title">Westcott &amp; Hort Greek NT{% if greek_has_na27 %} <span class="gk-heading-plus">with NA27/UBS4 additions</span>{% endif %}</h2>
-<div class="gk-text" style="font-size: 24px; margin-bottom: 1em; font-family: Times;">
-{{ greek|safe }}
-</div>
-{% if greek_legend %}
-<ul class="gk-legend">
-    {% for line in greek_legend %}<li>{{ line|safe }}</li>{% endfor %}
-</ul>
-{% endif %}
-{% endif %}
-
-{% if greek_interlinear %}
-<h2 class="verse-section-title">RBT Greek Interlinear</h2>
-<div class="greek_interlinear">
-    {{ greek_interlinear|safe }}
-</div>
-<div class="clearfix">
-</div>
-{% endif %}
-
-
-<script>
-    // Even out the interlinear rows so the last row isn't a lone card.
-    (function () {
-        var grid = document.querySelector('.hebrew-interlinear-grid');
-        if (!grid) return;
-        function balance() {
-            var count = grid.querySelectorAll('.interlinear-card').length;
-            var min = parseFloat(getComputedStyle(grid).getPropertyValue('--hi-min')) || 180;
-            var fit = Math.max(1, Math.floor((grid.clientWidth + 8) / (min + 8)));
-            var rows = Math.ceil(count / fit);
-            grid.style.setProperty('--hi-cols', String(Math.max(1, Math.ceil(count / rows))));
-        }
-        balance();
-        if (window.ResizeObserver) new ResizeObserver(balance).observe(grid);
-    })();
-</script>
-
-<script>
-    var rbt_heb = `{{ hebrew | safe }}`;
-
-    // Function to remove niqqud characters from the Hebrew text
-    function removeNiqqud(text) {
-        // Regular expression pattern to match niqqud characters
-        var niqqudPattern = /[\u0591-\u05BD\u05BF\u05C1-\u05C5\u05C7]/g;
-        return text.replace(niqqudPattern, '');
-    }
-
-    // Function to toggle the niqqud visibility based on the checkbox state
-    function toggleCardNiqqud(showNiqqud) {
-        // The Paleo font has no vowel points; pointed text stays in square script (see CSS).
-        var hebLine = document.getElementById('hebText');
-        if (hebLine) hebLine.classList.toggle('has-niqqud', !!showNiqqud);
-        var cardContainers = document.querySelectorAll('.card-hebrew');
-        cardContainers.forEach(function(card) {
-            var withNiqqud = card.querySelector('.hebrew-with-niqqud');
-            var noNiqqud = card.querySelector('.hebrew-no-niqqud');
-
-            if (!withNiqqud || !noNiqqud) {
-                return;
-            }
-
-            withNiqqud.style.display = showNiqqud ? 'block' : 'none';
-            noNiqqud.style.display = showNiqqud ? 'none' : 'block';
-        });
-    }
-
-    function toggleNiqqud() {
-        var hebText = document.getElementById("hebText");
-        var niqqudSwitch = document.getElementById("niqqudSwitch");
-
-        if (!hebText) {
-            // Element not present on this page (e.g., NT verse) or script ran early; do nothing
-            return;
-        }
-
-        if (niqqudSwitch && niqqudSwitch.checked) {
-            hebText.innerHTML = rbt_heb;
-            toggleCardNiqqud(true);
-        } else {
-            hebText.innerHTML = removeNiqqud(rbt_heb);
-            toggleCardNiqqud(false);
-        }
-    }
-
-    // Initialize niqqud state (persisted in localStorage under 'showNiqqud')
-    (function () {
-        var key = 'showNiqqud';
-        var saved = localStorage.getItem(key);
-        var niqqudDefault = saved === '1' || saved === 'true';
-        var niqSwitch = document.getElementById('niqqudSwitch');
-
-        if (niqSwitch) {
-            niqSwitch.checked = niqqudDefault;
-            // Ensure the display matches the stored preference
-            var hebTextEl = document.getElementById('hebText');
-            if (niqSwitch.checked) {
-                if (hebTextEl) hebTextEl.innerHTML = rbt_heb;
-                toggleCardNiqqud(true);
-            } else {
-                if (hebTextEl) hebTextEl.innerHTML = removeNiqqud(rbt_heb);
-                toggleCardNiqqud(false);
-            }
-
-            niqSwitch.addEventListener('change', function () {
-                var v = this.checked ? '1' : '0';
-                localStorage.setItem(key, v);
-                toggleNiqqud();
-            });
-        } else {
-            // fallback behavior
-            var hebTextEl2 = document.getElementById('hebText');
-            if (hebTextEl2) hebTextEl2.innerHTML = removeNiqqud(rbt_heb);
-            toggleCardNiqqud(false);
-        }
-    })();
-</script>
-
-    {% if rbt %}
-        {% if translated_verse %}
-        {# Translated reading first; the English RBT stays below it as the source. #}
-        <h2 class="verse-section-title">{{ translated_language_label }}</h2>
-        <div class="single_verse translated_verse" lang="{{ current_language }}"{% if is_rtl %} dir="rtl"{% endif %}>
+{# ---- Texts ------------------------------------------------------------------------- #}
+<section class="vs-texts" aria-label="Verse texts"><div class="vs-texts__in">
+    {% if translated_verse %}
+    <div class="vs-block">
+        <h2 class="vs-label">{{ translated_language_label }}</h2>
+        <div class="vs-read single_verse translated_verse" lang="{{ current_language }}"{% if is_rtl %} dir="rtl"{% endif %}>
             <div id="translatedReader">{{ translated_verse|safe }}</div>
         </div>
-        {% endif %}
-        <h2 class="verse-section-title">RBT Translation</h2>
-        <div class="single_verse">
-            <div id="englishReader">{{ rbt|safe }}</div>
-        </div>
-        {% if rbt_paraphrase %}
-        <h2 class="verse-section-title">RBT Paraphrase</h2>
-        <div class="single_verse">
-            <div id="paraphraseReader">{{ rbt_paraphrase|safe }}</div>
-        </div>
-        {% endif %}
-        <div class="verse-share" aria-label="Share this verse">
-            <span class="verse-share-label">Share this verse:</span>
-            <a class="verse-share-button" id="shareOnX" href="#" target="_blank" rel="noopener noreferrer">
-                <i class="fa-brands fa-x-twitter" aria-hidden="true"></i> X
-            </a>
-            <button class="verse-share-button" id="nativeShare" type="button">
-                <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share
-            </button>
-            <button class="verse-share-button" id="copyVerseLink" type="button">
-                <i class="fa-solid fa-link" aria-hidden="true"></i> Copy link
-            </button>
-            <span class="verse-share-status" id="verseShareStatus" role="status" aria-live="polite"></span>
-        </div>
-        {# The other translations side by side (stacked on phones). #}
-        <div class="translations-parallel">
-            {{ slt|safe }}
-            {{ litv|safe }}
-            {{ englxx|safe }}
-        </div>
-        <div id="inputText" style="display: none; width: 100%;" oninput="updateEnglishReader(this.value)">{{ rbt_text }}</div>
-
-        <h2 class="verse-section-title">Footnotes</h2>
-        <div class="rbt-notes">
-            <table>
-            {{ footnotes|safe }}
-            </table>
-        </div>
-        
-    {% else %}
-
-        <p>No verses found for chapter {{ chapter_num }}.</p>
+    </div>
     {% endif %}
+
+    {% if hebrew_words %}
+    <div class="vs-block">
+        <h2 class="vs-label">Hebrew</h2>
+        <div class="vs-orig" dir="rtl" lang="he">{% for cell in hebrew_words %}<span class="vs-ow" data-w="{{ forloop.counter0 }}"><span class="hebrew-no-niqqud">{{ cell.hebrew|safe }}</span><span class="hebrew-with-niqqud">{{ cell.hebrew_niqqud|safe }}</span></span>{% if not forloop.last %} {% endif %}{% endfor %}</div>
+    </div>
+    {% elif hebrew %}
+    <div class="vs-block">
+        <h2 class="vs-label">Hebrew</h2>
+        <div class="vs-orig" dir="rtl" lang="he">{{ hebrew|safe }}</div>
+    </div>
+    {% endif %}
+
+    {% if greek %}
+    <div class="vs-block">
+        <h2 class="vs-label">Greek · Westcott &amp; Hort{% if greek_has_na27 %} <span class="vs-label__note gk-heading-plus">with NA27/UBS4 additions</span>{% endif %}</h2>
+        <div class="gk-text vs-orig vs-orig--gk" lang="grc">{{ greek|safe }}</div>
+        {% if greek_legend %}
+        <ul class="gk-legend">
+            {% for line in greek_legend %}<li>{{ line|safe }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if rbt %}
+    <div class="vs-block">
+        <h2 class="vs-label">{% if is_nt %}RBT Word for Word{% else %}RBT Hebrew Literal{% endif %}</h2>
+        {% if rbt == "No verse found" %}<div class="vs-empty">Not translated yet.</div>{% else %}<div class="vs-read single_verse"><div id="englishReader">{{ rbt|safe }}</div></div>{% endif %}
+    </div>
+    {% if rbt_paraphrase and not is_nt %}
+    <div class="vs-block">
+        <h2 class="vs-label">RBT Translation</h2>
+        {% if rbt_paraphrase == "No verse found" %}<div class="vs-empty">Not translated yet.</div>{% else %}<div class="vs-read single_verse"><div id="paraphraseReader">{{ rbt_paraphrase|safe }}</div></div>{% endif %}
+    </div>
+    {% endif %}
+    {% if verse_paraphrase %}
+    {# The chapter's Reader's Paraphrase, cut to the paragraph(s) holding this verse. #}
+    <div class="vs-block">
+        <h2 class="vs-label">RBT Paraphrase{% if verse_paraphrase.verses %} <span class="vs-label__note" title="This paragraph of the paraphrase covers more than one verse">vv. {{ verse_paraphrase.verses }}</span>{% endif %}</h2>
+        <div class="vs-read vs-pp" id="readerParaphrase"{% if verse_paraphrase.language != 'en' %} lang="{{ verse_paraphrase.language }}"{% if is_rtl %} dir="rtl"{% endif %}{% endif %}>{{ verse_paraphrase.html|safe }}</div>
+    </div>
+    {% endif %}
+
+    <div class="verse-share" aria-label="Share this verse">
+        <span class="verse-share-label">Share this verse:</span>
+        <a class="verse-share-button" id="shareOnX" href="#" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-x-twitter" aria-hidden="true"></i> X
+        </a>
+        <button class="verse-share-button" id="nativeShare" type="button">
+            <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share
+        </button>
+        <button class="verse-share-button" id="copyVerseLink" type="button">
+            <i class="fa-solid fa-link" aria-hidden="true"></i> Copy link
+        </button>
+        <span class="verse-share-status" id="verseShareStatus" role="status" aria-live="polite"></span>
+    </div>
+
+    {% if slt or litv or englxx %}
+    <div class="vs-block">
+        <h2 class="vs-label">Compare</h2>
+        <div class="vs-compare">{{ slt|safe }}{{ litv|safe }}{{ englxx|safe }}</div>
+    </div>
+    {% endif %}
+    <div id="inputText" hidden>{{ rbt_text }}</div>
+    {% else %}
+    <p>No verses found for chapter {{ chapter_num }}.</p>
+    {% endif %}
+</div></section>
+
+{# ---- Words ------------------------------------------------------------------------- #}
+<section class="vs-words" aria-label="Words of the verse">
+    {% if hebrew_words %}
+    <div class="vs-sec-h"><h2>Interlinear</h2><span>{{ hebrew_words|length }} words · reading right to left</span></div>
+    <div class="vs-il" dir="rtl">
+        {% for cell in hebrew_words %}
+        <div class="vs-w" role="button" tabindex="0" aria-pressed="false" data-w="{{ forloop.counter0 }}"
+             data-number="{{ cell.info.number }}" data-count="{{ cell.info.count }}" data-lemma="{{ cell.info.lemma }}"
+             data-xlit="{{ cell.info.xlit }}" data-morph="{{ cell.info.morph_text }}" data-short="{{ cell.info.short_morph }}"
+             data-gender="{{ cell.info.gender }}">
+            <span class="vs-w__o" lang="he"><span class="hebrew-no-niqqud">{{ cell.hebrew|safe }}</span><span class="hebrew-with-niqqud">{{ cell.hebrew_niqqud|safe }}</span></span>
+            <span class="vs-w__gl{% if cell.info.gender %} g-{{ cell.info.gender }}{% endif %}">{{ cell.english|safe }}</span>
+            {% if cell.info.short_morph %}<span class="vs-w__mo">{{ cell.info.short_morph }}</span>{% endif %}
+            {% if cell.info.number %}<span class="vs-w__meta"><span>H{{ cell.info.number }}</span>{% if cell.info.count %}<span class="vs-freq" title="{{ cell.info.count }} occurrences"><b><i style="width: {{ cell.info.bar|default:'5' }}%"></i></b>{{ cell.info.count }}</span>{% endif %}</span>{% endif %}
+            {% if cell.strongs %}<template class="vs-w__lex">{{ cell.strongs|safe }}</template>{% endif %}
+            {% if cell.lxx_data or cell.lxx_words or cell.lxx %}<template class="vs-w__lxx">
+                {% for lxx_item in cell.lxx_data %}{% for stat in lxx_item.stats %}<div class="lxx-stats-row"><span class="stat-label"><a href="https://logeion.uchicago.edu/{{ stat.0 }}" target="_blank">{{ stat.0 }}</a></span> <span class="stat-info">{{ stat.1 }}× ({{ stat.2 }}%)</span></div>{% endfor %}{% empty %}{% if cell.lxx_words %}{{ cell.lxx_words|join:' ' }}{% else %}{{ cell.lxx }}{% endif %}{% endfor %}
+            </template>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% elif greek_words %}
+    <div class="vs-sec-h"><h2>Interlinear</h2><span>{{ greek_words|length }} words · reading left to right</span></div>
+    <div class="vs-il">
+        {% for word in greek_words %}
+        <div class="vs-w {{ word.variant_class }}" role="button" tabindex="0" aria-pressed="false" data-w="{{ forloop.counter0 }}"
+             data-number="{{ word.number }}" data-count="{{ word.count }}" data-lemma="{{ word.lemma }}" data-xlit="{{ word.translit }}"
+             data-morph-desc="{{ word.morph_desc }}" data-short="{{ word.morph }}" data-gender="{{ word.gender }}"
+             data-note="{{ word.note }}"{% if word.variant_title %} title="{{ word.variant_title }}"{% endif %}>
+            {% if word.variant_tag %}<span class="vs-w__tag">{{ word.variant_tag }}</span>{% endif %}
+            <span class="vs-w__o" lang="grc">{{ word.greek }}</span>
+            <span class="vs-w__tl">{{ word.translit }}</span>
+            <span class="vs-w__gl{% if word.gender %} g-{{ word.gender }}{% endif %}">{{ word.english|safe }}</span>
+            {% if word.morph %}<span class="vs-w__mo">{{ word.morph }}</span>{% endif %}
+            {% if word.number %}<span class="vs-w__meta"><span>G{{ word.number }}</span>{% if word.count %}<span class="vs-freq" title="{{ word.count }} occurrences"><b><i style="width: {{ word.bar|default:'5' }}%"></i></b>{{ word.count }}</span>{% endif %}</span>{% endif %}
+            <template class="vs-w__links"><p>Full lexicon entries for <b lang="grc">{{ word.lemma|default:word.greek }}</b> open on the sites below.</p><div class="vs-links">{% if word.logeion %}<a href="{{ word.logeion }}" target="_blank" rel="noopener">Logeion (LSJ, Middle Liddell) ↗</a>{% endif %}{% if word.perseus %}<a href="{{ word.perseus }}" target="_blank" rel="noopener">Perseus morphology ↗</a>{% endif %}<a href="https://www.realbible.tech/greek-parsing/" target="_blank" rel="noopener">Greek parsing guide ↗</a></div></template>
+        </div>
+        {% endfor %}
+    </div>
+    {% elif greek_interlinear %}
+    <div class="vs-sec-h"><h2>Interlinear</h2></div>
+    <div class="greek_interlinear">{{ greek_interlinear|safe }}</div>
+    <div class="clearfix"></div>
+    {% endif %}
+
+    {% if footnotes %}
+    <div class="vs-sec-h"><h2>Notes on this verse</h2></div>
+    <div class="rbt-notes vs-notes">
+        <table>
+        {{ footnotes|safe }}
+        </table>
+    </div>
+    {% endif %}
+
+    {% if verse_signs %}
+    <div class="vs-sec-h"><h2>Signs</h2><span>{{ verse_signs|length }} · open one to see its notes</span></div>
+    <div class="vs-signs">
+        {% for sign in verse_signs %}{{ sign|safe }}
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+{# ---- Word inspector (filled by static/verse-study.js) --------------------------- #}
+<aside class="vs-insp" id="vsInspector" aria-label="Word details"><div class="vs-insp__in"><div id="vsInspectorBody" aria-live="polite"></div></div></aside>
+
+</div>
+</div>
+
+<script>
+    // Niqqud on or off for every Hebrew word on the page (remembered as 'showNiqqud').
+    (function () {
+        var root = document.getElementById('verseStudy');
+        var sw = document.getElementById('niqqudSwitch');
+        if (!root || !sw) return;
+        var on = false;
+        try { var saved = localStorage.getItem('showNiqqud'); on = saved === '1' || saved === 'true'; } catch (e) {}
+        sw.checked = on;
+        root.classList.toggle('show-niqqud', on);
+        sw.addEventListener('change', function () {
+            root.classList.toggle('show-niqqud', this.checked);
+            try { localStorage.setItem('showNiqqud', this.checked ? '1' : '0'); } catch (e) {}
+        });
+    })();
+</script>
+
 <script>
     (function () {
         var verseShareUrl = window.location.href.split('#')[0];
@@ -1557,172 +1061,6 @@
             }
         });
     });
-</script>
-
-<!-- <script>
-    {% if cache_hit %}
-        console.log("Verse(s) served from cache.");
-    {% else %}
-        console.log("Verse(s) not served from cache.");
-    {% endif %}
-</script> -->
-
-
-<aside id="lexPanel" class="lex-panel" role="dialog" aria-modal="false" aria-labelledby="lexPanelTitle" aria-hidden="true">
-    <div class="lex-panel__head">
-        <button type="button" id="lexPanelPrev" aria-label="Previous word" title="Previous word">&lsaquo;</button>
-        <span class="lex-panel__title" id="lexPanelTitle">Lexicon</span>
-        <button type="button" id="lexPanelNext" aria-label="Next word" title="Next word">&rsaquo;</button>
-        <button type="button" class="lex-panel__close" id="lexPanelClose" aria-label="Close">&times;</button>
-    </div>
-    <div class="lex-panel__word" id="lexPanelWord"></div>
-    <div class="lex-panel__gloss" id="lexPanelGloss"></div>
-    <div class="lex-panel__tabs" id="lexPanelTabs" role="tablist" aria-label="Lexicons"></div>
-    <div class="lex-panel__body" id="lexPanelBody" role="tabpanel" tabindex="0"></div>
-</aside>
-<div class="lex-scrim" id="lexScrim" hidden></div>
-
-<script>
-    // Lexicon side panel: a word card's chips open its lexicon entries here.
-    (function () {
-        var panel = document.getElementById('lexPanel');
-        var cards = Array.prototype.slice.call(document.querySelectorAll('.interlinear-card'));
-        if (!panel || !cards.length) return;
-        var titleEl = document.getElementById('lexPanelTitle');
-        var wordEl = document.getElementById('lexPanelWord');
-        var glossEl = document.getElementById('lexPanelGloss');
-        var tabsEl = document.getElementById('lexPanelTabs');
-        var bodyEl = document.getElementById('lexPanelBody');
-        var prevBtn = document.getElementById('lexPanelPrev');
-        var nextBtn = document.getElementById('lexPanelNext');
-        var scrim = document.getElementById('lexScrim');
-        var NAMES = { 'STRONGS': "Strong's", 'FÜRST': 'Fürst', 'GESENIUS': 'Gesenius', 'BDB': 'BDB' };
-        var current = { card: null, label: null, opener: null };
-
-        // A card's lexicon sources, in chip order: [{label, trigger, content}].
-        function sources(card) {
-            var list = [];
-            card.querySelectorAll('.card-strongs .popup-container').forEach(function (box) {
-                var trigger = box.firstElementChild;
-                var content = box.querySelector('.popup-content');
-                if (!trigger || !content) return;
-                var raw = trigger.textContent.trim();
-                list.push({ label: NAMES[raw.toUpperCase()] || raw, trigger: trigger, content: content, box: box });
-            });
-            var lxx = card.querySelector('.lxx-popup-content');
-            if (lxx) list.push({ label: 'LXX', trigger: card.querySelector('.lxx-label'), content: lxx, box: null });
-            return list;
-        }
-
-        // Chips act as buttons: focusable, Enter/Space open the panel.
-        cards.forEach(function (card) {
-            sources(card).forEach(function (src) {
-                if (!src.trigger) return;
-                src.trigger.setAttribute('role', 'button');
-                src.trigger.setAttribute('tabindex', '0');
-                src.trigger.setAttribute('aria-haspopup', 'dialog');
-                src.trigger.setAttribute('title', src.label + ' — open in the side panel');
-                if (src.label === 'LXX') src.trigger.classList.add('has-stats');
-            });
-        });
-
-        function show(card, label) {
-            var list = sources(card);
-            if (!list.length) return;
-            var src = list.filter(function (s) { return s.label === label; })[0] || list[0];
-            current.card = card;
-            current.label = src.label;
-
-            cards.forEach(function (c) { c.classList.toggle('is-lex-open', c === card); });
-            document.querySelectorAll('.card-strongs .popup-container.is-open').forEach(function (b) { b.classList.remove('is-open'); });
-            if (src.box) src.box.classList.add('is-open');
-
-            var index = cards.indexOf(card);
-            titleEl.textContent = 'Word ' + (index + 1) + ' of ' + cards.length;
-            prevBtn.disabled = index <= 0;
-            nextBtn.disabled = index >= cards.length - 1;
-            var pointed = card.querySelector('.hebrew-with-niqqud');
-            wordEl.textContent = pointed ? pointed.textContent.trim() : '';
-            var gloss = card.querySelector('.card-english');
-            glossEl.innerHTML = gloss ? gloss.innerHTML : '';
-
-            tabsEl.innerHTML = '';
-            list.forEach(function (s) {
-                var tab = document.createElement('button');
-                tab.type = 'button';
-                tab.className = 'lex-panel__tab';
-                tab.setAttribute('role', 'tab');
-                tab.setAttribute('aria-selected', String(s === src));
-                tab.textContent = s.label;
-                tab.addEventListener('click', function () { show(card, s.label); });
-                tabsEl.appendChild(tab);
-            });
-            bodyEl.innerHTML = src.content.innerHTML;
-            bodyEl.scrollTop = 0;
-        }
-
-        function open(card, label, opener) {
-            current.opener = opener || null;
-            show(card, label);
-            panel.classList.add('is-open');
-            panel.setAttribute('aria-hidden', 'false');
-            if (window.matchMedia('(max-width: 1099px)').matches) scrim.hidden = false;
-            document.getElementById('lexPanelClose').focus({ preventScroll: true });
-        }
-
-        function close() {
-            if (!panel.classList.contains('is-open')) return;
-            panel.classList.remove('is-open');
-            panel.setAttribute('aria-hidden', 'true');
-            scrim.hidden = true;
-            cards.forEach(function (c) { c.classList.remove('is-lex-open'); });
-            document.querySelectorAll('.card-strongs .popup-container.is-open').forEach(function (b) { b.classList.remove('is-open'); });
-            if (current.opener && document.contains(current.opener)) current.opener.focus({ preventScroll: true });
-        }
-
-        function triggerFrom(target) {
-            var chip = target.closest('.interlinear-card .card-strongs .popup-container > :first-child');
-            if (chip) return { card: chip.closest('.interlinear-card'), label: NAMES[chip.textContent.trim().toUpperCase()] || chip.textContent.trim(), el: chip };
-            var lxx = target.closest('.interlinear-card .lxx-label.has-stats');
-            if (lxx) return { card: lxx.closest('.interlinear-card'), label: 'LXX', el: lxx };
-            return null;
-        }
-
-        // A click outside the panel closes it; a chip switches it to that word instead.
-        // Only when the press also began outside, so selecting text in the panel and
-        // releasing past its edge doesn't close it.
-        var pressedInside = false;
-        document.addEventListener('pointerdown', function (e) {
-            pressedInside = panel.contains(e.target);
-        }, true);
-        document.addEventListener('click', function (e) {
-            var hit = triggerFrom(e.target);
-            if (hit) {
-                e.preventDefault();
-                open(hit.card, hit.label, hit.el);
-                return;
-            }
-            if (panel.classList.contains('is-open') && !panel.contains(e.target) && !pressedInside) close();
-        });
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') { close(); return; }
-            if (e.key !== 'Enter' && e.key !== ' ') return;
-            var hit = e.target && e.target.closest ? triggerFrom(e.target) : null;
-            if (!hit) return;
-            e.preventDefault();
-            open(hit.card, hit.label, hit.el);
-        });
-        document.getElementById('lexPanelClose').addEventListener('click', close);
-        scrim.addEventListener('click', close);
-        prevBtn.addEventListener('click', function () {
-            var i = cards.indexOf(current.card);
-            if (i > 0) show(cards[i - 1], current.label);
-        });
-        nextBtn.addEventListener('click', function () {
-            var i = cards.indexOf(current.card);
-            if (i < cards.length - 1) show(cards[i + 1], current.label);
-        });
-    })();
 </script>
 
 {% endblock %}

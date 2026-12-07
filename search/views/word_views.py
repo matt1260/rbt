@@ -152,3 +152,18 @@ def greek_word_occurrences(request, strongs):
 
 def hebrew_word_occurrences(request, strongs):
     return word_occurrences_page(request, strongs, 'hebrew')
+
+
+def word_renderings(request, language):
+    """How the RBT renders each of a verse's words across the testament, for the verse page's
+    word inspector: GET ?n=776,1961,... -> {"776": {"verses", "forms", "rows": [[gloss, n]]}}.
+    One request per verse page, made by the page after it loads (search/verse_study.py)."""
+    from django.http import JsonResponse
+    from search.verse_study import renderings
+
+    if language not in ('greek', 'hebrew'):
+        raise Http404
+    numbers = [n for n in (request.GET.get('n') or '').split(',') if n.strip()]
+    response = JsonResponse(renderings(numbers, language))
+    response['Cache-Control'] = 'public, max-age=3600'
+    return response
