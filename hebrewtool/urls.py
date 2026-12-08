@@ -21,7 +21,7 @@ from django.conf import settings
 from search.sitemaps import BibleChapterSitemap, StaticViewSitemap
 from search.views.sitemap_views import sitemap_xml
 
-from translate import views
+from translate import views, word_rewrite_api
 from search.views import update_count
 from .human_verification import human_challenge, human_verify
 
@@ -74,7 +74,10 @@ urlpatterns = [
     path('update_count/', update_count, name='update_count'),
     path('update-hebrew-data/', views.update_hebrew_data, name='update_hebrew_data'),
     path('find_and_replace_nt/', views.find_and_replace_nt, name='find_and_replace_nt'),
-    path('find_and_replace_ot', views.find_and_replace_ot, name='find_and_replace_ot'),
+    # The OT find and replace is now the AI word rewrite (pick a Hebrew word); the old
+    # plain-text tool (which also does footnotes) stays at /find_and_replace_ot/text/.
+    path('find_and_replace_ot', word_rewrite_api.ot_entry, name='find_and_replace_ot'),
+    path('find_and_replace_ot/text/', views.find_and_replace_ot, name='find_and_replace_ot_text'),
     path('lexicon/', include('lexicon.urls')),
     path('lexicon/<str:lexicon_type>/<str:page>', views.lexicon_viewer, name='lexicon_viewer'),
     path('translate/', include('translate.urls')),

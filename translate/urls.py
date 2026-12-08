@@ -22,7 +22,7 @@ urlpatterns = [
     path('translate/', ot_editor.legacy_translate_redirect),
     path('find_replace_genesis/', views.find_replace_genesis, name='find_replace'),
     path('find_and_replace_nt/', views.find_and_replace_nt, name='find_and_replace_nt'),
-    path('find_and_replace_ot/', views.find_and_replace_ot, name='find_and_replace_ot'),
+    path('find_and_replace_ot/', word_rewrite_api.ot_entry, name='find_and_replace_ot_ai'),
     path('gemini/translate/', views.request_gemini_translation, name='gemini_translate_api'),
     path('chatgpt/translate/', views.request_chatgpt_translation, name='chatgpt_translate_api'),
     path('gemini/preferences/', views.save_gemini_preferences, name='gemini_save_preferences'),

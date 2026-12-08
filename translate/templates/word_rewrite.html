@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Rewrite G{{ strongs }} with AI{% endblock %}
+{% block title %}Rewrite {{ label }} with AI{% endblock %}
 {% block content %}
 {% csrf_token %}
 <style>
@@ -57,7 +57,8 @@
   .wr th { text-align: left; font-weight: 600; color: var(--stone); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--rule); }
   .wr td { padding: 6px 8px; border-bottom: 1px solid #f0ebe3; vertical-align: top; }
   .wr td input[type=text] { padding: 4px 8px; }
-  .wr .wr-greek { font-family: 'SBL Greek', 'Gentium Plus', Georgia, serif; font-size: 15px; }
+  .wr .wr-greek { font-family: 'SBL Greek', 'SBL Hebrew', 'Ezra SIL', 'Gentium Plus', Georgia, serif; font-size: 15px; }
+  .wr--ot .wr-greek { font-size: 16px; }
   .wr .wr-num { font-variant-numeric: tabular-nums; text-align: right; }
   .wr-progress { height: 10px; background: var(--cream); border-radius: 6px; overflow: hidden; margin: 8px 0; }
   .wr-progress > div { height: 100%; background: var(--gold); transition: width .4s; }
@@ -90,17 +91,32 @@
   .wr-sticky { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.96); backdrop-filter: blur(4px); padding: 8px 0; margin: 0 0 8px; border-bottom: 1px solid var(--rule); }
 </style>
 
-<div class="wr" id="wr">
+<div class="wr {% if ot %}wr--ot{% endif %}" id="wr">
   <div class="wr-links">
+    {% if ot %}
+    <a href="/find_and_replace_ot">Another Hebrew word</a>
+    <a href="/translate/ot/">OT editor</a>
+    <a href="https://biblehub.com/hebrew/{{ digits }}.htm" target="_blank" rel="noopener">Strong's {{ label }} on Bible Hub</a>
+    {% else %}
     <a href="/translate/word-occurrences/?strongs={{ strongs }}">Edit by hand (all occurrences)</a>
     <a href="/translate/edit/">Verse editor</a>
     <a href="https://biblehub.com/greek/{{ strongs }}.htm" target="_blank" rel="noopener">Strong's G{{ strongs }} on Bible Hub</a>
+    {% endif %}
   </div>
-  <h1>Rewrite G{{ strongs }} with AI <span class="wr-greek" id="wr-title-greek"></span></h1>
+  <h1>Rewrite {{ label }} with AI <span class="wr-greek" id="wr-title-greek"></span></h1>
+  {% if ot %}
+  <p class="wr-lede">Describe how this word should read. A model proposes the exact edit for every stored verse text
+    that has it (the paraphrase; in Genesis also the RBT Hebrew literal), and a new interlinear gloss for each Hebrew
+    form. In most books the word-for-word reading is made of those glosses, so the glosses are where most verses change.
+    Every edit is checked before you see it. Links, footnote markers, images and headings can't change, and the text it
+    replaces must be in the verse once. You approve what goes in. A text someone edited after the proposal is left
+    alone, and each apply can be undone.</p>
+  {% else %}
   <p class="wr-lede">Describe how this word should read. A model proposes the exact edit for every verse that has it,
     and a new interlinear gloss for each Greek form. Every edit is checked before you see it. Links, footnote markers,
     images and headings can't change, and the text it replaces must be in the verse once. You approve what goes in.
     A verse someone edited after the proposal is left alone, and each apply can be undone.</p>
+  {% endif %}
 
   <ol class="wr-steps" id="wr-steps">
     <li data-step="1"><b>1 · Describe</b>the change you want</li>
@@ -117,7 +133,7 @@
     <section class="wr-card">
       <h2>Describe the change</h2>
       <label class="wr-field" for="wr-instruction">Instruction <small>(what to change, and anything the model should leave alone)</small></label>
-      <textarea id="wr-instruction" placeholder="e.g. Render Νικόδημος as “Conqueror of the People”. On its first mention in a chapter add (&quot;Nicodemus&quot;) after it. Wrap the name in a blue span. Leave headings alone."></textarea>
+      {% if ot %}<textarea id="wr-instruction" placeholder="e.g. Render מֹשֶׁה as “Drawn Out”. On its first mention in a chapter add (&quot;Moses&quot;) after it. Leave headings alone."></textarea>{% else %}<textarea id="wr-instruction" placeholder="e.g. Render Νικόδημος as “Conqueror of the People”. On its first mention in a chapter add (&quot;Nicodemus&quot;) after it. Wrap the name in a blue span. Leave headings alone."></textarea>{% endif %}
       <label class="wr-field" for="wr-must">Each verse should then contain <small>(optional; verses without it are flagged)</small></label>
       <input type="text" id="wr-must" placeholder="e.g. Conqueror of the People">
       <label class="wr-field"><input type="checkbox" id="wr-do-glosses" checked> Also propose new interlinear glosses</label>
@@ -139,10 +155,10 @@
       <h2>The word now</h2>
       <div class="wr-stats" id="wr-overview-stats"></div>
       <table>
-        <thead><tr><th>Greek form</th><th>Morphology</th><th class="wr-num">Uses</th><th>Gloss now</th></tr></thead>
+        <thead><tr><th>{{ lang }} form</th><th>Morphology</th><th class="wr-num">Uses</th><th>Gloss now</th></tr></thead>
         <tbody id="wr-forms"></tbody>
       </table>
-      <p class="wr-hint">A gloss belongs to the Greek form and shows under it in every verse. Changing one changes all its uses.</p>
+      <p class="wr-hint">A gloss belongs to the {{ lang }} form and shows under it in every verse. Changing one changes all its uses.{% if ot %} A form is its consonants (with any prefixes and suffixes) and its morphology; words given their own gloss in the editor (marked unique) keep it.{% endif %}</p>
     </section>
   </div>
 
@@ -191,6 +207,7 @@
         Delete these verses' translations so they are translated again from the new English. Recommended: the English has changed.</label>
       <label class="wr-radio" style="display:flex;margin:4px 0"><input type="radio" name="wr-translations" value="keep">
         Keep them. They will still read the old way until retranslated.</label>
+      {% if ot %}<p class="wr-hint">Only paraphrase changes affect translations; the Genesis literal and the glosses never delete them.</p>{% endif %}
       <div class="wr-row" style="margin-top:12px">
         <button class="wr-btn wr-btn--primary" id="wr-apply" type="button">Apply approved changes</button>
         <span class="wr-hint">A verse that was edited after the proposal is not overwritten; it is listed instead.</span>
@@ -211,6 +228,9 @@
   const boot = JSON.parse(document.getElementById('wr-boot').textContent);
   const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
   const STRONGS = boot.strongs;
+  const OT = boot.overview.testament === 'ot';
+  const LANG = OT ? 'Hebrew' : 'Greek';
+  const keyOf = (f) => f.key || f.lemma;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + 's')}`;
@@ -242,13 +262,14 @@
   const ov = boot.overview;
   function renderOverview() {
     const forms = ov.forms;
-    $('wr-title-greek').textContent = forms.length ? forms[0].lemma : '';
+    $('wr-title-greek').textContent = OT ? (ov.entry && ov.entry[0]) || '' : (forms.length ? forms[0].lemma : '');
     const glosses = new Set(forms.flatMap((f) => f.glosses));
     $('wr-overview-stats').innerHTML = [
-      [ov.verse_count, 'verses'], [forms.length, forms.length === 1 ? 'Greek form' : 'Greek forms'], [glosses.size, 'different glosses'],
+      ...(OT ? [[ov.word_verse_count, 'verses have it'], [ov.verse_count, ov.verse_count === 1 ? 'text to edit' : 'texts to edit']] : [[ov.verse_count, 'verses']]),
+      [forms.length, `${LANG} form${forms.length === 1 ? '' : 's'}`], [glosses.size, 'different glosses'],
     ].map(([n, label]) => `<div class="wr-stat"><b>${n}</b><span>${label}</span></div>`).join('');
     $('wr-forms').innerHTML = forms.map((f) => `<tr>
-      <td class="wr-greek">${esc(f.lemma)}</td><td>${esc(f.morphs.join(', '))}</td><td class="wr-num">${f.count}</td>
+      <td class="wr-greek">${esc(f.lemma)}</td><td title="${esc(f.morphology || '')}">${esc(f.morphs.join(', '))}</td><td class="wr-num">${f.count}</td>
       <td>${f.glosses.map(esc).join(' <span class="wr-hint">or</span> ')}</td></tr>`).join('') || '<tr><td colspan="4" class="wr-empty">No forms.</td></tr>';
     $('wr-sample-n').textContent = Math.min(boot.sample_size, ov.verse_count);
     $('wr-all-n').textContent = ov.verse_count;
@@ -321,6 +342,8 @@
 
   // ---------- review model ----------
   const proposals = () => state.proposals || [];
+  // An OT word with no stored text: the run proposes glosses only.
+  const glossesOnlyReady = () => !!(state.run && state.run.verse_count === 0 && state.glosses && ['done', 'failed'].includes(state.glosses.status));
   const decisionOf = (p) => (state.decisions || {})[p.id] || null;
   function finalHtml(p) {
     const d = decisionOf(p);
@@ -401,7 +424,7 @@
     if (d && d.errors) for (const e of d.errors) notes.push(`<p class="wr-note is-error">✕ Your edit: ${esc(e)}</p>`);
     const showRendered = $('wr-show-rendered').checked;
     const ref = p.ref.match(/^(.*) (\d+):(\d+)$/);
-    const editUrl = ref ? `/edit/?book=${encodeURIComponent(ref[1])}&chapter=${ref[2]}&verse=${ref[3]}` : '#';
+    const editUrl = p.edit_url || (ref ? `/edit/?book=${encodeURIComponent(ref[1])}&chapter=${ref[2]}&verse=${ref[3]}` : '#');
     return `<article class="wr-verse ${action ? 'is-' + action : ''} ${p.status === 'error' ? 'is-error' : ''}" data-id="${esc(p.id)}">
       <div class="wr-verse-head">
         <a class="wr-ref" href="${editUrl}" target="_blank" rel="noopener">${esc(p.ref)}</a>${chips.join(' ')}
@@ -442,13 +465,13 @@
     const failed = g.status === 'failed' ? `<div class="wr-banner wr-banner--bad">The gloss proposal failed: ${esc(g.error)}</div>` : '';
     const proposed = g.glosses || {};
     const rows = ov.forms.map((f) => {
-      const ai = proposed[f.lemma];
-      if (!(f.lemma in glossEdits)) glossEdits[f.lemma] = {gloss: ai ? ai.gloss : f.gloss, on: !!ai && !(f.glosses.length === 1 && f.glosses[0] === ai.gloss)};
-      const e = glossEdits[f.lemma];
+      const k = keyOf(f), ai = proposed[k];
+      if (!(k in glossEdits)) glossEdits[k] = {gloss: ai ? ai.gloss : f.gloss, on: !!ai && !(f.glosses.length === 1 && f.glosses[0] === ai.gloss)};
+      const e = glossEdits[k];
       const same = f.glosses.length === 1 && f.glosses[0] === e.gloss;
-      return `<tr data-lemma="${esc(f.lemma)}">
+      return `<tr data-lemma="${esc(k)}">
         <td><input type="checkbox" data-gloss-on ${e.on && !same ? 'checked' : ''} ${same ? 'disabled' : ''}></td>
-        <td class="wr-greek">${esc(f.lemma)}</td><td>${esc(f.morphs.join(', '))}</td><td class="wr-num">${f.count}</td>
+        <td class="wr-greek">${esc(f.lemma)}</td><td title="${esc(f.morphology || '')}">${esc(f.morphs.join(', '))}</td><td class="wr-num">${f.count}</td>
         <td>${f.glosses.map(esc).join(' / ')}</td>
         <td><input type="text" data-gloss value="${esc(e.gloss)}" maxlength="60"></td>
         <td class="wr-hint">${ai && ai.note ? esc(ai.note) : ''}</td></tr>`;
@@ -461,7 +484,7 @@
     const lemma = tr.dataset.lemma, e = glossEdits[lemma];
     if (ev.target.matches('[data-gloss]')) {
       e.gloss = ev.target.value.trim();
-      const f = ov.forms.find((x) => x.lemma === lemma);
+      const f = ov.forms.find((x) => keyOf(x) === lemma);
       const same = f.glosses.length === 1 && f.glosses[0] === e.gloss;
       const box = tr.querySelector('[data-gloss-on]');
       box.disabled = same || !e.gloss; if (!box.disabled && !e.on) { e.on = true; box.checked = true; }
@@ -471,9 +494,9 @@
     renderApply();
   });
   const chosenGlosses = () => ov.forms.filter((f) => {
-    const e = glossEdits[f.lemma];
+    const e = glossEdits[keyOf(f)];
     return e && e.on && e.gloss && !(f.glosses.length === 1 && f.glosses[0] === e.gloss);
-  }).map((f) => ({lemma: f.lemma, gloss: glossEdits[f.lemma].gloss}));
+  }).map((f) => ({lemma: f.lemma, key: keyOf(f), gloss: glossEdits[keyOf(f)].gloss}));
 
   // ---------- apply ----------
   function renderApply() {
@@ -525,7 +548,7 @@
       const status = {running: 'running', done: 'finished', failed: 'failed', cancelled: 'stopped'}[run.status] || run.status;
       $('wr-run-line').innerHTML = `Run ${esc(status)} · ${esc(run.model)} · ${run.scope === 'sample' ? `a sample of ${run.verse_count} of ${run.total_verses} verses` : `${run.verse_count} verses`} · started by ${esc(run.created_by)} ${esc(new Date(run.started * 1000).toLocaleString())}${run.error ? ` · <span style="color:var(--bad)">${esc(run.error)}</span>` : ''}<br>Instruction: <em>${esc(run.instruction)}</em>`;
     }
-    $('wr-review').hidden = !run || !proposals().length;
+    $('wr-review').hidden = !run || !(proposals().length || glossesOnlyReady());
     if (running && !pollTimer) pollTimer = setInterval(refresh, 3000);
     if (!running && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   }
@@ -534,7 +557,7 @@
     const run = state.run;
     let now = 1;
     if (run && run.status === 'running') now = 2;
-    else if (run && proposals().length) now = history.some((h) => h.run === run.id) ? 5 : (proposals().some(willApply) ? 4 : 3);
+    else if (run && (proposals().length || glossesOnlyReady())) now = history.some((h) => h.run === run.id) ? 5 : (proposals().some(willApply) || chosenGlosses().length ? 4 : 3);
     document.querySelectorAll('#wr-steps li').forEach((li) => {
       const s = Number(li.dataset.step);
       li.className = s < now ? 'is-done' : s === now ? 'is-now' : '';
@@ -624,9 +647,9 @@
       const data = await api('/translate/api/word-rewrite/apply/', {run: state.run.id, verse_ids: ids, glosses, translations});
       lastResult = data.record; history = data.history;
       for (const g of data.record.glosses) {
-        const f = ov.forms.find((x) => x.lemma === g.lemma);
+        const k = g.key || g.lemma, f = ov.forms.find((x) => keyOf(x) === k);
         if (f) { f.glosses = [g.after]; f.gloss = g.after; }
-        delete glossEdits[g.lemma];
+        delete glossEdits[k];
       }
       renderOverview(); renderAll();
       $('wr-history-card').scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -641,9 +664,9 @@
       history = data.history; lastResult = null;
       const u = data.record.undo;
       for (const g of data.record.glosses) {
-        const f = ov.forms.find((x) => x.lemma === g.lemma);
-        if (f && !u.glosses_kept.includes(g.lemma)) { f.glosses = [...new Set(g.rows.map((r) => r[1]))]; f.gloss = f.glosses[0]; }
-        delete glossEdits[g.lemma];
+        const k = g.key || g.lemma, f = ov.forms.find((x) => keyOf(x) === k);
+        if (f && !u.glosses_kept.includes(k)) { f.glosses = [...new Set(g.rows.map((r) => r[1]))]; f.gloss = f.glosses[0]; }
+        delete glossEdits[k];
       }
       renderOverview(); renderAll();
       flash(u.conflicts.length ? 'warn' : 'ok', `Restored ${plural(u.restored, 'verse')}${u.conflicts.length ? `; ${u.conflicts.length} had been edited since and were left alone` : ''}.`);

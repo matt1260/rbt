@@ -343,3 +343,157 @@ class RunTests(SimpleTestCase):
             state = wr.state('3530')
         self.assertEqual(state['run']['status'], 'running')
         self.assertNotIn('resumes', state['run'])
+
+
+# ---------------------------------------------------------------------------
+# Old Testament (word_rewrite_ot): Hebrew numbers run through the same steps.
+
+from translate import word_rewrite_ot as ot  # noqa: E402
+
+EXO3_1 = 'And <span style="color: blue;">Drawn Out</span> has become a shepherd.'
+MOSES = 'H4872=מֹשֶׁה=Moses_§Moses@Exo.2.10'
+
+
+def ot_text(vref, field, html):
+    item = {
+        'id': f'{vref}:{field}', 'vref': vref, 'field': field, 'book_code': vref.split('.')[0], 'book': 'Exodus',
+        'chapter': 3, 'verse': 1, 'ref': 'Exodus 3:1', 'html': html, 'edit_url': f'/translate/ot/?ref={vref}',
+        'kind': 'paraphrase', 'entry': ('מֹשֶׁה', 'Moses'),
+        'words': [{'id': 1, 'strongs': 'H9002=ו=and/' + MOSES, 'lemma': 'וּמֹשֶׁה', 'morph': 'HC/Npm', 'gloss': 'and Drawn Out', 'target': True},
+                  {'id': 2, 'strongs': 'H1961=הָיָה=to be', 'lemma': 'הָיָה', 'morph': 'HVqp3ms', 'gloss': 'he has become', 'target': False}],
+    }
+    item['line'] = ot.hebrew_line(item)
+    return item
+
+
+class OtHelperTests(SimpleTestCase):
+    def test_numbers(self):
+        self.assertEqual(wr.normalize_number('H4872'), 'H4872')
+        self.assertEqual(wr.normalize_number('h04872'), 'H4872')
+        self.assertEqual(wr.normalize_number('H1121A'), 'H1121a')
+        self.assertIsNone(wr.normalize_number('H0'))
+        self.assertIsNone(wr.normalize_number('Hx'))
+        self.assertEqual(wr.normalize_number('5485'), '5485')  # bare digits stay Greek
+        self.assertTrue(ot.is_ot('H4872'))
+        self.assertFalse(ot.is_ot('4872'))
+
+    def test_pattern_matches_the_number_not_its_neighbours(self):
+        import re
+        pattern = re.compile(ot.pattern('H1121'))
+        self.assertTrue(pattern.search('H9005=ל=to/H1121a=בֵּן=son'))
+        self.assertFalse(pattern.search('H11210=x=y'))
+        self.assertTrue(pattern.search('H01121=x=y'))  # zero-padded, as stored
+        self.assertFalse(re.search(ot.pattern('H1121b'), 'H1121a=בֵּן=son'))
+        self.assertEqual(ot.entry('H4872', 'H9002=ו=and/' + MOSES), ('מֹשֶׁה', 'Moses'))
+
+    def test_forms_group_by_consonants_and_morphology(self):
+        rows = [
+            (1, 'Exo.3.1-01', 'and Drawn Out', '', 'וּמֹ֨שֶׁה', 'ומשה', 'HC/Npm', 'Conjunction', 0),
+            (2, 'Exo.3.4-02', 'and Drawn Out', '', 'וּמֹשֶׁה', 'ומשה', 'HC/Npm', 'Conjunction', 0),
+            (3, 'Exo.3.4-05', 'Drawn Out', '', 'מֹשֶׁה', 'משה', 'HNpm', 'Noun', 0),
+            (4, 'Exo.3.6-05', 'Moses himself', '', 'מֹשֶׁה', 'משה', 'HNpm', 'Noun', 1),  # unique: its own gloss
+        ]
+        with mock.patch.object(ot, '_book_name', return_value='Exodus'):
+            forms = ot.forms('H4872', rows)
+        self.assertEqual([(f['key'], f['count'], f['glosses'], f['unique']) for f in forms],
+                         [('ומשה|HC/Npm', 2, ['and Drawn Out'], 0), ('משה|HNpm', 1, ['Drawn Out'], 1)])
+        self.assertEqual(forms[0]['lemma'], 'וּמֹשֶׁה')  # accents dropped
+        self.assertEqual(forms[0]['refs'], ['Exodus 3:1', 'Exodus 3:4'])
+
+    def test_hebrew_line_and_gloss_answer(self):
+        item = ot_text('Exo.3.1', 'paraphrase', EXO3_1)
+        self.assertIn('⟦וּמֹשֶׁה(and Drawn Out) מֹשֶׁה “Moses” · HC/Npm⟧ הָיָה(he has become)', item['line'])
+        forms = [{'key': 'ומשה|HC/Npm'}, {'key': 'משה|HNpm'}]
+        answer = '{"glosses": [{"form": "F2", "gloss": "<i>Pulled Out</i>"}, {"form": "F9", "gloss": "x"}, {"form": "ומשה", "gloss": "y"}]}'
+        self.assertEqual(wr.parse_gloss_answer(answer, forms, 'H4872'), {'משה|HNpm': {'gloss': 'Pulled Out', 'note': ''}})
+
+
+@override_settings(CACHES={'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'wr-ot-tests'}})
+class OtRunTests(SimpleTestCase):
+    FORMS = [{'key': 'ומשה|HC/Npm', 'lemma': 'וּמֹשֶׁה', 'consonants': 'ומשה', 'morphs': ['HC/Npm'], 'morphology': '',
+              'count': 16, 'glosses': ['and Drawn Out'], 'gloss': 'and Drawn Out', 'refs': [], 'unique': 0}]
+
+    def setUp(self):
+        cache.clear()
+        self.store = {'Exo.3.1:paraphrase': EXO3_1}
+        self.texts = [ot_text('Exo.3.1', 'paraphrase', EXO3_1)]
+        self.systems = []
+        self.gloss_calls = []
+
+        def write_texts(triples):
+            written, conflicts = [], []
+            for text_id, expected, new in triples:
+                ok = self.store.get(text_id) == expected
+                if ok:
+                    self.store[text_id] = new
+                (written if ok else conflicts).append(text_id)
+            return written, conflicts
+
+        def set_glosses(number, changes):
+            self.gloss_calls.append(changes)
+            return [{'key': c['key'], 'lemma': c['lemma'], 'after': c['gloss'], 'rows': [[1, 'and Drawn Out']], 'refs': ['Exo.3.1']}
+                    for c in changes]
+
+        for patch in [
+            mock.patch.object(wr, 'load_occurrences', side_effect=lambda number: self.texts),
+            mock.patch.object(ot, 'forms', return_value=self.FORMS),
+            mock.patch.object(ot, 'write_texts', side_effect=write_texts),
+            mock.patch.object(ot, 'after_write', side_effect=lambda text_id, html, mode: 'Exodus 3:1'),
+            mock.patch.object(ot, 'set_glosses', side_effect=set_glosses),
+            mock.patch.object(ot, 'undo_glosses', return_value=[]),
+            mock.patch.object(ot, 'word_rows', return_value=[]),
+            mock.patch('search.paraphrase.is_allowed_model', return_value=True),
+            mock.patch.object(wr, 'threading', SimpleNamespace(Thread=RunTests.inline_thread)),
+        ]:
+            patch.start()
+        self.addCleanup(mock.patch.stopall)
+
+    def model(self, model_name, system, user):
+        self.systems.append(system)
+        if system == ot.GLOSS_SYSTEM:
+            self.assertIn('- F1 | וּמֹשֶׁה', user)
+            return json.dumps({'glosses': [{'form': 'F1', 'gloss': 'and Pulled Out'}]}), {}
+        self.assertIn('--- id: Exo.3.1:paraphrase (Exodus 3:1; paraphrase)', user)
+        return json.dumps({'verses': [{'id': 'Exo.3.1:paraphrase', 'current': 'Drawn Out', 'new': 'Pulled Out', 'confidence': 'high',
+                                       'edits': [{'find': 'Drawn Out', 'replace': 'Pulled Out'}]}]}), {}
+
+    def start(self, **kwargs):
+        with mock.patch.dict('search.paraphrase.PROVIDERS', {'openai': self.model}):
+            return wr.start_run('H4872', 'openai', 'gpt-x', 'Render as Pulled Out', username='matt', **kwargs)
+
+    def test_whole_flow_apply_and_undo(self):
+        run = self.start()
+        state = wr.state('H4872')
+        self.assertEqual(self.systems, [ot.VERSE_SYSTEM, ot.GLOSS_SYSTEM])
+        self.assertEqual(state['proposals'][0]['edit_url'], '/translate/ot/?ref=Exo.3.1')
+        self.assertEqual(state['glosses']['glosses'], {'ומשה|HC/Npm': {'gloss': 'and Pulled Out', 'note': ''}})
+        wr.decide('H4872', run['id'], 'Exo.3.1:paraphrase', 'approve')
+        record = wr.apply('H4872', run['id'], ['Exo.3.1:paraphrase'],
+                          [{'lemma': 'וּמֹשֶׁה', 'key': 'ומשה|HC/Npm', 'gloss': 'and Pulled Out'}], 'keep', 'matt')
+        self.assertIn('Pulled Out', self.store['Exo.3.1:paraphrase'])
+        self.assertEqual(self.gloss_calls[0][0]['key'], 'ומשה|HC/Npm')
+        self.assertEqual(record['glosses'][0]['after'], 'and Pulled Out')
+        undone = wr.undo('H4872', record['id'], 'matt')
+        self.assertEqual(undone['undo']['restored'], 1)
+        self.assertEqual(self.store['Exo.3.1:paraphrase'], EXO3_1)
+        ot.undo_glosses.assert_called_once()
+
+    def test_text_edited_after_the_proposal_is_left_alone(self):
+        run = self.start(glosses=False)
+        wr.decide('H4872', run['id'], 'Exo.3.1:paraphrase', 'approve')
+        self.store['Exo.3.1:paraphrase'] = EXO3_1 + ' '
+        record = wr.apply('H4872', run['id'], ['Exo.3.1:paraphrase'], [], 'keep', 'matt')
+        self.assertEqual(record['verses'], [])
+        self.assertEqual(record['conflicts'][0]['verse_id'], 'Exo.3.1:paraphrase')
+
+    def test_word_with_no_stored_text_runs_glosses_only(self):
+        self.texts = []
+        run = self.start()
+        state = wr.state('H4872')
+        self.assertEqual(run['batch_count'], 0)
+        self.assertEqual(self.systems, [ot.GLOSS_SYSTEM])
+        self.assertEqual(state['run']['status'], 'done')
+        record = wr.apply('H4872', run['id'], [], [{'key': 'ומשה|HC/Npm', 'gloss': 'and Pulled Out'}], 'keep', 'matt')
+        self.assertEqual(len(record['glosses']), 1)
+        with self.assertRaises(wr.RewriteError):
+            self.start(glosses=False)

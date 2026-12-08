@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Rewrite a Hebrew word with AI{% endblock %}
+{% block content %}
+<style>
+  .nv-content-wrap, .container.single-page-container { max-width: 100% !important; }
+  .wre {
+    --gold: #b78550; --parchment: #faf7f2; --stone: #8a7e70; --rule: rgba(183, 133, 80, .25); --ink: #1a1611; --blue: #2f5d8a;
+    --ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    max-width: 860px; margin: 0 auto; padding: 8px 0 80px; font-family: var(--ui); font-size: 14px; color: var(--ink);
+  }
+  .wre h1 { margin: 0 0 4px; font-size: 2rem; }
+  .wre-lede { color: #4a3f33; line-height: 1.55; margin: 0 0 16px; }
+  .wre-card { background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; margin: 0 0 16px; }
+  .wre form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .wre input[type=search] { flex: 1 1 260px; padding: 9px 12px; border: 1px solid var(--rule); border-radius: 8px; font: 15px var(--ui); background: var(--parchment); }
+  .wre button { padding: 9px 16px; border: 1px solid var(--gold); border-radius: 8px; background: var(--gold); color: #fff; font: 600 14px var(--ui); cursor: pointer; }
+  .wre button:hover { background: #a0703f; border-color: #a0703f; color: #fff; }
+  .wre-hint { color: var(--stone); font-size: 12.5px; margin: 8px 0 0; }
+  .wre table { width: 100%; border-collapse: collapse; }
+  .wre th, .wre td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+  .wre th { font-size: 12px; color: var(--stone); font-weight: 600; }
+  .wre td a { color: var(--blue); font-weight: 600; }
+  .wre-heb { font-family: 'SBL Hebrew', 'Ezra SIL', 'Times New Roman', serif; font-size: 19px; direction: rtl; unicode-bidi: isolate; }
+  .wre-num { text-align: right !important; font-variant-numeric: tabular-nums; }
+  .wre-foot { font-size: 13px; color: var(--stone); }
+  .wre-foot a { color: var(--blue); }
+</style>
+
+<div class="wre">
+  <h1>Rewrite a Hebrew word with AI</h1>
+  <p class="wre-lede">Pick a Hebrew word and describe how it should read. A model proposes the edit for every Old
+    Testament verse text that has it, and new interlinear glosses for its forms; you review and approve each one,
+    and every apply can be undone.</p>
+
+  <section class="wre-card">
+    <form method="get" action="/find_and_replace_ot">
+      <input type="search" name="q" value="{{ query }}" placeholder="H4872, מֹשֶׁה, or an English meaning such as Moses" autofocus aria-label="Hebrew word, Strong's number or meaning">
+      <button type="submit">Find</button>
+    </form>
+    <p class="wre-hint">A Strong's number opens the word straight away. A Hebrew word matches any pointing, with or without prefixes.</p>
+  </section>
+
+  {% if query %}
+  <section class="wre-card">
+    {% if results %}
+    <table>
+      <thead><tr><th>Strong's</th><th>Word</th><th>Meaning</th><th class="wre-num">Verses</th></tr></thead>
+      <tbody>
+      {% for r in results %}
+        <tr>
+          <td><a href="/translate/word-occurrences/ai/?strongs={{ r.number }}">{{ r.number }}</a></td>
+          <td class="wre-heb">{{ r.lemma }}</td>
+          <td>{{ r.meaning }}</td>
+          <td class="wre-num">{{ r.verses }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>Nothing matches “{{ query }}”.</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <p class="wre-foot">To replace an exact piece of text everywhere, or in footnotes, use the
+    <a href="/find_and_replace_ot/text/">plain-text find and replace</a>.</p>
+</div>
+{% endblock %}

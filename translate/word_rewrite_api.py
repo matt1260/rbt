@@ -1,13 +1,14 @@
 """
-The AI word-rewrite dashboard (/translate/word-occurrences/ai/?strongs=N) and its JSON
-endpoints. Staff only. See translate/word_rewrite.py for how a run works.
+The AI word-rewrite dashboard (/translate/word-occurrences/ai/?strongs=N, or ?strongs=H4872 for a
+Hebrew word), its JSON endpoints, and the OT entry page that finds a Hebrew word's number
+(/find_and_replace_ot). Staff only. See translate/word_rewrite.py for how a run works.
 """
 import json
 import logging
 
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_POST
 
 from search.decorators import staff_json
@@ -45,8 +46,13 @@ def page(request):
     except RewriteError as exc:
         return HttpResponse(str(exc), status=400)
     models = available_models()
+    is_ot = word_rewrite.ot.is_ot(number)
     return render(request, 'word_rewrite.html', {
         'strongs': number,
+        'label': overview['label'],
+        'ot': is_ot,
+        'lang': 'Hebrew' if is_ot else 'Greek',
+        'digits': number.lstrip('H').rstrip('abcdefghijklmnopqrstuvwxyz'),
         'boot': {
             'strongs': number,
             'overview': overview,
@@ -162,3 +168,16 @@ def undo(request):
         logger.exception("Undoing the word rewrite for Strong's %s failed", number)
         return JsonResponse({'error': 'The undo could not be completed.'}, status=500)
     return JsonResponse({'record': record, 'history': word_rewrite.history(number)})
+
+
+@login_required
+@user_passes_test(lambda u: u.is_staff)
+def ot_entry(request):
+    """Find a Hebrew word's Strong's number (by number, Hebrew word or English meaning) and open
+    the AI rewrite for it. Replaces the old plain-text OT find and replace."""
+    query = (request.GET.get('q') or request.GET.get('strongs') or '').strip()
+    number = word_rewrite.ot.normalize(query if not query.isdigit() else 'H' + query)
+    if number:
+        return redirect(f'/translate/word-occurrences/ai/?strongs={number}')
+    results = word_rewrite.ot.lookup(query) if query else []
+    return render(request, 'word_rewrite_ot_entry.html', {'query': query, 'results': results})

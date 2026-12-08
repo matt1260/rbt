@@ -1,6 +1,9 @@
 """
-AI rewrite of every NT occurrence of one Strong's number, staff only
+AI rewrite of every occurrence of one Strong's number, staff only
 (/translate/word-occurrences/ai/?strongs=N, driven by templates/word_rewrite.html).
+
+A bare number is Greek (NT verses, new_testament.nt.rbt); 'H4872' is Hebrew (OT verse texts and
+the word glosses, see word_rewrite_ot.py). Both run through the same steps:
 
 1. The editor describes the change ("render Νικόδημος as Conqueror of the People …").
 2. start_run(): the verses are sent to a model in batches, in background threads (a run
@@ -40,6 +43,7 @@ from django.core.cache import cache
 from django.db import close_old_connections, connection, connections, transaction
 
 from search.db_utils import execute_query
+from translate import word_rewrite_ot as ot
 
 logger = logging.getLogger(__name__)
 
@@ -90,6 +94,9 @@ def strongs_pattern(number):
 
 
 def normalize_number(value):
+    """'5485' / 'G5485' → '5485' (Greek); 'H4872' → 'H4872' (Hebrew); else None."""
+    if re.match(r'^\s*[Hh]', str(value or '')):
+        return ot.normalize(value)
     match = re.search(r'\d+', str(value or ''))
     if not match:
         return None
@@ -129,7 +136,10 @@ def interlinear_mapping():
 
 
 def load_occurrences(number):
-    """Every NT verse containing the Strong's number, in canonical order, with its Greek words."""
+    """Every NT verse containing the Strong's number, in canonical order, with its Greek words.
+    For a Hebrew number: every stored OT verse text containing it (word_rewrite_ot)."""
+    if ot.is_ot(number):
+        return ot.load_occurrences(number, _newlines, MAX_VERSES, RewriteError)
     pattern = strongs_pattern(number)
     rows = execute_query(
         """
@@ -192,7 +202,7 @@ def forms_of(verses):
                 continue
             key = (str(word['strongs']), word['lemma'])
             form = forms.setdefault(key, {
-                'strongs': key[0], 'lemma': key[1], 'morphs': [], 'count': 0, 'glosses': [], 'refs': [],
+                'key': key[1], 'strongs': key[0], 'lemma': key[1], 'morphs': [], 'count': 0, 'glosses': [], 'refs': [],
             })
             form['count'] += 1
             if word['morph'] and word['morph'] not in form['morphs']:
@@ -207,8 +217,18 @@ def forms_of(verses):
     return result
 
 
+def forms_for(number, verses=None):
+    """The word's forms with their glosses; each has a 'key' the dashboard and apply() use."""
+    if ot.is_ot(number):
+        return ot.forms(number)
+    return forms_of(load_occurrences(number) if verses is None else verses)
+
+
 def greek_line(verse):
-    """'Ἦν(he was) δὲ(and) … ⟦Νικόδημος(Nicodemus) N-NMS⟧ …' with the target word marked."""
+    """'Ἦν(he was) δὲ(and) … ⟦Νικόδημος(Nicodemus) N-NMS⟧ …' with the target word marked
+    (an OT text brings its own Hebrew line)."""
+    if verse.get('line') is not None:
+        return verse['line']
     parts = []
     for word in verse['words']:
         text = f"{word['lemma']}({word['gloss']})"
@@ -218,14 +238,23 @@ def greek_line(verse):
 
 def overview(number):
     verses = load_occurrences(number)
-    forms = forms_of(verses)
-    return {
+    result = {
         'strongs': number,
+        'testament': 'ot' if ot.is_ot(number) else 'nt',
+        'label': number if ot.is_ot(number) else f'G{number}',
         'verse_count': len(verses),
-        'forms': forms,
         'chars': sum(len(v['html']) + len(greek_line(v)) for v in verses),
         'verses': [{'id': v['id'], 'ref': v['ref'], 'book': v['book'], 'chapter': v['chapter'], 'verse': v['verse']} for v in verses],
     }
+    if ot.is_ot(number):
+        rows = ot.word_rows(number)
+        result['forms'] = ot.forms(number, rows)
+        # Most OT verses have no stored text: their English is the glosses alone.
+        result['word_verse_count'] = ot.verse_count(rows)
+        result['entry'] = list(ot.entry(number, rows[0][3])) if rows else ['', '']
+    else:
+        result['forms'] = forms_of(verses)
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -337,7 +366,7 @@ def review_proposal(verse, raw, must_contain=''):
     confidence = str(raw.get('confidence') or '').lower()
     proposal = {
         'id': verse['id'], 'ref': verse['ref'], 'original': verse['html'], 'source_hash': text_hash(verse['html']),
-        'greek': greek_line(verse), 'edits': edits,
+        'greek': greek_line(verse), 'edits': edits, 'edit_url': verse.get('edit_url'),
         'current': str(raw.get('current') or '')[:200], 'new': str(raw.get('new') or '')[:200],
         'confidence': confidence if confidence in ('high', 'medium', 'low') else 'medium',
         'note': str(raw.get('note') or '')[:500], 'errors': [], 'flags': [],
@@ -447,14 +476,20 @@ def parse_verse_answer(raw, verses):
     return by_id
 
 
-def parse_gloss_answer(raw, forms):
+def _clean_gloss(value):
+    return ' '.join(visible_text(str(value or '')).split())
+
+
+def parse_gloss_answer(raw, forms, number=None):
     data = _json_from(raw)
+    if ot.is_ot(number):
+        return ot.parse_gloss_answer(data, forms, _clean_gloss, MAX_GLOSS_CHARS)
     known = {f['lemma']: f for f in forms}
     result = {}
     for item in data.get('glosses') or []:
         if not isinstance(item, dict) or item.get('lemma') not in known:
             continue
-        gloss = ' '.join(visible_text(str(item.get('gloss') or '')).split())
+        gloss = _clean_gloss(item.get('gloss'))
         if gloss and len(gloss) <= MAX_GLOSS_CHARS:
             result[item['lemma']] = {'gloss': gloss, 'note': str(item.get('note') or '')[:300]}
     return result
@@ -540,9 +575,12 @@ def start_run(number, provider, model_name, instruction, must_contain='', gloss_
     if current and current.get('status') == 'running' and not _orphaned(current):
         raise RewriteError('A run for this word is already in progress.')
     verses = load_occurrences(number)
-    if not verses:
-        raise RewriteError(f"No NT verses contain Strong's {number}.")
-    forms = forms_of(verses)
+    forms = forms_for(number, verses)
+    # Most OT verses have no text of their own (their English is the glosses), so an OT run
+    # may be glosses only.
+    if not verses and not (ot.is_ot(number) and glosses and forms):
+        raise RewriteError(f"No verses contain Strong's {number}." if not ot.is_ot(number) else
+                           f"No stored OT text contains {number}; tick the glosses to change how it reads.")
     chosen = _sample(verses) if scope == 'sample' else verses
     batches = _batches(chosen)
     run_id = uuid.uuid4().hex[:12]
@@ -598,7 +636,11 @@ def _run_batch(number, run_id, index, provider, model_name, instruction, must_co
         from search.paraphrase import PROVIDERS
         cache.set(key, {**batch, 'status': 'running', 'started': time.time()}, TTL)
         verses = batch['verses']
-        raw, usage = PROVIDERS[provider](model_name, VERSE_SYSTEM, verse_prompt(number, instruction, must_contain, verses))
+        if ot.is_ot(number):
+            system, prompt = ot.VERSE_SYSTEM, ot.verse_prompt(number, instruction, must_contain, verses)
+        else:
+            system, prompt = VERSE_SYSTEM, verse_prompt(number, instruction, must_contain, verses)
+        raw, usage = PROVIDERS[provider](model_name, system, prompt)
         answers = parse_verse_answer(raw, verses)
         proposals = [review_proposal(v, answers.get(v['id']), must_contain) for v in verses]
         cache.set(key, {'status': 'done', 'verses': verses, 'proposals': proposals, 'finished': time.time()}, TTL)
@@ -658,9 +700,10 @@ def _run(number, run_id, forms):
         gloss_state = (cache.get(GLOSS_KEY.format(run=run_id)) or {}).get('status')
         if run['glosses'] and gloss_state not in ('done', 'failed'):
             if forms is None:
-                forms = forms_of(load_occurrences(number))
+                forms = forms_for(number)
             # No verse came back (the model or its quota is down): a gloss request would fail too.
-            if forms and not cancelled and proposals_of(run):
+            # A glosses-only run (an OT word with no stored text) has no verses to wait for.
+            if forms and not cancelled and (proposals_of(run) or not run['verse_ids']):
                 _run_glosses(number, run_id, forms)
             else:
                 reason = 'Stopped before the glosses.' if cancelled else 'Skipped: no verse proposals came back.'
@@ -685,11 +728,14 @@ def _run_glosses(number, run_id, forms):
         for proposal in proposals_of(run):
             if proposal.get('new') and len(examples) < 12:
                 examples.append((proposal['ref'], proposal['new']))
-        raw, usage = PROVIDERS[run['provider']](
-            run['model'], GLOSS_SYSTEM,
-            gloss_prompt(number, run['instruction'], run['gloss_instruction'], forms, examples),
-        )
-        cache.set(key, {'status': 'done', 'glosses': parse_gloss_answer(raw, forms)}, TTL)
+        if ot.is_ot(number):
+            system = ot.GLOSS_SYSTEM
+            prompt = ot.gloss_prompt(number, run['instruction'], run['gloss_instruction'], forms, examples)
+        else:
+            system = GLOSS_SYSTEM
+            prompt = gloss_prompt(number, run['instruction'], run['gloss_instruction'], forms, examples)
+        raw, usage = PROVIDERS[run['provider']](run['model'], system, prompt)
+        cache.set(key, {'status': 'done', 'glosses': parse_gloss_answer(raw, forms, number)}, TTL)
         with _run_lock:
             _add_usage(number, run_id, usage)
     except Exception as exc:
@@ -771,9 +817,17 @@ def _clear_verse(verse_id, translations):
     return f'{book} {chapter}:{verse}'
 
 
-def _write_verses(pairs):
+def _after_write(number, verse_id, html, translations):
+    if ot.is_ot(number):
+        return ot.after_write(verse_id, html, translations)
+    return _clear_verse(verse_id, translations)
+
+
+def _write_verses(pairs, number=''):
     """[(verse_id, expected_current, new)] → (written ids, conflict ids). Only rows whose stored
     text (newlines normalised) is still `expected_current` are written."""
+    if ot.is_ot(number):
+        return ot.write_texts(pairs)
     written, conflicts = [], []
     with transaction.atomic(), connection.cursor() as cursor:
         for verse_id, expected, new in pairs:
@@ -847,23 +901,24 @@ def apply(number, run_id, verse_ids, glosses, translations, username):
             skipped.append(verse_id)
             continue
         pairs.append((verse_id, proposal['original'], new))
-    forms = {f['lemma']: f for f in forms_of(load_occurrences(number))} if glosses else {}
+    forms = {f['key']: f for f in forms_for(number)} if glosses else {}
     gloss_changes = []
     for item in glosses or []:
-        form = forms.get((item or {}).get('lemma'))
-        gloss = ' '.join(visible_text(str((item or {}).get('gloss') or '')).split())
+        item = item if isinstance(item, dict) else {}
+        form = forms.get(item.get('key') or item.get('lemma'))
+        gloss = _clean_gloss(item.get('gloss'))
         if form and gloss and len(gloss) <= MAX_GLOSS_CHARS and form['glosses'] != [gloss]:
-            gloss_changes.append({'strongs': form['strongs'], 'lemma': form['lemma'], 'gloss': gloss})
+            gloss_changes.append({'strongs': form.get('strongs'), 'lemma': form['lemma'], 'key': form['key'], 'gloss': gloss})
     if not pairs and not gloss_changes:
         raise RewriteError('Nothing approved to apply.')
 
-    written, conflicts = _write_verses(pairs) if pairs else ([], [])
+    written, conflicts = _write_verses(pairs, number) if pairs else ([], [])
     by_id = {verse_id: (old, new) for verse_id, old, new in pairs}
     verses = []
     for verse_id in written:
-        ref = _clear_verse(verse_id, translations)
+        ref = _after_write(number, verse_id, by_id[verse_id][1], translations)
         verses.append({'verse_id': verse_id, 'ref': ref or verse_id, 'before': by_id[verse_id][0], 'after': by_id[verse_id][1]})
-    gloss_records = _set_glosses(gloss_changes, username)
+    gloss_records = ot.set_glosses(number, gloss_changes) if ot.is_ot(number) else _set_glosses(gloss_changes, username)
 
     record = {
         'id': uuid.uuid4().hex[:10], 'run': run_id, 'at': time.time(), 'by': username, 'translations': translations,
@@ -887,11 +942,14 @@ def undo(number, record_id, username):
         raise RewriteError('That change is no longer in the history.')
     if record.get('undone'):
         raise RewriteError('That change was already undone.')
-    written, conflicts = _write_verses([(v['verse_id'], v['after'], v['before']) for v in record['verses']])
+    written, conflicts = _write_verses([(v['verse_id'], v['after'], v['before']) for v in record['verses']], number)
+    befores = {v['verse_id']: v['before'] for v in record['verses']}
     for verse_id in written:
-        _clear_verse(verse_id, record['translations'])
+        _after_write(number, verse_id, befores[verse_id], record['translations'])
     gloss_kept = []
-    if record['glosses']:
+    if record['glosses'] and ot.is_ot(number):
+        gloss_kept = ot.undo_glosses(record['glosses'])
+    elif record['glosses']:
         from search.models import InterlinearConfig
         with transaction.atomic():
             config = InterlinearConfig.objects.select_for_update().order_by('-updated_at').first()
