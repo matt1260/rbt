@@ -53,4 +53,6 @@
     .rv-layer { display: none; }
     .rv-pointer { cursor: auto; }
 }
-body.rbt-paraphrase-view .rv-layer { display: none; }
+body.rbt-paraphrase-view .rv-layer,
+body.rbt-edit-mode .rv-layer { display: none; }
+body.rbt-edit-mode .rv-pointer { cursor: auto; }

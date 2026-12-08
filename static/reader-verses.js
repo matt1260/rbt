@@ -13,7 +13,8 @@
  *
  * Clicking anywhere in the verse opens its study page, except on links, footnote markers,
  * images or while selecting text; Ctrl/⌘-click opens a new tab. Touch screens get neither
- * the highlight nor the click (the verse number is the link there).
+ * the highlight nor the click (the verse number is the link there), and neither does staff
+ * edit mode (body.rbt-edit-mode), where a click on a verse edits it in place.
  */
 (function () {
     'use strict';
@@ -23,6 +24,8 @@
 
     var touchOnly = window.matchMedia && window.matchMedia('(hover: none)').matches;
     function inParaphrase() { return document.body.classList.contains('rbt-paraphrase-view'); }
+    // Staff edit mode (chapter-editor.js): a click on a verse edits it in place.
+    function inEditMode() { return document.body.classList.contains('rbt-edit-mode'); }
 
     // ---- Verses: one entry per .verse_ref, in document order, per pane ----------------------
 
@@ -176,6 +179,7 @@
 
     var pending = null;
     function onMove(event) {
+        if (inEditMode()) { if (current) clear(); return; }
         if (touchOnly || inParaphrase() || pending) return;
         var x = event.clientX, y = event.clientY, target = event.target;
         pending = requestAnimationFrame(function () {
@@ -191,7 +195,7 @@
     }
 
     function onClick(event) {
-        if (touchOnly || !current || inParaphrase()) return;
+        if (touchOnly || !current || inParaphrase() || inEditMode()) return;
         if (event.defaultPrevented || event.button !== 0) return;
         var t = event.target;
         if (!current.pane.el.contains(t)) return;
