@@ -63,9 +63,19 @@
         return node;
     }
 
-    // A Font Awesome name, or 'he:<letter>' for a Hebrew letter drawn in the icon's place
+    // Icons drawn here. Images: a round picture, like the images beside the text.
+    var DRAWN = {
+        'rbt-round-image': '<svg viewBox="0 0 24 24" focusable="false"><defs><clipPath id="rtb-ri"><circle cx="12" cy="12" r="8.6"/></clipPath></defs>' +
+            '<circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="2"/>' +
+            '<g clip-path="url(#rtb-ri)" fill="currentColor"><circle cx="15.4" cy="8.6" r="1.9"/><path d="M2.5 19.5l6-7.2 4 4.6 2.6-2.8 6.4 7.4z"/></g></svg>',
+    };
+
+    // A drawn icon's name, a Font Awesome name, or 'he:<letter>' for a Hebrew letter drawn in the icon's place
     // (keeps the .fas class, so the toolbars' icon colours and states apply to it).
     function icon(name) {
+        if (DRAWN[name]) {
+            return el('i', { class: 'fas rtb-svg', 'aria-hidden': 'true', html: DRAWN[name] });
+        }
         if (name.indexOf('he:') === 0) {
             return el('i', { class: 'fas rtb-glyph', lang: 'he', 'aria-hidden': 'true', text: name.slice(3) });
         }
@@ -86,17 +96,21 @@
         var byId = function (id) { return document.getElementById(id); };
         var toggles = [
             { id: 'h5ToggleButton', fallback: 'Headings', key: 'H', icon: 'fa-heading', group: 'show' },
-            { id: 'imageToggleButton', fallback: 'Images', key: 'I', icon: 'fa-image', group: 'show' },
+            { id: 'imageToggleButton', fallback: 'Images', key: 'I', icon: 'rbt-round-image', group: 'show' },
             { id: 'verseRefToggleButton', fallback: 'Verse numbers', key: 'V', icon: 'fa-list-ol', group: 'show' },
-            { id: 'parenthesesToggleButton', fallback: 'Original names', key: 'P', icon: 'fa-user', group: 'show' },
-            { id: 'literalToggleButton', fallback: 'Literal', key: 'L', icon: 'he:א', group: 'pane', wordForWord: true },
-            { id: 'notesToggleButton', fallback: 'Notes', key: 'N', icon: 'fa-sticky-note', group: 'pane', wordForWord: true },
+            { id: 'parenthesesToggleButton', fallback: 'Original names', key: 'P', icon: 'fa-user', group: 'show', labelled: 'Names' },
+            { id: 'literalToggleButton', fallback: 'Literal', key: 'L', icon: 'he:א', group: 'pane', wordForWord: true, labelled: true },
+            { id: 'notesToggleButton', fallback: 'Notes', key: 'N', icon: 'fa-sticky-note', group: 'pane', wordForWord: true, labelled: true },
             { id: 'blueToggleButton', fallback: 'Blue words', key: 'B', dot: 'blue', group: 'colour' },
             { id: 'magentaToggleButton', fallback: 'Magenta words', key: 'M', dot: 'magenta', group: 'colour' },
         ].filter(function (t) {
             t.button = byId(t.id);
             if (!t.button) return false;
             t.label = t.dot ? t.fallback : labelOf(t.button, t.fallback);
+            // Names, Literal and Notes keep their word beside the icon in the ribbon, even when
+            // the other labels make way: their icons alone don't say what they do. Names: the
+            // page's own short label ("Names"), not the tooltip's "Original names".
+            if (t.labelled) t.shortLabel = typeof t.labelled === 'string' ? (labelOf(t.button, t.labelled).replace(/^original\s+/i, '') || t.labelled) : t.label;
             if (t.id === 'parenthesesToggleButton' && /^names$/i.test(t.label)) t.label = 'Original names';
             if (t.id === 'h5ToggleButton' && /^headers$/i.test(t.label)) t.label = 'Headings';
             if (t.id === 'verseRefToggleButton' && /^verse references$/i.test(t.label)) t.label = 'Verse numbers';
@@ -201,9 +215,9 @@
 
     // A compact icon (or colour dot) button for one toggle, pressed while on.
     function chip(t, withLabel) {
-        var button = el('button', { type: 'button', class: 'rtb-chip' + (t.dot ? ' rtb-chip--dot' : ''), 'data-toggle': t.id, title: t.label + ' (' + t.key + ')', 'aria-label': t.label }, [
+        var button = el('button', { type: 'button', class: 'rtb-chip' + (t.dot ? ' rtb-chip--dot' : '') + (withLabel && t.shortLabel ? ' rtb-chip--labelled' : ''), 'data-toggle': t.id, title: t.label + ' (' + t.key + ')', 'aria-label': t.label }, [
             t.dot ? el('span', { class: 'rtb-dot rtb-dot--' + t.dot, 'aria-hidden': 'true' }) : icon(t.icon),
-            withLabel ? el('span', { class: 'rtb-chip__label', text: t.label }) : null,
+            withLabel ? el('span', { class: 'rtb-chip__label', text: t.shortLabel || t.label }) : null,
         ]);
         button.addEventListener('click', function () { if (!button.disabled) t.button.click(); });
         refreshers.push(function () {
@@ -443,7 +457,8 @@
         ]);
         var moreButton = el('button', { type: 'button', class: 'rtb-chip', 'aria-label': 'More options', title: 'Chapters, toolbar style and shortcuts', 'aria-expanded': 'false', 'aria-haspopup': 'dialog' }, [icon('fa-ellipsis-h')]);
         moreButton.addEventListener('click', function () { togglePanel(morePanel, moreButton); });
-        var search = searchForm(page, 'Go to… John 3:16');
+        var SEARCH_HINT = 'Go to… John 3:16';
+        var search = searchForm(page, SEARCH_HINT);
         var ribbon = el('div', { class: 'rtb-ribbon', role: 'toolbar', 'aria-label': 'Reader' }, [
             el('div', { class: 'rtb-ribbon__group rtb-ribbon__nav' }, [
                 navLink(page.prev, 'fa-chevron-left', 'rtb-chip'),
@@ -494,6 +509,16 @@
             FIT.forEach(function (c) { ribbon.classList.remove(c); });
             for (var i = 0; i < FIT.length && ribbon.scrollWidth > ribbon.clientWidth + 1; i++) {
                 ribbon.classList.add(FIT[i]);
+            }
+            // A squeezed search box drops "Go to…" rather than cutting the example off.
+            var input = search.querySelector('.rtb-search__input');
+            if (input) {
+                input.placeholder = SEARCH_HINT;
+                var cs = getComputedStyle(input);
+                var ctx = (fit.canvas || (fit.canvas = document.createElement('canvas'))).getContext('2d');
+                ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+                var room = input.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+                if (ctx.measureText(SEARCH_HINT).width > room) input.placeholder = SEARCH_HINT.replace(/^Go to…\s*/, '');
             }
             wrap.style.height = inner.offsetHeight + 'px';
         }

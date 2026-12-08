@@ -77,8 +77,14 @@
             video.setAttribute('playsinline', '');
             video.setAttribute('aria-hidden', 'true');
             video.tabIndex = -1;
-            // A frame from just inside the clip (the first is often black).
-            var src = srcOf(media) + '#t=0.5';
+            // Show a frame from just inside the clip (the first is often black). Seeking is what
+            // makes Firefox fetch and paint it: with preload="metadata" alone (or a #t= fragment)
+            // it leaves the thumbnail blank.
+            video.addEventListener('loadedmetadata', function () {
+                var at = Math.min(0.5, (video.duration || 1) / 4);
+                try { video.currentTime = at; } catch (e) { /* not seekable yet */ }
+            }, { once: true });
+            var src = srcOf(media);
             if (lazy) { video.dataset.src = src; lazy.observe(video); } else video.src = src;
             frame.appendChild(video);
             button.classList.add('rs-thumb--video');

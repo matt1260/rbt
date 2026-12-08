@@ -52,6 +52,8 @@
 
 /* The original rail stays in the page (chapter-viewer.js drives it) but out of sight. */
 html.rbt-tb .rbt-dock { display: none !important; }
+/* The toolbar has the chapter list (read from these links), so the page's strip is hidden. */
+html.rbt-tb .sanctum-chapters { display: none !important; }
 html.rbt-tb .rbt-chapter-page { padding-left: 0; }
 html.rbt-tb body:has(.rbt-dock) { padding-bottom: 0; }
 html[data-reader-toolbar="bar"] body,
@@ -509,7 +511,7 @@ html.rtb-panel-open { overflow: hidden; }
     font: 600 18px/1 'Cormorant Garamond', Georgia, serif;
     white-space: nowrap;
 }
-.rtb-ribbon__search { flex: 1 1 200px; min-width: 150px; }
+.rtb-ribbon__search { flex: 1 1 200px; min-width: 172px; }
 /* The ribbon's reading-view switch shows icons only; the full words are in its tooltip. */
 .rtb-ribbon .rtb-view .rtb-segment__option span { display: none; }
 .rtb-ribbon .rtb-view .rtb-segment__option { min-width: 34px; padding: 0 8px; }
@@ -524,7 +526,11 @@ html.rtb-panel-open { overflow: hidden; }
 .rtb-ribbon .rtb-size__medium { font-size: 16px !important; }
 .rtb-ribbon .rtb-size__large { font-size: 20px !important; }
 /* reader-toolbar.js adds these when the row is wider than its column. */
-.rtb-ribbon.rtb-fit-icons .rtb-chip__label { display: none; }
+.rtb-ribbon.rtb-fit-icons .rtb-chip:not(.rtb-chip--labelled) .rtb-chip__label { display: none; }
+/* Names, Literal, Notes: icon and word. */
+.rtb-ribbon .rtb-chip--labelled { gap: 6px; padding: 0 10px 0 8px; }
+.rtb-ribbon .rtb-chip--labelled .rtb-chip__label { font: 500 13px/1 var(--rtb-ui); letter-spacing: 0.01em; white-space: nowrap; }
+.rtb-ribbon.rtb-fit-tight .rtb-chip--labelled { padding: 0 7px 0 6px; gap: 5px; }
 .rtb-ribbon.rtb-fit-tight { gap: 2px; padding: 5px 6px; }
 .rtb-ribbon.rtb-fit-tight .rtb-ribbon__group { padding: 0 3px; }
 .rtb-ribbon.rtb-fit-tight .rtb-ribbon__title { font-size: 16px; padding: 0 2px; }
@@ -813,3 +819,7 @@ i.fas.rtb-glyph {
     text-align: center;
     vertical-align: -0.08em;
 }
+
+/* A drawn icon in place of a Font Awesome one (the Images toggle's round picture). */
+i.fas.rtb-svg { display: inline-flex; align-items: center; justify-content: center; width: 1.15em; height: 1em; vertical-align: -0.125em; }
+i.fas.rtb-svg svg { width: 1.15em; height: 1.15em; display: block; }

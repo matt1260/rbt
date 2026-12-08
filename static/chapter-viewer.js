@@ -276,12 +276,8 @@ document.addEventListener("DOMContentLoaded", function() {
     }
     updateFontSize();
     
-    // Determine if current book is Genesis by reading the URL query parameters
-    const urlParams = new URLSearchParams(window.location.search);
-    const bookParam = urlParams.get('book') || '';
-    const isGenesis = bookParam === 'Genesis' || window.location.pathname.toLowerCase().includes('/genesis/');
-    
-    let isLiteralVisible = isGenesis; // Default literal to ON for Genesis, OFF for other books
+    // Every book opens with the translation and its images column; Literal (L) is one click away.
+    let isLiteralVisible = false;
     let isImageVisible = true;
     let isH5Visible = true;
     let isVerseRefVisible = false;

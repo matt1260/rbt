@@ -703,3 +703,12 @@ html body .footnote-popup-close:focus-visible {
         transition: none;
     }
 }
+
+
+/* ---- Chapter title ------------------------------------------------------------------- */
+h1.rbt-chapter-title {
+    font-size: clamp(2.4rem, 6.5vw, 4rem);
+    line-height: 1.08;
+    letter-spacing: 0.005em;
+    margin-bottom: 0.45em;
+}
