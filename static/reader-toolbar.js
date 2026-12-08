@@ -63,7 +63,12 @@
         return node;
     }
 
+    // A Font Awesome name, or 'he:<letter>' for a Hebrew letter drawn in the icon's place
+    // (keeps the .fas class, so the toolbars' icon colours and states apply to it).
     function icon(name) {
+        if (name.indexOf('he:') === 0) {
+            return el('i', { class: 'fas rtb-glyph', lang: 'he', 'aria-hidden': 'true', text: name.slice(3) });
+        }
         return el('i', { class: 'fas ' + name, 'aria-hidden': 'true' });
     }
 
@@ -84,7 +89,7 @@
             { id: 'imageToggleButton', fallback: 'Images', key: 'I', icon: 'fa-image', group: 'show' },
             { id: 'verseRefToggleButton', fallback: 'Verse numbers', key: 'V', icon: 'fa-list-ol', group: 'show' },
             { id: 'parenthesesToggleButton', fallback: 'Original names', key: 'P', icon: 'fa-user', group: 'show' },
-            { id: 'literalToggleButton', fallback: 'Literal', key: 'L', icon: 'fa-align-left', group: 'pane', wordForWord: true },
+            { id: 'literalToggleButton', fallback: 'Literal', key: 'L', icon: 'he:א', group: 'pane', wordForWord: true },
             { id: 'notesToggleButton', fallback: 'Notes', key: 'N', icon: 'fa-sticky-note', group: 'pane', wordForWord: true },
             { id: 'blueToggleButton', fallback: 'Blue words', key: 'B', dot: 'blue', group: 'colour' },
             { id: 'magentaToggleButton', fallback: 'Magenta words', key: 'M', dot: 'magenta', group: 'colour' },

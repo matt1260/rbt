@@ -20,7 +20,7 @@
     'use strict';
 
     var PANES = '#paraphraseContainer, #paraphrase-area, #literal-pane';
-    var SKIP = '.rbt-media-row, .tooltip-container, .rbt-media-collapsed, script, style';
+    var SKIP = '.rbt-media-row, .tooltip-container, .rbt-media-collapsed, .rs-rail, .rs-chip, script, style';
 
     var touchOnly = window.matchMedia && window.matchMedia('(hover: none)').matches;
     function inParaphrase() { return document.body.classList.contains('rbt-paraphrase-view'); }
@@ -186,7 +186,7 @@
             pending = null;
             var pane = null;
             for (var i = 0; i < panes.length; i++) if (panes[i].el.contains(target)) pane = panes[i];
-            if (!pane || target.closest('.ProseMirror, #chapter-editor-root, .rtb, .rtb-ribbon-wrap, .rtb-viewtabs-wrap')) { clear(); return; }
+            if (!pane || target.closest('.ProseMirror, #chapter-editor-root, .rtb, .rtb-ribbon-wrap, .rtb-viewtabs-wrap, .rs-rail')) { clear(); return; }
             var node = nodeAtPoint(x, y, target);
             var index = node && pane.el.contains(node) ? verseAt(pane, node) : -1;
             if (index < 0) { clear(); return; }
@@ -200,7 +200,7 @@
         var t = event.target;
         if (!current.pane.el.contains(t)) return;
         // Words and pictures keep their own clicks; so does selecting text.
-        if (t.closest('a, button, img, video, sup, input, textarea, .tooltip-container, .rbt-media-row, .pp-cue, .ProseMirror, [contenteditable="true"]')) return;
+        if (t.closest('a, button, img, video, sup, input, textarea, .tooltip-container, .rbt-media-row, .rs-rail, .rs-chip, .pp-cue, .ProseMirror, [contenteditable="true"]')) return;
         var sel = window.getSelection && window.getSelection();
         if (sel && !sel.isCollapsed) return;
         var href = hrefOf(current.pane.refs[current.index]);

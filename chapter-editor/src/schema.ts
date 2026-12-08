@@ -215,8 +215,19 @@ function isFootnoteAnchor(el: Element): boolean {
   return el.tagName === 'A' && (el.classList.contains('sdfootnoteanc') || (el.getAttribute('href') ?? '').includes('footnote='))
 }
 
+/**
+ * Whether el holds a block element the editor would have to edit through. A block inside a
+ * non-mark element (an image cue's <button> holding a <video>) doesn't count: prepareInline
+ * keeps that element whole as an atom, block and all.
+ */
 function hasBlockDescendant(el: Element): boolean {
-  return Array.from(el.querySelectorAll('*')).some((child) => BLOCK_TAGS.has(child.tagName.toLowerCase()))
+  return Array.from(el.querySelectorAll('*')).some((child) => {
+    if (!BLOCK_TAGS.has(child.tagName.toLowerCase())) return false
+    for (let up = child.parentElement; up && up !== el; up = up.parentElement) {
+      if (!MARK_TAG_SET.has(up.tagName.toLowerCase())) return false
+    }
+    return true
+  })
 }
 
 function makeAtom(el: Element, doc: Document): Element {

@@ -15,7 +15,24 @@ interface Props {
   state: EditorState
 }
 
-/** Floating toolbar pinned above the caret/selection of the verse being edited. */
+const GAP = 10
+
+/** Bottom of the reader's own toolbar when it is pinned to the top of the window (0 if none). */
+function pinnedTop(): number {
+  let bottom = 0
+  for (const el of Array.from(document.querySelectorAll<HTMLElement>('.rtb-bar, .rtb-ribbon-inner'))) {
+    const box = el.getBoundingClientRect()
+    if (box.height && box.top <= 2 && box.bottom > 0) bottom = Math.max(bottom, box.bottom)
+  }
+  return bottom
+}
+
+/**
+ * Floating toolbar. For a verse or paraphrase paragraph it sits above the whole block being
+ * edited, so it never covers that block's text (pinned above the caret, it hid the line
+ * above it: often the word to click next, or the heading). When the block's top is scrolled
+ * away it stays just under the reader's toolbar. Notes keep it above the caret.
+ */
 export function Toolbar({ controller, kind, verse, view, state }: Props) {
   // Sun blocks belong to verses, quotes to paraphrase paragraphs (where h5 is the heading
   // above the paragraph); image notes take inline formatting only.
@@ -28,15 +45,23 @@ export function Toolbar({ controller, kind, verse, view, state }: Props) {
   const { refs, floatingStyles, update } = useFloating({
     placement: 'top',
     strategy: 'fixed',
-    middleware: [offset(10), flip({ padding: 8 }), shift({ padding: 8 })],
+    middleware: [offset(GAP), flip({ padding: 8 }), shift({ padding: 8 })],
     whileElementsMounted: autoUpdate,
   })
 
   useLayoutEffect(() => {
     const { from, to } = state.selection
+    const blockAnchored = kind === 'verse' || kind === 'paragraph'
     refs.setPositionReference({
       contextElement: view.dom,
       getBoundingClientRect() {
+        if (blockAnchored) {
+          const box = view.dom.getBoundingClientRect()
+          const barHeight = refs.floating.current?.offsetHeight ?? 40
+          // Room for the bar above the reference, below the reader's toolbar (and inside the window).
+          const top = Math.min(Math.max(box.top, pinnedTop() + 8 + barHeight + GAP), Math.max(box.bottom, 0))
+          return { x: box.left, y: top, left: box.left, top, right: box.right, bottom: top, width: box.width, height: 0 }
+        }
         const start = view.coordsAtPos(from)
         const end = view.coordsAtPos(to, -1)
         const right = Math.abs(start.top - end.top) < 4 ? Math.max(end.right, start.right) : start.right
@@ -53,7 +78,7 @@ export function Toolbar({ controller, kind, verse, view, state }: Props) {
       },
     })
     update()
-  }, [refs, update, view, state])
+  }, [refs, update, view, state, kind])
 
   // Keep focus (and the selection) in the editor when a button is pressed.
   const keepFocus = (event: MouseEvent) => event.preventDefault()

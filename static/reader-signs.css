@@ -1,0 +1,230 @@
+/* Signs column (reader-signs.js): a verse's images beside the word-for-word text. */
+
+:root {
+    --rs-gold: var(--sanctum-gold, #b78550);
+    --rs-gold-deep: #8a5a22;
+    --rs-paper: #fbf7f1;
+    --rs-ink-soft: var(--sanctum-ink-soft, #4a3f33);
+    --rs-column: max(230px, 28%);
+}
+
+/* The rows media-modal.js builds stay in the text, collapsed: they still put the next
+   verse on a new line (the <br> after them was dropped), and the thumbnails here open them. */
+body:is([data-signs="column"], [data-signs="rail"]) :is(#paraphraseContainer, #paraphrase-area) .rbt-media-row,
+body[data-signs="chip"] :is(#paraphraseContainer, #paraphrase-area) .rbt-media-row:not(.rs-row-open) {
+    display: block !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    visibility: hidden;
+}
+
+/* ---- Column and rail ----------------------------------------------------------------- */
+body:is([data-signs="column"], [data-signs="rail"]) :is(#paraphraseContainer, #paraphrase-area) {
+    position: relative;
+    box-sizing: border-box;
+}
+
+body[data-signs="column"] :is(#paraphraseContainer, #paraphrase-area) { padding-right: var(--rs-column) !important; }
+body[data-signs="rail"] :is(#paraphraseContainer, #paraphrase-area) { padding-right: 76px !important; }
+
+.rs-rail {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+}
+
+body[data-signs="column"] .rs-rail {
+    width: calc(var(--rs-column) - 24px);
+    border-left: 1px solid rgba(183, 133, 80, 0.22);
+    --rs-size: 58px;
+}
+
+body[data-signs="rail"] .rs-rail {
+    width: 64px;
+    --rs-size: 36px;
+}
+
+.rs-group {
+    position: absolute;
+    right: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    pointer-events: auto;
+}
+
+body[data-signs="column"] .rs-group { left: 18px; gap: 10px 6px; }
+body[data-signs="rail"] .rs-group { left: 14px; gap: 7px; }
+
+/* ---- A thumbnail --------------------------------------------------------------------- */
+.rs-thumb {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: zoom-in;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body[data-signs="column"] .rs-thumb { width: calc(var(--rs-size) + 14px); }
+
+.rs-thumb__frame {
+    position: relative;
+    display: block;
+    flex: none;
+    width: var(--rs-size, 58px);
+    height: var(--rs-size, 58px);
+    overflow: hidden;
+    border-radius: 50%;
+    background: #f4efe8;
+    box-shadow: 0 1px 5px rgba(43, 37, 32, 0.2);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.rs-thumb__frame :is(img, video) {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    object-fit: cover;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    pointer-events: none;
+}
+
+.rs-thumb:hover .rs-thumb__frame,
+.rs-thumb:focus-visible .rs-thumb__frame {
+    transform: translateY(-1px) scale(1.07);
+    box-shadow: 0 6px 16px rgba(43, 37, 32, 0.24);
+}
+
+.rs-thumb:active .rs-thumb__frame {
+    transform: scale(0.98);
+    transition-duration: 0.06s;
+}
+
+.rs-thumb:focus-visible { outline: none; }
+.rs-thumb:focus-visible .rs-thumb__frame {
+    outline: 2px solid var(--rs-gold);
+    outline-offset: 2px;
+}
+
+/* A video shows one still frame with a play badge. */
+.rs-thumb--video .rs-thumb__frame::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 42%;
+    height: 42%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: rgba(30, 24, 18, 0.5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l9 5-9 5z' fill='white'/%3E%3C/svg%3E") center / 72% no-repeat;
+    transition: background-color 0.18s ease;
+}
+.rs-thumb--video:hover .rs-thumb__frame::after { background-color: rgba(30, 24, 18, 0.7); }
+
+.rs-thumb__caption {
+    display: -webkit-box;
+    max-width: 100%;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--rs-ink-soft);
+    font-family: var(--rbt-ce-ui-font, Inter, system-ui, sans-serif);
+    font-size: 11px;
+    line-height: 1.3;
+    text-align: center;
+    transition: color 0.18s ease;
+}
+.rs-thumb:hover .rs-thumb__caption { color: var(--rs-gold-deep); }
+
+/* "+N": the rest of a busy verse's images. */
+.rs-more {
+    flex: none;
+    width: var(--rs-size);
+    height: var(--rs-size);
+    padding: 0;
+    border: 1px solid rgba(183, 133, 80, 0.45);
+    border-radius: 50%;
+    background: var(--rs-paper);
+    color: var(--rs-gold-deep);
+    font: 600 12px/1 var(--rbt-ce-ui-font, Inter, system-ui, sans-serif);
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+body[data-signs="column"] .rs-more { margin: 0 7px; }
+.rs-more:hover { background: #f3e9db; border-color: rgba(183, 133, 80, 0.8); }
+.rs-more:focus-visible { outline: 2px solid var(--rs-gold); outline-offset: 2px; }
+
+/* ---- Chip (phones) ------------------------------------------------------------------- */
+.rs-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    margin-left: 0.35em;
+    padding: 0 6px 0 2px;
+    vertical-align: -0.2em;
+    border: 1px solid rgba(183, 133, 80, 0.45);
+    border-radius: 999px;
+    background: var(--rs-paper);
+    color: var(--rs-gold-deep);
+    font: 600 11px/1 var(--rbt-ce-ui-font, Inter, system-ui, sans-serif);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.rs-chip:not([aria-expanded]) { padding-right: 2px; }
+.rs-chip:hover, .rs-chip[aria-expanded="true"] { background: #f3e9db; border-color: rgba(183, 133, 80, 0.8); }
+
+.rs-chip__face {
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    border: 1.5px solid var(--rs-paper);
+    border-radius: 50%;
+    background: #ddd center / cover no-repeat;
+}
+.rs-chip__face + .rs-chip__face { margin-left: -7px; }
+.rs-chip__face--video {
+    background: #3b322a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l9 5-9 5z' fill='white'/%3E%3C/svg%3E") center / 70% no-repeat;
+}
+.rs-chip__count { margin-left: 4px; }
+
+body[data-signs="chip"] .rbt-media-row.rs-row-open {
+    margin: 8px 0 14px;
+    padding: 12px 8px 4px;
+    border-radius: 12px;
+    background: var(--rs-paper);
+    animation: rs-open 0.18s ease;
+}
+@keyframes rs-open { from { opacity: 0; transform: translateY(-4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .rs-thumb__frame, .rs-thumb__caption, .rs-more, .rs-chip, .rs-thumb--video .rs-thumb__frame::after { transition: none; }
+    body[data-signs="chip"] .rbt-media-row.rs-row-open { animation: none; }
+}
+
+/* The site theme styles every button:hover/:focus (a filled brown box); these are pictures. */
+.rs-thumb,
+.rs-thumb:is(:hover, :focus, :focus-visible, :active) {
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: inherit !important;
+    text-decoration: none !important;
+}
+.rs-more:is(:hover, :focus, :active) { color: var(--rs-gold-deep) !important; box-shadow: none !important; }
+.rs-more:is(:focus, :active):not(:hover) { background: var(--rs-paper) !important; }
+.rs-more:hover { background: #f3e9db !important; }
+.rs-chip:is(:hover, :focus, :active) { color: var(--rs-gold-deep) !important; box-shadow: none !important; background: #f3e9db !important; }
