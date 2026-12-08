@@ -1191,31 +1191,47 @@
       status.textContent = text;
       status.className = 'ote-fn__status' + (cls ? ' ' + cls : '');
     }
-    async function save() {
-      window.clearTimeout(timer);
-      if (saving) { await saving; }
+    // One save at a time. A save asked for while one is in flight runs once that one is back,
+    // with the hash it returned. (Two queued saves used to go out together with the same base
+    // hash: the second always got a 409 for the first one's write, so typing through a slow
+    // save of a long note brought up "changed elsewhere" again and again.)
+    let again = false;
+    async function sendOnce() {
       const html = serializeNote();
-      if (html === saved) { setStatus(saved === original ? '' : 'Saved', saved === original ? '' : 'is-ok'); return; }
+      if (html === saved) { setStatus(saved === original ? '' : 'Saved', saved === original ? '' : 'is-ok'); return true; }
       setStatus('Saving…', '');
-      saving = call(api.apiVerseNote, { method: 'POST', body: { id, html, base_hash: el.dataset.baseHash } })
-        .then((data) => {
-          el.dataset.baseHash = data.hash;
-          saved = data.html;
-          if (serializeNote() === html) setStatus('Saved', 'is-ok'); else setStatus('Unsaved', 'is-dirty');
-          noteSaved(id, data.html, data.hash, card);
-        })
-        .catch((err) => {
-          if (err.status === 409 && err.data) {
-            el.dataset.baseHash = err.data.hash;
-            if (window.confirm(`Footnote ${id} was changed elsewhere. Load the stored version? (Cancel keeps yours; it saves over the stored one with your next edit.)`)) {
-              el.innerHTML = err.data.html || '';
-              saved = err.data.html || '';
-              setStatus('Loaded the stored version', 'is-ok');
-            } else setStatus('Changed elsewhere · your next edit overwrites it', 'is-bad');
-          } else setStatus(`Not saved: ${err.message}`, 'is-bad');
-        })
-        .finally(() => { saving = null; reset.disabled = serializeNote() === original; });
-      await saving;
+      try {
+        const data = await call(api.apiVerseNote, { method: 'POST', body: { id, html, base_hash: el.dataset.baseHash } });
+        el.dataset.baseHash = data.hash;
+        saved = data.html;
+        if (serializeNote() === html) setStatus('Saved', 'is-ok'); else setStatus('Unsaved', 'is-dirty');
+        noteSaved(id, data.html, data.hash, card);
+        return true;
+      } catch (err) {
+        if (err.status === 409 && err.data) {
+          el.dataset.baseHash = err.data.hash;
+          const stored = err.data.html || '';
+          // What's stored is what this card last saved or is saving now: not a real conflict.
+          if (stored === saved || stored === html) { saved = stored; again = serializeNote() !== stored; return true; }
+          if (window.confirm(`Footnote ${id} was changed elsewhere. Load the stored version? (Cancel keeps yours; it saves over the stored one with your next edit.)`)) {
+            el.innerHTML = stored;
+            saved = stored;
+            setStatus('Loaded the stored version', 'is-ok');
+          } else setStatus('Changed elsewhere · your next edit overwrites it', 'is-bad');
+        } else setStatus(`Not saved: ${err.message}`, 'is-bad');
+        return false;
+      }
+    }
+    function save() {
+      window.clearTimeout(timer);
+      if (saving) { again = true; return saving; }
+      saving = (async () => {
+        do {
+          again = false;
+          if (!(await sendOnce())) { again = false; break; }
+        } while (again);
+      })().finally(() => { saving = null; reset.disabled = serializeNote() === original; });
+      return saving;
     }
 
     el.addEventListener('input', () => {

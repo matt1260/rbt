@@ -1,8 +1,10 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load custom_tags %}
 {% block title %}OT Editor · {{ page_title }}{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'ot-editor.css' %}">
+{% static_version 'ot-editor.js' 'ot-editor.css' as ot_editor_version %}
+<link rel="stylesheet" href="{% static 'ot-editor.css' %}?v={{ ot_editor_version }}">
 {% endblock %}
 {% block content %}
 {% csrf_token %}
@@ -440,5 +442,5 @@
   <div id="oteToast" class="ote-toast" role="status" aria-live="polite" hidden></div>
 </div>
 <script src="{% static 'hold-videos.js' %}" defer></script>
-<script src="{% static 'ot-editor.js' %}" defer></script>
+{% static_version 'ot-editor.js' 'ot-editor.css' as ot_editor_version %}<script src="{% static 'ot-editor.js' %}?v={{ ot_editor_version }}" defer></script>
 {% endblock %}
