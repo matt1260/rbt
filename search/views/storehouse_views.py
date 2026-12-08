@@ -7,6 +7,7 @@ Supports multi-language translation via Gemini API.
 
 import logging
 import re
+from search.verse_layout import verse_close
 from django.shortcuts import render
 from django.core.cache import cache
 from django.urls import reverse
@@ -187,7 +188,7 @@ def storehouse_view(request, chapter_num=None, lang_code=None):
                 traceback.print_exc()
                 pass  # Fall back to English if translation lookup fails
         
-        close_text = '' if english_fragment.endswith('</span>') else '<br>'
+        close_text = verse_close(english_fragment)
 
         if english_fragment:
             if '<h5>' in english_fragment:

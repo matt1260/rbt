@@ -43,6 +43,11 @@
 #mainTextArea br.rbt-br-after-block {
     display: none;
 }
+/* A text-only <div>/<p> wrapping a verse, right after its number (inlineVerseWrappers()). */
+#container .rbt-inline-verse,
+#mainTextArea .rbt-inline-verse {
+    display: inline;
+}
 /* Images toggled off (chapter-viewer.js): the block stays, at zero height, so the next
    verse still starts on a new line. */
 .rbt-media-collapsed {

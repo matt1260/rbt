@@ -4,13 +4,29 @@ document.addEventListener("DOMContentLoaded", function() {
     // After a block that <br> is an empty line, so those verses got an extra gap. Mark such
     // <br>s (only when nothing but whitespace sits between) and chapter-viewer.css hides them.
     // Only the rendered page changes: the editors load verse HTML from their own API.
+    // Some verses are stored wrapped in a <div> or <p> (old editor leftovers), e.g. John 1:11.
+    // Right after the verse number that block would leave the number alone on the line above
+    // its text; when it holds only text it is shown inline instead (.rbt-inline-verse).
+    var INLINE_WRAP_BLOCKERS = 'div, p, h1, h2, h3, h4, h5, h6, ul, ol, table, blockquote, img, video, iframe, figure, .tooltip-container, .poetry-indent';
+    function inlineVerseWrappers(root) {
+        root.querySelectorAll('.verse_ref').forEach(function (ref) {
+            if (ref.closest('.ProseMirror, .rbt-paraphrase')) return;
+            var next = ref.nextSibling;
+            while (next && next.nodeType === Node.TEXT_NODE && !next.textContent.trim()) next = next.nextSibling;
+            if (!next || next.nodeType !== Node.ELEMENT_NODE || !/^(DIV|P)$/.test(next.tagName)) return;
+            if (next.classList.contains('rbt-inline-verse') || next.querySelector(INLINE_WRAP_BLOCKERS)) return;
+            next.classList.add('rbt-inline-verse');
+        });
+    }
     function markBlockBreaks(root) {
         if (!root || !root.querySelectorAll) return;
+        inlineVerseWrappers(root);
         root.querySelectorAll('br').forEach(function (br) {
             if (br.classList.contains('rbt-br-after-block') || br.closest('.ProseMirror, .rbt-paraphrase')) return;
             var prev = br.previousSibling;
             while (prev && prev.nodeType === Node.TEXT_NODE && !prev.textContent.trim()) prev = prev.previousSibling;
-            if (prev && prev.nodeType === Node.ELEMENT_NODE && /^(P|DIV|H[1-6]|UL|OL|TABLE|BLOCKQUOTE)$/.test(prev.tagName)) {
+            if (prev && prev.nodeType === Node.ELEMENT_NODE && /^(P|DIV|H[1-6]|UL|OL|TABLE|BLOCKQUOTE)$/.test(prev.tagName) &&
+                !prev.classList.contains('rbt-inline-verse')) {
                 br.classList.add('rbt-br-after-block');
             }
         });

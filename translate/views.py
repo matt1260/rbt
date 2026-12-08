@@ -14,6 +14,7 @@ from django.urls import reverse
 import subprocess
 from django.middleware.csrf import get_token
 import re
+from search.verse_layout import verse_close
 import unicodedata
 from search.views import get_results, get_footnote
 from search.views.chapter_views_part1 import INTERLINEAR_CACHE_VERSION
@@ -1929,7 +1930,7 @@ def edit(request):
 
                         modified_html = htmldata.replace('?footnote=', '../edit_footnote/?footnote=')
 
-                        close_text = '' if htmldata.endswith('</span>') else '<br>'
+                        close_text = verse_close(htmldata)
 
                     
                         html += f'<span class="verse_ref">¶<b><a href="?book={book}&chapter={chapter_num}&verse={verse_num}">{verse_num}</a> </b></span>{modified_html}{close_text}'
@@ -2454,7 +2455,7 @@ def translate(request):
 
                 vrs = f'<a href="../translate/?book={book}&chapter={chapter_num}&verse={vrs}">{vrs}</a>'
                 
-                close_text = '' if html_verse.endswith('</span>') else '<br>'
+                close_text = verse_close(html_verse)
 
                 if '<p>' in html_verse:
                     html_string = html_verse.replace('<p>', '').replace('</p>', '')
@@ -2636,7 +2637,7 @@ def translate(request):
             if html_verse is not None:
                 vrs = row[0].split('.')[2].split('-')[0]
                 
-                close_text = '' if html_verse.endswith('</span>') else '<br>'
+                close_text = verse_close(html_verse)
 
                 if '<p>' in html_verse:
                     html_string = html_verse.replace('<p>', '').replace('</p>', '')

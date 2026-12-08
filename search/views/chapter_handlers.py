@@ -9,6 +9,7 @@ the appropriate template.
 from django.shortcuts import render
 from django.db.models import Q
 import re
+from search.verse_layout import verse_close
 
 from search.models import Genesis, VerseTranslation
 from search.views.footnote_views import get_footnote, build_notes_html
@@ -249,10 +250,7 @@ def handle_genesis_chapter(request, book, chapter_num, results, language, source
 
         hebrew_literal += _editable_verse(literal_html, result.verse, f'literal:{result.verse}') if staff_editing else literal_html
 
-        if verse_reader.endswith('</span>'):
-            close_text = ''
-        else:
-            close_text = '<br>'
+        close_text = verse_close(verse_reader)
 
         if '<h5>' in verse_reader:
             # Use regex to extract everything up to the first </h5> as heading
@@ -513,7 +511,7 @@ def handle_nt_chapter(request, book, chapter_num, results, language, source_book
     for row in chapter_rows:
         bk, ch_num, vrs, html_verse = row
         if html_verse:
-            close_text = '' if html_verse.endswith('</span>') else '<br>'
+            close_text = verse_close(html_verse)
 
             sup_texts = re.findall(r'<sup>(.*?)</sup>', html_verse)
             for sup_text in sup_texts:
@@ -782,7 +780,7 @@ def handle_ot_chapter(request, book, chapter_num, results, language, source_book
                             'id': sup_text
                         }
             
-            close_text = '' if html_verse.endswith('</span>') else '<br>'
+            close_text = verse_close(html_verse)
             if '<h5>' in html_verse:
                 # Use regex to extract everything up to the first </h5> as heading
                 h5_match = re.match(r'^(.*?</h5>)(.*)', html_verse, re.DOTALL)
