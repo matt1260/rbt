@@ -24,7 +24,7 @@ import { EditorState, NodeSelection, Plugin, TextSelection, type Command } from 
 import { Decoration, DecorationSet, EditorView } from 'prosemirror-view'
 import { Api, type BlockSaveResult, type EditorConfig, type InterlinearWord } from './api'
 import { applyTool, toggleParagraphHeading, toggleParagraphQuote, TOOLS, typeOutsideEndingMarks, type Tool } from './commands'
-import { parseVerse, restoreColorSpans, roundTrips, sameHtml, schema, serializeDoc } from './schema'
+import { inertDocument, parseVerse, restoreColorSpans, roundTrips, sameHtml, schema, serializeDoc } from './schema'
 import { closeText, composeLiteral, composeVerse, isLiteral, keyOf, verseLabel, wrapParentheses } from './verseDom'
 
 const AUTOSAVE_DELAY_MS = 1000
@@ -544,7 +544,7 @@ export class ChapterEditorController {
   /** A unit's editor HTML from the page: its heading's text, then each block with its class and verse range. */
   private unitHtml(heading: HTMLElement | null, blocks: HTMLElement[]): string {
     const parts = blocks.map((block) => {
-      const copy = document.createElement(block.tagName.toLowerCase())
+      const copy = inertDocument(document).createElement(block.tagName.toLowerCase())
       for (const name of ['class', 'data-v']) {
         const value = block.getAttribute(name)
         if (value) copy.setAttribute(name, value)

@@ -73,6 +73,24 @@ export function elementAttrs(el: Element): ElAttrs {
   return attrs
 }
 
+const inertDocs = new WeakMap<Document, Document>()
+
+/**
+ * A document with no window, for parsing and serialising verse HTML. Verse HTML holds
+ * <video autoplay loop> (and images); parsed into the page's own document, every copy made
+ * while checking or serialising a verse became a real off-page video that downloaded and, in
+ * Firefox, played and decoded in a loop: edit mode on Genesis 1 kept Firefox at 100% CPU.
+ * Elements of a window-less document load and play nothing.
+ */
+export function inertDocument(doc: Document): Document {
+  let inert = inertDocs.get(doc)
+  if (!inert) {
+    inert = doc.implementation.createHTMLDocument('')
+    inertDocs.set(doc, inert)
+  }
+  return inert
+}
+
 function htmlToElement(html: string, doc: Document): Node {
   const tpl = doc.createElement('template')
   tpl.innerHTML = html
@@ -266,6 +284,7 @@ function prepareListElement(list: Element, doc: Document): Element {
 }
 
 export function parseVerse(html: string, doc: Document): PMNode {
+  doc = inertDocument(doc)
   const container = doc.createElement('div')
   container.innerHTML = html
   const parser = PMDOMParser.fromSchema(schema)
@@ -378,6 +397,7 @@ function serializeList(node: PMNode, doc: Document, serializer: DOMSerializer): 
 }
 
 export function serializeDoc(pmDoc: PMNode, doc: Document): string {
+  doc = inertDocument(doc)
   const out = doc.createElement('div')
   const serializer = inlineSerializer(doc)
   pmDoc.forEach((block) => {
@@ -435,6 +455,7 @@ export function restoreColorSpans(html: string, doc: Document): string {
 
 /** Canonical form for comparing verse HTML: browser-serialised, whitespace runs collapsed. */
 export function normalizeHtml(html: string, doc: Document): string {
+  doc = inertDocument(doc)
   const container = doc.createElement('div')
   container.innerHTML = html
   const walker = doc.createTreeWalker(container, 4 /* NodeFilter.SHOW_TEXT */)
@@ -458,6 +479,7 @@ export function normalizeHtml(html: string, doc: Document): string {
  * from dropping empty headings (isEmptyHeading).
  */
 export function roundTrips(html: string, doc: Document): boolean {
+  doc = inertDocument(doc)
   try {
     const container = doc.createElement('div')
     container.innerHTML = html

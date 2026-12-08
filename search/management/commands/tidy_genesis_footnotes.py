@@ -6,6 +6,9 @@ Put the Genesis footnotes (public.genesis_footnotes) into the house form, and pr
     manage.py tidy_genesis_footnotes --only 1-1-1 --show      # one note, before/after
     manage.py tidy_genesis_footnotes --proofread --apply --backup b.json [--print-backup]
     manage.py tidy_genesis_footnotes --restore b.json
+    manage.py tidy_genesis_footnotes --proofread --chapters 1-10 --apply --backup b.json --print-backup
+
+--chapters runs a batch (a remote exec session ends long before all 50 chapters are done).
 
 The form is translate/footnote_cleanup.normalize() (markup only; a note whose wording it
 would change is skipped and listed); --proofread adds translate/footnote_proofread
@@ -47,6 +50,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('--proofread', action='store_true', help='Also apply the listed proofreading corrections.')
         parser.add_argument('--only', action='append', default=[], help='A footnote id (repeatable).')
+        parser.add_argument('--chapters', help='Only notes of these chapters, e.g. 1-10 or 7.')
         parser.add_argument('--show', action='store_true', help='Print each changed note before and after.')
         parser.add_argument('--apply', action='store_true', help='Write the changes.')
         parser.add_argument('--backup', help='With --apply: write the original rows here first (required).')
@@ -61,7 +65,13 @@ class Command(BaseCommand):
         if opts['apply'] and not opts['backup']:
             raise CommandError('--apply needs --backup PATH (the original rows are saved there first).')
 
-        plan = self._plan(opts['only'], opts['proofread'])
+        chapters = None
+        if opts['chapters']:
+            m = re.fullmatch(r'(\d+)(?:-(\d+))?', opts['chapters'])
+            if not m:
+                raise CommandError('--chapters takes N or N-M.')
+            chapters = range(int(m.group(1)), int(m.group(2) or m.group(1)) + 1)
+        plan = self._plan(opts['only'], opts['proofread'], chapters)
         self._summary(plan, opts['show'])
         if not opts['apply']:
             self.stdout.write(self.style.WARNING('Dry run: nothing written. Add --apply --backup PATH to write.'))
@@ -103,7 +113,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING(f'Skipped (changed while running): {", ".join(skipped)}'))
 
     # ------------------------------------------------------------------ plan
-    def _plan(self, only, do_proofread):
+    def _plan(self, only, do_proofread, chapters=None):
         with connection.cursor() as cur:
             cur.execute('SELECT id, footnote_id, footnote_html FROM public.genesis_footnotes ORDER BY id')
             rows = cur.fetchall()
@@ -112,6 +122,8 @@ class Command(BaseCommand):
         markup_only = {}
         for pk, fid, html in rows:
             if only and fid not in only:
+                continue
+            if chapters is not None and (place(fid) or (None,))[0] not in chapters:
                 continue
             old = html or ''
             result = normalize(old)
