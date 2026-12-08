@@ -170,7 +170,11 @@ def per_book(plan):
 def _translation_change(t, old_english, new_english):
     """The cleaned text and re-stamped hash for one translated footnote, or None."""
     text = t.footnote_text or ''
-    new_text = text if text.startswith('[Translation error') else normalize_uncached(text).html  # not cached: many, applied once
+    new_text = text
+    if not text.startswith('[Translation error'):
+        result = normalize_uncached(text)  # not cached: many, applied once
+        if not result.text_changed:  # never alter a translation's wording
+            new_text = result.html
     new_hash = t.source_hash
     if t.source_hash == source_fingerprint(old_english):
         new_hash = source_fingerprint(new_english)

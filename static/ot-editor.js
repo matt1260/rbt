@@ -575,9 +575,110 @@
     'center-last': { tag: 'span', className: 'last_center' },
     indent: { tag: 'span', className: 'poetry-indent' },
     sun: { tag: 'div', className: 'sun-icon' },
-    'hebrew-footnote': { tag: 'span', className: 'hebrew_footnote' },
+    'hebrew-footnote': { tag: 'span', className: 'hebrew' },
+    greek: { tag: 'span', className: 'greek' },
     paragraph: { tag: 'p' },
   };
+
+  // ---- Footnote structure: the house form every note is kept in (translate/footnote_cleanup.py
+  // normalises saves into it; static/rbt-notes.css draws it the same everywhere).
+  function retag(el, tag) {
+    const n = document.createElement(tag);
+    while (el.firstChild) n.appendChild(el.firstChild);
+    if (el.getAttribute('style')) n.setAttribute('style', el.getAttribute('style'));
+    el.replaceWith(n);
+    return n;
+  }
+  function topOf(el, editor) {
+    let t = el;
+    while (t && t.parentElement !== editor) t = t.parentElement;
+    return t;
+  }
+  /** Section heading (h3) on/off for the selected lines. */
+  function headingBlocks(editor) {
+    const blocks = selectedBlocks(editor).filter((b) => !b.closest('li, blockquote') && b.tagName !== 'BLOCKQUOTE');
+    if (!blocks.length) return false;
+    const off = blocks.every((b) => b.tagName === 'H3');
+    blocks.forEach((b) => { const n = retag(b, off ? 'p' : 'h3'); if (!off) n.removeAttribute('style'); });
+    return true;
+  }
+  /** The note's title line on/off; a title always goes first. */
+  function titleBlock(editor) {
+    const [b] = selectedBlocks(editor);
+    if (!b) return false;
+    const header = b.querySelector('.footnote_header');
+    if (header) { header.replaceWith(...header.childNodes); return true; }
+    const p = b.tagName === 'P' ? b : retag(b, 'p');
+    const span = document.createElement('span');
+    span.className = 'footnote_header';
+    while (p.firstChild) span.appendChild(p.firstChild);
+    p.appendChild(span);
+    p.removeAttribute('style');
+    const top = topOf(p, editor);
+    if (top && top !== editor.firstElementChild) editor.insertBefore(top, editor.firstElementChild);
+    return true;
+  }
+  /** Quotation on/off: wraps the selected paragraphs, or unwraps the quotation the cursor is in. */
+  function quoteBlocks(editor) {
+    const blocks = selectedBlocks(editor);
+    if (!blocks.length) return false;
+    const inside = blocks[0].closest('blockquote');
+    if (inside && editor.contains(inside)) {
+      $$('.fn-cite', inside).forEach((c) => { c.classList.remove('fn-cite'); if (!c.classList.length) c.removeAttribute('class'); });
+      inside.replaceWith(...inside.childNodes);
+      return true;
+    }
+    const tops = [];
+    blocks.forEach((b) => { const t = topOf(b, editor); if (t && !tops.includes(t)) tops.push(t); });
+    if (!tops.length) return false;
+    const quote = document.createElement('blockquote');
+    tops[0].before(quote);
+    tops.forEach((t) => {
+      const el = /^H\d$/.test(t.tagName) ? retag(t, 'p') : t;
+      el.style.paddingLeft = '';
+      dropEmptyStyle(el);
+      quote.appendChild(el);
+    });
+    return true;
+  }
+  /** Marks the line naming a quotation's source (shown small, right-aligned, after a dash). */
+  function citeBlock(editor) {
+    const [b] = selectedBlocks(editor);
+    if (!b) return false;
+    if (!b.closest('blockquote')) { toast('The source line goes inside a quotation: make the quotation first.', true); return false; }
+    b.classList.toggle('fn-cite');
+    if (!b.classList.length) b.removeAttribute('class');
+    return true;
+  }
+  /** A centred picture with an optional caption, after the line the cursor is on. */
+  function insertFigure(editor) {
+    const range = rangeIn(editor);
+    if (!range) { toast('Click where the picture goes first.', true); return false; }
+    const src = (window.prompt('Picture address (https://…)') || '').trim();
+    if (!src) return false;
+    if (!/^https:\/\//i.test(src)) { toast('Use an https:// address.', true); return false; }
+    const caption = (window.prompt('Caption (optional)') || '').trim();
+    const figure = document.createElement('figure');
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = caption;
+    figure.appendChild(img);
+    if (caption) { const fc = document.createElement('figcaption'); fc.textContent = caption; figure.appendChild(fc); }
+    const top = topOf(blockFor(range.startContainer, editor) || range.startContainer, editor);
+    if (top && top !== editor) top.after(figure); else editor.appendChild(figure);
+    return true;
+  }
+  /** The whole note put into the house form now (the same clean-up every save does). */
+  async function tidyNote(editor) {
+    if (!api.apiNoteTidy) return false;
+    const html = cleanHtml(editor.cloneNode(true));
+    const data = await call(api.apiNoteTidy, { method: 'POST', body: { html } });
+    if (data.text_changed) { toast('Tidying would change the wording, so nothing was changed.', true); return false; }
+    if (data.html === html) { toast('This note is already tidy.'); return false; }
+    editor.innerHTML = data.html;
+    toast('Tidied.');
+    return true;
+  }
 
   function runCommand(cmd, editor, button) {
     editor = editor || (activeText && activeText.el) || lastEditable;
@@ -605,6 +706,16 @@
     else if (cmd === 'align') changed = alignBlocks(editor, button.dataset.align);
     // 'indent' is the verse's poetry-indent span; these move whole paragraphs and list items.
     else if (cmd === 'para-indent' || cmd === 'para-outdent') changed = indentBlocks(editor, cmd === 'para-indent' ? 1 : -1);
+    else if (cmd === 'note-title') changed = titleBlock(editor);
+    else if (cmd === 'note-heading') changed = headingBlocks(editor);
+    else if (cmd === 'note-quote') changed = quoteBlocks(editor);
+    else if (cmd === 'note-cite') changed = citeBlock(editor);
+    else if (cmd === 'note-figure') changed = insertFigure(editor);
+    else if (cmd === 'note-tidy') {
+      tidyNote(editor).then((done) => { if (done) editor.dispatchEvent(new Event('input', { bubbles: true })); })
+        .catch((err) => toast(`Could not tidy: ${err.message}`, true));
+      return;
+    }
     else if (SPECS[cmd]) changed = toggleWrap(editor, SPECS[cmd]);
     if (changed) editor.dispatchEvent(new Event('input', { bubbles: true }));
   }
@@ -616,7 +727,7 @@
     return `<span class="ote-minibar__group">
       <button type="button" class="tb-btn" data-cmd="bold" title="Bold (⌘B)"><b>B</b></button>
       <button type="button" class="tb-btn" data-cmd="italic" title="Italic (⌘I)"><i>I</i></button>
-      ${hebrew === 'hayah' ? '<button type="button" class="tb-btn" data-cmd="hayah" title="Hayah">היה</button>' : '<button type="button" class="tb-btn" data-cmd="hebrew-footnote" title="Hebrew">א</button>'}
+      ${hebrew === 'hayah' ? '<button type="button" class="tb-btn" data-cmd="hayah" title="Hayah">היה</button>' : '<button type="button" class="tb-btn" data-cmd="hebrew-footnote" title="Hebrew word">א</button><button type="button" class="tb-btn" data-cmd="greek" title="Greek word">α</button>'}
       <button type="button" class="tb-btn tb-btn--swatch tb-btn--pink" data-cmd="color" data-color="#ff00aa" title="Magenta"><i class="fas fa-circle"></i></button>
       <button type="button" class="tb-btn tb-btn--swatch tb-btn--blue" data-cmd="color" data-color="blue" title="Blue"><i class="fas fa-circle"></i></button>
       <button type="button" class="tb-btn" data-cmd="link" title="Link"><i class="fas fa-link"></i></button>
@@ -631,7 +742,14 @@
       <button type="button" class="tb-btn" data-cmd="align" data-align="center" title="Center"><i class="fas fa-align-center"></i></button>
       <button type="button" class="tb-btn" data-cmd="align" data-align="right" title="Align right"><i class="fas fa-align-right"></i></button>
       <button type="button" class="tb-btn" data-cmd="align" data-align="justify" title="Justify"><i class="fas fa-align-justify"></i></button>
-      </span><span class="ote-minibar__group">
+      </span>${hebrew === 'hayah' ? '' : `<span class="ote-minibar__group" aria-label="Note structure">
+      <button type="button" class="tb-btn" data-cmd="note-title" title="Title line (the note's heading, always first)">Title</button>
+      <button type="button" class="tb-btn" data-cmd="note-heading" title="Section heading">H</button>
+      <button type="button" class="tb-btn" data-cmd="note-quote" title="Quotation (select its lines)"><i class="fas fa-quote-left"></i></button>
+      <button type="button" class="tb-btn" data-cmd="note-cite" title="Source line of a quotation (e.g. Proverbs 8:22 RBT)">Src</button>
+      <button type="button" class="tb-btn" data-cmd="note-figure" title="Picture with caption"><i class="far fa-image"></i></button>
+      <button type="button" class="tb-btn" data-cmd="note-tidy" title="Tidy: put the whole note in the house style">Tidy</button>
+      </span>`}<span class="ote-minibar__group">
       <button type="button" class="tb-btn" data-cmd="clear" title="Remove formatting">Tx</button></span>`;
   }
   $$('[data-format-toolbar]').forEach((bar) => { bar.innerHTML = formatToolbar(bar.dataset.formatToolbar === 'notes' ? 'hayah' : 'hebrew'); });
@@ -1204,7 +1322,9 @@
         const data = await call(api.apiVerseNote, { method: 'POST', body: { id, html, base_hash: el.dataset.baseHash } });
         el.dataset.baseHash = data.hash;
         saved = data.html;
-        if (serializeNote() === html) setStatus('Saved', 'is-ok'); else setStatus('Unsaved', 'is-dirty');
+        // The server stores the house form; show it once the note isn't being typed in.
+        if (serializeNote() === html && data.html !== html && !el.contains(document.activeElement)) el.innerHTML = data.html;
+        if (serializeNote() === html || serializeNote() === data.html) setStatus('Saved', 'is-ok'); else setStatus('Unsaved', 'is-dirty');
         noteSaved(id, data.html, data.hash, card);
         return true;
       } catch (err) {

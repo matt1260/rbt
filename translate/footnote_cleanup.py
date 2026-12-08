@@ -5,16 +5,20 @@ Footnotes were written over years with different tools (TinyMCE, the add-footnot
 copy-paste from Word, ChatGPT, Gemini, Logeion, a browser translation extension), so the
 same kinds of content are marked up in many ways. This module turns any footnote into:
 
-- block content as <p>, <ul>/<ol>/<li>, <h4>/<h5>, <blockquote>, <table>, <img>
+- block content as <p>, <ul>/<ol>/<li>, <h3>/<h4>, <blockquote>, <table>, <figure>, <img>
   (no loose top-level text, no layout <div>s, no empty paragraphs);
-- an optional heading as <p><span class="footnote_header">…</span></p>;
+- an optional title as <p><span class="footnote_header">…</span></p>, first; a title-styled
+  line further down is a section heading, <h3>, and so is a paragraph that is one short
+  bold phrase; <h1>/<h2> become <h3> and <h5>/<h6> <h4> (static/rbt-notes.css styles them);
+- a picture on a line of its own as <figure><img></figure> (centred);
 - <strong>/<em> for bold and italic, <a> links, <br> only inside a paragraph;
 - Hebrew and Greek words marked <span class="hebrew"> / <span class="greek"> instead of
   inline font sizes and families, so pages style them consistently;
 - no per-element "rbt_footnote" classes: pages style footnote text by where it is shown.
 
-Inline formatting that carries meaning is kept: colour, indentation (padding-left),
-small caps, alignment, links, tables and images. Rendered maths (KaTeX) is left untouched
+Inline formatting that carries meaning is kept: colour (shades of the two RBT colours,
+magenta and blue, become exactly #ff00aa and blue), indentation (padding-left), small caps,
+alignment, links, tables and images. Rendered maths (KaTeX) is left untouched
 and flagged for review. Nothing changes the wording: normalize() reports whether the
 visible text differs (it should not) so a caller can refuse such changes.
 """
@@ -32,9 +36,34 @@ warnings.filterwarnings('ignore', category=MarkupResemblesLocatorWarning)
 KEEP_CLASSES = {
     'footnote_header', 'hebrew', 'greek', 'hayah', 'sun-icon', 'poetry-indent', 'last_center',
     'tooltip-container', 'tooltip', 'tooltip2', 'touch-indicator', 'sdfootnoteanc',
-    'hebrew-header', 'greek-header',
+    'hebrew-header', 'greek-header', 'fn-cite', 'img-center', 'paleoheb',
 }
-RENAME_CLASSES = {'hebrew_footnote': 'hebrew', 'greek2': 'greek'}
+RENAME_CLASSES = {'hebrew_footnote': 'hebrew', 'greek2': 'greek', 'heb': 'hebrew', 'hebrew2': 'hebrew',
+                  'hebrew3': 'hebrew', 'Hebrew': 'hebrew', 'Hb': 'hebrew', 'he_GHG': 'hebrew',
+                  'grkTextTag': 'greek'}
+
+# The RBT colours: every shade pasted or picked over the years becomes one of the two.
+MAGENTA = '#ff00aa'
+BLUE = 'blue'
+COLOR_ALIASES = {
+    '#ff00aa': MAGENTA, 'rgb(255, 0, 170)': MAGENTA, '#fb37bb': MAGENTA, '#d426c9': MAGENTA,
+    '#ff00ff': MAGENTA, '#e01acc': MAGENTA, 'magenta': MAGENTA, 'fuchsia': MAGENTA,
+    'blue': BLUE, '#1857ff': BLUE, 'rgb(5, 0, 196)': BLUE, '#1137ce': BLUE, '#0000ff': BLUE,
+    'rgb(0, 0, 255)': BLUE,
+}
+HEADING_LEVELS = {'h1': 'h3', 'h2': 'h3', 'h5': 'h4', 'h6': 'h4'}
+PSEUDO_HEADING_MAX = 90  # a bold-only paragraph up to this long reads as a heading
+
+# Runs of Hebrew / Greek in running text (words joined by spaces, maqaf, hyphens or slashes).
+_HEB = '\u0591-\u05F4\uFB1D-\uFB4F'
+HEBREW_RUN_RE = re.compile(f'[{_HEB}](?:[{_HEB}\\s\\-/]*[{_HEB}])?')
+_GRK = '\u0370-\u03FF\u1F00-\u1FFF'
+GREEK_RUN_RE = re.compile(f'[{_GRK}]{{2,}}(?:[\\s\\-·,]+[{_GRK}]{{2,}})*')
+SCRIPT_HOSTS = {'hebrew', 'greek', 'hebrew-header', 'greek-header', 'hayah', 'paleoheb'}
+# A short line ending a quotation that names its source.
+CITATION_RE = re.compile(r'\d+:\d+|\bRBT\b|Gesenius|\bBDB\b|Strong|\bLXX\b|Septuagint|F(?:ue|ü)rst|Jastrow|Josephus|'
+                         r'Philo|Talmud|Midrash|Rashi|Targum|Lexicon|Dictionary|Concordance', re.IGNORECASE)
+QUOTE_OPENERS = ('“', '"', '‘', "'", '«')
 
 # Inline style properties with a meaning; the rest (fonts, sizes, spacing, positioning,
 # backgrounds pasted from other pages) are dropped.
@@ -45,7 +74,7 @@ KEEP_STYLE_SIZED = {'width', 'height', 'border', 'border-collapse', 'border-widt
 SIZED_TAGS = {'img', 'table', 'td', 'th', 'col', 'video', 'iframe'}
 
 KEEP_ATTRS = {'class', 'style', 'href', 'target', 'rel', 'title', 'src', 'alt', 'width', 'height',
-              'colspan', 'rowspan', 'lang', 'start', 'type', 'controls', 'autoplay', 'muted',
+              'colspan', 'rowspan', 'start', 'type', 'controls', 'autoplay', 'muted',
               'loop', 'playsinline', 'allowfullscreen', 'frameborder'}
 
 BLOCK_TAGS = {'p', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'table',
@@ -101,6 +130,22 @@ def _letters(html):
     return re.sub(r'\s+', '', visible_text(html))
 
 
+def _words(html):
+    """The note's words in order: like _letters, but a lost or added word break (were made →
+    weremade) counts too. Blocks and line breaks separate words; inline tags don't."""
+    soup = BeautifulSoup(html or '', 'html.parser')
+    for el in soup.find_all(_is_junk):
+        el.decompose()
+    for el in soup.find_all(['script', 'style']):
+        el.decompose()
+    for c in soup.find_all(string=lambda s: isinstance(s, Comment)):
+        c.extract()
+    for el in soup.find_all(list(BLOCK_TAGS | {'br', 'img', 'figure', 'figcaption'})):
+        el.insert_after(' ')
+        el.insert_before(' ')
+    return soup.get_text('').replace('\xa0', ' ').split()
+
+
 def _has_content(tag):
     if tag.find(MEDIA_TAGS):
         return True
@@ -128,6 +173,58 @@ def _script_class(text):
     if GREEK_RE.search(text) and not HEBREW_RE.search(text) and len(LATIN_RE.findall(text)) <= 2:
         return 'greek'
     return None
+
+
+def _kids(tag):
+    """A tag's children without whitespace-only text."""
+    return [k for k in tag.contents if not (isinstance(k, NavigableString) and not k.strip())]
+
+
+def _lone_image(block):
+    """The single picture a block holds when it holds nothing else (spaces and line breaks
+    aside), or None."""
+    images = block.find_all('img')
+    if len(images) != 1 or block.find(['video', 'iframe', 'table', 'audio']):
+        return None
+    if block.get_text().replace('\xa0', ' ').strip():
+        return None
+    return images[0]
+
+
+def _centred_image(img):
+    style = _style_dict(img.get('style'))
+    return (style.get('display') == 'block' or 'aligncenter' in img.get('class', [])
+            or (style.get('margin-left') == 'auto' and style.get('margin-right') == 'auto'))
+
+
+def _color(value):
+    key = re.sub(r'\s*,\s*', ', ', (value or '').strip().lower())
+    return COLOR_ALIASES.get(key, value)
+
+
+def _bold_phrase(p):
+    """The <strong> of a paragraph that is nothing but one short bold phrase (a heading
+    written as bold text), or None. A phrase ending like a sentence or a lead-in (. , ; :),
+    or one without Latin letters (a set-off Hebrew word), is not a heading."""
+    kids = _kids(p)
+    if len(kids) != 1 or not isinstance(kids[0], Tag) or kids[0].name != 'strong':
+        return None
+    if kids[0].find(list(BLOCK_TAGS | MEDIA_TAGS)) or kids[0].find('br'):
+        return None
+    text = re.sub(r'\s+', ' ', p.get_text(' ').replace('\xa0', ' ')).strip()
+    if not (2 < len(text) <= PSEUDO_HEADING_MAX) or text.endswith(('.', ',', ';', ':')) or not LATIN_RE.search(text):
+        return None
+    return kids[0]
+
+
+def _wholly_em(p):
+    kids = _kids(p)
+    return bool(kids) and all(isinstance(k, Tag) and k.name == 'em' for k in kids)
+
+
+def _indented(el):
+    return isinstance(el, Tag) and el.name == 'p' and 'padding-left' in _style_dict(el.get('style')) \
+        and not el.find(list(MEDIA_TAGS))
 
 
 def normalize(html):
@@ -178,6 +275,41 @@ def normalize(html):
     for el in soup.find_all('font'):
         el.unwrap()
         note('removed <font> tags')
+    # Underlining a link that is underlined anyway.
+    for el in soup.find_all('u'):
+        kids = _kids(el)
+        if not is_protected(el) and ((len(kids) == 1 and isinstance(kids[0], Tag) and kids[0].name == 'a')
+                                     or (el.parent is not None and el.parent.name == 'a' and len(_kids(el.parent)) == 1)):
+            el.unwrap()
+            note('removed underlining around links')
+
+    # 2b. Hebrew pasted from Word carries a language tag (lang="ar-SA") instead of a class.
+    for el in soup.find_all(attrs={'lang': True}):
+        if not is_protected(el) and el.name == 'span' and _script_class(el.get_text()) == 'hebrew' \
+                and 'hebrew' not in el.get('class', []):
+            el['class'] = el.get('class', []) + ['hebrew']
+            note('language-tagged Hebrew → class "hebrew"')
+
+    # 2c. A picture on a line of its own becomes a centred <figure>; a centred picture within
+    # text keeps its centring as a class (its inline style goes in step 3).
+    for img in list(soup.find_all('img')):
+        if img.parent is None or is_protected(img) or img.find_parent(['figure', 'table']) \
+                or img.find_parent(class_=re.compile(r'^tooltip')):
+            continue
+        top = img
+        while top.parent is not None and top.parent is not soup:
+            top = top.parent
+        media = img.parent if (img.parent is not None and img.parent.name == 'a' and len(_kids(img.parent)) == 1) else img
+        if top is img or (top.name in ('p', 'center', 'div') and _lone_image(top) is img):
+            figure = soup.new_tag('figure')
+            top.insert_before(figure)
+            figure.append(media.extract())
+            if top is not media and top.parent is not None:
+                top.decompose()
+            note('pictures on their own line → centred figures')
+        elif _centred_image(img) and 'img-center' not in img.get('class', []):
+            img['class'] = img.get('class', []) + ['img-center']
+            note('centred pictures within text keep their centring')
 
     # 3. Attributes, classes and inline styles.
     for el in soup.find_all(True):
@@ -219,6 +351,9 @@ def normalize(html):
                 style = {k: v for k, v in style.items() if k in keep}
             if style.get('font-variant', '').lower() == 'normal':
                 style.pop('font-variant')
+            if 'color' in style and _color(style['color']) != style['color']:
+                style['color'] = _color(style['color'])
+                note('colours → the two RBT colours (#ff00aa, blue)')
             if style:
                 el['style'] = _style_str(style)
             else:
@@ -229,6 +364,27 @@ def normalize(html):
         if not is_protected(el) and not el.attrs:
             el.unwrap()
             note('unwrapped empty <span>s')
+
+    # 4b. A title written as two or more title spans side by side is one title.
+    for el in list(soup.find_all('span', class_='footnote_header')):
+        if el.parent is None or is_protected(el):
+            continue
+        while True:
+            gap, nxt = [], el.next_sibling
+            # Between the pieces: spaces, or a separator such as ⇒ or > (Son/Daughter⇒Builder).
+            while isinstance(nxt, NavigableString) and not isinstance(nxt, Comment) \
+                    and re.fullmatch(r'[\s\xa0⇒→>»|/·•–—-]*', str(nxt)):
+                gap.append(nxt)
+                nxt = nxt.next_sibling
+            if not (isinstance(nxt, Tag) and nxt.name == 'span' and nxt.get('class') == el.get('class')
+                    and nxt.get('style') == el.get('style')):
+                break
+            for g in gap:
+                el.append(g.extract())
+            for k in list(nxt.contents):
+                el.append(k.extract())
+            nxt.decompose()
+            note('joined title lines split into pieces')
 
     # 5. Layout boxes (<div>, <section>, <aside>…): a box of inline content becomes a
     # paragraph, otherwise unwrap. Left in place, a box the parser doesn't count as a block
@@ -306,13 +462,164 @@ def normalize(html):
             last.decompose()
             note('removed trailing line breaks')
 
+    # 7c. Headings: <h3> sections and <h4> subsections; the title line only at the top.
+    for el in soup.find_all(list(HEADING_LEVELS)):
+        if not is_protected(el):
+            el.name = HEADING_LEVELS[el.name]
+            note('headings → h3 (sections) / h4 (subsections)')
+    tops = [n for n in soup.contents if isinstance(n, Tag) and _has_content(n)]
+    for i, top in enumerate(tops):
+        if top.name != 'p' or is_protected(top):
+            continue
+        header = top.find('span', class_='footnote_header')
+        if header is not None:
+            rest = [k for k in _kids(top) if k is not header and not (isinstance(k, Tag) and k.name == 'br')]
+            rest_text = ' '.join(k.get_text(' ') if isinstance(k, Tag) else str(k) for k in rest).strip()
+            if i == 0 and rest and _kids(top)[0] is header and len(rest_text) <= 40 and not rest_text.endswith('.') \
+                    and not any(isinstance(k, Tag) and k.find(list(MEDIA_TAGS)) for k in rest):
+                # A title written in pieces (Evil-one + a coloured ⇒Ruined-one, or a Hebrew word
+                # after it): the pieces are all title.
+                for k in list(top.contents):
+                    if k is not header:
+                        header.append(k.extract())
+                note('title written in pieces joined')
+            elif i == 0 and rest and _kids(top)[0] is header:
+                # The title line runs straight into the text: give the text its own paragraph.
+                body = soup.new_tag('p')
+                for k in list(top.contents):
+                    if k is not header:
+                        body.append(k.extract())
+                top.insert_after(body)
+                note('title line separated from the text after it')
+            elif i > 0 and not rest:
+                heading = soup.new_tag('h3')
+                for k in list(header.contents):
+                    heading.append(k.extract())
+                top.replace_with(heading)
+                note('title lines further down → section headings (h3)')
+            continue
+        strong = _bold_phrase(top) if not top.attrs and i < len(tops) - 1 else None
+        if strong is not None and tops[i + 1].name in ('p', 'ul', 'ol', 'blockquote', 'table', 'figure'):
+            if i == 0:
+                title = soup.new_tag('span', attrs={'class': ['footnote_header']})
+                for k in list(strong.contents):
+                    title.append(k.extract())
+                strong.replace_with(title)
+                note('a bold first line → the title line')
+            else:
+                heading = soup.new_tag('h3')
+                for k in list(strong.contents):
+                    heading.append(k.extract())
+                top.replace_with(heading)
+                note('bold one-line paragraphs → section headings (h3)')
+
+    # 7d. Indented lines that quote a source become a quotation (static/rbt-notes.css draws
+    # it); a short last line naming the source becomes its citation. Indented lines that
+    # are not quotations (set-off Hebrew examples) stay as they are.
+    top_level = [n for n in soup.contents if isinstance(n, Tag)]
+    i = 0
+    while i < len(top_level):
+        if not _indented(top_level[i]) or is_protected(top_level[i]):
+            i += 1
+            continue
+        j = i
+        while j + 1 < len(top_level) and _indented(top_level[j + 1]) and top_level[j + 1].previous_sibling is not None:
+            j += 1
+        run = top_level[i:j + 1]
+
+        def is_cite(p):
+            t = p.get_text(' ').replace('\xa0', ' ').strip()
+            return len(t) <= 80 and bool(CITATION_RE.search(t)) and not _wholly_em(p) \
+                and (t.startswith('(') or not t.startswith(QUOTE_OPENERS))
+
+        cites = [p for p in run[1:] if is_cite(p)]
+        body = [p for p in run if p not in cites]
+        texts = [p.get_text(' ').replace('\xa0', ' ').strip() for p in body]
+        quote_like = bool(body) and bool(LATIN_RE.search(' '.join(texts))) and (
+            bool(cites) or any(t.startswith(QUOTE_OPENERS) for t in texts) or all(_wholly_em(p) for p in body))
+        if quote_like:
+            quote = soup.new_tag('blockquote')
+            run[0].insert_before(quote)
+            for p in run:
+                style = _style_dict(p.get('style'))
+                style.pop('padding-left', None)
+                if style:
+                    p['style'] = _style_str(style)
+                elif p.get('style') is not None:
+                    del p['style']
+                if p in cites:
+                    p['class'] = p.get('class', []) + ['fn-cite']
+                quote.append(p.extract())
+            note('indented quotations → quotation blocks')
+        i = j + 1
+
+    # A paragraph of its own that is a quotation followed by its reference
+    # (“…” Ezekiel 27:26) is a quotation block too.
+    for p in [n for n in soup.contents if isinstance(n, Tag) and n.name == 'p' and not n.attrs]:
+        text = p.get_text(' ').replace('\xa0', ' ').strip()
+        close = max(text.rfind('”'), text.rfind('"'))
+        if not text.startswith(('“', '"')) or close < 20 or p.find(list(MEDIA_TAGS)) or is_protected(p):
+            continue
+        tail = text[close + 1:].strip()
+        if tail and len(tail) <= 45 and CITATION_RE.search(tail) and len(text) <= 1200:
+            quote = soup.new_tag('blockquote')
+            p.insert_before(quote)
+            quote.append(p.extract())
+            note('quotations with their reference → quotation blocks')
+
+    # 7e. Every Hebrew and Greek word in running text is marked, so all of them look alike
+    # (only some were, by hand or by the Word paste).
+    def in_script_host(node):
+        for parent in node.parents:
+            if parent is None or parent is soup:
+                return False
+            if set(parent.get('class', [])) & SCRIPT_HOSTS or parent.name in ('script', 'style', 'pre', 'code'):
+                return True
+        return False
+
+    for text in list(soup.find_all(string=True)):
+        if isinstance(text, Comment) or text.parent is None or is_protected(text.parent) or in_script_host(text):
+            continue
+        value = str(text)
+        pieces, last = [], 0
+        for m in sorted(list(HEBREW_RUN_RE.finditer(value)) + list(GREEK_RUN_RE.finditer(value)), key=lambda m: m.start()):
+            if m.start() < last:
+                continue
+            pieces.append(value[last:m.start()])
+            span = soup.new_tag('span', attrs={'class': ['hebrew' if HEBREW_RE.match(m.group(0)[0]) else 'greek']})
+            span.string = m.group(0)
+            pieces.append(span)
+            last = m.end()
+        if not pieces:
+            continue
+        # A span whose whole text is the run already marks it: add the class there instead.
+        parent = text.parent
+        if len(pieces) == 2 and pieces[0] == '' and last == len(value) and parent.name == 'span' \
+                and len(parent.contents) == 1 and not (set(parent.get('class', [])) & (SCRIPT_HOSTS | {'footnote_header'})):
+            parent['class'] = parent.get('class', []) + pieces[1]['class']
+            note('marked Hebrew and Greek words')
+            continue
+        pieces.append(value[last:])
+        for piece in pieces:
+            if isinstance(piece, Tag):
+                text.insert_before(piece)
+            elif piece:
+                text.insert_before(NavigableString(piece))
+        text.extract()
+        note('marked Hebrew and Greek words')
+
     # 8. Empty headings, paragraphs and list items.
     for el in soup.find_all(['p', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong', 'em', 'span', 'blockquote']):
         if el.parent is None or is_protected(el):
             continue
-        if not _has_content(el) and not el.find('br'):
+        if not _has_content(el) and (el.name in ('p', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote')
+                                     or not el.find('br')):
             header = el.find('span', class_='footnote_header') or 'footnote_header' in el.get('class', [])
-            el.decompose()
+            if el.name in ('strong', 'em', 'span') and re.search(r'[\s\xa0]', el.get_text()):
+                # Formatting around nothing but a space (were<em> </em>made): the space stays.
+                el.replace_with(NavigableString(' '))
+            else:
+                el.decompose()
             note('removed empty headers' if header else 'removed empty paragraphs')
     for el in soup.find_all(['ul', 'ol']):
         if not el.find('li'):
@@ -364,7 +671,7 @@ def normalize(html):
         if new != str(text):
             text.replace_with(new)
             nbsp_fixed += 1
-    for block in soup.find_all(['p', 'li', 'h4', 'h5', 'td', 'th']):
+    for block in soup.find_all(['p', 'li', 'h3', 'h4', 'h5', 'td', 'th', 'figcaption']):
         if is_protected(block):
             continue
         # Trim from each end until real text: a fragment emptied by trimming exposes the next.
@@ -391,7 +698,7 @@ def normalize(html):
     if re.sub(r'\s+', '', clean) == re.sub(r'\s+', '', original) and not changes:
         return Result(html=original, changes=[], review=review)
 
-    text_changed = _letters(original) != _letters(clean)
+    text_changed = _letters(original) != _letters(clean) or _words(original) != _words(clean)
     if text_changed:
         review.append('the visible wording would change; check before applying')
     summary = [f'{k} ({n})' if n > 1 else k for k, n in changes.items()] or ['reformatted HTML']

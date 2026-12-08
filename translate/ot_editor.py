@@ -70,6 +70,18 @@ def _strip_editor_artifacts(html):
     return _EDITOR_ATTR_RE.sub('', html or '')
 
 
+def _clean_note(html, current):
+    """What to store for an edited footnote: the house form (translate/footnote_cleanup.py,
+    styled by static/rbt-notes.css), so notes stay uniform however they were typed or pasted.
+    Saving what was loaded, untouched, keeps it byte for byte (opening an old note doesn't
+    rewrite it)."""
+    from translate.footnote_cleanup import normalize_html
+    html = _strip_editor_artifacts(html).strip()
+    if html == (current or '').strip():
+        return current
+    return normalize_html(html).strip()
+
+
 def login_json(view):
     """login_required that answers JSON 401 instead of redirecting to the login page."""
     @wraps(view)
@@ -746,7 +758,7 @@ def footnote(request):
         return JsonResponse(
             {'error': 'This footnote was changed elsewhere.', 'html': current, 'hash': _hash(current)}, status=409,
         )
-    html = _strip_editor_artifacts(html).strip()
+    html = _clean_note(html, current)
     if html != current:
         execute_query("UPDATE old_testament.hebrewdata SET footnote = %s WHERE id = %s;", (html, token_id))
         plain = re.sub(r'<a\s+.*?>(.*?)</a>', r'\1', html)
@@ -788,11 +800,14 @@ def verse_note(request):
         return JsonResponse({'error': 'Unknown footnote.'}, status=404)
     if _hash(current) != base_hash:
         return JsonResponse({'error': 'This footnote was changed elsewhere.', 'html': current, 'hash': _hash(current)}, status=409)
-    html = _strip_editor_artifacts(html).strip()
+    html = _clean_note(html, current)
     if html != current:
         plain = re.sub(r'<a\s+.*?>(.*?)</a>', r'\1', html)
         if target[0] == 'genesis':
             GenesisFootnotes.objects.update_or_create(footnote_id=note_id, defaults={'footnote_html': html})
+            # A markup-only change keeps the note's translations current (same clean-up, new hash).
+            from translate.footnote_maintenance import carry_translations
+            carry_translations('Gen', note_id, current, html)
             chapter, verse = target[1], target[2]
             _log('Hebrew Footnote', f'Gen.{chapter}.{verse}', f'Updated footnote {note_id}: {plain}')
             _clear_reader_cache('Genesis', chapter, verse)

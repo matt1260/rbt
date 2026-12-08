@@ -1,0 +1,214 @@
+/*
+ * Footnotes: one look wherever a note is shown or edited.
+ *
+ * The markup a note may use (translate/footnote_cleanup.py normalises every note into it,
+ * and the editors' buttons produce it):
+ *
+ *   <p><span class="footnote_header">Title</span></p>   the note's title line (first block only)
+ *   <h3>Section</h3>  <h4>Subsection</h4>
+ *   <p>…</p> with <strong>, <em>, <a>, <span class="hebrew">, <span class="greek">,
+ *        <span style="color: #ff00aa"> / <span style="color: blue"> (the RBT colours)
+ *   <blockquote><p>Quoted text</p><p class="fn-cite">Proverbs 8:22</p></blockquote>
+ *   <figure><img src=…><figcaption>Caption</figcaption></figure>
+ *   <ul>/<ol>/<li>, <table>, <hr>, <p style="padding-left: 40px"> for set-off lines
+ *
+ * Containers: the verse page (.rbt-notes), the chapter reader's notes pane and pop-up, the
+ * zoomed note, and the Old Testament editor's footnote boxes.
+ */
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) {
+  --fn-ink: var(--sanctum-ink, #1a1611);
+  --fn-ink-2: var(--sanctum-ink-soft, #4a3f33);
+  --fn-ink-3: var(--sanctum-stone, #8a7e70);
+  --fn-gold: var(--sanctum-gold, #b78550);
+  --fn-rule: var(--sanctum-rule, rgba(183, 133, 80, 0.25));
+  --fn-wash: rgba(183, 133, 80, 0.07);
+  --fn-head: 'Cormorant Garamond', 'Frank Ruhl Libre', Georgia, serif;
+  --fn-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* Paragraph rhythm: one even gap between blocks, none after the last. */
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) :is(p, ul, ol, blockquote, figure, table) {
+  margin-top: 0;
+  margin-bottom: 0.7em;
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) :is(td, li, blockquote) > :last-child {
+  margin-bottom: 0;
+}
+
+/* The title line. */
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) .footnote_header {
+  display: inline-block;
+  font-family: var(--fn-head);
+  font-size: 1.3em;
+  font-weight: 600;
+  font-variant: small-caps;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  color: var(--fn-ink);
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) p:has(> .footnote_header:only-child) {
+  margin-bottom: 0.55em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--fn-rule);
+}
+
+/* Section headings. */
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) h3 {
+  margin: 1.3em 0 0.45em;
+  padding: 0;
+  font-family: var(--fn-head) !important;
+  font-size: 1.25em;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--fn-ink);
+  text-transform: none;
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) h4 {
+  margin: 1.1em 0 0.4em;
+  padding: 0;
+  font-family: var(--fn-ui) !important;
+  font-size: 0.74em;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--fn-gold);
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) :is(h3, h4)::after { content: none; }
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) > :is(h3, h4):first-child,
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) td > :is(h3, h4):first-child {
+  margin-top: 0;
+}
+
+/* Quotations: a gold rule, no giant quote marks (base.html gives every blockquote those). */
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) blockquote {
+  position: static;
+  margin: 0.9em 0 0.9em 0.2em;
+  padding: 0.55em 1em 0.6em;
+  border: 0;
+  border-left: 3px solid var(--fn-gold);
+  border-radius: 0 8px 8px 0;
+  background: var(--fn-wash);
+  font-size: 1em;
+  font-style: italic;
+  color: var(--fn-ink-2);
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) blockquote::before,
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) blockquote::after {
+  content: none;
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) blockquote :is(em, i) { font-style: normal; }
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) .fn-cite {
+  margin-top: 0.35em;
+  font-family: var(--fn-ui);
+  font-size: 0.78em;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: var(--fn-ink-3);
+  text-align: right;
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) .fn-cite::before { content: '— '; }
+
+/* Lists. */
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) :is(ul, ol) {
+  padding-left: 1.5em;
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) li {
+  margin: 0 0 0.35em;
+  padding-left: 0.2em;
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) li::marker { color: var(--fn-gold); }
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) li > :is(ul, ol) { margin: 0.35em 0 0; }
+
+/* Pictures: a figure is centred with an optional caption; small inline images (equations)
+   sit on the text line. */
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) figure {
+  margin: 1em auto;
+  text-align: center;
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) figure img {
+  display: block;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) figcaption {
+  margin-top: 0.45em;
+  font-family: var(--fn-ui);
+  font-size: 0.8em;
+  line-height: 1.45;
+  color: var(--fn-ink-3);
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) img.img-center {
+  display: block;
+  margin: 0.6em auto;
+}
+
+/* Tables inside a note (not the notes list itself, which is also a table). */
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) :is(td, div, section) table,
+:is(.footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) > table {
+  display: block;  /* a wide table scrolls sideways inside the note instead of widening it */
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 0 !important;
+  border-collapse: collapse;
+  border-spacing: 0;
+  margin: 0.8em 0;
+  font-size: 0.94em;
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) :is(td, div, section) table :is(td, th),
+:is(.footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) > table :is(td, th) {
+  width: auto;
+  padding: 5px 10px !important;
+  border: 1px solid var(--fn-rule) !important;
+  border-radius: 0 !important;
+  background: transparent;
+  box-shadow: none;
+  vertical-align: top;
+  font-size: inherit;
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) :is(td, div, section) table th,
+:is(.footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) > table th {
+  background: var(--fn-wash);
+  font-weight: 600;
+  text-align: left;
+}
+
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) hr {
+  width: 40%;
+  margin: 1.2em auto;
+  border: 0;
+  border-top: 1px solid var(--fn-rule);
+}
+
+/* Hebrew and Greek words. */
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) :is(.hebrew, .hebrew_footnote) {
+  font-family: 'SBL Hebrew', 'Ezra SIL', 'Frank Ruhl Libre', 'Times New Roman', serif;
+  font-size: 1.2em;
+  font-weight: inherit;
+  line-height: 1;
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) :is(h3, h4, .footnote_header) .hebrew {
+  font-size: 1.05em;
+}
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) .greek {
+  font-family: 'SBL Greek', 'Gentium Plus', 'Palatino Linotype', serif;
+  font-size: 1.05em;
+}
+
+/* Links. */
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content) a:not(.footnote-ref):not([class*="btn"]) {
+  text-decoration-color: rgba(183, 133, 80, 0.5);
+  text-underline-offset: 2px;
+}
+
+/* The verse page's list of notes keeps to its column: a long word or link wraps instead of
+   pushing the cards past the edge. */
+.vs-notes > table { table-layout: fixed; }
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content) :is(td, p, li) { overflow-wrap: break-word; }

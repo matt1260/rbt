@@ -1459,14 +1459,10 @@ def edit_footnote(request):
             if 'data-end' in tag.attrs:
                 del tag.attrs['data-end']
 
-        # Add rbt_footnote class to <p> and <ul> tags
-        for tag in soup.find_all(['p', 'ul']):
-            existing_classes = tag.get('class', [])
-            if 'rbt_footnote' not in existing_classes:
-                existing_classes.append('rbt_footnote')
-            tag['class'] = existing_classes
-
-        footnote_html = str(soup)
+        # The house form every footnote is kept in (translate/footnote_cleanup.py; styled by
+        # static/rbt-notes.css wherever notes are shown).
+        from translate.footnote_cleanup import normalize_html
+        footnote_html = normalize_html(str(soup))
         
         # New testament footnotes
         if footnote_id.count('-') == 1:
@@ -1744,7 +1740,8 @@ def edit(request):
                             return render(request, 'insert_footnote_error.html', context)
 
                         # Insert the footnote
-                        wrapped_footnote_html = f'<p><span class="footnote_header">{footnote_header}</span></p> <p class="rbt_footnote">{footnote_html}</p>'
+                        from translate.footnote_cleanup import normalize_html
+                        wrapped_footnote_html = normalize_html(f'<p><span class="footnote_header">{footnote_header}</span></p> <p>{footnote_html}</p>')
                         cursor.execute(f"INSERT INTO {footnote_table} (footnote_id, footnote_html) VALUES (%s, %s)", (new_footnote_id, wrapped_footnote_html))
                         print(f"[DEBUG] Footnote {new_footnote_id} inserted successfully")
 
