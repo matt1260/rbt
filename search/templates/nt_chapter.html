@@ -19,6 +19,8 @@ moving between chapters crossfades, holding the new page until its content is pa
 {% static_version 'reader-signs.js' 'reader-signs.css' as reader_signs_version %}
 <link rel="stylesheet" href="{% static 'reader-signs.css' %}?v={{ reader_signs_version }}">
 <script src="{% static 'reader-signs.js' %}?v={{ reader_signs_version }}" defer></script>
+{% static_version 'reader-headings.js' as reader_headings_version %}
+<script src="{% static 'reader-headings.js' %}?v={{ reader_headings_version }}" defer></script>
 {% if paraphrase_view %}
 {% static_version 'reader-paraphrase.js' 'reader-paraphrase.css' as reader_paraphrase_version %}
 <link rel="stylesheet" href="{% static 'reader-paraphrase.css' %}?v={{ reader_paraphrase_version }}">
@@ -102,7 +104,7 @@ moving between chapters crossfades, holding the new page until its content is pa
 </div>
 {% endif %}
 
-<div style="padding-bottom: 20px; padding-top: 20px;">
+<div class="rbt-chapter-strip" style="padding-bottom: 20px; padding-top: 20px;">
 {# The book's traditional name in the page's language (seo_utils.localized_book_name), for readers and search. #}
 <style>
     .rbt-chapter-book {
@@ -373,7 +375,7 @@ which takes over (and drops this class) once it loads.
 
 </div>
 
-<div style="padding-top: 20px;">
+<div class="rbt-chapter-strip" style="padding-top: 20px;">
     <h2 class="rbt-chapter-book">{{ standard_book }} {{ chapter_num }}</h2>
         {{ chapters|safe }}
 </div>

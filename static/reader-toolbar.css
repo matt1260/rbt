@@ -52,8 +52,9 @@
 
 /* The original rail stays in the page (chapter-viewer.js drives it) but out of sight. */
 html.rbt-tb .rbt-dock { display: none !important; }
-/* The toolbar has the chapter list (read from these links), so the page's strip is hidden. */
-html.rbt-tb .sanctum-chapters { display: none !important; }
+/* The toolbar has the chapter list (read from these links), so the page's strips (OT: top;
+   NT: top and bottom) are hidden. */
+html.rbt-tb :is(.sanctum-chapters, .rbt-chapter-strip) { display: none !important; }
 html.rbt-tb .rbt-chapter-page { padding-left: 0; }
 html.rbt-tb body:has(.rbt-dock) { padding-bottom: 0; }
 html[data-reader-toolbar="bar"] body,

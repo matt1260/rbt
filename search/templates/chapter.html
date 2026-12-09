@@ -19,6 +19,8 @@ moving between chapters crossfades, holding the new page until its content is pa
 {% static_version 'reader-signs.js' 'reader-signs.css' as reader_signs_version %}
 <link rel="stylesheet" href="{% static 'reader-signs.css' %}?v={{ reader_signs_version }}">
 <script src="{% static 'reader-signs.js' %}?v={{ reader_signs_version }}" defer></script>
+{% static_version 'reader-headings.js' as reader_headings_version %}
+<script src="{% static 'reader-headings.js' %}?v={{ reader_headings_version }}" defer></script>
 {% if paraphrase_view %}
 {% static_version 'reader-paraphrase.js' 'reader-paraphrase.css' as reader_paraphrase_version %}
 <link rel="stylesheet" href="{% static 'reader-paraphrase.css' %}?v={{ reader_paraphrase_version }}">

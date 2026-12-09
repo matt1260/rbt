@@ -710,5 +710,35 @@ h1.rbt-chapter-title {
     font-size: clamp(2.4rem, 6.5vw, 4rem);
     line-height: 1.08;
     letter-spacing: 0.005em;
+    margin-top: clamp(28px, 4.5vw, 64px);
     margin-bottom: 0.45em;
 }
+
+
+/* ---- Section headings: italic, quiet, close to the verses they head ------------------
+   The reader sets each h5's font-size inline (its size buttons), so the size here is
+   !important and in em of the text. Hebrew and Greek runs (marked by reader-headings.js)
+   stay upright and uncapitalised: the theme's Title Case would turn χάρισμα into Χάρισμα. */
+:is(#container, #mainTextArea) h5 {
+    margin: 1.6em 0 0.35em !important;
+    font-family: inherit !important;
+    font-size: 0.98em !important;
+    font-weight: 400 !important;
+    font-style: italic;
+    line-height: 1.4 !important;
+    color: #6a563f !important;
+}
+:is(#container, #mainTextArea) h5 :is(.rbt-h-script, .hebrew-header, .greek-header, .hebrew, .hebrew_footnote) {
+    color: inherit !important;
+    font-weight: inherit !important;
+    font-variant: normal !important;
+    font-style: normal !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+:is(#container, #mainTextArea) h5 :is([lang="he"], .hebrew-header, .hebrew, .hebrew_footnote) {
+    font-family: 'SBL Hebrew', 'Ezra SIL', 'Taamey Frank CLM', 'Times New Roman', serif !important;
+    font-size: 1.12em !important;
+}
+/* Inline sizes pasted into a few headings (<font style="font-size: 22px">). */
+:is(#container, #mainTextArea) h5 font[style] { font-size: inherit !important; }
