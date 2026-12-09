@@ -890,7 +890,7 @@
              data-xlit="{{ cell.info.xlit }}" data-morph="{{ cell.info.morph_text }}" data-short="{{ cell.info.short_morph }}"
              data-gender="{{ cell.info.gender }}">
             <span class="vs-w__o" lang="he"><span class="hebrew-no-niqqud">{{ cell.hebrew|safe }}</span><span class="hebrew-with-niqqud">{{ cell.hebrew_niqqud|safe }}</span></span>
-            <span class="vs-w__gl{% if cell.info.gender %} g-{{ cell.info.gender }}{% endif %}">{{ cell.english|safe }}</span>
+            <span class="vs-w__gl{% if cell.info.gender %} g-{{ cell.info.gender }}{% endif %}">{{ cell.english|default_if_none:""|safe }}</span>
             {% if cell.info.short_morph %}<span class="vs-w__mo">{{ cell.info.short_morph }}</span>{% endif %}
             {% if cell.info.number %}<span class="vs-w__meta"><span>H{{ cell.info.number }}</span>{% if cell.info.count %}<span class="vs-freq" title="{{ cell.info.count }} occurrences"><b><i style="width: {{ cell.info.bar|default:'5' }}%"></i></b>{{ cell.info.count }}</span>{% endif %}</span>{% endif %}
             {% if cell.strongs %}<template class="vs-w__lex">{{ cell.strongs|safe }}</template>{% endif %}
