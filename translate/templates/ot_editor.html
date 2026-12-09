@@ -18,6 +18,7 @@
      data-api-verse-state="{% url 'ot_editor_verse_state' %}"
      data-api-footnote="{% url 'ot_editor_footnote' %}"
      data-api-verse-note="{% url 'ot_editor_verse_note' %}"
+     data-api-verse-note-delete="{% url 'ot_editor_verse_note_delete' %}"
      data-api-note-tidy="{% url 'nt_editor_footnote_normalize' %}"
      data-api-consonantal="{% url 'search_consonantal' %}"
      data-api-search-lexicon="{% url 'search_lexicon' %}"
@@ -248,6 +249,7 @@
           {% if n.kind == 'word' %}<span class="ote-fn__kind" title="This word's footnote (the same as its card's note)">word note</span>{% endif %}
           <span class="ote-fn__status" aria-live="polite"></span>
           <button type="button" class="tb-btn tb-btn--sm tb-btn--ghost" data-act="fn-reset" title="Put back the note as it was when the page loaded" disabled>Reset</button>
+          <button type="button" class="tb-btn tb-btn--sm tb-btn--ghost ote-fn__delete" data-act="fn-delete" title="Delete this footnote and its marker in the verse">Delete</button>
         </div>
         <div class="ote-minibar" role="toolbar" aria-label="Footnote formatting" data-format-toolbar="footnote"></div>
         <div class="ote-fn__text ote-editable rbt-notes tex2jax_ignore" contenteditable="true" spellcheck="true" data-base-hash="{{ n.hash }}" aria-label="Footnote {{ n.number }}">{{ n.html|safe }}</div>

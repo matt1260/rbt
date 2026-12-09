@@ -488,3 +488,5 @@ textarea.ote-input { height: auto; padding: 8px 10px; }
 .tb-btn--sm { height: 26px; min-width: 26px; padding: 0 8px; font-size: 12px; }
 .ote-text .ote-verse { min-height: 110px; }
 .ote-text .ote-conflict { margin-bottom: 8px; }
+/* A footnote card's Delete: quiet until hovered, then the warning colour. */
+.ote-fn__delete:hover:not(:disabled), .ote-fn__delete:focus-visible { color: #b3261e; border-color: rgba(179, 38, 30, 0.4); }

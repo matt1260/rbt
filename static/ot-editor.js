@@ -1368,6 +1368,56 @@
       el.innerHTML = original;
       save();
     });
+    // Delete: the server takes the marker out of the stored verse texts (and their
+    // translations) and deletes the note, so the texts must be saved first and are then
+    // reloaded from its answer.
+    const del = $('[data-act="fn-delete"]', card);
+    if (del) del.addEventListener('click', async () => {
+      const num = $('.ote-fn__num', card).textContent.trim();
+      if (!window.confirm(`Delete footnote ${num} (${id})?\n\nThe note, its marker in this verse's texts and the note's translations are removed. Its text is kept in the updates log.`)) return;
+      del.disabled = true;
+      window.clearTimeout(timer);
+      if (saving) await saving;
+      for (const t of texts) {
+        while (t.saving) await new Promise((r) => window.setTimeout(r, 100));
+        t.autosave.cancel();
+        if (isDirty(t) && !t.pendingConflict) await save(t);
+        if (t.pendingConflict || isDirty(t)) {
+          del.disabled = false;
+          toast(`Save the ${t.label.toLowerCase()} first (it has a conflict or unsaved changes).`, true);
+          return;
+        }
+      }
+      setStatus('Deleting…', '');
+      try {
+        const data = await call(api.apiVerseNoteDelete, {
+          method: 'POST',
+          body: { verse_ref: api.verseRef, id, base_hash: el.dataset.baseHash,
+                  texts: Object.fromEntries(texts.map((t) => [t.key, t.baseHash])) },
+        });
+        texts.forEach((t) => {
+          const next = data.texts && data.texts[t.key];
+          if (!next) return;
+          setHtml(t, next.html);
+          t.baseHash = next.hash;
+          t.lastSavedHtml = serialize(t);
+          // Reset would bring back the marker without its note, so it starts from here now.
+          t.loadedHtml = next.html;
+          t.loadedRendered = t.lastSavedHtml;
+          refreshDirty(t);
+          if (t.key === 'paraphrase') refreshChapterRow(next.html);
+        });
+        notesById.delete(id);
+        card.remove();
+        if (notesEmpty) notesEmpty.hidden = notesById.size > 0;
+        noteSaved(id, '', data.note_hash, card);
+        toast(`Footnote ${num} deleted.`);
+      } catch (err) {
+        del.disabled = false;
+        setStatus(`Not deleted: ${err.message}`, 'is-bad');
+        toast(`Footnote ${num} not deleted: ${err.message}`, true);
+      }
+    });
     // The same note saved from its word card's drawer.
     document.addEventListener('ote:note-saved', (e) => {
       if (e.detail.id !== id || e.detail.from === card || serializeNote() !== saved) return;
@@ -1390,6 +1440,7 @@
         ${note.kind === 'word' ? '<span class="ote-fn__kind" title="This word\'s footnote (the same as its card\'s note)">word note</span>' : ''}
         <span class="ote-fn__status" aria-live="polite"></span>
         <button type="button" class="tb-btn tb-btn--sm tb-btn--ghost" data-act="fn-reset" title="Put back the note as it was when the page loaded" disabled>Reset</button>
+        <button type="button" class="tb-btn tb-btn--sm tb-btn--ghost ote-fn__delete" data-act="fn-delete" title="Delete this footnote and its marker in the verse">Delete</button>
       </div>
       <div class="ote-minibar" role="toolbar" aria-label="Footnote formatting">${formatToolbar('hebrew')}</div>
       <div class="ote-fn__text ote-editable rbt-notes tex2jax_ignore" contenteditable="true" spellcheck="true" aria-label="Footnote ${escapeHtml(note.number)}"></div>`;

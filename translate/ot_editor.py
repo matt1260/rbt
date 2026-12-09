@@ -16,6 +16,7 @@ from functools import wraps
 
 import pythonbible as bible
 from django.contrib.auth.decorators import login_required
+from django.db import connection, transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -222,8 +223,10 @@ def _write_text(verse_ref, field, html):
         setattr(record, column, html)
         record.save(update_fields=[column])
         return
-    execute_query("UPDATE old_testament.hebrewdata SET html = %s WHERE Ref = %s;", (html, f'{verse_ref}-01'))
-    execute_query("UPDATE old_testament.ot SET html = %s WHERE Ref = %s;", (html, verse_ref))
+    # A cursor, not execute_query (which commits): footnote deletion writes this in a transaction.
+    with connection.cursor() as cur:
+        cur.execute("UPDATE old_testament.hebrewdata SET html = %s WHERE Ref = %s;", (html, f'{verse_ref}-01'))
+        cur.execute("UPDATE old_testament.ot SET html = %s WHERE Ref = %s;", (html, verse_ref))
 
 # Footnotes are linked from verse text as ?footnote=<id>. Genesis keeps its own notes table
 # (search GenesisFootnotes, ids like 1-4-15b: chapter-verse-number); other books note a word
@@ -818,6 +821,120 @@ def verse_note(request):
             _invalidate(ref)
         logger.info('[OT EDITOR] %s saved footnote %s', request.user.username, note_id)
     return JsonResponse({'html': html, 'hash': _hash(html)})
+
+
+def note_marker_re(note_id):
+    """
+    A footnote's marker in verse HTML: <a class="sdfootnoteanc" href="?footnote=ID"><sup>N</sup></a>,
+    with a <sup> around the link when it holds nothing else. ID is matched whole (1-14-3 never
+    matches the marker of 1-14-30).
+    """
+    link = (r'<a\b[^>]*\bhref="[^"]*\?footnote=' + re.escape(note_id) +
+            r'(?:&[^"]*)?"[^>]*>(?:(?!</a>).)*</a>')
+    return re.compile(r'<sup>\s*' + link + r'\s*</sup>|' + link, re.S | re.I)
+
+
+def _other_links(note_id, verse_ref, target):
+    """Other verses whose texts still link this note (deleting it would leave them a dead link)."""
+    needle = f'%?footnote={note_id}"%'
+    with connection.cursor() as cur:
+        if target[0] == 'genesis':
+            parts = _verse_ref_parts(verse_ref)
+            cur.execute("SELECT chapter, verse FROM genesis WHERE (html LIKE %s OR rbt_reader LIKE %s) "
+                        "AND NOT (chapter = %s AND verse = %s);", (needle, needle, int(parts[1]), int(parts[2])))
+            return [f'Genesis {c}:{v}' for c, v in cur.fetchall()]
+        cur.execute("SELECT Ref FROM old_testament.ot WHERE html LIKE %s AND Ref <> %s;", (needle, verse_ref))
+        return [_reference_label(r[0]) for r in cur.fetchall()]
+
+
+@require_POST
+@login_json
+def delete_verse_note(request):
+    """
+    POST {verse_ref, id, base_hash, texts: {field: hash}} → {texts: {field: {html, hash}}, ...}.
+
+    Deletes a footnote linked from this verse: its marker comes out of the verse's texts and
+    of their translations, the note and its translations are deleted (a word note is
+    emptied), and the note's text goes into the updates log so it can be put back. The
+    English verse texts change only by the marker, so their translations are kept: the
+    marker is taken out of them too, and those made from the current English stay current.
+    Nothing is written when the note or a text changed since the page loaded (409), or when
+    another verse links the same note.
+    """
+    from search.models import VerseTranslation
+    from search.translation_utils import source_fingerprint
+    from translate.footnote_maintenance import translation_keys
+
+    payload = _json_body(request)
+    if payload is None:
+        return JsonResponse({'error': 'Invalid JSON.'}, status=400)
+    verse_ref = str(payload.get('verse_ref') or '').split('-')[0]
+    note_id = str(payload.get('id') or '')
+    base_hash = payload.get('base_hash')
+    text_hashes = payload.get('texts') or {}
+    parts = _verse_ref_parts(verse_ref)
+    if not parts or not isinstance(base_hash, str) or not isinstance(text_hashes, dict):
+        return JsonResponse({'error': 'verse_ref, id, base_hash and texts are required.'}, status=400)
+    target, stored = _stored_note(note_id)
+    if stored is None:
+        return JsonResponse({'error': 'Unknown footnote.'}, status=404)
+    if _hash(stored) != base_hash:
+        return JsonResponse({'error': 'This footnote was changed elsewhere. Reload the page first.'}, status=409)
+
+    fields = _text_fields(verse_ref)
+    current = {f: _stored_text(verse_ref, f) for f in fields}
+    for field, html in current.items():
+        if html is not None and field in text_hashes and _hash(html) != text_hashes[field]:
+            return JsonResponse({'error': f'The {TEXT_LABELS[field].lower()} was changed elsewhere. Reload the page first.'},
+                                status=409)
+    others = _other_links(note_id, verse_ref, target)
+    if others:
+        return JsonResponse({'error': 'Footnote ' + note_id + ' is also linked from ' + ', '.join(others[:5]) +
+                             '. Take its marker out there first.'}, status=409)
+
+    marker = note_marker_re(note_id)
+    updated = {f: marker.sub('', html) for f, html in current.items() if html is not None}
+    book, chapter, verse = _book_name(parts[0]), int(parts[1]), int(parts[2])
+    keys = set(translation_keys(parts[0], note_id)) | {note_id}
+    if target[0] == 'word':
+        keys |= translation_keys(parts[0], note_id.split('-', 1)[1])
+    old_paraphrase = current.get('paraphrase') or ''
+    new_paraphrase = updated.get('paraphrase') or ''
+    # One transaction: raw SQL in it goes through a cursor (execute_query commits, which atomic forbids).
+    with transaction.atomic(), connection.cursor() as cur:
+        for field, html in updated.items():
+            if html == current[field]:
+                continue
+            _write_text(verse_ref, field, html)
+        # Translations of the verse: the same marker out, and still current if they were.
+        restamped = 0
+        old_fp, new_fp = source_fingerprint(old_paraphrase), source_fingerprint(new_paraphrase)
+        rows = VerseTranslation.objects.filter(
+            book=book, chapter=chapter, verse=verse, footnote_id__isnull=True,
+            verse_text__contains=f'?footnote={note_id}')
+        for row in rows:
+            text = marker.sub('', row.verse_text)
+            if text == row.verse_text:
+                continue
+            fields_to_save = {'verse_text': text}
+            if row.source_hash and row.source_hash == old_fp and old_fp != new_fp:
+                fields_to_save['source_hash'] = new_fp
+                restamped += 1
+            VerseTranslation.objects.filter(pk=row.pk).update(**fields_to_save)
+        translations_deleted, _ = VerseTranslation.objects.filter(footnote_id__in=list(keys)).delete()
+        if target[0] == 'genesis':
+            GenesisFootnotes.objects.filter(footnote_id=note_id).delete()
+        else:
+            cur.execute("UPDATE old_testament.hebrewdata SET footnote = NULL WHERE Ref = %s;", (target[1],))
+    _log('Hebrew Footnote', verse_ref, f'Deleted footnote {note_id}: {stored}')
+    _clear_reader_cache(book, chapter, verse)
+    logger.info('[OT EDITOR] %s deleted footnote %s from %s (%d note translations deleted, %d verse translations kept current)',
+                request.user.username, note_id, verse_ref, translations_deleted, restamped)
+    return JsonResponse({
+        'texts': {f: {'html': html, 'hash': _hash(html)} for f, html in updated.items()},
+        'note_hash': _hash(''),
+        'translations_deleted': translations_deleted,
+    })
 
 
 @require_GET
