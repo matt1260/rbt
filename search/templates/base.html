@@ -2922,5 +2922,7 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+{# Site-wide: while gifts are below the running costs, a strip says the site may have to shut down (also on WordPress via rbt-sanctum/functions.php). #}
+{% static_version 'funding-notice.js' as funding_notice_version %}<script src="{% static 'funding-notice.js' %}?v={{ funding_notice_version }}" defer></script>
 
 </body></html>
