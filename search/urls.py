@@ -4,6 +4,7 @@ from . import views
 from .views.agent_api import agent_api
 from .views.word_views import greek_word_occurrences, hebrew_word_occurrences, word_renderings
 from .views.signs_views import sign_detail, sign_thumb, signs_page
+from .views.research_views import research_page
 from translate import views as translate_views
 
 urlpatterns = [
@@ -80,6 +81,7 @@ urlpatterns = [
 
     # The signs catalogue: every picture and video in the verses (search/signs.py)
     path('signs/', signs_page, name='signs'),
+    path('research/', research_page, name='research'),
     path('signs/api/<str:sign_id>/', sign_detail, name='sign_detail'),
     path('signs/thumb/<str:sign_id>.jpg', sign_thumb, name='sign_thumb'),
 

@@ -1,0 +1,152 @@
+/* Research flags in the verse editors (static/research-flags.js). The editors' pages carry
+   the site theme, which styles every <button>, <select> and <textarea>; start from plain. */
+
+.rsx-toolbtn, .rsx-wordflag, .rsx-panel :where(button, select, textarea, input) {
+    all: unset;
+    box-sizing: border-box;
+}
+.rsx-panel [hidden], .rsx-toolbtn [hidden] { display: none !important; }
+
+/* ---- Toolbar button ---- */
+.rsx-toolbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px;
+    margin-right: 6px;
+    border: 1px solid #d9d2c6;
+    border-radius: 6px;
+    background: #fff;
+    font: 600 13px/1 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: #4a3f33;
+    cursor: pointer;
+}
+.rsx-toolbtn:hover { background: #f0ebe3; }
+.rsx-toolbtn .fa-flag { color: #b5a58f; font-size: 12px; }
+.rsx-toolbtn--on { border-color: #d8a04a; background: #fff7e8; }
+.rsx-toolbtn--on .fa-flag { color: #c77d12; }
+.rsx-badge {
+    min-width: 18px;
+    padding: 2px 5px;
+    border-radius: 999px;
+    background: #c77d12;
+    color: #fff;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* ---- Word flag ---- */
+.rsx-wordflag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    color: #c9bca9;
+    font-size: 11px;
+    cursor: pointer;
+    vertical-align: middle;
+}
+.rsx-wordflag:hover { background: #f0ebe3; color: #8a6100; }
+.rsx-wordflag--on { color: #c77d12; background: #fff1d6; }
+.rsx-wordflag:focus-visible, .rsx-toolbtn:focus-visible { outline: 2px solid #b78550; outline-offset: 1px; }
+/* NT interlinear cell: the flag sits at its top right. */
+.greek_interlinear td.interlinear { position: relative; }
+.greek_interlinear td.interlinear > .rsx-wordflag { position: absolute; top: 2px; right: 2px; }
+
+/* ---- Panel ---- */
+.rsx-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10050;
+    width: min(420px, 100vw);
+    overflow-y: auto;
+    padding: 0 18px 24px;
+    background: #fffdf9;
+    border-left: 1px solid rgba(138, 114, 88, 0.35);
+    box-shadow: -12px 0 32px rgba(43, 37, 32, 0.16);
+    font: 14px/1.5 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: #1a1611;
+    text-align: left;
+}
+.rsx-panel__head {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 0 12px;
+    margin-bottom: 8px;
+    background: #fffdf9;
+    border-bottom: 1px solid rgba(138, 114, 88, 0.25);
+}
+.rsx-panel__head strong { font-size: 15px; }
+.rsx-panel__all { margin-left: auto; font-size: 12.5px; color: #8c5f2e; }
+.rsx-panel .rsx-x { font-size: 22px; line-height: 1; color: #8a7258; cursor: pointer; padding: 0 2px; }
+
+.rsx-alert { margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: #fbefee; color: #b3261e; font-size: 13px; }
+
+.rsx-label { display: block; margin: 10px 0 4px; font-size: 12px; font-weight: 600; color: #4a3f33; }
+.rsx-panel select,
+.rsx-panel textarea {
+    display: block;
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #d9d2c6;
+    border-radius: 6px;
+    background: #fff;
+    font: 14px/1.45 'Inter', system-ui, sans-serif;
+    color: #1a1611;
+    white-space: pre-wrap;
+}
+.rsx-panel select { cursor: pointer; }
+.rsx-panel textarea { min-height: 4.5em; resize: vertical; }
+.rsx-panel select:focus, .rsx-panel textarea:focus { border-color: #b78550; outline: 2px solid rgba(183, 133, 80, 0.25); }
+
+.rsx-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.rsx-check { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; font-size: 13px; color: #4a3f33; cursor: pointer; }
+.rsx-panel .rsx-check input {
+    width: 15px;
+    height: 15px;
+    border: 1px solid #b5a58f;
+    border-radius: 3px;
+    background: #fff;
+    cursor: pointer;
+}
+.rsx-panel .rsx-check input:checked { background: #b78550; border-color: #b78550; box-shadow: inset 0 0 0 2px #fff; }
+
+.rsx-panel .rsx-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 11px;
+    border: 1px solid #d9d2c6;
+    border-radius: 6px;
+    background: #fff;
+    font: 600 12.5px/1 'Inter', system-ui, sans-serif;
+    color: #1a1611;
+    cursor: pointer;
+}
+.rsx-panel .rsx-btn:hover { background: #f0ebe3; }
+.rsx-panel .rsx-btn--ok { background: #3d7a4a; border-color: #3d7a4a; color: #fff; }
+.rsx-panel .rsx-btn--ok:hover { background: #2f6239; }
+.rsx-panel .rsx-btn--del:hover { border-color: #b3261e; color: #b3261e; background: #fff; }
+
+.rsx-form { padding-bottom: 14px; border-bottom: 1px solid rgba(138, 114, 88, 0.25); }
+.rsx-list { padding-top: 6px; }
+.rsx-empty { color: #8a7258; font-style: italic; }
+.rsx-item { padding: 12px 0; border-bottom: 1px dotted rgba(138, 114, 88, 0.35); }
+.rsx-item--resolved { opacity: 0.8; }
+.rsx-item__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; }
+.rsx-item__word { font: 19px/1.2 'SBL Hebrew', 'SBL Greek', 'Ezra SIL', 'Times New Roman', serif; }
+.rsx-item__gloss { font-size: 13px; color: #4a3f33; }
+.rsx-item__q { margin-top: 4px; white-space: pre-line; }
+.rsx-item__r { margin-top: 6px; padding-left: 9px; border-left: 3px solid #9cc5a5; color: #33523a; white-space: pre-line; }
+.rsx-item__meta { margin-top: 2px; font-size: 11.5px; color: #8a7e70; }
+.rsx-pill { padding: 1px 7px; border-radius: 999px; background: #eee; color: #555; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.rsx-pill--open { background: #fff4e5; color: #8a6100; }
+.rsx-pill--resolved { background: #e8f3ea; color: #3d7a4a; }

@@ -1,0 +1,11 @@
+{% load static custom_tags %}{# Research flags for this verse (static/research-flags.js). #}
+{% static_version 'research-flags.js' 'research-flags.css' as research_flags_version %}
+<link rel="stylesheet" href="{% static 'research-flags.css' %}?v={{ research_flags_version }}">
+<div id="researchFlags" hidden
+     data-testament="{{ testament }}" data-book="{{ book }}" data-chapter="{{ chapter }}" data-verse="{{ verse }}"
+     data-button-host="{{ host }}"
+     data-api-list="{% url 'research_flags_verse' %}"
+     data-api-save="{% url 'research_flags_save' %}"
+     data-api-delete="{% url 'research_flags_delete' %}"
+     data-list-url="{% url 'research_flags' %}">{% csrf_token %}</div>
+<script src="{% static 'research-flags.js' %}?v={{ research_flags_version }}" defer></script>

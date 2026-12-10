@@ -445,5 +445,6 @@
   <div id="oteToast" class="ote-toast" role="status" aria-live="polite" hidden></div>
 </div>
 <script src="{% static 'hold-videos.js' %}" defer></script>
+{% if tokens %}{% include '_research_flags.html' with testament='ot' book=book chapter=chapter_num verse=verse_num host='.ote-bar__tools' %}{% endif %}
 {% static_version 'ot-editor.js' 'ot-editor.css' as ot_editor_version %}<script src="{% static 'ot-editor.js' %}?v={{ ot_editor_version }}" defer></script>
 {% endblock %}

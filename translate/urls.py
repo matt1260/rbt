@@ -2,7 +2,7 @@ from django.urls import path
 from django.contrib.auth import views as auth_views
 from django.urls import include
 
-from . import views, chapter_editor_api, paraphrase_api, ot_editor, nt_editor_api, footnote_cleanup_views, word_rewrite_api
+from . import views, chapter_editor_api, paraphrase_api, ot_editor, nt_editor_api, footnote_cleanup_views, word_rewrite_api, research
 
 urlpatterns = [
 
@@ -62,6 +62,10 @@ urlpatterns = [
     path('api/ot/footnote/', ot_editor.footnote, name='ot_editor_footnote'),
     path('api/ot/verse-note/', ot_editor.verse_note, name='ot_editor_verse_note'),
     path('api/ot/verse-note/delete/', ot_editor.delete_verse_note, name='ot_editor_verse_note_delete'),
+    path('research/', research.staff_page, name='research_flags'),
+    path('api/research/', research.verse_flags, name='research_flags_verse'),
+    path('api/research/save/', research.save_flag, name='research_flags_save'),
+    path('api/research/delete/', research.delete_flag, name='research_flags_delete'),
     path('api/paraphrase/state/', paraphrase_api.state, name='paraphrase_state'),
     path('api/paraphrase/candidate/', paraphrase_api.candidate, name='paraphrase_candidate'),
     path('api/paraphrase/generate/', paraphrase_api.generate, name='paraphrase_generate'),

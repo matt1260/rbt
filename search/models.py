@@ -451,3 +451,47 @@ class ChapterParaphrase(models.Model):
 
     def __str__(self):
         return f'{self.book} {self.chapter} [{self.language_code}] {self.model_name} ({self.status})'
+
+
+class ResearchFlag(models.Model):
+    """A verse, or one word in it, marked as unresolved: it needs more research.
+
+    Set from the verse editors (OT editor and NT verse edit page). Staff see every flag at
+    /translate/research/; open flags marked public are listed at /research/.
+    """
+
+    STATUS_CHOICES = [('open', 'Open'), ('resolved', 'Resolved')]
+    TESTAMENT_CHOICES = [('ot', 'Old Testament'), ('nt', 'New Testament')]
+
+    testament = models.CharField(max_length=2, choices=TESTAMENT_CHOICES)
+    book = models.CharField(max_length=50)
+    chapter = models.IntegerField()
+    verse = models.IntegerField()
+
+    # A word flag names the word; a verse flag leaves these empty.
+    word_position = models.IntegerField(null=True, blank=True, help_text="The word's place in the verse (1 = first).")
+    word_text = models.CharField(max_length=100, blank=True, default='', help_text='Hebrew or Greek, as shown in the editor.')
+    word_gloss = models.CharField(max_length=200, blank=True, default='')
+    strongs = models.CharField(max_length=20, blank=True, default='')
+
+    question = models.TextField(help_text='What is unresolved.')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='open')
+    resolution = models.TextField(blank=True, default='', help_text='How it was settled.')
+    is_public = models.BooleanField(default=True, help_text='List it on the public /research/ page.')
+
+    created_by = models.CharField(max_length=150, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'research_flags'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['book', 'chapter', 'verse'], name='research_flag_ref_idx'),
+            models.Index(fields=['status', 'is_public'], name='research_flag_status_idx'),
+        ]
+
+    def __str__(self):
+        word = f' "{self.word_text}"' if self.word_text else ''
+        return f'{self.book} {self.chapter}:{self.verse}{word} ({self.status})'

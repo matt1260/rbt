@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  .rq { max-width: 980px; margin: 0 auto 72px; padding: 0 16px; color: #1a1611; text-align: left; font-family: 'Inter', system-ui, sans-serif; }
+  .rq *, .rq *::before, .rq *::after { box-sizing: border-box; }
+  .rq-head { padding: 28px 0 6px; max-width: 44em; }
+  .rq-head h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(40px, 6.5vw, 68px); line-height: .98; margin: 0 0 14px; }
+  .rq-lede { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px; line-height: 1.45; color: #4a3f33; margin: 0; }
+  .rq-lede strong { color: #1a1611; font-weight: 600; }
+
+  .rq-filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 26px 0 8px; padding: 12px 0; border-top: 1px solid rgba(183,133,80,.28); border-bottom: 1px solid rgba(183,133,80,.28); }
+  .rq-filter select, .rq-filter input { all: unset; box-sizing: border-box; font: 14px/1.2 'Inter', system-ui, sans-serif; padding: 8px 12px; border: 1px solid rgba(138,126,112,.45); border-radius: 999px; background: #fff; color: #1a1611; }
+  .rq-filter input { min-width: 14em; flex: 1 1 14em; }
+  .rq-filter button { all: unset; cursor: pointer; font: 600 13px/1 'Inter', system-ui, sans-serif; padding: 9px 16px; border-radius: 999px; background: #b78550; color: #fff; }
+  .rq-filter a { font-size: 13px; color: #8a7e70; }
+
+  .rq-book { margin: 34px 0 0; }
+  .rq-book h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: 32px; margin: 0 0 6px; color: #1a1611; }
+  .rq-verse { padding: 14px 0 16px; border-bottom: 1px solid rgba(183,133,80,.22); }
+  .rq-ref { font: 700 12px/1 'Inter', system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #8c5f2e; text-decoration: none; }
+  .rq-ref:hover { text-decoration: underline; }
+  .rq-item { display: grid; grid-template-columns: 10em 1fr; gap: 4px 18px; margin-top: 10px; }
+  .rq-word { font-size: 14px; color: #4a3f33; }
+  .rq-word__text { display: block; font-family: 'SBL Hebrew', 'SBL Greek', 'Ezra SIL', 'Times New Roman', serif; font-size: 22px; line-height: 1.25; color: #1a1611; }
+  .rq-word__text[lang="he"] { direction: rtl; text-align: left; }
+  .rq-word__strongs { color: #b78550; text-decoration: none; font-size: 12.5px; }
+  .rq-word--verse { font-style: italic; color: #8a7e70; }
+  .rq-question { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 19.5px; line-height: 1.5; color: #1a1611; white-space: pre-line; }
+  .rq-empty { margin: 40px 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px; color: #4a3f33; }
+  @media (max-width: 600px) {
+    .rq-item { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="rq">
+  <header class="rq-head">
+    <h1>Open questions</h1>
+    <p class="rq-lede">Words and verses in the Real Bible Translation that are <strong>still being researched</strong>.
+      Each one is an honest open question: the rendering you read there may change as the work goes on.
+      {% if total %}<strong>{{ total }}</strong> open across <strong>{{ verse_total }}</strong> verse{{ verse_total|pluralize }}.{% endif %}</p>
+  </header>
+
+  <form class="rq-filter" method="get" action="">
+    <select name="book" aria-label="Book">
+      <option value="">All books</option>
+      {% for b in books %}<option value="{{ b.book }}"{% if b.book == book %} selected{% endif %}>{{ b.book }} ({{ b.n }})</option>{% endfor %}
+    </select>
+    <input type="search" name="q" value="{{ q }}" placeholder="Search a word, Strong's number or question" aria-label="Search">
+    <button type="submit">Show</button>
+    {% if book or q %}<a href="?">Clear</a>{% endif %}
+  </form>
+
+  {% for g in groups %}
+  <section class="rq-book">
+    <h2>{{ g.book }}</h2>
+    {% for v in g.verses %}
+    <article class="rq-verse">
+      <a class="rq-ref" href="{{ v.url }}">{{ v.ref }}</a>
+      {% for f in v.flags %}
+      <div class="rq-item">
+        {% if f.word_text or f.word_gloss %}
+        <div class="rq-word">
+          {% if f.word_text %}<span class="rq-word__text"{% if f.testament == 'ot' %} lang="he"{% else %} lang="grc"{% endif %}>{{ f.word_text }}</span>{% endif %}
+          {% if f.word_gloss %}<span>{{ f.word_gloss }}</span>{% endif %}
+          {% if f.strongs_num %}<br><a class="rq-word__strongs" href="/word/{% if f.testament == 'ot' %}hebrew{% else %}greek{% endif %}/{{ f.strongs_num }}/">Strong's {% if f.testament == 'ot' %}H{% else %}G{% endif %}{{ f.strongs }}</a>{% endif %}
+        </div>
+        {% else %}
+        <div class="rq-word rq-word--verse">The whole verse</div>
+        {% endif %}
+        <div class="rq-question">{{ f.question }}</div>
+      </div>
+      {% endfor %}
+    </article>
+    {% endfor %}
+  </section>
+  {% empty %}
+  <p class="rq-empty">{% if book or q %}No open questions match.{% else %}No open questions at the moment.{% endif %}</p>
+  {% endfor %}
+</div>
+{% endblock %}

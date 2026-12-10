@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% block title %}Research flags{% endblock %}
+{% block content %}
+{% csrf_token %}
+<style>
+  .nv-content-wrap, .container.single-page-container { max-width: 100% !important; }
+  .rsf {
+    --gold: #b78550; --parchment: #faf7f2; --cream: #f0ebe3; --stone: #8a7e70; --rule: rgba(183, 133, 80, .25);
+    --ink: #1a1611; --ok: #3d7a4a; --bad: #b3261e; --ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    max-width: 1200px; margin: 0 auto; padding: 8px 0 60px; font: 14px/1.5 var(--ui); color: var(--ink); text-align: left;
+  }
+  .rsf [hidden] { display: none !important; }
+  .rsf h1 { margin: 0 0 4px; font-size: 2rem; }
+  .rsf-lede { color: #4a3f33; max-width: 860px; margin: 0 0 14px; }
+  .rsf-lede a { color: #8c5f2e; }
+  .rsf-alert { padding: 10px 14px; border: 1px solid #e3b1ad; background: #fbefee; color: var(--bad); border-radius: 8px; margin: 10px 0; }
+  .rsf-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px 14px; background: var(--parchment); border: 1px solid var(--rule); border-radius: 10px; margin-bottom: 14px; }
+  .rsf-bar select, .rsf-bar input[type=search] { height: 32px; padding: 0 8px; border: 1px solid #d9d2c6; border-radius: 6px; font: 14px var(--ui); background: #fff; }
+  .rsf-bar input[type=search] { min-width: 16em; }
+  .rsf-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; font: 600 12.5px var(--ui); color: var(--ink); background: #fff; border: 1px solid #d9d2c6; border-radius: 6px; cursor: pointer; text-decoration: none; }
+  .rsf-btn:hover { background: var(--cream); color: var(--ink); }
+  .rsf-btn--ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .rsf-btn--ok:hover { background: #2f6239; color: #fff; }
+  .rsf-btn--del:hover { border-color: var(--bad); color: var(--bad); }
+  .rsf-count { color: var(--stone); }
+  .rsf-list { border-top: 1px solid var(--rule); }
+  .rsf-row { display: grid; grid-template-columns: 170px 170px 1fr; gap: 6px 18px; padding: 14px 4px; border-bottom: 1px solid var(--rule); }
+  .rsf-row--resolved { background: #f7f8f4; }
+  .rsf-ref { font-weight: 700; }
+  .rsf-ref a { color: var(--ink); text-decoration: none; }
+  .rsf-ref a:hover { text-decoration: underline; }
+  .rsf-links { display: flex; gap: 10px; font-size: 12.5px; }
+  .rsf-links a { color: #8c5f2e; }
+  .rsf-meta { font-size: 12px; color: var(--stone); }
+  .rsf-word__text { display: block; font: 20px/1.3 'SBL Hebrew', 'SBL Greek', 'Ezra SIL', 'Times New Roman', serif; }
+  .rsf-word__gloss { font-size: 13px; color: #4a3f33; }
+  .rsf-verse { font-style: italic; color: var(--stone); }
+  .rsf-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .rsf-pill--open { background: #fff4e5; color: #8a6100; }
+  .rsf-pill--resolved { background: #e8f3ea; color: var(--ok); }
+  .rsf-pill--private { background: #eee; color: #555; }
+  .rsf-body textarea { width: 100%; min-height: 64px; padding: 8px 10px; border: 1px solid #d9d2c6; border-radius: 6px; font: 14px/1.5 var(--ui); resize: vertical; }
+  .rsf-body label { display: block; margin: 8px 0 2px; font-size: 12px; font-weight: 600; color: #4a3f33; }
+  .rsf-question { white-space: pre-line; }
+  .rsf-resolution { white-space: pre-line; margin-top: 6px; padding-left: 10px; border-left: 3px solid #9cc5a5; color: #33523a; }
+  .rsf-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+  .rsf-actions label.rsf-check { display: inline-flex; gap: 5px; align-items: center; margin: 0 6px 0 0; font-weight: 400; }
+  .rsf-empty { padding: 30px 4px; color: var(--stone); }
+  @media (max-width: 800px) { .rsf-row { grid-template-columns: 1fr; } }
+</style>
+
+<div class="rsf" data-api-save="{% url 'research_flags_save' %}" data-api-delete="{% url 'research_flags_delete' %}">
+  <h1>Research flags</h1>
+  <p class="rsf-lede">Words and verses marked as unresolved in the verse editors (the <strong>Research</strong> button, or the flag on a word).
+    Open flags marked public are listed for readers at <a href="/research/" target="_blank" rel="noopener">/research/</a>.</p>
+
+  {% if not_ready %}<div class="rsf-alert">{{ not_ready }}</div>{% endif %}
+
+  <form class="rsf-bar" method="get">
+    <select name="status" aria-label="Status">
+      <option value="open"{% if status == 'open' %} selected{% endif %}>Open ({{ totals.open }})</option>
+      <option value="resolved"{% if status == 'resolved' %} selected{% endif %}>Resolved ({{ totals.resolved }})</option>
+      <option value="all"{% if status == 'all' %} selected{% endif %}>All</option>
+    </select>
+    <select name="testament" aria-label="Testament">
+      <option value="">Both testaments</option>
+      <option value="ot"{% if testament == 'ot' %} selected{% endif %}>Old Testament</option>
+      <option value="nt"{% if testament == 'nt' %} selected{% endif %}>New Testament</option>
+    </select>
+    <select name="book" aria-label="Book">
+      <option value="">All books</option>
+      {% for b in books %}<option value="{{ b.book }}"{% if b.book == book %} selected{% endif %}>{{ b.book }} ({{ b.n }} open)</option>{% endfor %}
+    </select>
+    <input type="search" name="q" value="{{ q }}" placeholder="Word, Strong's number, question…" aria-label="Search">
+    <button type="submit" class="rsf-btn">Show</button>
+    <span class="rsf-count">{{ flags|length }} shown</span>
+  </form>
+
+  <div class="rsf-list" id="rsfList"></div>
+</div>
+
+{{ flags|json_script:"rsfData" }}
+<script>
+(function () {
+  'use strict';
+  var root = document.querySelector('.rsf');
+  var list = document.getElementById('rsfList');
+  var flags = JSON.parse(document.getElementById('rsfData').textContent);
+  var csrf = (document.querySelector('[name=csrfmiddlewaretoken]') || {}).value || '';
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+  function when(iso) { return iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : ''; }
+
+  function post(url, body) {
+    return fetch(url, { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.statusText); return j; }); });
+  }
+
+  function row(f) {
+    var el = document.createElement('div');
+    el.className = 'rsf-row' + (f.status === 'resolved' ? ' rsf-row--resolved' : '');
+    var lang = f.testament === 'ot' ? 'he' : 'grc';
+    el.innerHTML =
+      '<div><div class="rsf-ref"><a href="' + esc(f.editor_url) + '">' + esc(f.ref) + '</a></div>' +
+        '<div class="rsf-links"><a href="' + esc(f.editor_url) + '">Editor</a><a href="' + esc(f.reader_url) + '" target="_blank" rel="noopener">Reader</a></div>' +
+        '<div class="rsf-meta">' + esc(f.created_by || '') + ' · ' + when(f.created_at) + '</div>' +
+        '<div style="margin-top:4px"><span class="rsf-pill rsf-pill--' + f.status + '">' + f.status + '</span> ' +
+        (f.is_public ? '' : '<span class="rsf-pill rsf-pill--private">private</span>') + '</div></div>' +
+      '<div>' + (f.word_text || f.word_gloss
+        ? '<span class="rsf-word__text" lang="' + lang + '">' + esc(f.word_text) + '</span><span class="rsf-word__gloss">' + esc(f.word_gloss) +
+          (f.strongs ? ' · ' + (f.testament === 'ot' ? 'H' : 'G') + esc(f.strongs) : '') + (f.word_position ? ' · word ' + f.word_position : '') + '</span>'
+        : '<span class="rsf-verse">The whole verse</span>') + '</div>' +
+      '<div class="rsf-body">' +
+        '<div class="rsf-view"><div class="rsf-question">' + esc(f.question) + '</div>' +
+          (f.resolution ? '<div class="rsf-resolution">' + esc(f.resolution) + '</div>' : '') +
+          '<div class="rsf-actions">' +
+            (f.status === 'open'
+              ? '<button type="button" class="rsf-btn rsf-btn--ok" data-act="resolve">Resolve…</button>'
+              : '<button type="button" class="rsf-btn" data-act="reopen">Reopen</button>') +
+            '<button type="button" class="rsf-btn" data-act="edit">Edit</button>' +
+            '<button type="button" class="rsf-btn rsf-btn--del" data-act="delete">Delete</button></div></div>' +
+        '<form class="rsf-edit" hidden>' +
+          '<label>What is unresolved</label><textarea name="question">' + esc(f.question) + '</textarea>' +
+          '<label>Resolution</label><textarea name="resolution" placeholder="How it was settled (optional)">' + esc(f.resolution) + '</textarea>' +
+          '<div class="rsf-actions"><label class="rsf-check"><input type="checkbox" name="is_public"' + (f.is_public ? ' checked' : '') + '> List publicly while open</label>' +
+            '<button type="submit" class="rsf-btn rsf-btn--ok">Save</button><button type="button" class="rsf-btn" data-act="cancel">Cancel</button></div>' +
+        '</form></div>';
+    el.dataset.id = f.id;
+    return el;
+  }
+
+  function render() {
+    list.innerHTML = '';
+    if (!flags.length) { list.innerHTML = '<div class="rsf-empty">No flags here.</div>'; return; }
+    flags.forEach(function (f) { list.appendChild(row(f)); });
+  }
+
+  function replace(flag) {
+    flags = flags.map(function (f) { return f.id === flag.id ? flag : f; });
+    render();
+  }
+
+  list.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var el = btn.closest('.rsf-row');
+    var id = Number(el.dataset.id);
+    var act = btn.dataset.act;
+    var view = el.querySelector('.rsf-view'), form = el.querySelector('.rsf-edit');
+    if (act === 'edit' || act === 'resolve') {
+      view.hidden = true; form.hidden = false;
+      form.dataset.resolve = act === 'resolve' ? '1' : '';
+      form.querySelector(act === 'resolve' ? '[name=resolution]' : '[name=question]').focus();
+      form.querySelector('[type=submit]').textContent = act === 'resolve' ? 'Mark resolved' : 'Save';
+    } else if (act === 'cancel') {
+      view.hidden = false; form.hidden = true;
+    } else if (act === 'reopen') {
+      post(root.dataset.apiSave, { id: id, status: 'open' }).then(function (j) { replace(j.flag); }).catch(function (err) { alert(err.message); });
+    } else if (act === 'delete') {
+      if (!confirm('Delete this flag for good?')) return;
+      post(root.dataset.apiDelete, { id: id }).then(function () {
+        flags = flags.filter(function (f) { return f.id !== id; }); render();
+      }).catch(function (err) { alert(err.message); });
+    }
+  });
+
+  list.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var form = e.target, el = form.closest('.rsf-row');
+    var body = { id: Number(el.dataset.id), question: form.question.value, resolution: form.resolution.value, is_public: form.is_public.checked };
+    if (form.dataset.resolve) body.status = 'resolved';
+    post(root.dataset.apiSave, body).then(function (j) { replace(j.flag); }).catch(function (err) { alert(err.message); });
+  });
+
+  render();
+})();
+</script>
+{% endblock %}

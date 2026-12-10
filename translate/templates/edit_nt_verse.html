@@ -1006,6 +1006,7 @@ Cached: {{ cached_hit }}
 
 
     <script src="{% static 'nt-verse-editor.js' %}"></script>
+    {% include '_research_flags.html' with testament='nt' book=book2|default:book chapter=chapter_num verse=verse_num host='#nveVerseSection .nve-head__tools' %}
     <script src="{% static 'hold-videos.js' %}" defer></script>
 
         {{ default_greek_prompt|json_script:"defaultGreekGeminiPrompt" }}
