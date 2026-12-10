@@ -291,32 +291,18 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
 
+    // Literal and Notes are independent: either, both or neither can be on. With either on the
+    // right-hand column shows (reader-follow.js fills it with the verse being read).
     function updateLayout() {
         const isWideScreen = window.innerWidth > 768;
 
-        if (notesToggleButton && toggleDivContainer && notesPane && literalPane && paraphraseContainer) {
-            if (isNotesVisible) {
-                notesPane.style.display = "block";
-                literalPane.style.display = "none";
-                toggleDivContainer.style.display = "block";
-                paraphraseContainer.style.width = isWideScreen ? "50%" : "100%";
-                notesToggleButton.innerHTML = '<i class="fas fa-book-open" aria-hidden="true"></i>';
-                notesToggleButton.setAttribute('aria-pressed', 'true');
-            } else {
-                notesPane.style.display = "none";
-                literalPane.style.display = isLiteralVisible ? "block" : "none";
-
-                if (isLiteralVisible) {
-                    toggleDivContainer.style.display = "block";
-                    paraphraseContainer.style.width = isWideScreen ? "50%" : "100%";
-                } else {
-                    toggleDivContainer.style.display = "none";
-                    paraphraseContainer.style.width = "100%";
-                }
-
-                notesToggleButton.innerHTML = '<i class="fas fa-book" aria-hidden="true"></i>';
-                notesToggleButton.setAttribute('aria-pressed', 'false');
-            }
+        if (toggleDivContainer && literalPane && paraphraseContainer) {
+            const anyOn = isLiteralVisible || isNotesVisible;
+            literalPane.style.display = isLiteralVisible ? "block" : "none";
+            if (notesPane) notesPane.style.display = isNotesVisible ? "block" : "none";
+            toggleDivContainer.style.display = anyOn ? "block" : "none";
+            paraphraseContainer.style.width = anyOn && isWideScreen ? "50%" : "100%";
+            if (notesToggleButton) notesToggleButton.setAttribute('aria-pressed', isNotesVisible ? 'true' : 'false');
         }
 
         updateLiteralButtonLabel();
@@ -337,12 +323,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     if (literalToggleButton) {
         literalToggleButton.addEventListener("click", function() {
-            if (isNotesVisible) {
-                isNotesVisible = false;
-                isLiteralVisible = true;
-            } else {
-                isLiteralVisible = !isLiteralVisible;
-            }
+            isLiteralVisible = !isLiteralVisible;
             updateLayout();
         });
     }

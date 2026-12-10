@@ -6,6 +6,8 @@
 /* With Literal or Notes on, the panel replaces the whole-chapter literal and notes table. */
 body.rf-on :is(#literal-pane, #notes-pane) { display: none !important; }
 body.rf-on .rf-panel { display: flex; }
+body.rbt-paraphrase-view .rf-panel,
+.rf-panel.rf-panel--off { display: none !important; }
 
 /* The verse being read: the same rule the hover highlight draws (reader-verses.css .rv-rule). */
 .rf-rule {
@@ -97,7 +99,13 @@ body.rbt-edit-mode .rf-rule { display: none; }
 }
 .rf-note__body > :first-child { margin-top: 0 !important; }
 
-.rf-lit { font-size: 1.05em; line-height: 1.75; }
+/* The literal: smaller than the translation beside it, a study text rather than a second reading text. */
+.rf-lit { font-size: 0.8em; line-height: 1.7; color: #2b2520; }
+.rf-lit + .rf-notes {
+    margin-top: 14px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(138, 114, 88, 0.3);
+}
 .rf-lit p:empty { display: none; }
 .rf-lit .verse_ref { display: none !important; }  /* the heading names the verse */
 .rf-none { margin: 0; font-size: 14px; font-style: italic; color: #8a7258; }
@@ -113,6 +121,8 @@ body.rbt-edit-mode .rf-rule { display: none; }
         overflow: visible;
     }
     body.rf-on { padding-bottom: 64px; }
+    /* The staff editor's status pill sits above the sheet, not over its bar. */
+    body.rf-on .rbt-ce-status { bottom: calc(var(--rf-sheet, 0px) + 8px); }
 
     .rf-panel {
         left: 0;

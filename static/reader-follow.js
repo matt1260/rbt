@@ -139,7 +139,9 @@
             '<span class="rf-panel__ref"></span><span class="rf-panel__kind"></span>' +
             '<span class="rf-panel__chev" aria-hidden="true"></span></button>' +
             '<div class="rf-panel__body"></div>';
-        right.appendChild(panel);
+        // On the body, not in the column: the view switch animates #container with a transform
+        // (.rbt-view-enter), and a transformed ancestor would carry a fixed panel with it.
+        document.body.appendChild(panel);
         var bar = panel.querySelector('.rf-panel__bar');
         var body = panel.querySelector('.rf-panel__body');
 
@@ -149,6 +151,7 @@
             var open = !panel.classList.contains('rf-panel--open');
             panel.classList.toggle('rf-panel--open', open);
             bar.setAttribute('aria-expanded', open ? 'true' : 'false');
+            markSheet();
         });
 
         // Note markers in the copied literal open the original marker's pop-up.
@@ -165,11 +168,12 @@
         rule.setAttribute('aria-hidden', 'true');
         document.body.appendChild(rule);
 
+        // What is switched on: 'literal', 'notes', 'both' or null.
         function openPane() {
-            if (notesPane.style.display === 'block') return 'notes';
-            if (lit.style.display === 'block') return 'literal';
-            return null;
+            var l = lit.style.display === 'block', n = notesPane.style.display === 'block';
+            return l && n ? 'both' : l ? 'literal' : n ? 'notes' : null;
         }
+        function inParaphrase() { return document.body.classList.contains('rbt-paraphrase-view'); }
 
         function top(el) { return el.getBoundingClientRect().top; }
 
@@ -185,26 +189,34 @@
         var shown = null;
         function fill(key, pane) {
             var notes = notesByVerse[key] || [];
+            var withLit = pane === 'literal' || pane === 'both';
+            var withNotes = pane === 'notes' || pane === 'both';
+            var count = notes.length === 1 ? '1 note' : notes.length ? notes.length + ' notes' : 'No notes';
             panel.querySelector('.rf-panel__ref').textContent = labelOf(key);
-            panel.querySelector('.rf-panel__kind').textContent = pane === 'literal' ? 'Literal' :
-                notes.length === 1 ? '1 note' : notes.length ? notes.length + ' notes' : 'No notes';
+            panel.querySelector('.rf-panel__kind').textContent =
+                pane === 'both' ? 'Literal · ' + count : withLit ? 'Literal' : count;
             body.innerHTML = '';
-            body.classList.toggle('rbt-notes', pane === 'notes');
-            if (pane === 'literal') {
+            if (withLit) {
                 var frag = literalOf(key);
                 var div = document.createElement('div');
                 div.className = 'rf-lit';
                 if (frag) div.appendChild(frag); else div.innerHTML = '<p class="rf-none">No literal for this verse.</p>';
                 body.appendChild(div);
-            } else if (notes.length) {
-                notes.forEach(function (n) {
-                    var art = document.createElement('article');
-                    art.className = 'rf-note';
-                    art.innerHTML = '<span class="rf-note__num">' + n.num + '</span><div class="rf-note__body">' + n.html + '</div>';
-                    body.appendChild(art);
-                });
-            } else {
-                body.innerHTML = '<p class="rf-none">No notes on this verse.</p>';
+            }
+            if (withNotes) {
+                var box = document.createElement('div');
+                box.className = 'rf-notes rbt-notes';
+                if (notes.length) {
+                    notes.forEach(function (n) {
+                        var art = document.createElement('article');
+                        art.className = 'rf-note';
+                        art.innerHTML = '<span class="rf-note__num">' + n.num + '</span><div class="rf-note__body">' + n.html + '</div>';
+                        box.appendChild(art);
+                    });
+                } else {
+                    box.innerHTML = '<p class="rf-none">No notes on this verse.</p>';
+                }
+                body.appendChild(box);
             }
             body.scrollTop = 0;
         }
@@ -212,30 +224,37 @@
         // Desktop: fixed over the right column, under the reader toolbar, while the chapter
         // is on screen (the theme's overflow:hidden wrapper rules out position:sticky).
         function place() {
+            panel.classList.remove('rf-panel--off');
             if (PHONE.matches || !openPane()) {
                 ['top', 'left', 'width', 'maxHeight'].forEach(function (p) { panel.style[p] = ''; });
+                panel.style.fontSize = getComputedStyle(right).fontSize;
                 return;
             }
             var r = right.getBoundingClientRect();
+            if (!r.width || inParaphrase()) { panel.classList.add('rf-panel--off'); return; }
             var cs = getComputedStyle(right);
-            var under = 12;
-            document.querySelectorAll('.rtb-ribbon-inner, .rtb').forEach(function (tb) {
+            panel.style.fontSize = cs.fontSize;  // the reader's text size (its size buttons scale #container)
+            // Clear of the reader toolbar, whichever style (pinned at the top, or a bar at the foot),
+            // and of the staff editor's status pill.
+            var under = 12, above = window.innerHeight - 16;
+            document.querySelectorAll('.rtb-ribbon-inner, .rtb-bar, .rtb-rail, .rtb-fab, .rbt-ce-status').forEach(function (tb) {
                 var b = tb.getBoundingClientRect();
                 var pos = getComputedStyle(tb).position;
-                if ((pos === 'fixed' || pos === 'sticky') && b.height && b.top < 40 && b.bottom < window.innerHeight / 3) {
-                    under = Math.max(under, b.bottom + 14);
-                }
+                if (pos !== 'fixed' || !b.height || getComputedStyle(tb).visibility === 'hidden') return;
+                if (b.right < r.left || b.left > r.right) return;  // beside the column, not over it
+                if (b.top < 40 && b.bottom < window.innerHeight / 3) under = Math.max(under, b.bottom + 14);
+                else if (b.top > window.innerHeight * 2 / 3) above = Math.min(above, b.top - 12);
             });
             var y = Math.max(under, r.top + 8);
             panel.style.left = (r.left + parseFloat(cs.paddingLeft)) + 'px';
             panel.style.width = (r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) + 'px';
             panel.style.top = y + 'px';
-            panel.style.maxHeight = Math.max(0, Math.min(window.innerHeight - y - 16, r.bottom - y)) + 'px';
+            panel.style.maxHeight = Math.max(0, Math.min(above, r.bottom) - y) + 'px';
         }
 
         // The rule beside the verse being read: the hover highlight's own left edge.
         function drawRule(key) {
-            var b = window.rbtVerseBox ? window.rbtVerseBox(trans, key) : null;
+            var b = window.rbtVerseBox && !inParaphrase() ? window.rbtVerseBox(trans, key) : null;
             if (!b || PHONE.matches) { rule.style.display = 'none'; return; }
             rule.style.display = '';
             rule.style.left = (b.left + window.scrollX) + 'px';
@@ -243,15 +262,23 @@
             rule.style.height = b.height + 'px';
         }
 
+        // Phones: the sheet's height, for anything else fixed at the foot (the staff editor's
+        // status pill) to sit above it.
+        function markSheet() {
+            var h = PHONE.matches && openPane() && !inParaphrase() ? panel.getBoundingClientRect().height : 0;
+            document.body.style.setProperty('--rf-sheet', Math.round(h) + 'px');
+        }
+
         function update(force) {
             var pane = openPane();
             document.body.classList.toggle('rf-on', !!pane);
-            if (!pane) { shown = null; rule.style.display = 'none'; return; }
+            if (!pane) { shown = null; rule.style.display = 'none'; markSheet(); return; }
             var key = currentVerse();
             var sig = key + '|' + pane;
             if (force || sig !== shown) { shown = sig; fill(key, pane); }
             place();
             drawRule(key);
+            markSheet();
         }
 
         var queued = false;
@@ -262,7 +289,26 @@
         }
         window.addEventListener('scroll', soon, { passive: true });
         window.addEventListener('resize', soon);
-        if (window.ResizeObserver) new ResizeObserver(soon).observe(trans);
+        if (window.ResizeObserver) {
+            var ro = new ResizeObserver(soon);
+            ro.observe(trans);
+            ro.observe(right);
+        }
+        // Back from the paraphrase (reader-paraphrase.js toggles the body class), the column is
+        // laid out again: place the panel and the rule afresh once it has its size.
+        // The view switch slides the text in (reader-paraphrase.css .rbt-view-enter): measure
+        // again once it has settled.
+        ['animationend', 'transitionend'].forEach(function (type) {
+            (document.getElementById('container') || trans).addEventListener(type, function (e) {
+                if (e.target.id === 'container') update(false);
+            });
+        });
+        var wasParaphrase = inParaphrase();
+        new MutationObserver(function () {
+            if (inParaphrase() === wasParaphrase) return;
+            wasParaphrase = inParaphrase();
+            requestAnimationFrame(function () { requestAnimationFrame(function () { update(true); }); });
+        }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
         // The Literal/Notes toggles (chapter-viewer.js sets the panes' display).
         var watch = new MutationObserver(function () { update(true); });
         watch.observe(lit, { attributes: true, attributeFilter: ['style'] });
