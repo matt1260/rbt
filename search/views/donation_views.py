@@ -2,6 +2,7 @@
 Last-30-day donation totals from PayPal + crypto blockchains.
 Aggregates PayPal Transaction Search API, mempool.space (BTC), and Etherscan (ETH).
 """
+import json
 import logging
 import time
 from datetime import datetime, timedelta, timezone
@@ -9,8 +10,10 @@ from datetime import datetime, timedelta, timezone
 import requests
 from django.conf import settings
 from django.core.cache import cache
-from django.http import JsonResponse
-from django.views.decorators.http import require_GET
+from django.db import DatabaseError
+from django.http import HttpResponse, JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_GET, require_POST
 
 logger = logging.getLogger(__name__)
 
@@ -259,3 +262,56 @@ def donation_totals(request):
 
     cache.set(_CACHE_KEY, result, _CACHE_TTL)
     return JsonResponse(result)
+
+
+# ---- The site-wide funding notice (static/funding-notice.js) -------------------------------
+
+_FUNDING_ACTIONS = ('closed', 'clicked')
+
+
+@csrf_exempt
+@require_POST
+def funding_notice_event(request):
+    """The notice reports a close or a click with navigator.sendBeacon (text/plain JSON, from the
+    reader or www.realbible.tech). Always 204: a lost count must never trouble the visitor."""
+    from search.models import FundingNoticeEvent
+    try:
+        data = json.loads(request.body[:2000] or b'{}')
+    except (ValueError, UnicodeDecodeError):
+        data = {}
+    action = data.get('action') if isinstance(data, dict) else None
+    if action in _FUNDING_ACTIONS:
+        try:
+            FundingNoticeEvent.objects.create(
+                action=action,
+                site='www' if data.get('site') == 'www' else 'reader',
+                path=str(data.get('path') or '')[:200],
+                lang=str(data.get('lang') or '')[:10],
+            )
+        except DatabaseError:
+            logger.warning('funding notice event not saved (table missing?)')
+    return HttpResponse(status=204)
+
+
+@require_GET
+def funding_notice_stats(request):
+    """Staff: how often the notice was closed, and how often its link was followed."""
+    if not (request.user.is_authenticated and request.user.is_staff):
+        return JsonResponse({'error': 'Staff only.'}, status=403)
+    from search.models import FundingNoticeEvent
+    now = datetime.now(timezone.utc)
+    out = {}
+    try:
+        for action in _FUNDING_ACTIONS:
+            rows = FundingNoticeEvent.objects.filter(action=action)
+            out[action] = {
+                'total': rows.count(),
+                'last_7_days': rows.filter(created_at__gte=now - timedelta(days=7)).count(),
+                'last_30_days': rows.filter(created_at__gte=now - timedelta(days=30)).count(),
+                'by_site': {s: rows.filter(site=s).count() for s in ('reader', 'www')},
+            }
+        first = FundingNoticeEvent.objects.order_by('created_at').values_list('created_at', flat=True).first()
+        out['since'] = first.isoformat() if first else None
+    except DatabaseError:
+        return JsonResponse({'error': 'The funding_notice_events table is not set up yet.'}, status=503)
+    return JsonResponse(out)

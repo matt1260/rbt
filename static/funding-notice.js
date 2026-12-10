@@ -16,6 +16,7 @@
 
     var RUNNING = 210;
     var API = 'https://read.realbible.tech/donations/totals/';
+    var EVENTS = 'https://read.realbible.tech/funding-notice/event/';  // closes and clicks, counted for staff at /funding-notice/stats/
     var KEY = 'rbtFundingNoticeUntil';
     var QUIET_DAYS = 3;  // a closed notice comes back after this long
     var LANGS = ['am', 'ar', 'bn', 'cs', 'de', 'el', 'es', 'fa', 'fr', 'ha', 'he', 'hi', 'hr', 'hu', 'id', 'ig', 'it',
@@ -32,6 +33,15 @@
     function supportUrl() {
         var lang = (document.documentElement.getAttribute('lang') || 'en').toLowerCase().split('-')[0];
         return 'https://www.realbible.tech/' + (LANGS.indexOf(lang) >= 0 ? lang + '/' : '') + 'support/';
+    }
+    // A close or a click, counted (no cookies, nothing identifying): text/plain, so no CORS preflight.
+    function report(action) {
+        var body = JSON.stringify({ action: action, site: /(^|\.)read\.realbible\.tech$/.test(location.hostname) ? 'reader' : 'www',
+            path: location.pathname.slice(0, 200), lang: (document.documentElement.getAttribute('lang') || '').slice(0, 10) });
+        try {
+            if (navigator.sendBeacon && navigator.sendBeacon(EVENTS, new Blob([body], { type: 'text/plain' }))) return;
+            fetch(EVENTS, { method: 'POST', body: body, mode: 'no-cors', keepalive: true, credentials: 'omit' });
+        } catch (e) { /* not counted */ }
     }
     function money(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
 
@@ -90,9 +100,11 @@
             '<button type="button" class="rbt-fn__x" aria-label="Hide this for ' + QUIET_DAYS + ' days" title="Hide for ' + QUIET_DAYS + ' days">&times;</button>';
         el.querySelector('.rbt-fn__x').addEventListener('click', function () {
             try { localStorage.setItem(KEY, String(Date.now() + QUIET_DAYS * 864e5)); } catch (e) { /* private mode */ }
+            report('closed');
             el.remove();
             if (ro) ro.disconnect();
         });
+        el.querySelector('.rbt-fn__go').addEventListener('click', function () { report('clicked'); });
         return el;
     }
 

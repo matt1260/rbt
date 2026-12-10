@@ -495,3 +495,23 @@ class ResearchFlag(models.Model):
     def __str__(self):
         word = f' "{self.word_text}"' if self.word_text else ''
         return f'{self.book} {self.chapter}:{self.verse}{word} ({self.status})'
+
+
+class FundingNoticeEvent(models.Model):
+    """The site-wide funding notice (static/funding-notice.js): one row each time a visitor
+    closes it or follows its "Keep it online" link. Nothing identifying is kept."""
+
+    ACTION_CHOICES = [('closed', 'Closed'), ('clicked', 'Clicked "Keep it online"')]
+
+    action = models.CharField(max_length=10, choices=ACTION_CHOICES)
+    site = models.CharField(max_length=10, blank=True, default='', help_text="'reader' or 'www'.")
+    path = models.CharField(max_length=200, blank=True, default='')
+    lang = models.CharField(max_length=10, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        db_table = 'funding_notice_events'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.action} {self.site}{self.path} {self.created_at:%Y-%m-%d %H:%M}'

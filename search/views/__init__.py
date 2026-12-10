@@ -127,6 +127,8 @@ from .crypto_views import (
 # Donation totals (PayPal + crypto)
 from .donation_views import (
     donation_totals,
+    funding_notice_event,
+    funding_notice_stats,
 )
 
 __all__ = [

@@ -59,6 +59,9 @@ urlpatterns = [
 
     # Monthly donation totals (PayPal + crypto)
     path('donations/totals/', views.donation_totals, name='donation_totals'),
+    # The site-wide funding notice: closes and clicks (static/funding-notice.js), staff counts
+    path('funding-notice/event/', views.funding_notice_event, name='funding_notice_event'),
+    path('funding-notice/stats/', views.funding_notice_stats, name='funding_notice_stats'),
 
     # Aseneth SEO URLs
     path('aseneth/<int:chapter_num>/', views.storehouse_view, name='aseneth_seo_view'),
