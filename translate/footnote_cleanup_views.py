@@ -15,7 +15,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_POST
 
-from translate import footnote_renumber
+from translate import footnote_renumber, genesis_footnote_renumber
 from translate.chapter_editor_api import staff_json
 from translate.footnote_maintenance import (
     PlanOutdated, abbrev_of, apply_plan, footnote_tables, full_book, make_backup, per_book, plan_cleanup,
@@ -48,12 +48,23 @@ def _resolve_book(value, books):
     return code if code and any(b['abbrev'] == code for b in books) else None
 
 
+def _is_genesis(value):
+    return (value or '').strip().lower() in ('gen', 'genesis')
+
+
 @login_required
 @user_passes_test(lambda u: u.is_staff)
 def page(request):
     books = _books()
+    if _is_genesis(request.GET.get('book')):
+        # Genesis: numbering only (its notes are tidied by manage.py tidy_genesis_footnotes).
+        return render(request, 'footnote_cleanup.html', {
+            'books': books, 'book': 'Gen', 'book_name': 'Genesis', 'genesis': True, 'plan': None,
+            'renumber': genesis_footnote_renumber.plan_renumber(),
+            'edit_url': '/translate/ot/', 'id_example': '1-14-30',
+        })
     book = _resolve_book(request.GET.get('book'), books)
-    context = {'books': books, 'book': book, 'plan': None}
+    context = {'books': books, 'book': book, 'plan': None, 'edit_url': '/edit/', 'id_example': f'{book}-12'}
     if book:
         # Translations are only counted here; apply() plans them in full.
         plan = plan_cleanup(books=None if book == 'all' else [book], translations=False)
@@ -112,16 +123,21 @@ def apply(request):
 @require_POST
 @staff_json
 def renumber(request):
-    """POST {book, token} → {summary, backup}: renumber the book as the page showed it (token)."""
+    """POST {book, token} → {summary, backup}: renumber the book (an NT book or Genesis) as the page showed it (token)."""
     try:
         payload = json.loads(request.body or b'{}')
     except (ValueError, UnicodeDecodeError):
         return JsonResponse({'error': 'Invalid JSON.'}, status=400)
-    book = _resolve_book(payload.get('book'), _books())
-    if not book or book == 'all' or not isinstance(payload.get('token'), str):
+    token = payload.get('token')
+    genesis = _is_genesis(payload.get('book'))
+    book = 'Gen' if genesis else _resolve_book(payload.get('book'), _books())
+    if not book or book == 'all' or not isinstance(token, str):
         return JsonResponse({'error': 'book and token are required.'}, status=400)
     try:
-        summary, backup = footnote_renumber.apply_renumber(book, payload['token'])
+        if genesis:
+            summary, backup = genesis_footnote_renumber.apply_renumber(token)
+        else:
+            summary, backup = footnote_renumber.apply_renumber(book, token)
     except PlanOutdated as exc:
         return JsonResponse({'error': str(exc)}, status=409)
     logger.info('[FOOTNOTE RENUMBER] %s renumbered %s: %s', request.user.username, full_book(book), summary)
@@ -138,6 +154,8 @@ def restore(request):
         backup = json.loads(request.body or b'{}')
         if isinstance(backup, dict) and backup.get('kind') == footnote_renumber.BACKUP_KIND:
             summary = footnote_renumber.restore_renumber(backup)
+        elif isinstance(backup, dict) and backup.get('kind') == genesis_footnote_renumber.BACKUP_KIND:
+            summary = genesis_footnote_renumber.restore_renumber(backup)
         else:
             summary = restore_backup(backup)
     except PlanOutdated as exc:

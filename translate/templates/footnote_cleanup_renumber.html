@@ -1,0 +1,51 @@
+{# The Numbering section of footnote_cleanup.html: renumber a book's footnotes (NT books and Genesis). #}
+    <h2>Numbering</h2>
+    <section class="fnc-renum" id="fncRenum" data-token="{{ renumber.token }}">
+      {% if renumber.needed %}
+      <p class="fnc-lede">
+        {% if renumber.changes %}{{ renumber.changes|length }} of {{ renumber.total }} footnotes in {{ book_name }} get new numbers,
+        so they run 1–{{ renumber.total }} in the order readers meet them, with no letters (8a, 7c).{% endif %}
+        Readers see the same notes; only the numbers in the links change{% if renumber.footnote_translations or renumber.verse_translations %},
+        and translations move with them ({{ renumber.footnote_translations|length }} translated footnotes,
+        {{ renumber.verse_translations|length }} translated verses, still current){% endif %}.
+        {% if genesis %}A <code>?footnote=</code> link saved or shared before renumbering (in an article, say) opens
+        whichever note has that id afterwards, or none.{% else %}A <code>?footnote=</code> link saved or shared before renumbering opens the note that has its number afterwards.{% endif %}
+      </p>
+      <div class="fnc-bar">
+        <button type="button" class="fnc-btn fnc-btn--primary" id="fncRenumber">Renumber {{ book_name }}’s footnotes</button>
+        <span style="font-size:12px; color:#8a7e70;">Rewrites the links in {{ renumber.verses|length }} verses. Downloads a backup first; Undo puts the old numbers back.</span>
+      </div>
+      {% if renumber.moved %}
+      <div class="fnc-issue">
+        <h3>Markers that named another verse ({{ renumber.moved|length }})</h3>
+        <p>Their links will name the verse they sit in, so the footnote shows the right reference.</p>
+        <div class="fnc-ids">{% for m in renumber.moved %}<a class="fnc-id" href="{{ edit_url }}?book={{ m.place.book|urlencode }}&amp;chapter={{ m.place.chapter }}&amp;verse={{ m.place.verse }}&amp;footnote={{ m.ref }}" target="_blank" rel="noopener">{{ m.place.book }} {{ m.place.chapter }}:{{ m.place.verse }} (said {{ m.named }})</a>{% endfor %}</div>
+      </div>
+      {% endif %}
+      {% if renumber.unlinked %}
+      <div class="fnc-issue">
+        <h3>Footnotes no verse links to ({{ renumber.unlinked|length }})</h3>
+        <p>Numbered after the rest; nothing is deleted.</p>
+        <div class="fnc-ids">{% for u in renumber.unlinked %}<span class="fnc-id">{{ u.old }} → {{ u.new }}</span>{% endfor %}</div>
+      </div>
+      {% endif %}
+      {% if renumber.missing %}
+      <div class="fnc-issue">
+        <h3>Links to a footnote that doesn't exist ({{ renumber.missing|length }})</h3>
+        <p>They keep their place in the order and stay broken until the note is written.</p>
+        <div class="fnc-ids">{% for u in renumber.missing %}<a class="fnc-id" href="{{ edit_url }}?book={{ u.place.book|urlencode }}&amp;chapter={{ u.place.chapter }}&amp;verse={{ u.place.verse }}" target="_blank" rel="noopener">{{ u.old }} → {{ u.new }} ({{ u.place.chapter }}:{{ u.place.verse }})</a>{% endfor %}</div>
+      </div>
+      {% endif %}
+      {% if renumber.changes %}
+      <details>
+        <summary>Old and new numbers ({{ renumber.changes|length }})</summary>
+        <div class="fnc-map">{% for c in renumber.changes %}{% if c.place %}<a class="fnc-id" href="{{ edit_url }}?book={{ c.place.book|urlencode }}&amp;chapter={{ c.place.chapter }}&amp;verse={{ c.place.verse }}&amp;footnote={{ c.old }}" target="_blank" rel="noopener" title="{{ c.place.book }} {{ c.place.chapter }}:{{ c.place.verse }}">{{ c.old }} → {{ c.new }}</a>{% else %}<span class="fnc-id" title="No verse links to this footnote">{{ c.old }} → {{ c.new }}</span>{% endif %}{% endfor %}</div>
+      </details>
+      {% endif %}
+      {% else %}
+      <p class="fnc-lede">All {{ renumber.total }} footnotes in {{ book_name }} are numbered 1–{{ renumber.total }} in reading order.</p>
+      {% endif %}
+      {% if renumber.odd %}
+      <p style="font-size:12px; color:#8a7e70;">Left alone (not like “{{ id_example }}”, so nothing can link to them): {{ renumber.odd|join:", " }}</p>
+      {% endif %}
+    </section>
