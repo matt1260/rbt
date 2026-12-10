@@ -21,6 +21,8 @@
     var notReady = null;
 
     function esc(s) { var x = document.createElement('div'); x.textContent = s == null ? '' : String(s); return x.innerHTML; }
+    // Escaped text with its web addresses made into links (a flag's question can cite our research).
+    function linked(s) { return esc(s).replace(/https?:\/\/[^\s<"']+[^\s<"'.,;:)!?]/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }); }
 
     // ---- Words on the page ----------------------------------------------------------------
 
@@ -200,7 +202,7 @@
                 '<div class="rsx-item__head">' + what +
                   '<span class="rsx-pill rsx-pill--' + f.status + '">' + f.status + '</span>' +
                   (f.is_public ? '' : '<span class="rsx-pill">private</span>') + '</div>' +
-                '<div class="rsx-item__q">' + esc(f.question) + '</div>' +
+                '<div class="rsx-item__q">' + linked(f.question) + '</div>' +
                 (f.resolution ? '<div class="rsx-item__r">' + esc(f.resolution) + '</div>' : '') +
                 '<div class="rsx-item__meta">' + esc(f.created_by || '') + (f.created_at ? ' · ' + new Date(f.created_at).toLocaleDateString() : '') + '</div>' +
                 '<div class="rsx-row">' +

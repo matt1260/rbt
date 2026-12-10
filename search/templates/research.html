@@ -25,6 +25,7 @@
   .rq-word__text[lang="he"] { direction: rtl; text-align: left; }
   .rq-word__strongs { color: #b78550; text-decoration: none; font-size: 12.5px; }
   .rq-word--verse { font-style: italic; color: #8a7e70; }
+  .rq-question a { color: #8c5f2e; overflow-wrap: anywhere; }
   .rq-question { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 19.5px; line-height: 1.5; color: #1a1611; white-space: pre-line; }
   .rq-empty { margin: 40px 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px; color: #4a3f33; }
   @media (max-width: 600px) {
@@ -67,7 +68,7 @@
         {% else %}
         <div class="rq-word rq-word--verse">The whole verse</div>
         {% endif %}
-        <div class="rq-question">{{ f.question }}</div>
+        <div class="rq-question">{{ f.question_html }}</div>
       </div>
       {% endfor %}
     </article>

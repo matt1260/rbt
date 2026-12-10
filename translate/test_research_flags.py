@@ -2,7 +2,7 @@
 import json
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
 from search.models import ResearchFlag
 
@@ -73,3 +73,17 @@ class ResearchFlagTests(TestCase):
         self.login()
         flags = self.client.get('/translate/research/').context['flags']
         self.assertEqual([f['question'] for f in flags], ['first', 'second'])
+
+
+class QuestionHtmlTests(SimpleTestCase):
+    def test_titled_research_line_becomes_a_link(self):
+        from translate.research import question_html
+        html = question_html('Was or became?\n\nOur research: Toward <Becoming> — https://www.realbible.tech/x/')
+        self.assertIn('Our research: <a href="https://www.realbible.tech/x/">Toward &lt;Becoming&gt;</a>', html)
+        self.assertIn('Was or became?', html)
+
+    def test_text_is_escaped_and_bare_urls_linked(self):
+        from translate.research import question_html
+        html = question_html('<b>x</b> see https://example.com/a')
+        self.assertIn('&lt;b&gt;x&lt;/b&gt;', html)
+        self.assertIn('<a href="https://example.com/a"', html)

@@ -89,6 +89,8 @@
   var csrf = (document.querySelector('[name=csrfmiddlewaretoken]') || {}).value || '';
 
   function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+  // Escaped text with its web addresses made into links (a flag's question can cite our research).
+  function linked(s) { return esc(s).replace(/https?:\/\/[^\s<"']+[^\s<"'.,;:)!?]/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }); }
   function when(iso) { return iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : ''; }
 
   function post(url, body) {
@@ -112,7 +114,7 @@
           (f.strongs ? ' · ' + (f.testament === 'ot' ? 'H' : 'G') + esc(f.strongs) : '') + (f.word_position ? ' · word ' + f.word_position : '') + '</span>'
         : '<span class="rsf-verse">The whole verse</span>') + '</div>' +
       '<div class="rsf-body">' +
-        '<div class="rsf-view"><div class="rsf-question">' + esc(f.question) + '</div>' +
+        '<div class="rsf-view"><div class="rsf-question">' + linked(f.question) + '</div>' +
           (f.resolution ? '<div class="rsf-resolution">' + esc(f.resolution) + '</div>' : '') +
           '<div class="rsf-actions">' +
             (f.status === 'open'

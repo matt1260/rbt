@@ -18,6 +18,8 @@ from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.utils import timezone
+from django.utils.html import escape, urlize
+from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_GET, require_POST
 
 from search.models import ResearchFlag
@@ -51,6 +53,24 @@ def editor_url(flag):
     return f"/translate/{'ot' if flag.testament == 'ot' else 'edit'}/?{query}"
 
 
+# "Our research: Title — https://…" on a line of its own: the title becomes the link.
+_TITLED_LINK = re.compile(r'^(?P<label>[^:\n]{1,40}: )?(?P<title>.+?) — (?P<url>https?://\S+)$')
+
+
+def question_html(text):
+    """A flag's question for the public page: escaped, titled research lines as links, other web
+    addresses made clickable."""
+    lines = []
+    for line in (text or '').split('\n'):
+        m = _TITLED_LINK.match(line.strip())
+        if m:
+            lines.append(escape(m.group('label') or '') + '<a href="' + escape(m.group('url')) + '">'
+                         + escape(m.group('title')) + '</a>')
+        else:
+            lines.append(urlize(line, autoescape=True))
+    return mark_safe('\n'.join(lines))
+
+
 def as_dict(flag):
     return {
         'id': flag.id,
@@ -65,6 +85,7 @@ def as_dict(flag):
         'strongs': flag.strongs,
         'strongs_num': (re.match(r'\d+', flag.strongs or '') or [''])[0],
         'question': flag.question,
+        'question_html': question_html(flag.question),
         'status': flag.status,
         'resolution': flag.resolution,
         'is_public': flag.is_public,
