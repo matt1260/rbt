@@ -167,15 +167,34 @@
         pane.refs[index].classList.add('rv-hot');
         pane.el.classList.add('rv-pointer');
 
-        // One box around the whole verse, as wide as the pane's text column.
+        var b = verseBox(pane, lines);
+        box('rv-rule', b.left + sx, b.top + sy, b.width, b.height);
+    }
+
+    // One box around the whole verse, as wide as the pane's text column (viewport coordinates).
+    function verseBox(pane, lines) {
         var pr = pane.el.getBoundingClientRect();
         var cs = getComputedStyle(pane.el);
         var left = Math.min(pr.left + parseFloat(cs.paddingLeft || 0), lines.reduce(function (m, l) { return Math.min(m, l.left); }, Infinity));
         var right = Math.max(pr.right - parseFloat(cs.paddingRight || 0), lines.reduce(function (m, l) { return Math.max(m, l.right); }, 0));
         var top = lines[0].top, bottom = lines[lines.length - 1].bottom;
         var padX = 12, padY = 3;
-        box('rv-rule', left + sx - padX, top + sy - padY, right - left + padX * 2, bottom - top + padY * 2);
+        return { left: left - padX, top: top - padY, width: right - left + padX * 2, height: bottom - top + padY * 2 };
     }
+
+    // For reader-follow.js: the box the hover highlight would draw around a verse (by its
+    // study-page href), in viewport coordinates, so its "current verse" rule lines up with it.
+    window.rbtVerseBox = function (paneEl, href) {
+        collect();
+        var pane = panes.filter(function (p) { return p.el === paneEl; })[0];
+        if (!pane) return null;
+        for (var i = 0; i < pane.refs.length; i++) {
+            if (hrefOf(pane.refs[i]) !== href) continue;
+            var lines = textLines(verseRange(pane, i));
+            return lines.length ? verseBox(pane, lines) : null;
+        }
+        return null;
+    };
 
     var pending = null;
     function onMove(event) {

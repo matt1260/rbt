@@ -1,0 +1,157 @@
+/* Word-for-word view: Literal and Notes follow the verse being read (reader-follow.js). */
+
+.rf-a { display: inline; }
+.rf-panel { display: none; }
+
+/* With Literal or Notes on, the panel replaces the whole-chapter literal and notes table. */
+body.rf-on :is(#literal-pane, #notes-pane) { display: none !important; }
+body.rf-on .rf-panel { display: flex; }
+
+/* The verse being read: the same rule the hover highlight draws (reader-verses.css .rv-rule). */
+.rf-rule {
+    position: absolute;
+    z-index: 4;
+    width: 3px;
+    background: var(--sanctum-gold, #b78550);
+    pointer-events: none;
+    transition: top 0.18s ease, height 0.18s ease;
+}
+body:not(.rf-on) .rf-rule,
+body.rbt-paraphrase-view .rf-rule,
+body.rbt-edit-mode .rf-rule { display: none; }
+
+/* ---- Desktop: fixed over the right column (placed by reader-follow.js) ------------------ */
+
+.rf-panel {
+    position: fixed;
+    z-index: 5;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* A plain heading on desktop; the theme styles every <button> (fixed height, fill, caps). */
+.rf-panel__bar,
+.rf-panel__bar:hover,
+.rf-panel__bar:focus {
+    background: none !important;
+    box-shadow: none !important;
+    color: inherit !important;
+    border-radius: 0 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    line-height: 1.3 !important;
+}
+.rf-panel__bar {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7em;
+    flex: none;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 0 0 8px;
+    border: 0;
+    border-bottom: 1px solid rgba(138, 114, 88, 0.3);
+    font: inherit;
+    text-align: left;
+    cursor: default;
+}
+.rf-panel__ref {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #6b5134;
+}
+.rf-panel__kind {
+    font-size: 12.5px;
+    font-style: italic;
+    color: #8a7258;
+}
+.rf-panel__chev { display: none; }
+
+.rf-panel__body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 6px;
+}
+
+.rf-note {
+    display: grid;
+    grid-template-columns: 2.1em 1fr;
+    gap: 0 0.4em;
+    padding: 8px 0 10px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #2b2520;
+}
+.rf-note + .rf-note { border-top: 1px dotted rgba(138, 114, 88, 0.35); }
+.rf-note__num {
+    padding-top: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--sanctum-gold, #a8743c);
+    font-variant-numeric: lining-nums tabular-nums;
+    text-align: right;
+}
+.rf-note__body > :first-child { margin-top: 0 !important; }
+
+.rf-lit { font-size: 1.05em; line-height: 1.75; }
+.rf-lit p:empty { display: none; }
+.rf-lit .verse_ref { display: none !important; }  /* the heading names the verse */
+.rf-none { margin: 0; font-size: 14px; font-style: italic; color: #8a7258; }
+
+/* ---- Phones: a sheet at the foot of the screen ------------------------------------------- */
+
+@media (max-width: 768px) {
+    /* The column below the chapter holds only the sheet now. */
+    body.rf-on #toggleDivContainer {
+        height: 0;
+        padding: 0 !important;
+        border-top: 0 !important;
+        overflow: visible;
+    }
+    body.rf-on { padding-bottom: 64px; }
+
+    .rf-panel {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 900;
+        max-height: 62vh;
+        padding: 0 16px env(safe-area-inset-bottom, 0);
+        background: #fffdf9;
+        border-top: 1px solid rgba(138, 114, 88, 0.35);
+        border-radius: 14px 14px 0 0;
+        box-shadow: 0 -8px 28px rgba(43, 37, 32, 0.16);
+    }
+    .rf-panel__bar {
+        margin: 0;
+        padding: 14px 0 12px;
+        border-bottom: 0;
+        cursor: pointer;
+    }
+    .rf-panel__chev {
+        display: block;
+        align-self: center;
+        width: 9px;
+        height: 9px;
+        margin-left: auto;
+        border-top: 2px solid #8a7258;
+        border-right: 2px solid #8a7258;
+        transform: rotate(-45deg) translate(-2px, 2px);
+        transition: transform 0.2s ease;
+    }
+    .rf-panel--open .rf-panel__chev { transform: rotate(135deg) translate(-2px, 2px); }
+    .rf-panel__body { display: none; }
+    .rf-panel--open .rf-panel__body {
+        display: block;
+        padding: 10px 0 14px;
+        border-top: 1px solid rgba(138, 114, 88, 0.25);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rf-rule, .rf-panel__chev { transition: none; }
+}
