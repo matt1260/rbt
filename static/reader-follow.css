@@ -18,9 +18,10 @@ body.rbt-paraphrase-view .rf-panel,
     pointer-events: none;
     transition: top 0.18s ease, height 0.18s ease;
 }
+/* Kept in staff edit mode: it only marks the verse, unlike the hover highlight (which edit
+   mode turns off because a click there edits the verse). */
 body:not(.rf-on) .rf-rule,
-body.rbt-paraphrase-view .rf-rule,
-body.rbt-edit-mode .rf-rule { display: none; }
+body.rbt-paraphrase-view .rf-rule { display: none; }
 
 /* ---- Desktop: fixed over the right column (placed by reader-follow.js) ------------------ */
 

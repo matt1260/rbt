@@ -657,21 +657,22 @@ html body .footnote-popup-close:focus-visible {
 
 
 /* ---- Footnote markers --------------------------------------------------------------
-   The marker in the text is the note's number, set as a superscript: gold, lining figures,
-   no chip. The anchor itself carries the superscript (some markers have no <sup>); a <sup>
+   The marker in the text is the note's number, set as a superscript: slate serif figures at
+   normal weight, no chip, so it can't be taken for a verse number (bold gold sans,
+   reader-verses.css). The anchor itself carries the superscript (some markers have no <sup>); a <sup>
    inside just inherits. The chapter's notes table (#notes-pane) keeps its own links. */
 :is(a.sdfootnoteanc, a.footnote-link, a[href*="footnote="]):not(#notes-pane *) {
     position: relative;
     margin: 0 0.08em 0 0.1em;
     padding: 0 0.08em;
     font-size: 0.66em;
-    font-weight: 600;
+    font-weight: 400;
     font-style: normal;
     font-variant-numeric: lining-nums tabular-nums;
     line-height: 0;
     vertical-align: super;
     letter-spacing: 0.01em;
-    color: var(--sanctum-gold, #a8743c);
+    color: #5f7590;
     text-decoration: none !important;
     cursor: pointer;
     transition: color 0.15s ease;
@@ -686,7 +687,7 @@ html body .footnote-popup-close:focus-visible {
 }
 
 :is(a.sdfootnoteanc, a.footnote-link, a[href*="footnote="]):not(#notes-pane *):is(:hover, :focus-visible) {
-    color: #7a4c1a;
+    color: #34495f;
     text-decoration: underline !important;
     text-decoration-thickness: 1px !important;
     text-underline-offset: 2px;

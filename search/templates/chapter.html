@@ -334,10 +334,9 @@ which takes over (and drops this class) once it loads.
 </style>
 {% endif %}
 
-{# The word-for-word view: the RBT Translation beside the Hebrew literal or notes (data-reader-verses: what the paraphrase toggle swaps out). #}
+{# The word-for-word view (no heading: the Word for word / Paraphrase tabs name it): the RBT Translation beside the Hebrew literal or notes (data-reader-verses: what the paraphrase toggle swaps out). #}
 <div id="container" data-reader-verses style="display: flex; justify-content: space-between;">
     <div id="paraphraseContainer" style="width: 50%; padding-right: 10px;">
-        <h4>RBT Translation</h4>
         {% if paraphrase %}
             {{ paraphrase|safe }}
         {% else %}

@@ -1,15 +1,19 @@
 /* Word-for-word verse numbers and the verse highlight (static/reader-verses.js). */
 
-/* ---- Verse numbers: superscript, gold -------------------------------------------------- */
+/* ---- Verse numbers: small raised sans, bold gold --------------------------------------- */
 
 /* base.html floats the numbers left; a floated number can land on an earlier line than its
-   verse (John 1:7 beside 1:6 with images hidden). Here they sit in the text, raised. */
+   verse (John 1:7 beside 1:6 with images hidden). Here they sit in the text, raised: a small
+   bold sans-serif in gold, set apart from the footnote markers (raised serif numbers in slate,
+   chapter-viewer.css). */
 :is(#container, #mainTextArea) .verse_ref {
     float: none !important;
     margin-right: 0;
-    padding-right: 0.2em;
-    font-size: 0.62em;
+    padding-right: 0.25em;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 0.56em;
     font-weight: 700;
+    font-variant-numeric: lining-nums tabular-nums;
     vertical-align: super;
     line-height: 0;
 }

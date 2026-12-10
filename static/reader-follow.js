@@ -33,7 +33,12 @@
 
         // ---- Verses ---------------------------------------------------------------------
 
-        function hrefOfRef(ref) { return ref.querySelector('a[href]').getAttribute('href'); }
+        // The verse's public href (/genesis/1/4/); staff edit mode (chapter-editor) points the
+        // link at the editor and keeps the public one in data-public-href.
+        function hrefOfRef(ref) {
+            var a = ref.querySelector('a[href]');
+            return a.getAttribute('data-public-href') || a.getAttribute('href');
+        }
 
         // An empty, inline marker before each verse (before the heading that opens it).
         function addAnchors(pane) {

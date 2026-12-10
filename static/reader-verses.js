@@ -184,12 +184,18 @@
 
     // For reader-follow.js: the box the hover highlight would draw around a verse (by its
     // study-page href), in viewport coordinates, so its "current verse" rule lines up with it.
+    // Matched on the public href: in staff edit mode chapter-editor points the link at the
+    // editor and keeps the public one in data-public-href.
+    function publicHrefOf(ref) {
+        var a = ref.querySelector('a[href]');
+        return a ? (a.getAttribute('data-public-href') || a.getAttribute('href')) : null;
+    }
     window.rbtVerseBox = function (paneEl, href) {
         collect();
         var pane = panes.filter(function (p) { return p.el === paneEl; })[0];
         if (!pane) return null;
         for (var i = 0; i < pane.refs.length; i++) {
-            if (hrefOf(pane.refs[i]) !== href) continue;
+            if (publicHrefOf(pane.refs[i]) !== href) continue;
             var lines = textLines(verseRange(pane, i));
             return lines.length ? verseBox(pane, lines) : null;
         }
