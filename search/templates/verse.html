@@ -882,7 +882,8 @@
 {# ---- Words ------------------------------------------------------------------------- #}
 <section class="vs-words" aria-label="Words of the verse">
     {% if hebrew_words %}
-    <div class="vs-sec-h"><h2>Interlinear</h2><span>{{ hebrew_words|length }} words · reading right to left</span></div>
+    <div class="vs-sec-h"><h2>Interlinear</h2><span>{{ hebrew_words|length }} words · reading right to left</span>
+        <button type="button" class="vx-toggle" id="vxToggle" aria-pressed="false" hidden title="Split every word into its prefixes, stem and suffixes (E)"><span class="vx-toggle__icon" aria-hidden="true"><i></i><i></i><i></i></span>Explode words</button></div>
     <div class="vs-il" dir="rtl">
         {% for cell in hebrew_words %}
         <div class="vs-w" role="button" tabindex="0" aria-pressed="false" data-w="{{ forloop.counter0 }}"
@@ -890,7 +891,8 @@
              data-xlit="{{ cell.info.xlit }}" data-morph="{{ cell.info.morph_text }}" data-short="{{ cell.info.short_morph }}"
              data-gender="{{ cell.info.gender }}">
             <span class="vs-w__o" lang="he"><span class="hebrew-no-niqqud">{{ cell.hebrew|safe }}</span><span class="hebrew-with-niqqud">{{ cell.hebrew_niqqud|safe }}</span></span>
-            <span class="vs-w__gl{% if cell.info.gender %} g-{{ cell.info.gender }}{% endif %}">{{ cell.english|default_if_none:""|safe }}</span>
+            {% if cell.english|default_if_none:""|striptags|cut:" " %}<span class="vs-w__gl{% if cell.info.gender %} g-{{ cell.info.gender }}{% endif %}">{{ cell.english|safe }}</span>
+            {% elif cell.lex_gloss %}<span class="vs-w__gl vs-w__gl--lex" title="Strong's meaning. The RBT has not glossed this word yet.">{{ cell.lex_gloss }}</span>{% endif %}
             {% if cell.info.short_morph %}<span class="vs-w__mo">{{ cell.info.short_morph }}</span>{% endif %}
             {% if cell.info.number %}<span class="vs-w__meta"><span>H{{ cell.info.number }}</span>{% if cell.info.count %}<span class="vs-freq" title="{{ cell.info.count }} occurrences"><b><i style="width: {{ cell.info.bar|default:'5' }}%"></i></b>{{ cell.info.count }}</span>{% endif %}</span>{% endif %}
             {% if cell.strongs %}<template class="vs-w__lex">{{ cell.strongs|safe }}</template>{% endif %}
@@ -900,6 +902,7 @@
         </div>
         {% endfor %}
     </div>
+    {{ word_explosions|json_script:"vsParts" }}
     {% elif greek_words %}
     <div class="vs-sec-h"><h2>Interlinear</h2><span>{{ greek_words|length }} words · reading left to right</span></div>
     <div class="vs-il">

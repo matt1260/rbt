@@ -81,17 +81,126 @@
         }
         var segs = (w.dataset.morph || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
         return segs.map(function (seg, si) {
-            var parts;
-            if (/^Particle definite article/.test(seg)) parts = ['Definite article'];
-            else {
-                seg = seg.replace('third person', '3rd person').replace('second person', '2nd person')
-                    .replace('first person', '1st person').replace(/^Noun common/, 'Noun').replace(/ both /, ' common-gender ');
-                parts = seg.split(/\s+(?=(?:Qal|Piel|Pual|Niphal|Hiphil|Hophal|Hithpael|perfect|imperfect|sequential|participle|infinitive|imperative|jussive|cohortative|active|passive|[123](?:st|nd|rd) person|masculine|feminine|common-gender|singular|plural|dual|absolute|construct)\b)/);
-            }
-            return parts.map(function (p) {
-                return '<span class="vs-chip' + g(p) + '">' + esc(p.replace('common-gender', 'common gender')) + '</span>';
-            }).join('') + (si < segs.length - 1 ? '<span class="vs-plus">+</span>' : '');
+            return otChips(seg) + (si < segs.length - 1 ? '<span class="vs-plus">+</span>' : '');
         }).join('');
+    }
+
+    // one segment of an OT parse ('Verb Qal infinitive construct common') as chips
+    function otChips(seg) {
+        var g = function (t) { return /feminine/i.test(t) ? ' g-f' : /masculine/i.test(t) ? ' g-m' : ''; };
+        var parts;
+        if (/^Particle definite article/.test(seg)) parts = ['Definite article'];
+        else {
+            seg = seg.replace('third person', '3rd person').replace('second person', '2nd person')
+                .replace('first person', '1st person').replace(/^Noun common/, 'Noun').replace(/ both /, ' common-gender ');
+            parts = seg.split(/\s+(?=(?:Qal|Piel|Pual|Niphal|Hiphil|Hophal|Hithpael|perfect|imperfect|sequential|participle|infinitive|imperative|jussive|cohortative|active|passive|[123](?:st|nd|rd) person|masculine|feminine|common-gender|singular|plural|dual|absolute|construct)\b)/);
+        }
+        return parts.map(function (p) {
+            return '<span class="vs-chip' + g(p) + '">' + esc(p.replace('common-gender', 'common gender')) + '</span>';
+        }).join('');
+    }
+
+    // ---- word explosion: prefixes / stem / suffixes (search/verse_study.word_parts) ---------
+    var partsData = [];
+    try { partsData = JSON.parse((document.getElementById('vsParts') || {}).textContent || '[]') || []; } catch (e) { partsData = []; }
+    var KIND = { prefix: 'Prefix', stem: 'Stem', suffix: 'Suffix' };
+
+    function hebSpans(p) {
+        // both scripts, so the Paleo and Niqqud switches apply as they do to the cards
+        return '<span class="hebrew-no-niqqud">' + esc(p.plain) + '</span><span class="hebrew-with-niqqud">' + esc(p.heb) + '</span>';
+    }
+
+    function pieceRow(parts, cls) {
+        return '<div class="vx-row ' + (cls || '') + '" dir="rtl">' + parts.map(function (p, k) {
+            return (k ? '<span class="vx-join" aria-hidden="true">+</span>' : '') +
+                '<span class="vx-piece vx--' + p.kind + '" data-p="' + k + '">' +
+                    '<span class="vx-heb" lang="he">' + hebSpans(p) + '</span>' +
+                    '<i class="vx-bar" aria-hidden="true"></i>' +
+                    '<span class="vx-tag' + (p.gender ? ' g-' + p.gender : '') + '">' + esc(p.gloss || KIND[p.kind]) + '</span>' +
+                '</span>';
+        }).join('') + '</div>';
+    }
+
+    function explodeHTML(i, burst) {
+        var parts = partsData[i];
+        // two or more pieces, or one stem the RBT reads as several roots
+        if (!parts || !parts.length || (parts.length < 2 && !(parts[0].roots && parts[0].roots.length > 1))) return '';
+        var shape = parts.map(function (p) { return KIND[p.kind].toLowerCase(); }).join(' + ');
+        var list = parts.map(function (p, k) {
+            var roots = p.roots && p.roots.length ? p.roots.map(function (r) {
+                return '<div class="vx-root">' +
+                    (r.lemma ? '<span class="vx-root__lemma" lang="he">' + esc(r.lemma) + '</span>' : '') +
+                    '<span class="vx-root__gloss">' + esc(r.gloss) + (r.sense ? ' <em>· ' + esc(r.sense) + '</em>' : '') + '</span>' +
+                    '<span class="vx-root__meta">' +
+                        (r.lex != null ? '<button type="button" class="vx-lexbtn" data-lex="' + r.lex + '">' + esc(r.code) + '</button>' : esc(r.code)) +
+                        (r.link ? '<a href="' + esc(r.link) + '">every occurrence →</a>' : '') +
+                    '</span></div>';
+            }).join('') : '';
+            return '<li class="vx-item vx--' + p.kind + '" data-p="' + k + '">' +
+                '<span class="vx-item__heb" lang="he">' + esc(p.heb) + '</span>' +
+                '<div class="vx-item__body">' +
+                    '<div class="vx-item__role">' + esc(p.role) + (p.pgn ? ' <span>· ' + esc(p.pgn) + '</span>' : '') +
+                        (p.kind !== 'stem' && p.lex != null ? '<button type="button" class="vx-lexbtn" data-lex="' + p.lex + '">H' + esc(p.number) + '</button>' : '') +
+                    '</div>' +
+                    (p.kind === 'stem' ? roots : (p.gloss ? '<div class="vx-item__gloss' + (p.gender ? ' g-' + p.gender : '') + '">“' + esc(p.gloss) + '”</div>' : '')) +
+                    // prefixes and suffixes say it all in their role line; the stem gets its parse
+                    (p.morph && p.kind === 'stem' ? '<div class="vs-chips vx-item__parse">' + otChips(p.morph) + '</div>' : '') +
+                '</div></li>';
+        }).join('');
+        return '<div class="vs-insp__sec vx" data-part="explode">' +
+            '<div class="vs-insp__lbl">Word parts<small>' + esc(shape) + '</small></div>' +
+            pieceRow(parts, burst ? '' : 'is-burst') +
+            '<ol class="vx-list">' + list + '</ol></div>';
+    }
+
+    function explodedParse(i) {
+        // the parts list carries the parse; the Parse section only shows when it can't
+        var parts = partsData[i];
+        return !!(parts && explodeHTML(i, false) && parts.every(function (p) { return p.morph; }));
+    }
+
+    function jumpToLexicon(index) {
+        var lexName = "Strong's";
+        if (state.tab !== lexName) {
+            var top = body.parentElement.scrollTop;
+            state.tab = lexName;
+            render();
+            body.parentElement.scrollTop = top;
+        }
+        var entries = body.querySelectorAll('.vs-lex .strongs-entry');
+        var entry = entries[index];
+        if (!entry) return;
+        var pane = body.parentElement;
+        var head = body.querySelector('.vs-insp__head');
+        var offset = entry.getBoundingClientRect().top - pane.getBoundingClientRect().top - (head ? head.offsetHeight : 0) - 12;
+        pane.scrollTo({ top: pane.scrollTop + offset, behavior: 'smooth' });
+        body.querySelectorAll('.strongs-entry.vx-flash').forEach(function (x) { x.classList.remove('vx-flash'); });
+        entry.classList.add('vx-flash');
+    }
+
+    // Interlinear: every card split at once
+    var explodeBtn = document.getElementById('vxToggle');
+    var il = root.querySelector('.vs-il');
+    function setExploded(on) {
+        if (!il) return;
+        if (on && !il.dataset.vxBuilt) {
+            words.forEach(function (w, k) {
+                var parts = partsData[k];
+                if (!parts || !parts.length) return;
+                var o = w.querySelector('.vs-w__o');
+                if (o) o.insertAdjacentHTML('afterend', pieceRow(parts, 'vx-row--card'));
+                w.classList.add('vx-has');
+            });
+            il.dataset.vxBuilt = '1';
+        }
+        il.classList.toggle('is-exploded', on);
+        if (on) window.requestAnimationFrame(function () { window.requestAnimationFrame(function () {
+            il.querySelectorAll('.vx-row--card').forEach(function (r) { r.classList.add('is-burst'); });
+        }); });
+        else il.querySelectorAll('.vx-row--card').forEach(function (r) { r.classList.remove('is-burst'); });
+        if (explodeBtn) explodeBtn.setAttribute('aria-pressed', String(on));
+        try { window.localStorage.setItem('rbt-explode', on ? '1' : '0'); } catch (e) {}
+        queueFit();
     }
 
     function lxxBars(w) {
@@ -116,8 +225,8 @@
     }
 
     function glossText(w) {
-        var g = w.querySelector('.vs-w__gl');
-        return g ? g.textContent.replace(/\s+/g, ' ').trim().toLowerCase() : '';
+        var g = w.querySelector('.vs-w__gl:not(.vs-w__gl--lex)');    // a stand-in Strong's meaning is not "this verse's rendering"
+        return g ?g.textContent.replace(/\s+/g, ' ').trim().toLowerCase() : '';
     }
 
     function renderingsHTML(w) {
@@ -155,6 +264,8 @@
         var gloss = w.querySelector('.vs-w__gl');
         var lxx = isNT ? '' : lxxBars(w);
         var note = w.dataset.note || '';
+        var fresh = state.burstFor !== i;     // a newly chosen word bursts apart; re-renders don't replay it
+        state.burstFor = i;
 
         var html =
             '<div class="vs-insp__head">' +
@@ -168,9 +279,10 @@
                     (w.dataset.lemma ? '<div class="vs-insp__lemma">' + esc(w.dataset.lemma) + '</div>' : '') +
                     (w.dataset.xlit ? '<div class="vs-insp__xlit">' + esc(w.dataset.xlit) + '</div>' : '') +
                 '</div><div class="vs-insp__o" lang="' + (isNT ? 'grc' : 'he') + '">' + esc(shown) + '</div></div>' +
-                '<div class="vs-insp__gloss ' + (w.dataset.gender ? 'g-' + w.dataset.gender : '') + '">' + (gloss ? gloss.innerHTML : '') + '</div>' +
+                '<div class="vs-insp__gloss ' + (w.dataset.gender ? 'g-' + w.dataset.gender : '') + (gloss && gloss.classList.contains('vs-w__gl--lex') ? ' vs-insp__gloss--lex' : '') + '"' + (gloss && gloss.title ? ' title="' + esc(gloss.title) + '"' : '') + '>' + (gloss ? gloss.innerHTML : '') + '</div>' +
             '</div>' +
-            '<div class="vs-insp__sec"><div class="vs-insp__lbl">Parse<small>' + esc(w.dataset.short || '') + '</small></div><div class="vs-chips">' + chips(w) + '</div></div>' +
+            (isNT ? '' : explodeHTML(i, fresh)) +
+            (!isNT && explodedParse(i) ? '' : '<div class="vs-insp__sec"><div class="vs-insp__lbl">Parse<small>' + esc(w.dataset.short || '') + '</small></div><div class="vs-chips">' + chips(w) + '</div></div>') +
             (num ? '<div class="vs-insp__sec"><div class="vs-stats">' +
                 (w.dataset.count ? '<span><strong>' + esc(w.dataset.count) + '</strong> occurrences</span>' : '') +
                 '<span>Strong’s <b>' + code + '</b></span>' +
@@ -183,8 +295,12 @@
                 '<div class="vs-lex"' + (lex.length < 2 ? '' : ' role="tabpanel"') + '>' + (current ? current.html : '') + '</div></div>' : '') +
             '<div class="vs-insp__sec" data-part="renderings">' + renderingsLabel(w) + renderingsHTML(w) + '</div>' +
             (lxx ? '<div class="vs-insp__sec"><div class="vs-insp__lbl">Septuagint equivalents</div>' + lxx + '</div>' : '') +
-            '<div class="vs-kbd"><kbd>←</kbd> <kbd>→</kbd> step through words' + (lex.length > 1 ? ' · <kbd>1</kbd>–<kbd>' + lex.length + '</kbd> lexicon' : '') + '</div>';
+            '<div class="vs-kbd"><kbd>←</kbd> <kbd>→</kbd> step through words' + (lex.length > 1 ? ' · <kbd>1</kbd>–<kbd>' + lex.length + '</kbd> lexicon' : '') + (explodeBtn && !explodeBtn.hidden ? ' · <kbd>E</kbd> explode words' : '') + '</div>';
         body.innerHTML = html;
+        if (fresh) {
+            var row = body.querySelector('.vx .vx-row');
+            if (row) window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { row.classList.add('is-burst'); }); });
+        }
     }
 
     function mark() {
@@ -225,6 +341,8 @@
 
     root.addEventListener('click', function (e) {
         var b;
+        if ((b = e.target.closest('.vx-lexbtn'))) { jumpToLexicon(+b.dataset.lex); return; }
+        if (e.target.closest('#vxToggle')) { setExploded(!(il && il.classList.contains('is-exploded'))); return; }
         if ((b = e.target.closest('[data-step]'))) { select(state.sel + (+b.dataset.step), { reveal: true }); return; }
         if (e.target.closest('[data-close]')) { aside.classList.remove('is-open'); return; }
         if ((b = e.target.closest('.vs-tab'))) {
@@ -259,6 +377,8 @@
             var lex = lexicons(words[state.sel]);
             var pick = lex[+e.key - 1];
             if (pick) { state.tab = pick.label; render(); }
+        } else if ((e.key === 'e' || e.key === 'E') && explodeBtn && !explodeBtn.hidden) {
+            setExploded(!il.classList.contains('is-exploded'));
         } else if (e.key === 'Escape' && aside) {
             aside.classList.remove('is-open');
         }
@@ -280,7 +400,20 @@
         row.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, true);
 
+    // a part in the exploded row and its line in the list light up together
+    body.addEventListener('mouseover', function (e) {
+        var t = e.target.closest('.vx [data-p]');
+        body.querySelectorAll('.vx .is-on').forEach(function (x) { x.classList.remove('is-on'); });
+        if (t) body.querySelectorAll('.vx [data-p="' + t.dataset.p + '"]').forEach(function (x) { x.classList.add('is-on'); });
+    });
+
     // ---- start ----------------------------------------------------------------------------
+    if (explodeBtn && !isNT && partsData.some(function (p) { return p && p.length > 1; })) {
+        explodeBtn.hidden = false;
+        var saved = null;
+        try { saved = window.localStorage.getItem('rbt-explode'); } catch (e) {}
+        if (saved === '1') setExploded(true);
+    }
     var first = 0;
     for (var k = 0; k < words.length; k++) { if (words[k].dataset.number) { first = k; break; } }
     select(first);

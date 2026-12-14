@@ -184,7 +184,7 @@ _XLIT = re.compile(r'class="strong-xlit">([^<]*)<')
 _TAG = re.compile(r'<[^>]+>')
 
 
-def hebrew_word_info(card):
+def hebrew_word_info(card, main=None):
     """
     Strong's number, occurrence count, lemma, transliteration and gender for one OT card.
     Regular expressions over the stored HTML, not a parser: a verse's cards carry ~200KB of
@@ -200,11 +200,13 @@ def hebrew_word_info(card):
         w = _OCC_W.search(occ.group(2))
         count = html_lib.unescape(n.group(1)).strip() if n else ''
         width = w.group(1) if w else ''
-    # Strong's entries come prefixes first, the word itself last
+    # Strong's entries follow the word's parts. `main` is the stem's entry when word_parts()
+    # found it; otherwise the last entry, which is right unless a suffix follows the stem.
     heads = _HEADWORD.findall(strongs)
     xlits = _XLIT.findall(strongs)
-    lemma = html_lib.unescape(heads[-1]).strip() if heads else ''
-    xlit = html_lib.unescape(xlits[-1]).strip() if xlits else ''
+    pick = main if main is not None and main < len(heads) and len(heads) == len(xlits) else -1
+    lemma = html_lib.unescape(heads[pick]).strip() if heads else ''
+    xlit = html_lib.unescape(xlits[pick]).strip() if xlits else ''
     # the stored parse carries colour spans for gender (<span style="color:#FF1493;">Verb ...</span>)
     morph = ' '.join(html_lib.unescape(_TAG.sub(' ', card.get('morph') or '')).split())
     morph = re.sub(r'\s+,', ',', morph)
@@ -213,6 +215,197 @@ def hebrew_word_info(card):
         'number': number, 'count': count, 'bar': width, 'lemma': lemma, 'xlit': xlit,
         'morph_text': morph, 'short_morph': short_morph(morph), 'gender': _gender(last),
     }
+
+
+# ---- Word explosion ----------------------------------------------------------------------------
+# hebrewdata stores each word in up to six parts (heb1..heb6, reading order) and one Strong's
+# segment per part ('H9002=ו=and/H8104=שָׁמַר=to keep_§2_guard/H9034=Os3f=her/H9016=׃=verseEnd').
+# Numbers from H9001 up are the morphemes: prefixes, suffixes and punctuation. Where the RBT
+# reads a stem as more than one root (אלה = oath / mighty one / these) the stem's part carries
+# several lexical segments, so parts are matched from both ends and the stem takes the rest.
+
+_PREFIX_ROLES = {
+    9001: 'Sequential ו', 9002: 'Conjunction', 9003: 'Preposition', 9004: 'Preposition',
+    9005: 'Preposition', 9006: 'Preposition', 9007: 'Relative', 9008: 'Question marker',
+    9009: 'Article',
+}
+_SUFFIX_ROLES = {
+    9010: 'Emphatic א (Aramaic “the”)', 9011: 'Direction ה', 9012: 'Paragogic ה', 9013: 'Paragogic נ',
+}
+_MARKS = range(9014, 9020)       # maqaf, paseq, sof pasuq, petucha, setuma, inverted nun
+_PRONOUN_KINDS = {'P': 'Possessive suffix', 'O': 'Object suffix', 'S': 'Subject suffix'}
+_PERSON = {'1': '1st', '2': '2nd', '3': '3rd'}
+_GENDER = {'m': 'masculine', 'f': 'feminine', 'c': 'common'}
+_MARK_TEXT = re.compile(r'^[\s\u05be\u05c0\u05c3\u05c6\u05e4\u05e1]*$')   # ־ ׀ ׃ ׆ פ ס alone
+_GLOSS_FIX = {9001: 'and', 9008: 'is it…?', 9011: 'toward', 9012: '', 9013: ''}
+
+
+def _segment(text):
+    """'H1004b«H1005=בַּ֫יִת=house_§1_home|temple' -> (1004, 'H1004b', 'בַּ֫יִת', 'house', 'home / temple')."""
+    bits = text.split('=')
+    code = bits[0].split('«')[0].strip()
+    m = re.match(r'H0*(\d+)', code)
+    if not m:
+        return None
+    number = int(m.group(1))
+    lemma = bits[1].strip() if len(bits) > 1 else ''
+    gloss = '='.join(bits[2:]).strip() if len(bits) > 2 else ''
+    main, _, sense = gloss.partition('_§')
+    sense = re.sub(r'^\d*_?', '', sense.split('@')[0]).replace('_', ' ').replace('|', ' / ').strip()
+    main = main.replace('_', ' ').strip()
+    if sense.lower() == main.lower():
+        sense = ''
+    return number, code, lemma, main, sense
+
+
+def _kind(number):
+    if number in _MARKS:
+        return 'mark'
+    if number in _PREFIX_ROLES:
+        return 'prefix'
+    if 9010 <= number < 9100:
+        return 'suffix'
+    return 'stem'
+
+
+def _pronoun(lemma):
+    """'Os3f' -> 'Object suffix · 3rd feminine singular'."""
+    m = re.match(r'^([POS])([sp])([123])([mfc])$', lemma or '')
+    if not m:
+        return 'Suffix', ''
+    kind, num, person, gender = m.groups()
+    pgn = f"{_PERSON[person]} {_GENDER[gender]} {'singular' if num == 's' else 'plural'}"
+    return _PRONOUN_KINDS[kind], pgn
+
+
+def part_rows(word_ids):
+    """
+    {hebrewdata id: {'parts', 'strongs_raw', 'morphology_raw'}} for word_parts(). One primary-key
+    query per verse page. The parts are read here rather than carried on the interlinear cards so
+    that the cached cards (INTERLINEAR_CACHE_VERSION) stay valid.
+    """
+    ids = [int(i) for i in word_ids if str(i or '').isdigit()]
+    if not ids:
+        return {}
+    from django.db import connection
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT id, heb1, heb2, heb3, heb4, heb5, heb6, heb1_n, heb2_n, heb3_n, heb4_n, heb5_n, heb6_n, "
+                "strongs, morphology FROM old_testament.hebrewdata WHERE id = ANY(%s)", [ids])
+            rows = cursor.fetchall()
+    except Exception:
+        return {}
+    return {
+        row[0]: {
+            'parts': [(row[k] or '', row[k + 6] or '') for k in range(1, 7) if (row[k] or '').strip()],
+            'strongs_raw': row[13] or '',
+            'morphology_raw': row[14] or '',
+        }
+        for row in rows
+    }
+
+
+def stem_entry(parts):
+    """Index of the stem's Strong's popup entry among a word's parts, or None."""
+    for part in parts or ():
+        if part['kind'] == 'stem' and part['roots']:
+            return part['roots'][0]['lex']
+    return None
+
+
+def word_parts(card):
+    """
+    The word's parts for the exploded view, in reading order (a one-piece word is one stem part;
+    [] when the word has no parts or Strong's data).
+    Each part: heb (pointed), plain, kind (prefix / stem / suffix), role, pgn, gloss, morph,
+    gender, lex (index of its Strong's popup entry) and, for the stem,
+    roots [{number, code, lemma, gloss, sense, lex, link}].
+    """
+    # punctuation (maqaf, sof pasuq, paragraph marks) is left out before parts and segments are
+    # matched; a maqaf part does not always have a segment of its own
+    parts = [p for p in (card.get('parts') or []) if (p[0] or '').strip() and not _MARK_TEXT.match(p[0])]
+    # Each segment also gets the index of its entry in the Strong's popup, which has one entry
+    # per H-number token outside H9014-H9018 (translator.build_strongs_popup), so the inspector
+    # can jump from a part to its lexicon entry.
+    segments, lex = [], 0
+    for raw in (card.get('strongs_raw') or '').split('/'):
+        seg = _segment(raw)
+        if seg and _kind(seg[0]) != 'mark':
+            segments.append(seg + (lex,))
+        for token in re.split(r'[=«|]', raw):
+            digits = re.sub(r'\D', '', token) if token.strip().startswith('H') else ''
+            if digits and not 9014 <= int(digits) <= 9018:
+                lex += 1
+    if not parts or not segments:
+        return []
+
+    # match prefixes from the front and suffixes from the back; the stem takes the middle
+    front = 0
+    while front < len(segments) and front < len(parts) - 1 and _kind(segments[front][0]) == 'prefix':
+        front += 1
+    back = 0
+    while (back < len(segments) - front and back < len(parts) - front - 1
+           and _kind(segments[-1 - back][0]) == 'suffix'):
+        back += 1
+    middle_parts = parts[front:len(parts) - back]
+    middle_segs = segments[front:len(segments) - back]
+    groups = [[s] for s in segments[:front]]
+    if len(middle_parts) == len(middle_segs):
+        groups += [[s] for s in middle_segs]
+    else:
+        groups += [middle_segs] + [[] for _ in middle_parts[1:]]
+    groups += [[s] for s in segments[len(segments) - back:]]
+    groups += [[] for _ in range(len(parts) - len(groups))]
+
+    out = []
+    for (heb, plain), segs in zip(parts, groups):
+        number = segs[0][0] if segs else None
+        kind = _kind(number) if number is not None else 'stem'
+        part = {'heb': heb, 'plain': plain or heb, 'kind': kind, 'role': '', 'pgn': '',
+                'gloss': '', 'morph': '', 'gender': '', 'number': number or '', 'roots': [],
+                'lex': segs[0][5] if segs else None}
+        if kind == 'prefix':
+            part['role'] = _PREFIX_ROLES[number]
+            part['gloss'] = _GLOSS_FIX.get(number, segs[0][3])
+        elif kind == 'suffix' and number >= 9020:
+            part['role'], part['pgn'] = _pronoun(segs[0][2])
+            part['gloss'] = segs[0][3]
+            part['gender'] = {'m': 'm', 'f': 'f'}.get((segs[0][2] or ' ')[-1], '')
+        elif kind == 'suffix':
+            part['role'] = _SUFFIX_ROLES.get(number, 'Suffix')
+            part['gloss'] = _GLOSS_FIX.get(number, segs[0][3])
+        else:
+            part['role'] = 'Stem' if len(segs) < 2 else f'Stem · read as {len(segs)} roots'
+            for n, code, lemma, gloss, sense, lex_index in segs:
+                part['roots'].append({
+                    'number': n, 'code': f'H{n}', 'lemma': lemma, 'gloss': gloss, 'sense': sense,
+                    'lex': lex_index,
+                    'link': f'/word/hebrew/{n}/' if has_page(code, 'hebrew') else '',
+                })
+            part['gloss'] = ' / '.join(r['gloss'] for r in part['roots'] if r['gloss'])
+        out.append(part)
+
+    # the parse ('Conjunction, Preposition, Verb Qal infinitive construct, Suffix pronominal ...')
+    # has one segment per part, marks excluded; skip it rather than guess when the counts differ
+    morph = [' '.join(m.split()) for m in (card.get('morphology_raw') or '').split(',') if m.strip()]
+    if len(morph) == len(out):
+        for part, m in zip(out, morph):
+            part['morph'] = m
+            if part['kind'] == 'stem':
+                part['gender'] = _gender(m)
+    return out
+
+
+def lexical_gloss(parts):
+    """
+    The stem's Strong's meaning, for words the RBT has not glossed yet. Words without a stem
+    (בּוֹ, וְלָהֶם: prepositions carrying a pronoun) read as their pieces: 'in him', 'and to them'.
+    """
+    for part in parts or ():
+        if part['kind'] == 'stem' and part['gloss']:
+            return part['gloss']
+    return ' '.join(part['gloss'] for part in parts or () if part['gloss'] and part['gloss'] != 'is it…?')
 
 
 def greek_words(interlinear_html):

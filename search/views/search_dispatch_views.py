@@ -356,7 +356,13 @@ def handle_single_verse(request, book, chapter_num, verse_num, language):
         (rbt, rbt_paraphrase, translated_verse), verse_signs = verse_study.split_signs(
             rbt, rbt_paraphrase, translated_verse)
         verse_paraphrase = verse_study.paraphrase_passage(book, chapter_num, verse_num, language)
-        hebrew_words = [dict(card, info=verse_study.hebrew_word_info(card)) for card in hebrew_cards]
+        # each word's prefixes / stem / suffixes for the inspector's Word parts and the
+        # Interlinear's "Explode words" switch (static/verse-study.js)
+        part_rows = verse_study.part_rows(card.get('id') for card in hebrew_cards)
+        word_explosions = [verse_study.word_parts(part_rows.get(card.get('id')) or {}) for card in hebrew_cards]
+        hebrew_words = [dict(card, info=verse_study.hebrew_word_info(card, verse_study.stem_entry(parts)),
+                             lex_gloss=verse_study.lexical_gloss(parts))
+                        for card, parts in zip(hebrew_cards, word_explosions)]
         nt_words = verse_study.greek_words(interlinear) if interlinear else []
 
         # The 'RBT Translation' heading is in the template, styled like the page's other headings.
@@ -432,6 +438,7 @@ def handle_single_verse(request, book, chapter_num, verse_num, language):
             'hebrew_clean': hebrew_clean,
             'hebrew_interlinear_cards': hebrew_cards,
             'hebrew_words': hebrew_words,
+            'word_explosions': word_explosions,
             'greek_words': nt_words,
             'verse_signs': verse_signs,
             'verse_paraphrase': verse_paraphrase,

@@ -87,6 +87,14 @@ class WordTests(SimpleTestCase):
         self.assertEqual(info['morph_text'], 'Verb Qal perfect third person feminine singular')
         self.assertEqual((info['short_morph'], info['gender']), ('V Qal Perf 3fs', 'f'))
 
+    def test_hebrew_word_info_takes_the_stem_when_a_suffix_follows(self):
+        entry = '<div class="strongs-entry"><div class="strongs-headword">{}</div><div class="strong-xlit">{}</div></div>'
+        card = {'strongs': entry.format('ל', 'l') + entry.format('שׁמר', 'shamar') + entry.format('ה', 'h')}
+        self.assertEqual(vs.hebrew_word_info(card)['lemma'], 'ה')            # no parts: the last entry
+        info = vs.hebrew_word_info(card, main=1)
+        self.assertEqual((info['lemma'], info['xlit']), ('שׁמר', 'shamar'))
+        self.assertEqual(vs.hebrew_word_info(card, main=7)['lemma'], 'ה')    # out of range: fall back
+
     def test_greek_words_from_the_interlinear_tables(self):
         html = ('<table class="tablefloat"><tbody><tr><td class="interlinear">'
                 '<span class="pos"><a href="https://biblehub.com/greek/5485.htm">Strongs 5485</a></span>'
@@ -132,3 +140,63 @@ class RenderingsTests(SimpleTestCase):
         from django.http import Http404
         with self.assertRaises(Http404):
             word_views.word_renderings(RequestFactory().get('/word/latin/renderings/'), 'latin')
+
+
+class WordPartsTests(SimpleTestCase):
+    """word_parts(): the 'exploded' word from hebrewdata heb1..heb6 and its Strong's segments."""
+
+    def row(self, parts, strongs, morphology=''):
+        return {'parts': [(p, p) for p in parts], 'strongs_raw': strongs, 'morphology_raw': morphology}
+
+    def test_prefixes_stem_and_suffix_with_marks_dropped(self):
+        out = vs.word_parts(self.row(
+            ['וּ', 'לְ', 'שָׁמְרָ', 'הּ', '׃'],
+            'H9002=ו=and/H9005=ל=to/H8104=שָׁמַר=to keep_§2_guard/H9034=Os3f=her/H9016=׃=verseEnd',
+            'Conjunction, Preposition, Verb Qal infinitive construct common, '
+            'Suffix pronominal third person feminine singular'))
+        self.assertEqual([p['kind'] for p in out], ['prefix', 'prefix', 'stem', 'suffix'])
+        self.assertEqual([p['gloss'] for p in out], ['and', 'to', 'to keep', 'her'])
+        stem, suffix = out[2], out[3]
+        self.assertEqual(stem['roots'][0]['lemma'], 'שָׁמַר')
+        self.assertEqual((stem['roots'][0]['sense'], stem['roots'][0]['link']), ('guard', '/word/hebrew/8104/'))
+        self.assertEqual((suffix['role'], suffix['pgn'], suffix['gender']),
+                         ('Object suffix', '3rd feminine singular', 'f'))
+        self.assertEqual(stem['morph'], 'Verb Qal infinitive construct common')
+        # each part points at its own entry in the Strong's popup (marks have none)
+        self.assertEqual([p['lex'] for p in out], [0, 1, 2, 3])
+        self.assertEqual(vs.stem_entry(out), 2)
+
+    def test_a_stem_read_as_several_roots(self):
+        out = vs.word_parts(self.row(
+            ['הָ', 'אֵלֶּה'], 'H9009=ה=the/H0423=אלה=oath/H0424=אלה=mighty one/H0428=אלה=these'))
+        self.assertEqual(len(out), 2)
+        self.assertEqual(out[1]['role'], 'Stem · read as 3 roots')
+        self.assertEqual([r['code'] for r in out[1]['roots']], ['H423', 'H424', 'H428'])
+        self.assertEqual([r['lex'] for r in out[1]['roots']], [1, 2, 3])
+
+    def test_aramaic_alternates_count_as_two_lexicon_entries(self):
+        out = vs.word_parts(self.row(['בַּיְתָ', 'א'], 'H1004b«H1005=בַּ֫יִת=house_§1_home|temple/H9010=a=the'))
+        self.assertEqual(out[0]['roots'][0]['code'], 'H1004')
+        self.assertEqual(out[1]['kind'], 'suffix')
+        self.assertEqual(out[1]['lex'], 2)              # H1004b and H1005 both have entries
+
+    def test_parse_is_left_off_when_its_segments_do_not_line_up(self):
+        out = vs.word_parts(self.row(['בְּ', 'רֵאשׁית'], 'H9003=ב=in/H7225=רֵאשִׁית=first_§1_beginning',
+                                     'Preposition'))
+        self.assertEqual([p['morph'] for p in out], ['', ''])
+
+    def test_one_piece_words_are_a_single_stem_with_their_meaning(self):
+        out = vs.word_parts(self.row(['בָּרָא'], 'H1254a=בָּרָא=to create'))
+        self.assertEqual([(p['kind'], p['gloss']) for p in out], [('stem', 'to create')])
+        self.assertEqual(vs.lexical_gloss(out), 'to create')
+        out = vs.word_parts(self.row(['אֶרֶץ', '׃'], 'H0776=אֶ֫רֶץ=land/H9016=׃=verseEnd'))
+        self.assertEqual([p['gloss'] for p in out], ['land'])            # the sof pasuq is dropped
+        # a maqaf part without its own segment is still a mark
+        out = vs.word_parts(self.row(['אֶת', '־'], 'H0854=את=with/H0853=את=self'))
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]['role'], 'Stem · read as 2 roots')
+        self.assertEqual(vs.word_parts({}), [])
+        self.assertEqual(vs.lexical_gloss([]), '')
+        # no stem: a preposition carrying a pronoun reads as its pieces
+        out = vs.word_parts(self.row(['וְ', 'לָ', 'הֶם'], 'H9002=ו=and/H9005=ל=to/H9038=Op3m=them'))
+        self.assertEqual(vs.lexical_gloss(out), 'and to them')
