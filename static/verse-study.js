@@ -295,7 +295,7 @@
                 '<div class="vs-lex"' + (lex.length < 2 ? '' : ' role="tabpanel"') + '>' + (current ? current.html : '') + '</div></div>' : '') +
             '<div class="vs-insp__sec" data-part="renderings">' + renderingsLabel(w) + renderingsHTML(w) + '</div>' +
             (lxx ? '<div class="vs-insp__sec"><div class="vs-insp__lbl">Septuagint equivalents</div>' + lxx + '</div>' : '') +
-            '<div class="vs-kbd"><kbd>←</kbd> <kbd>→</kbd> step through words' + (lex.length > 1 ? ' · <kbd>1</kbd>–<kbd>' + lex.length + '</kbd> lexicon' : '') + (explodeBtn && !explodeBtn.hidden ? ' · <kbd>E</kbd> explode words' : '') + '</div>';
+            '<div class="vs-kbd"><kbd>←</kbd> <kbd>→</kbd> step through words' + (lex.length > 1 ? ' · <kbd>1</kbd>–<kbd>' + lex.length + '</kbd> lexicon' : '') + (explodeBtn && !explodeBtn.hidden ? ' · <kbd>E</kbd> explode words' : '') + (help ? ' · <kbd>?</kbd> guide' : '') + '</div>';
         body.innerHTML = html;
         if (fresh) {
             var row = body.querySelector('.vx .vx-row');
@@ -341,6 +341,7 @@
 
     root.addEventListener('click', function (e) {
         var b;
+        if (e.target.closest('#vsHelpBtn')) { openHelp(); return; }
         if ((b = e.target.closest('.vx-lexbtn'))) { jumpToLexicon(+b.dataset.lex); return; }
         if (e.target.closest('#vxToggle')) { setExploded(!(il && il.classList.contains('is-exploded'))); return; }
         if ((b = e.target.closest('[data-step]'))) { select(state.sel + (+b.dataset.step), { reveal: true }); return; }
@@ -368,6 +369,7 @@
         var t = e.target;
         if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
         if (document.querySelector('dialog[open]')) return;
+        if (e.key === '?' && help) { openHelp(); e.preventDefault(); return; }
         // Reading order: Hebrew runs right to left, so → goes back a word.
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
             var forward = (e.key === 'ArrowLeft') === !isNT;
@@ -399,6 +401,23 @@
         row.classList.add('is-target');
         row.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, true);
+
+    // "Reading the interlinear" (search/templates/components/interlinear_help.html)
+    var help = document.getElementById('vsHelp');
+    function openHelp() {
+        if (!help) return;
+        if (help.showModal) { if (!help.open) help.showModal(); } else help.setAttribute('open', '');
+        var close = help.querySelector('[data-help-close]');
+        if (close) close.focus({ preventScroll: true });
+    }
+    if (help) {
+        help.addEventListener('click', function (e) {
+            // the × button, or a click on the backdrop (the dialog itself, outside its panel)
+            if (e.target.closest('[data-help-close]') || e.target === help) {
+                if (help.close) help.close(); else help.removeAttribute('open');
+            }
+        });
+    }
 
     // a part in the exploded row and its line in the list light up together
     body.addEventListener('mouseover', function (e) {

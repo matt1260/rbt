@@ -1,0 +1,105 @@
+{% comment %}
+"How to read the interlinear" for the verse study page (search/templates/verse.html). Opened by the ? next
+to the Interlinear heading or the ? key (static/verse-study.js); styles in static/verse-study.css (.vh-*).
+The sample cards are drawn with the page's own card classes but carry no data-w, so the word inspector
+ignores them. The header sits outside the scrolling body, so the scrollbar never runs past the close button.
+{% endcomment %}
+<dialog class="vh" id="vsHelp" aria-labelledby="vsHelpTitle">
+    <header class="vh__head">
+      <h2 id="vsHelpTitle">Reading the interlinear</h2>
+      <button type="button" class="vh__close" data-help-close aria-label="Close the guide"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
+    </header>
+  <div class="vh__in">
+
+    <section class="vh__sec">
+      <h3>A word card</h3>
+      <div class="vh-card">
+        <div class="vh-card__demo" aria-hidden="true">
+          <div class="vs-w vh-w"><b class="vh-n vh-n--card">5</b>
+            <span class="vs-w__o vh-row" lang="he"><b class="vh-n">1</b><span class="hebrew-no-niqqud"><span style="color: blue;">ו</span>יאמר</span><span class="hebrew-with-niqqud"><span style="color: blue;">וַ</span>יֹּאמֶר</span></span>
+            <span class="vs-w__gl g-m vh-row"><b class="vh-n">2</b>and he is saying</span>
+            <span class="vs-w__mo vh-row"><b class="vh-n">3</b>conjunctive + V Qal Seq Impf 3ms</span>
+            <span class="vs-w__meta vh-row"><b class="vh-n">4</b><span>H559</span><span class="vs-freq"><b><i style="width: 86%"></i></b>5,308</span></span>
+          </div>
+          <p class="vh-card__cap">Genesis 1:14, first word</p>
+        </div>
+        <ol class="vh-key">
+          <li><b class="vh-n">1</b><div><strong>The Hebrew word</strong>, read right to left. Prefix letters (<span class="vh-he">ו ב כ ל מ</span>) are blue; <span class="vh-he">אֵת</span> is red.
+            The <em>Paleo Hebrew</em> and <em>Niqqud</em> switches at the top change the script and show the vowel points.</div></li>
+          <li><b class="vh-n">2</b><div><strong>The RBT gloss</strong>: how the RBT Hebrew Literal renders the word in this verse.
+            Colour shows grammatical gender: <span class="vh-m">blue masculine</span>, <span class="vh-f">pink feminine</span>.
+            <span class="vh-sc">Small capitals</span> mark a form of <span class="vh-he">הָיָה</span>, “to be”.
+            <span class="vh-lex">Grey italics</span> mean the RBT has not glossed the word yet, so its Strong’s meaning stands in.</div></li>
+          <li><b class="vh-n">3</b><div><strong>The parse</strong>: the word’s grammar in short, one part per prefix, stem and suffix (key below).</div></li>
+          <li><b class="vh-n">4</b><div><strong>Strong’s number and frequency</strong>: how often the word occurs in the Hebrew Bible.
+            The bar uses a log scale, so rare words still show. Follow it to every occurrence.</div></li>
+          <li><b class="vh-n">5</b><div><strong>Click or tap a card</strong> to open the word panel: its parts, parse, lexicons
+            (Strong’s, Fürst, Gesenius, BDB), how the RBT renders it elsewhere, and its Septuagint equivalents.
+            On a phone the panel slides up from the bottom.</div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="vh__sec">
+      <h3>Explode words</h3>
+      <div class="vh-split">
+        <div class="vh-split__demo" aria-hidden="true">
+          <div class="vx-row is-burst vh-x" dir="rtl">
+            <span class="vx-piece vx--prefix"><span class="vx-heb" lang="he"><span class="hebrew-no-niqqud">ו</span><span class="hebrew-with-niqqud">וּ</span></span><i class="vx-bar"></i><span class="vx-tag">and</span></span>
+            <span class="vx-join">+</span>
+            <span class="vx-piece vx--prefix"><span class="vx-heb" lang="he"><span class="hebrew-no-niqqud">ל</span><span class="hebrew-with-niqqud">לְ</span></span><i class="vx-bar"></i><span class="vx-tag">to</span></span>
+            <span class="vx-join">+</span>
+            <span class="vx-piece vx--stem"><span class="vx-heb" lang="he"><span class="hebrew-no-niqqud">שמר</span><span class="hebrew-with-niqqud">שָׁמְרָ</span></span><i class="vx-bar"></i><span class="vx-tag">to keep</span></span>
+            <span class="vx-join">+</span>
+            <span class="vx-piece vx--suffix"><span class="vx-heb" lang="he"><span class="hebrew-no-niqqud">ה</span><span class="hebrew-with-niqqud">הּ</span></span><i class="vx-bar"></i><span class="vx-tag g-f">her</span></span>
+          </div>
+          <p class="vh-card__cap"><span class="vh-he">וּלְשָׁמְרָהּ</span>, “and to keep her”, Genesis 2:15</p>
+        </div>
+        <div class="vh-split__text">
+          <p>Hebrew joins prepositions, conjunctions, the article and pronouns onto the word itself.
+            <em>Explode words</em> (or the <kbd>E</kbd> key) pulls every word apart into its pieces:</p>
+          <ul class="vh-legend">
+            <li><i class="vh-sw vh-sw--prefix"></i><span><strong>Prefix</strong>: and, in, like, to, from, which, the, or the question marker</span></li>
+            <li><i class="vh-sw vh-sw--stem"></i><span><strong>Stem</strong>: the word itself</span></li>
+            <li><i class="vh-sw vh-sw--suffix"></i><span><strong>Suffix</strong>: a pronoun (my, his, her, them…), the <span class="vh-he">ה</span> of direction, or the Aramaic “the”</span></li>
+          </ul>
+          <p class="vh-note">The small meanings under the pieces come from Strong’s lexicon, not from the RBT.
+            The word panel lists each piece with its role, its parse and a link to its own lexicon entry.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="vh__sec">
+      <h3>Parse abbreviations</h3>
+      <dl class="vh-abbr">
+        <div><dt>V</dt><dd>verb</dd></div>
+        <div><dt>N</dt><dd>noun</dd></div>
+        <div><dt>Adj</dt><dd>adjective</dd></div>
+        <div><dt>Pron</dt><dd>pronoun</dd></div>
+        <div><dt>Prep</dt><dd>preposition</dd></div>
+        <div><dt>Conj</dt><dd>conjunction “and”</dd></div>
+        <div><dt>conjunctive</dt><dd>sequential <span class="vh-he">ו</span> on a verb</dd></div>
+        <div><dt>Art</dt><dd>article “the”</dd></div>
+        <div><dt>Sfx</dt><dd>suffix (pronoun ending)</dd></div>
+        <div><dt>Qal Niph Piel Pual Hiph Hoph Hith</dt><dd>verb stems (binyanim)</dd></div>
+        <div><dt>Perf / Impf</dt><dd>perfect / imperfect</dd></div>
+        <div><dt>Seq</dt><dd>sequential form</dd></div>
+        <div><dt>Ptc / Inf</dt><dd>participle / infinitive</dd></div>
+        <div><dt>Impv Juss Coh</dt><dd>imperative, jussive, cohortative</dd></div>
+        <div><dt>Pass</dt><dd>passive</dd></div>
+        <div><dt>cst / abs</dt><dd>construct (“… of”) / absolute</dd></div>
+        <div><dt>1 2 3</dt><dd>1st, 2nd, 3rd person</dd></div>
+        <div><dt>m f c</dt><dd>masculine, feminine, common</dd></div>
+        <div><dt>s p d</dt><dd>singular, plural, dual</dd></div>
+      </dl>
+      <p class="vh-note">So <b>3ms</b> is 3rd person masculine singular, and <b>N mp cst</b> is a masculine plural noun in the construct form.</p>
+    </section>
+
+    <footer class="vh__foot">
+      <span><kbd>←</kbd> <kbd>→</kbd> step through words</span>
+      <span><kbd>1</kbd>–<kbd>4</kbd> lexicon tabs</span>
+      <span><kbd>E</kbd> explode words</span>
+      <span><kbd>?</kbd> this guide</span>
+    </footer>
+  </div>
+</dialog>

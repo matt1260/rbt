@@ -883,6 +883,7 @@
 <section class="vs-words" aria-label="Words of the verse">
     {% if hebrew_words %}
     <div class="vs-sec-h"><h2>Interlinear</h2><span>{{ hebrew_words|length }} words · reading right to left</span>
+        <button type="button" class="vh-btn" id="vsHelpBtn" aria-haspopup="dialog" aria-controls="vsHelp" title="How to read the interlinear (?)">?</button>
         <button type="button" class="vx-toggle" id="vxToggle" aria-pressed="false" hidden title="Split every word into its prefixes, stem and suffixes (E)"><span class="vx-toggle__icon" aria-hidden="true"><i></i><i></i><i></i></span>Explode words</button></div>
     <div class="vs-il" dir="rtl">
         {% for cell in hebrew_words %}
@@ -903,6 +904,7 @@
         {% endfor %}
     </div>
     {{ word_explosions|json_script:"vsParts" }}
+    {% include 'components/interlinear_help.html' %}
     {% elif greek_words %}
     <div class="vs-sec-h"><h2>Interlinear</h2><span>{{ greek_words|length }} words · reading left to right</span></div>
     <div class="vs-il">
