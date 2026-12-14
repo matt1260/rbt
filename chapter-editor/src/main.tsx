@@ -22,7 +22,8 @@ declare global {
   }
 }
 
-// Mounted for staff on English chapter pages: NT pages (nt_chapter.html) and, with
+// Mounted for staff on English chapter pages: NT pages (nt_chapter.html), Joseph and Aseneth
+// and Gospel of Judas pages (storehouse.html, judas.html; NT mode on their own endpoints) and, with
 // data-mode="ot", Genesis and OT pages (chapter.html), whose word-for-word view holds the
 // RBT Translation and (Genesis) the Hebrew literal.
 const root = document.getElementById('chapter-editor-root')
@@ -43,6 +44,11 @@ if (root) {
   if (area) {
     const controller = new ChapterEditorController(config, area)
     const paraphraseApi = new ParaphraseApi(config.paraphraseApiBase, config.book, config.chapter, config.csrf)
-    createRoot(root).render(<App controller={controller} paraphraseApi={paraphraseApi} title={`${config.book} ${config.chapter}`} />)
+    // data-studio="off": pages without an AI paraphrase (Joseph and Aseneth, Gospel of Judas).
+    // data-interlinear="off": verse numbers with no interlinear behind them.
+    createRoot(root).render(
+      <App controller={controller} paraphraseApi={paraphraseApi} title={`${config.book} ${config.chapter}`}
+        studio={data.studio !== 'off'} interlinear={data.interlinear !== 'off'} />,
+    )
   }
 }

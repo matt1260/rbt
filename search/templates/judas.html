@@ -2,476 +2,229 @@
 {% block title %}Real Bible Translation - {{ page_title }}{% endblock %}
 {% load custom_tags %}
 {% load static %}
+{% comment %}
+Gospel of Judas (search/views/judas_views.py), laid out like the NT/OT chapter pages: the
+codex-page strip, the reader dock behind the reader toolbar, and the prose with one of four
+panes beside it: Greek (G), Coptic (C), Notes (N), Commentary (K). All four are in the page;
+the buttons switch between them and keep the address at /judas/<codex>/<pane>/, and moving
+to another codex page keeps the open pane. Staff reading in English edit the prose in place
+(chapter-editor/, NT mode on translate/apocrypha_editor_api.py).
+{% endcomment %}
+{% block extra_head %}
+{# The landing page (no codex page chosen) shows its codex strip, not the reader toolbar. #}
+{% include 'components/reader_chapter_head.html' with no_toolbar=codex_num|yesno:',1' %}
+{% endblock %}
 {% block content %}
-<link rel="preload" href="{% static 'chapter-viewer.css' %}" as="style">
-<link rel="stylesheet" href="{% static 'chapter-viewer.css' %}" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="{% static 'chapter-viewer.css' %}"></noscript>
-<script src="{% static 'translation-manager.js' %}"></script>
+<div class="rbt-chapter-page">
+{% include 'components/reader_language_modal.html' %}
 
-<!-- Language Selection Modal -->
-<div id="languageModal" class="language-modal-overlay" style="display:none;visibility:hidden;opacity:0;">
-    <div class="language-modal">
-        <button class="language-modal-close" onclick="closeLanguageModal()" aria-label="Close">&times;</button>
-        <div class="language-modal-header">
-            <i class="fas fa-language"></i>
-            <h3>Select Language</h3>
-        </div>
-        <div class="language-modal-content">
-            <button class="language-option {% if current_language == 'en' %}active{% endif %}" onclick="changeLanguage('en')">
-                <span class="lang-name">English</span>
-                {% if current_language == 'en' %}<i class="fas fa-check"></i>{% endif %}
-            </button>
-            {% for lang_code, lang_name in supported_languages.items %}
-            <button class="language-option {% if current_language == lang_code %}active{% endif %}" onclick="changeLanguage('{{ lang_code }}')">
-                <span class="lang-name">{{ lang_name }}</span>
-                {% if current_language == lang_code %}<i class="fas fa-check"></i>{% endif %}
-            </button>
-            {% endfor %}
-        </div>
-        <p class="language-modal-hint">AI-powered translations via Google Gemini</p>
-    </div>
-</div>
-
-{% if current_language != 'en' %}
-{% if not translation_quota_exceeded %}
-<!-- Translation Loading Modal -->
-<div id="translationLoadingModal" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:10000;display:none;align-items:center;justify-content:center;">
-    <div style="background:white;padding:40px 50px;border-radius:12px;text-align:center;max-width:450px;box-shadow:0 10px 40px rgba(0,0,0,0.3);">
-        <div style="margin-bottom:20px;">
-            <i class="fas fa-language" style="font-size:56px;color:#ba8666;animation:pulse 1.5s ease-in-out infinite;"></i>
-        </div>
-        <h2 style="margin:0 0 10px 0;color:#333;font-size:24px;">Translating Content...</h2>
-        <p style="color:#666;margin:0 0 8px 0;font-size:16px;">
-            {{ supported_languages|get_item:current_language|default:current_language }} Translation
-        </p>
-        <p id="translationProgressText" style="color:#999;margin:0 0 15px 0;font-size:13px;">Preparing translation request...</p>
-        <div style="width:100%;height:4px;background:#eee;border-radius:2px;overflow:hidden;margin-bottom:15px;">
-            <div style="height:100%;background:linear-gradient(90deg,#ba8666,#d4a574,#ba8666);animation:loading 2s ease-in-out infinite;"></div>
-        </div>
-        <p style="color:#aaa;margin:0;font-size:11px;font-style:italic;">Translating with Google Gemini. This may take 1–3 minutes. You can leave this page and return later.</p>
-    </div>
-</div>
-<style>
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.6;transform:scale(1.15);}}
-@keyframes loading{0%{width:0%;margin-left:0%;}50%{width:60%;margin-left:20%;}100%{width:0%;margin-left:100%;}}
-</style>
-<script>
-function showTranslationLoadingLocal(){const m=document.getElementById('translationLoadingModal');if(m)m.style.display='flex';}
-function hideTranslationLoadingLocal(){const m=document.getElementById('translationLoadingModal');if(m){m.style.transition='opacity 0.5s ease-out';m.style.opacity='0';setTimeout(()=>{m.style.display='none';m.style.opacity='1';},500);}}
-</script>
-{% endif %}
-{% endif %}
-
-<!-- Critical inline CSS -->
-<style>
-  #toggleButtonsContainer{display:flex; gap:6px; justify-content:flex-end; background:var(--sanctum-parchment,#faf7f2); border:1px solid var(--sanctum-rule,rgba(183,133,80,0.25)); border-radius:4px; padding:8px 12px; position:sticky; top:0; z-index:50;}
-  .judas-container{display:flex;position:relative;}
-  #mainTextArea{flex:1;width:100%;max-width:100%;box-sizing:border-box;transition:margin-right 0.3s ease;}
-  .judas-split{display:flex;gap:20px;}
-  .split-column{width:50%;box-sizing:border-box;}
-  .paraphrase{border-right:1px solid #d2d2d2;padding-right:14px;}
-  .literal{padding-left:14px;}
-  .paraphrase-only{line-height:1.6;}
-  .judas-split.panel-hidden .literal{display:none;}
-  .judas-split.panel-hidden .paraphrase{width:100%;border-right:none;padding-right:0;}
-  .judas-split.panel-hidden{gap:0;}
-  .panel-empty{color:#999;font-style:italic;padding:20px 0;}
-  .interlinear-line{margin:0; line-height:1.8; font-size:1.05em; word-spacing:0.1em;}
-    .line-num{display:inline-block; min-width:2.1em; margin-right:0.35em; color:#ba8666; font-size:0.75em; font-weight:600; opacity:0.8;}
-    .line-text{white-space:pre-wrap;}
-    .line-gap{margin:2px 0 6px 2.5em; color:#8a7e70; font-style:italic; font-size:0.92em;}
-  .split-column h4{margin:0 0 12px 0; font-size:1em; color:#ba8666; font-weight:600;}
-  .note-entry{margin:8px 0;padding:6px 0;border-bottom:1px solid #eee;}
-  .note-entry:last-child{border-bottom:none;}
-  .note-text{line-height:1.5;}
-    .note-text div{display:inline; margin:0; padding:0;}
-  .landing-message{text-align:center;padding:60px 20px;color:#6b5b4f;}
-  .landing-message h2{font-size:1.8em;margin-bottom:10px;color:#ba8666;}
-  .landing-message p{font-size:1.1em;max-width:600px;margin:0 auto 30px;}
-  #mainTextArea > * { font-size: 1em !important; }
-  #literal-area, #literal-area * { font-size: 1em !important; }
-</style>
-
-<div style="padding-bottom: 20px; padding-top: 20px;">
-    <strong>Select a Codex:</strong>
-    <div class="sanctum-chapters">
-        {% for num in codex_range %}
-            {% if num == codex_num %}
-                <span class="sanctum-chapter-link">{{ num }}</span>
-            {% else %}
-                <a class="sanctum-chapter-link" {% if current_language != 'en' %}{% if panel %}href="{% url 'judas_seo_view_panel_lang' lang_code=current_language codex_num=num panel_code=panel %}"{% else %}href="{% url 'judas_seo_view_lang' lang_code=current_language codex_num=num %}"{% endif %}{% else %}{% if panel %}href="{% url 'judas_seo_view_panel' codex_num=num panel_code=panel %}"{% else %}href="{% url 'judas_seo_view' codex_num=num %}"{% endif %}{% endif %}>{{ num }}</a>
-            {% endif %}
-        {% endfor %}
-    </div>
+<div class="rbt-chapter-strip" style="padding-bottom: 20px; padding-top: 20px;">
+    <h2 class="rbt-chapter-book">Gospel of Judas{% if codex_num %} {{ codex_num }}{% endif %}</h2>
+    {{ chapters|safe }}
 </div>
 
 {% if codex_num %}
-<div id="toggleButtonsContainer">
-    <div id="h5ToggleButton"><i class="fas fa-eye-slash"></i> Headers (H)</div>
-    <div id="imageToggleButton"><i class="fas fa-eye-slash"></i> Images (I)</div>
-    <div id="parenthesesToggleButton"><i class="fas fa-eye"></i>Names (P)</div>
-    <div id="greekToggleButton" class="{% if panel == 'greek' %}active-panel{% endif %}"><i class="fas fa-font"></i> Greek (G)</div>
-    <div id="copticToggleButton" class="{% if panel == 'coptic' %}active-panel{% endif %}"><i class="fas fa-scroll"></i> Coptic (C)</div>
-    <div id="notesToggleButton" class="{% if panel == 'notes' %}active-panel{% endif %}"><i class="fas fa-sticky-note"></i> Notes (N)</div>
-    <div id="commentaryToggleButton" class="{% if panel == 'commentary' %}active-panel{% endif %}"><i class="fas fa-book-open"></i> Commentary</div>
-    <div id="fontDecreaseButton"><i class="fas fa-minus"></i></div>
-    <div id="fontIncreaseButton"><i class="fas fa-plus"></i></div>
-    <div id="languageSelector" class="language-selector" onclick="openLanguageModal()" aria-haspopup="dialog" role="button" title="Select language">
-        <i class="fas fa-language"></i> <span class="language-label">{{ supported_languages|get_item:current_language|default:'English' }}</span>
-    </div>
-</div>
-{% endif %}
-
-<em>Gospel of Judas</em>
-
-{% if codex_num %}
-<h1>{{ heading_prefix }} {{ codex_num }}</h1>
-
-<div class="judas-container">
-    <div id="mainTextArea">
-        {% if right_panel %}
-        <div class="judas-split" id="judasSplit">
-            <div id="paraphrase-area" class="split-column paraphrase">
-                {% if prose %}
-                    {{ prose|safe }}
-                {% else %}
-                    <p>No content available for Codex {{ codex_num }}.</p>
-                {% endif %}
-            </div>
-            <div id="literal-area" class="split-column literal">
-                {{ right_panel|safe }}
-            </div>
-        </div>
-        {% elif prose %}
-        <div id="paraphrase-area" class="paraphrase-only">{{ prose|safe }}</div>
-        {% else %}
-        <p>No content available for Codex {{ codex_num }}.</p>
+{# Reader rail: the IDs chapter-viewer.js drives; reader-toolbar.js builds the toolbar from it (data-rtb-pane: this page's own panes). #}
+<nav id="toggleButtonsContainer" class="rbt-dock" aria-label="Reader tools">
+    <div class="rbt-dock__rail">
+        {% if prev_chapter %}
+        <a class="rbt-dock__tool rbt-dock__chapter" href="{{ prev_chapter.url }}" aria-label="Previous codex page ({{ prev_chapter.number }})" title="Previous codex page ({{ prev_chapter.number }})"><i class="fas fa-chevron-up" aria-hidden="true"></i></a>
         {% endif %}
+        <div class="rbt-dock__search">
+            <button type="button" class="rbt-dock__tool rbt-dock__search-toggle" aria-label="Search passages" title="Search passages" aria-controls="rbtReaderReference" aria-expanded="false"><i class="fas fa-search" aria-hidden="true"></i></button>
+            <form class="rbt-dock__search-form" id="rbtReaderSearch" action="/search/" method="get">
+                <input type="hidden" name="lang" value="{{ current_language|default:'en' }}">
+                <input id="rbtReaderReference" type="search" name="ref" aria-label="Book, chapter, or verse" placeholder="e.g. John 3:16" autocomplete="off" enterkeyhint="go" required tabindex="-1">
+                <button class="rbt-dock__search-submit" type="submit" aria-label="Go to passage" tabindex="-1"><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+            </form>
+        </div>
+        <button type="button" class="rbt-dock__tool rbt-dock__size-current" aria-label="Text size: Medium. Tap to change." title="Text size: Medium. Tap to change." aria-live="polite"><span class="rbt-dock__size-current-letter" aria-hidden="true">A</span><span class="rbt-dock__size-current-label" aria-hidden="true">Med</span></button>
+        {% if prev_chapter %}
+        <a class="rbt-dock__tool rbt-dock__chapter rbt-dock__mobile-prev" href="{{ prev_chapter.url }}" aria-label="Previous codex page ({{ prev_chapter.number }})" title="Previous codex page ({{ prev_chapter.number }})"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+        {% endif %}
+        {% if next_chapter %}
+        <a class="rbt-dock__tool rbt-dock__chapter rbt-dock__mobile-next" href="{{ next_chapter.url }}" aria-label="Next codex page ({{ next_chapter.number }})" title="Next codex page ({{ next_chapter.number }})"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+        {% endif %}
+        <button type="button" class="rbt-dock__tool rbt-dock__more-toggle" aria-label="More reader options" title="More reader options" aria-controls="rbtReaderMoreOptions" aria-expanded="false"><i class="fas fa-ellipsis-h" aria-hidden="true"></i><span>More</span></button>
+        <div class="rbt-dock__more-content" id="rbtReaderMoreOptions">
+        {% if codex_num %}
+        <span class="rbt-dock__divider" aria-hidden="true"></span>
+        <button type="button" id="h5ToggleButton" class="rbt-dock__tool rbt-dock__item" data-label="Headers (H)" aria-label="Headers" title="Headers (H)" aria-pressed="true"><i class="fas fa-heading" aria-hidden="true"></i></button>
+        <button type="button" id="imageToggleButton" class="rbt-dock__tool rbt-dock__item" data-label="Images (I)" aria-label="Images" title="Images (I)" aria-pressed="true"><i class="fas fa-image" aria-hidden="true"></i></button>
+        <button type="button" id="parenthesesToggleButton" class="rbt-dock__tool rbt-dock__item" data-label="Names (P)" aria-label="Names" title="Names (P)" aria-pressed="false"><i class="fas fa-user" aria-hidden="true"></i></button>
+        <span class="rbt-dock__divider" aria-hidden="true"></span>
+        <button type="button" id="judasGreekButton" class="rbt-dock__tool rbt-dock__item" data-pane="greek" data-rtb-pane="Greek" data-rtb-key="G" data-rtb-icon="el:Ω" aria-label="Greek" title="Greek (G)" aria-pressed="{% if panel == 'greek' %}true{% else %}false{% endif %}"><span class="rbt-dock__glyph" lang="el" aria-hidden="true">Ω</span></button>
+        <button type="button" id="judasCopticButton" class="rbt-dock__tool rbt-dock__item" data-pane="coptic" data-rtb-pane="Coptic" data-rtb-key="C" data-rtb-icon="fa-scroll" aria-label="Coptic" title="Coptic (C)" aria-pressed="{% if panel == 'coptic' %}true{% else %}false{% endif %}"><i class="fas fa-scroll" aria-hidden="true"></i></button>
+        <button type="button" id="judasNotesButton" class="rbt-dock__tool rbt-dock__item" data-pane="notes" data-rtb-pane="Notes" data-rtb-key="N" data-rtb-icon="fa-sticky-note" aria-label="Notes" title="Notes (N)" aria-pressed="{% if panel == 'notes' %}true{% else %}false{% endif %}"><i class="fas fa-sticky-note" aria-hidden="true"></i></button>
+        <button type="button" id="judasCommentaryButton" class="rbt-dock__tool rbt-dock__item" data-pane="commentary" data-rtb-pane="Commentary" data-rtb-key="K" data-rtb-icon="fa-feather-alt" aria-label="Commentary" title="Commentary (K)" aria-pressed="{% if panel == 'commentary' %}true{% else %}false{% endif %}"><i class="fas fa-feather-alt" aria-hidden="true"></i></button>
+        <span class="rbt-dock__divider" aria-hidden="true"></span>
+        <div class="rbt-dock__size" role="group" aria-label="Text size">
+            <button type="button" class="rbt-dock__tool rbt-dock__size-option" data-font-size="small" aria-label="Small text" title="Small text" aria-pressed="false"><span aria-hidden="true">A</span></button>
+            <button type="button" class="rbt-dock__tool rbt-dock__size-option is-active" data-font-size="medium" aria-label="Medium text" title="Medium text" aria-pressed="true"><span aria-hidden="true">A</span></button>
+            <button type="button" class="rbt-dock__tool rbt-dock__size-option" data-font-size="large" aria-label="Large text" title="Large text" aria-pressed="false"><span aria-hidden="true">A</span></button>
+        </div>
+        <button type="button" id="languageSelector" class="rbt-dock__tool" onclick="openLanguageModal()" aria-label="Select language" title="Select language" aria-haspopup="dialog"><i class="fas fa-language" aria-hidden="true"></i></button>
+        <button type="button" id="blueToggleButton" class="rbt-dock__tool color-toggle active" aria-label="Toggle blue text" title="Toggle blue text (B)" aria-pressed="true"><span class="color-dot blue-dot" aria-hidden="true"></span></button>
+        <button type="button" id="magentaToggleButton" class="rbt-dock__tool color-toggle active" aria-label="Toggle magenta text" title="Toggle magenta text (M)" aria-pressed="true"><span class="color-dot magenta-dot" aria-hidden="true"></span></button>
+        {% endif %}
+        {% if next_chapter %}
+        <a class="rbt-dock__tool rbt-dock__chapter" href="{{ next_chapter.url }}" aria-label="Next codex page ({{ next_chapter.number }})" title="Next codex page ({{ next_chapter.number }})"><i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+        {% endif %}
+        </div>
     </div>
-</div>
-
-{% else %}
-<!-- Landing page: no codex selected -->
-<div class="landing-message">
-    <h2>Select a Codex Page</h2>
-    <p>The Gospel of Praised One (Judas) is preserved in Codex Tchacos, spanning pages 33 through 58. Select a codex page above to begin reading.</p>
-    <p style="font-size:0.9em;color:#999;">Toggle Greek, Coptic, Notes, or Commentary panels using the buttons at the top of each page.</p>
-</div>
+</nav>
 {% endif %}
 
 {% if codex_num %}
-<div style="padding-top: 20px;">
-    <strong>Select a Codex:</strong>
-    <div class="sanctum-chapters">
-        {% for num in codex_range %}
-            {% if num == codex_num %}
-                <span class="sanctum-chapter-link">{{ num }}</span>
-            {% else %}
-                <a class="sanctum-chapter-link" {% if current_language != 'en' %}{% if panel %}href="{% url 'judas_seo_view_panel_lang' lang_code=current_language codex_num=num panel_code=panel %}"{% else %}href="{% url 'judas_seo_view_lang' lang_code=current_language codex_num=num %}"{% endif %}{% else %}{% if panel %}href="{% url 'judas_seo_view_panel' codex_num=num panel_code=panel %}"{% else %}href="{% url 'judas_seo_view' codex_num=num %}"{% endif %}{% endif %}>{{ num }}</a>
-            {% endif %}
-        {% endfor %}
-    </div>
-</div>
+{% include 'components/reader_translation_job.html' with tr_book=original_book tr_chapter=codex_num %}
+
+<h1 class="rbt-chapter-title">{{ heading_prefix }} {{ codex_num }}</h1>
+
+{% if current_language in 'ar,he,ur,fa' %}
+<style>
+    #paraphrase-area, #judasSide { direction: rtl; text-align: right; }
+    #paraphrase-area { padding-right: 0 !important; padding-left: 10px !important; }
+    #judasSide { border-left: none !important; border-right: 1px solid #000 !important; padding-left: 0 !important; padding-right: 10px !important; }
+</style>
 {% endif %}
 
 {% if error_message %}
-<div style="margin:20px 0;padding:12px;border:1px solid #d32f2f;background:#ffebee;border-radius:6px;color:#b71c1c;">
-    <strong>Error:</strong> {{ error_message }}
+<p class="rbt-reader-error">{{ error_message }}</p>
+{% endif %}
+
+{# The prose (#paraphrase-area: what the inline editor edits) beside the open pane. #}
+<div id="container" data-reader-verses class="judas-reader{% if panel %} has-pane{% endif %}">
+    <div id="paraphrase-area">
+        {% if prose %}
+            {{ prose|safe }}
+        {% else %}
+            <p>No content available for Codex {{ codex_num }}.</p>
+        {% endif %}
+    </div>
+    <div id="toggleDivContainer" class="judas-side">
+        <div id="judasSide">
+            <section class="judas-pane" data-pane="greek" lang="grc"{% if panel != 'greek' %} hidden{% endif %}>{{ greek_panel|safe }}</section>
+            <section class="judas-pane" data-pane="coptic" lang="cop"{% if panel != 'coptic' %} hidden{% endif %}>{{ coptic_panel|safe }}</section>
+            <section class="judas-pane" data-pane="notes"{% if panel != 'notes' %} hidden{% endif %}><h4>Notes</h4>{{ notes_panel|safe }}</section>
+            <section class="judas-pane judas-commentary rbt-notes" data-pane="commentary"{% if panel != 'commentary' %} hidden{% endif %}><h4>Commentary</h4>{{ commentary|safe }}</section>
+        </div>
+    </div>
+</div>
+{% else %}
+<h1 class="rbt-chapter-title">{{ book }}</h1>
+<div class="judas-landing">
+    <p>The Gospel of Praised One (Judas) is preserved in Codex Tchacos, on pages 33 through 58. Choose a codex page to begin reading.</p>
+    <p class="judas-landing__hint">Each page can show the Greek, the Coptic, the notes or the commentary beside the text.</p>
+</div>
+{% endif %}
+
+{% if codex_num %}
+<div class="rbt-chapter-strip" style="padding-top: 20px;">
+    <h2 class="rbt-chapter-book">Gospel of Judas {{ codex_num }}</h2>
+    {{ chapters|safe }}
 </div>
 {% endif %}
 
 <style>
-#toggleButtonsContainer > div { display: flex; align-items: center; gap: 5px; font-family: 'Inter', sans-serif; font-size: 0.68rem; font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase; padding: 5px 10px; color: var(--sanctum-stone,#8a7e70); background: transparent; border: 1px solid var(--sanctum-rule,rgba(183,133,80,0.25)); border-radius: 3px; cursor: pointer; transition: all 0.2s; user-select: none; }
-#toggleButtonsContainer > div:hover { background: var(--sanctum-cream,#f0ebe3); color: var(--sanctum-gold,#b78550); border-color: var(--sanctum-gold,#b78550); }
-#toggleButtonsContainer > div:active { transform: scale(0.97); }
-#toggleButtonsContainer > div.active-panel { background: var(--sanctum-gold,#b78550); color: #fff; border-color: var(--sanctum-gold,#b78550); }
-#toggleButtonsContainer i { color: var(--sanctum-stone,#8a7e70); font-size: 11px; }
-#toggleButtonsContainer > div.active-panel i { color: #fff; }
-
-@media (max-width: 768px) {
-    #toggleButtonsContainer { justify-content: center; gap: 6px; padding: 10px; position: static; }
-    #toggleButtonsContainer > div { font-size: 13px; padding: 5px 10px; }
-    .judas-split { flex-direction: column; }
-    .split-column { width: 100%; padding: 0; border: none; }
-    .paraphrase { border: none; padding-right: 0; }
-    .literal { padding-left: 0; }
-    #mainTextArea { padding-left: 15px; padding-right: 15px; }
-}
-
-.tooltip-container img, .tooltip-container video { width: 100% !important; height: auto !important; max-width: 500px; display: block; margin: 0 auto; background: #fff; }
-figure.wp-caption, figure { display: block; margin: 16px auto; text-align: center; }
-figure.wp-caption img, figure img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
-figcaption, .wp-caption-text { font-size: 0.85em; color: #6b5b4f; margin-top: 6px; }
+    .rbt-dock__glyph { font-family: 'Cormorant Garamond', 'Times New Roman', serif; font-weight: 700; font-size: 1.15em; line-height: 1; }
+    .rbt-reader-error { margin: 20px 0; padding: 12px; border: 1px solid #d32f2f; background: #ffebee; border-radius: 6px; color: #b71c1c; }
+    .judas-reader { display: flex; justify-content: space-between; }
+    .judas-reader #paraphrase-area { width: 100%; padding-right: 10px; margin-bottom: 20px; }
+    .judas-reader .judas-side { display: none; width: 50%; padding-left: 10px; border-left: 1px solid #000; }
+    .judas-reader.has-pane #paraphrase-area { width: 50%; }
+    .judas-reader.has-pane .judas-side { display: block; }
+    .judas-pane h4 { margin: 0 0 12px; }
+    .judas-pane .interlinear-line { margin: 0; line-height: 1.8; word-spacing: 0.1em; }
+    .judas-pane .line-num { display: inline-block; min-width: 2.1em; margin-right: 0.35em; color: #ba8666; font-size: 0.75em; font-weight: 600; opacity: 0.8; }
+    .judas-pane .line-text { white-space: pre-wrap; }
+    .judas-pane .line-gap { margin: 2px 0 6px 2.5em; color: #8a7e70; font-style: italic; font-size: 0.92em; }
+    .judas-pane .note-entry { margin: 8px 0; padding: 6px 0; border-bottom: 1px solid #eee; font-size: 0.85em; line-height: 1.5; }
+    .judas-pane .note-entry:last-child { border-bottom: none; }
+    .judas-pane .panel-empty { color: #999; font-style: italic; padding: 20px 0; }
+    .judas-reader #paraphrase-area figure { margin: 1.5em auto; max-width: 100%; width: fit-content; text-align: center; }
+    .judas-reader #paraphrase-area figure img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+    .judas-reader #paraphrase-area figure figcaption { max-width: 600px; margin: 0.5em auto 0; font-size: 0.9em; color: #6b6158; }
+    /* Commentary: the notes house style (rbt-notes.css) plus an even reading size; old inline
+       font sizes (still in translated copies) are overridden so every paragraph matches. */
+    .judas-commentary { font-size: 1rem; line-height: 1.7; }
+    .judas-commentary [style*="font-size"] { font-size: inherit !important; }
+    #container #judasSide .judas-commentary p { margin: 0 0 0.9em; }
+    #container #judasSide .judas-commentary blockquote p { margin: 0 0 0.4em; }
+    #container #judasSide .judas-commentary blockquote p:last-child { margin-bottom: 0; }
+    .judas-commentary h5 { margin: 1.4em 0 0.5em; }
+    #container #judasSide .judas-commentary blockquote p[dir="rtl"] { font-style: normal; font-size: 1.3em; line-height: 1.5; }
+    .judas-commentary figure img { max-width: 100%; height: auto; }
+    .judas-landing { max-width: 640px; margin: 0 0 30px; font-size: 1.1em; }
+    .judas-landing__hint { color: #8a7e70; font-size: 0.9em; }
+    @media (max-width: 768px) {
+        .judas-reader { flex-direction: column; }
+        .judas-reader #paraphrase-area, .judas-reader.has-pane #paraphrase-area { width: 100%; padding-right: 0; }
+        .judas-reader .judas-side { width: 100%; padding-left: 0; border-left: none; border-top: 1px solid #000; padding-top: 20px; }
+    }
 </style>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Panel toggle buttons — build SEO URLs directly
-    const panelButtons = {
-        'greekToggleButton': 'greek',
-        'copticToggleButton': 'coptic',
-        'notesToggleButton': 'notes',
-        'commentaryToggleButton': 'commentary',
-    };
-    const currentPanel = '{{ panel }}';
-    const codexNum = '{{ codex_num }}';
-    const currentLang = '{{ current_language }}';
-
-    Object.entries(panelButtons).forEach(([btnId, panelName]) => {
-        const btn = document.getElementById(btnId);
-        if (!btn) return;
-        btn.addEventListener('click', function() {
-            let path;
-            if (currentPanel === panelName) {
-                // Toggle off — go to page without panel
-                if (currentLang && currentLang !== 'en') {
-                    path = '/' + currentLang + '/judas/' + codexNum + '/';
-                } else {
-                    path = '/judas/' + codexNum + '/';
-                }
-            } else {
-                // Toggle on — go to page with panel
-                if (currentLang && currentLang !== 'en') {
-                    path = '/' + currentLang + '/judas/' + codexNum + '/' + panelName + '/';
-                } else {
-                    path = '/judas/' + codexNum + '/' + panelName + '/';
-                }
-            }
-            window.location.href = path;
-        });
-    });
-
-    // Parentheses toggle (names in parentheses)
-    function wrapParenthesesText(element) {
-        if (!element) return;
-        function wrapTextNodes(node) {
-            if (node.nodeType === Node.TEXT_NODE) {
-                const replaced = node.textContent.replace(/\s\(\s*["""„«»‹›'''][^()]*?["""„«»‹›''']\s*\)/g, match => '<span class="paren-hide">' + match + '</span>');
-                if (replaced !== node.textContent) {
-                    const temp = document.createElement('span');
-                    temp.innerHTML = replaced;
-                    while (temp.firstChild) { node.parentNode.insertBefore(temp.firstChild, node); }
-                    node.parentNode.removeChild(node);
-                }
-            } else if (node.nodeType === Node.ELEMENT_NODE) {
-                Array.from(node.childNodes).forEach(wrapTextNodes);
-            }
-        }
-        wrapTextNodes(element);
-    }
-
-    let isParenthesesVisible = false;
-    let isH5Visible = true;
-    let isImageVisible = true;
-
-    function runDeferredTransforms() {
-        try {
-            wrapParenthesesText(document.getElementById('paraphrase-area'));
-            requestAnimationFrame(function() {
-                setTimeout(function() {
-                    document.querySelectorAll('.paren-hide').forEach(span => {
-                        span.style.setProperty('display', 'none', 'important');
-                    });
-                }, 0);
-            });
-        } catch (e) {}
-    }
-    requestAnimationFrame(runDeferredTransforms);
-
-    const parenthesesToggleButton = document.getElementById('parenthesesToggleButton');
-    const h5ToggleButton = document.getElementById('h5ToggleButton');
-    const imageToggleButton = document.getElementById('imageToggleButton');
-
-    function toggleParentheses() {
-        const willShow = !isParenthesesVisible;
-        document.querySelectorAll('.paren-hide').forEach(span => {
-            span.style.setProperty('display', willShow ? 'inline' : 'none', 'important');
-        });
-        isParenthesesVisible = willShow;
-        if (parenthesesToggleButton) {
-            parenthesesToggleButton.innerHTML = isParenthesesVisible ?
-                '<i class="fas fa-eye-slash"></i>Names (P)' :
-                '<i class="fas fa-eye"></i>Names (P)';
-        }
-    }
-
-    function toggleH5Headers() {
-        document.querySelectorAll('h5').forEach(el => {
-            el.style.display = isH5Visible ? 'none' : 'block';
-        });
-        isH5Visible = !isH5Visible;
-        if (h5ToggleButton) {
-            h5ToggleButton.innerHTML = isH5Visible ?
-                '<i class="fas fa-eye-slash"></i> Headers (H)' :
-                '<i class="fas fa-eye"></i> Headers (H)';
-        }
-    }
-
-    function toggleImages() {
-        const containers = document.querySelectorAll('.tooltip-container, figure, .wp-caption');
-        containers.forEach(c => { c.style.display = isImageVisible ? 'none' : 'block'; });
-        isImageVisible = !isImageVisible;
-        if (imageToggleButton) {
-            imageToggleButton.innerHTML = isImageVisible ?
-                '<i class="fas fa-eye-slash"></i> Images (I)' :
-                '<i class="fas fa-eye"></i> Images (I)';
-        }
-    }
-
-    if (parenthesesToggleButton) parenthesesToggleButton.addEventListener('click', toggleParentheses);
-    if (h5ToggleButton) h5ToggleButton.addEventListener('click', toggleH5Headers);
-    if (imageToggleButton) imageToggleButton.addEventListener('click', toggleImages);
-
-    // Font size controls
-    const fontDecreaseButton = document.getElementById('fontDecreaseButton');
-    const fontIncreaseButton = document.getElementById('fontIncreaseButton');
-    let currentFontSize = 100;
-    const MIN_FONT_SIZE = 80, MAX_FONT_SIZE = 150, FONT_STEP = 10;
-    function updateFontSize() {
-        const target = document.getElementById('mainTextArea') || document.getElementById('container');
-        if (target) { target.style.fontSize = currentFontSize + '%'; }
-        localStorage.setItem('chapterFontSize', currentFontSize);
-    }
-    const savedFS = localStorage.getItem('chapterFontSize');
-    if (savedFS) { currentFontSize = parseInt(savedFS); updateFontSize(); }
-    if (fontIncreaseButton) fontIncreaseButton.addEventListener('click', function() { if (currentFontSize < MAX_FONT_SIZE) { currentFontSize += FONT_STEP; updateFontSize(); } });
-    if (fontDecreaseButton) fontDecreaseButton.addEventListener('click', function() { if (currentFontSize > MIN_FONT_SIZE) { currentFontSize -= FONT_STEP; updateFontSize(); } });
-
-    // Keyboard shortcuts
-    document.addEventListener('keydown', function(e) {
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-        if (e.ctrlKey || e.metaKey) return;
-        const key = e.key.toLowerCase();
-        if (key === 'p' && parenthesesToggleButton) toggleParentheses();
-        else if (key === 'h' && h5ToggleButton) toggleH5Headers();
-        else if (key === 'i' && imageToggleButton) toggleImages();
-        else if (key === 'g') {
-            const btn = document.getElementById('greekToggleButton');
-            if (btn) btn.click();
-        }
-        else if (key === 'c') {
-            const btn = document.getElementById('copticToggleButton');
-            if (btn) btn.click();
-        }
-        else if (key === 'n') {
-            const btn = document.getElementById('notesToggleButton');
-            if (btn) btn.click();
-        }
-        else if (e.key === '+' || e.key === '=') {
-            if (fontIncreaseButton) fontIncreaseButton.click();
-        }
-        else if (e.key === '-' || e.key === '_') {
-            if (fontDecreaseButton) fontDecreaseButton.click();
-        }
-    });
-});
-</script>
-
-{% if needs_translation %}
 {% if codex_num %}
 <script>
-window.addEventListener('pageshow', function(event) {
-    if (event.persisted) {
-        const modal = document.getElementById('translationLoadingModal');
-        if (modal) modal.style.display = 'none';
-        const langModal = document.getElementById('languageModal');
-        if (langModal) langModal.classList.remove('active');
-        try { document.body.style.overflow = ''; } catch(e) {}
-    }
-});
+(function () {
+    'use strict';
+    // One pane at a time beside the prose. aria-pressed on the dock buttons is what the
+    // reader toolbar reads back; the address follows the pane (/judas/<codex>/<pane>/).
+    var reader = document.getElementById('container');
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('#toggleButtonsContainer [data-pane]'));
+    var panes = Array.prototype.slice.call(document.querySelectorAll('.judas-pane'));
+    var current = '{{ panel|escapejs }}';
+    var KEYS = { g: 'greek', c: 'coptic', n: 'notes', k: 'commentary' };
+    var PAGE = /^(\/[a-zA-Z-]+)?\/judas\/(\d+)\/(?:[a-z]+\/)?$/;
 
-document.addEventListener('DOMContentLoaded', function() {
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.has('_t')) {
-        urlParams.delete('_t');
-        const cleanUrl = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
-        window.history.replaceState({}, '', cleanUrl);
-        const modal = document.getElementById('translationLoadingModal');
-        if (modal) modal.style.display = 'none';
-        return;
+    function withPane(path, pane) {
+        var m = PAGE.exec(path);
+        return m ? (m[1] || '') + '/judas/' + m[2] + '/' + (pane ? pane + '/' : '') : path;
     }
 
-    const book = '{{ original_book|default:book }}';
-    const chapter = '{{ codex_num }}';
-    const lang = '{{ current_language }}';
-
-    if (book && chapter && lang && lang !== 'en') {
-        try {
-            const triggerKey = `trans_trigger:${book}:${chapter}:${lang}`;
-            const last = sessionStorage.getItem(triggerKey);
-            if (last && (Date.now() - parseInt(last, 10) < 30000)) {
-                console.log('Translation recently triggered; skipping re-trigger.');
-                return;
-            }
-            sessionStorage.setItem(triggerKey, String(Date.now()));
-        } catch(e) {}
-
-        setTimeout(function() {
-            const modal = document.getElementById('translationLoadingModal');
-            const progressText = document.getElementById('translationProgressText');
-            if (modal) modal.style.display = 'flex';
-            if (typeof showTranslationLoading === 'function') showTranslationLoading();
-            if (progressText) progressText.textContent = 'Starting background translation job...';
-
-            fetch(`/api/translation/start/?book=${encodeURIComponent(book)}&chapter=${chapter}&lang=${lang}`)
-                .then(r => r.json())
-                .then(data => {
-                    if (data.status === 'cached') {
-                        if (progressText) progressText.textContent = 'Translations already cached.';
-                        if (typeof hideTranslationLoading === 'function') hideTranslationLoading();
-                        else if (typeof hideTranslationLoadingLocal === 'function') hideTranslationLoadingLocal();
-                        return;
-                    }
-                    if (data.status === 'ok' && data.job_id) {
-                        if (progressText) progressText.textContent = 'Translation job started. Processing...';
-                        pollJudasJobStatus(data.job_id, book, chapter, lang, progressText);
-                    } else {
-                        if (progressText) progressText.innerHTML = '<span style="color:#d32f2f;">&#9888; Failed to start translation</span><br><span style="font-size:11px;color:#666;">' + (data.message || 'Unknown error') + '</span>';
-                        setTimeout(() => { if (typeof hideTranslationLoadingLocal === 'function') hideTranslationLoadingLocal(); }, 5000);
-                    }
-                })
-                .catch(err => {
-                    if (progressText) progressText.innerHTML = '<span style="color:#d32f2f;">&#9888; Connection failed</span>';
-                    setTimeout(() => { if (typeof hideTranslationLoadingLocal === 'function') hideTranslationLoadingLocal(); }, 5000);
-                });
-        }, 100);
+    function show(pane) {
+        current = pane;
+        reader.classList.toggle('has-pane', !!pane);
+        panes.forEach(function (p) { p.hidden = p.dataset.pane !== pane; });
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.pane === pane ? 'true' : 'false'); });
+        history.replaceState(history.state, '', withPane(location.pathname, pane) + location.search + location.hash);
     }
-});
 
-function pollJudasJobStatus(jobId, book, chapter, lang, progressText) {
-    const pollInterval = 2000;
-    const maxPolls = 300;
-    let pollCount = 0;
-    const poll = () => {
-        pollCount++;
-        fetch(`/api/translation/status/?job_id=${jobId}`)
-            .then(r => r.json())
-            .then(data => {
-                if (data.status === 'completed') {
-                    if (progressText) progressText.textContent = 'Translation complete. Reloading...';
-                    fetch(`/api/translation/clear-cache/?book=${encodeURIComponent(book)}&chapter=${chapter}&lang=${lang}`)
-                        .then(() => {
-                            const url = new URL(window.location.href);
-                            url.searchParams.set('_t', Date.now());
-                            window.location.href = url.toString();
-                        });
-                } else if (data.status === 'failed') {
-                    if (progressText) progressText.innerHTML = '<span style="color:#d32f2f;">&#9888; Translation failed</span><br><span style="font-size:11px;">' + (data.error || '') + '</span>';
-                    setTimeout(() => { if (typeof hideTranslationLoadingLocal === 'function') hideTranslationLoadingLocal(); }, 5000);
-                } else if (data.status === 'processing' || data.status === 'pending') {
-                    const progress = data.progress || 0;
-                    if (progressText) progressText.textContent = `Translating... ${progress}%`;
-                    if (pollCount < maxPolls) setTimeout(poll, pollInterval);
-                } else {
-                    if (pollCount < maxPolls) setTimeout(poll, pollInterval);
-                }
-            })
-            .catch(() => { if (pollCount < maxPolls) setTimeout(poll, pollInterval * 2); });
-    };
-    poll();
-}
+    buttons.forEach(function (b) {
+        b.addEventListener('click', function () { show(current === b.dataset.pane ? '' : b.dataset.pane); });
+    });
+
+    document.addEventListener('keydown', function (event) {
+        var t = event.target;
+        if (event.metaKey || event.ctrlKey || event.altKey || !KEYS[event.key]) return;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        var pane = KEYS[event.key];
+        show(current === pane ? '' : pane);
+    });
+
+    // Another codex page opens with the same pane (the strip, the dock and the toolbar's links).
+    document.addEventListener('click', function (event) {
+        var link = event.target.closest && event.target.closest('a[href]');
+        if (!link || !current || link.origin !== location.origin || !PAGE.test(link.pathname)) return;
+        link.href = withPane(link.pathname, current) + link.search;
+    }, true);
+})();
 </script>
 {% endif %}
+
+{% if chapter_editor_enabled %}
+{# Staff: edit the codex page's prose in place (chapter-editor/, saving through translate/apocrypha_editor_api.py). #}
+<link rel="stylesheet" href="{% static 'chapter-editor/chapter-editor.css' %}?v={{ chapter_editor_version }}">
+<div id="chapter-editor-root"
+     data-book="{{ original_book }}"
+     data-chapter="{{ codex_num }}"
+     data-csrf="{{ csrf_token }}"
+     data-edit-url="/edit_judas/"
+     data-api-base="/translate/api/judas-editor/"
+     data-studio="off"
+     data-interlinear="off"></div>
+<script type="module" src="{% static 'chapter-editor/chapter-editor.js' %}?v={{ chapter_editor_version }}"></script>
 {% endif %}
 
+<div id="rbt-chapter-end"></div>
+</div>
 {% endblock %}

@@ -1,0 +1,119 @@
+{% load custom_tags %}
+{% comment %}
+The machine translation of a chapter that isn't translated yet (non-English pages): a modal,
+then a background job (/api/translation/start/), polled until done, then a reload. As on the
+NT/OT chapter pages. Include with tr_book (the book's stored name) and tr_chapter.
+{% endcomment %}
+{% if current_language != 'en' %}
+<div id="translationLoadingModal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; display: none; align-items: center; justify-content: center; opacity: 1;" onclick="if (event.target === this) hideTranslationLoading();">
+    <div style="background: white; padding: 40px 50px; border-radius: 12px; text-align: center; max-width: 450px; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+        <div style="margin-bottom: 20px;">
+            <i class="fas fa-language" style="font-size: 56px; color: #ba8666; animation: rbt-tr-pulse 1.5s ease-in-out infinite;"></i>
+        </div>
+        <h2 style="margin: 0 0 10px 0; color: #333; font-size: 24px;">Translating Content...</h2>
+        <p style="color: #666; margin: 0 0 8px 0; font-size: 16px;">{{ supported_languages|get_item:current_language|default:current_language }} Translation</p>
+        <p id="translationProgressText" style="color: #999; margin: 0 0 15px 0; font-size: 13px;">Preparing translation request...</p>
+        <div style="width: 100%; height: 4px; background: #eee; border-radius: 2px; overflow: hidden; margin-bottom: 15px;">
+            <div style="height: 100%; background: linear-gradient(90deg, #ba8666, #d4a574, #ba8666); animation: rbt-tr-loading 2s ease-in-out infinite;"></div>
+        </div>
+        <p style="color: #aaa; margin: 0; font-size: 11px; font-style: italic;">Translating with Google Gemini. This can take 1-3 minutes. You can leave this page and return later.</p>
+    </div>
+</div>
+<style>
+@keyframes rbt-tr-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(1.15); } }
+@keyframes rbt-tr-loading { 0% { width: 0%; margin-left: 0%; } 50% { width: 60%; margin-left: 20%; } 100% { width: 0%; margin-left: 100%; } }
+</style>
+<script>
+(function () {
+    var book = '{{ tr_book|escapejs }}';
+    var chapter = '{{ tr_chapter|escapejs }}';
+    var lang = '{{ current_language|escapejs }}';
+    var needsTranslation = {{ needs_translation|yesno:'true,false' }};
+
+    function modal() { return document.getElementById('translationLoadingModal'); }
+    function progress(text, html) {
+        var el = document.getElementById('translationProgressText');
+        if (!el) return;
+        if (html) el.innerHTML = html; else el.textContent = text;
+    }
+    function hide() { if (typeof hideTranslationLoading === 'function') hideTranslationLoading(); }
+    function fail(title, detail) {
+        var span = document.createElement('span');
+        span.textContent = detail || '';
+        progress('', '<span style="color: #d32f2f;">⚠️ ' + title + '</span><br><span style="font-size: 11px; color: #666;">' + span.innerHTML + '</span>');
+        setTimeout(hide, 5000);
+    }
+
+    // Back/forward cache: don't come back to a stale modal.
+    window.addEventListener('pageshow', function (event) {
+        if (!event.persisted) return;
+        var m = modal();
+        if (m) m.style.display = 'none';
+        var lm = document.getElementById('languageModal');
+        if (lm) lm.classList.remove('active');
+        document.body.style.overflow = '';
+    });
+
+    function poll(jobId) {
+        var count = 0;
+        (function next() {
+            count++;
+            fetch('/api/translation/status/?job_id=' + encodeURIComponent(jobId))
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data.status === 'completed') {
+                        progress('Translated. Reloading page...');
+                        fetch('/api/translation/clear-cache/?book=' + encodeURIComponent(book) + '&chapter=' + chapter + '&lang=' + lang)
+                            .finally(function () {
+                                var url = new URL(window.location.href);
+                                url.searchParams.set('_t', Date.now());
+                                window.location.href = url.toString();
+                            });
+                    } else if (data.status === 'failed') {
+                        var error = data.error || 'Unknown error';
+                        if (/quota|429/.test(error)) fail('Translation quota exhausted', 'API limits reached. Please try again later.');
+                        else fail('Translation failed', error);
+                    } else if (count < 300) {
+                        if (data.status === 'pending' && data.queue_position) progress('Position in queue: #' + data.queue_position);
+                        else if (data.total_verses) progress('Translating... ' + (data.progress || 0) + '% (' + (data.translated_verses || 0) + '/' + data.total_verses + ')');
+                        else progress(data.status === 'pending' ? 'Starting translation...' : 'Processing translation...');
+                        setTimeout(next, 2000);
+                    } else {
+                        fail('Translation timeout', 'It will continue in the background.');
+                    }
+                })
+                .catch(function () { if (count < 300) setTimeout(next, 4000); });
+        })();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var params = new URLSearchParams(window.location.search);
+        if (params.has('_t')) {
+            // Back after a finished translation: tidy the URL, don't start another.
+            params.delete('_t');
+            history.replaceState({}, '', window.location.pathname + (params.toString() ? '?' + params : ''));
+            return;
+        }
+        if (!needsTranslation || !book || !chapter || lang === 'en') return;
+        try {
+            var key = 'trans_trigger:' + book + ':' + chapter + ':' + lang;
+            var last = sessionStorage.getItem(key);
+            if (last && Date.now() - parseInt(last, 10) < 30000) return;
+            sessionStorage.setItem(key, String(Date.now()));
+        } catch (e) { /* sessionStorage unavailable */ }
+
+        var m = modal();
+        if (m) { m.style.display = 'flex'; m.style.opacity = '1'; }
+        progress('Starting background translation job...');
+        fetch('/api/translation/start/?book=' + encodeURIComponent(book) + '&chapter=' + chapter + '&lang=' + lang)
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data.status === 'cached') { progress('Translations already cached.'); hide(); }
+                else if (data.status === 'ok' && data.job_id) { progress('Translation job started. Processing...'); poll(data.job_id); }
+                else fail('Failed to start translation', data.message || 'Unknown error');
+            })
+            .catch(function () { fail('Connection failed', 'Unable to connect to translation service.'); });
+    });
+})();
+</script>
+{% endif %}

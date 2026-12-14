@@ -541,6 +541,8 @@ html.rtb-panel-open { overflow: hidden; }
 /* Still too wide: a second row rather than controls cut off at the edge. */
 .rtb-ribbon.rtb-fit-wrap { flex-wrap: wrap; row-gap: 4px; overflow: visible; }
 .rtb-ribbon.rtb-fit-wrap .rtb-ribbon__search { flex: 1 1 100%; order: 10; border-left: 0; padding: 0; }
+.rtb-ribbon.rtb-fit-bare .rtb-chip__label { display: none; }
+.rtb-ribbon.rtb-fit-bare .rtb-chip--labelled { padding: 0 5px; }
 .rtb-more-search { display: none; }
 @media (max-width: 600px) {
     .rtb-ribbon .rtb-ribbon__search { display: none; }
@@ -819,6 +821,13 @@ i.fas.rtb-glyph {
     line-height: 0.8;
     text-align: center;
     vertical-align: -0.08em;
+}
+
+/* A Greek letter in its place (Joseph and Aseneth's Greek, the Gospel of Judas's Greek pane). */
+i.fas.rtb-glyph--el {
+    font-family: 'Cormorant Garamond', 'Gentium Plus', 'Times New Roman', serif;
+    font-size: 1.22em;
+    vertical-align: -0.04em;
 }
 
 /* A drawn icon in place of a Font Awesome one (the Images toggle's round picture). */

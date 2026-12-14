@@ -2,7 +2,7 @@ from django.urls import path
 from django.contrib.auth import views as auth_views
 from django.urls import include
 
-from . import views, chapter_editor_api, paraphrase_api, ot_editor, nt_editor_api, footnote_cleanup_views, word_rewrite_api, research
+from . import views, chapter_editor_api, apocrypha_editor_api, paraphrase_api, ot_editor, nt_editor_api, footnote_cleanup_views, word_rewrite_api, research
 
 urlpatterns = [
 
@@ -45,6 +45,13 @@ urlpatterns = [
     path('api/chapter-editor/verse/', chapter_editor_api.save_verse, name='chapter_editor_save_verse'),
     path('api/chapter-editor/interlinear/', chapter_editor_api.interlinear, name='chapter_editor_interlinear'),
     path('api/chapter-editor/footnote/', chapter_editor_api.footnote, name='chapter_editor_footnote'),
+    # The same inline editor on the Joseph and Aseneth and Gospel of Judas reader pages.
+    path('api/aseneth-editor/chapter/', apocrypha_editor_api.aseneth_chapter, name='aseneth_editor_chapter'),
+    path('api/aseneth-editor/verse/', apocrypha_editor_api.aseneth_verse, name='aseneth_editor_verse'),
+    path('api/aseneth-editor/interlinear/', apocrypha_editor_api.no_interlinear, name='aseneth_editor_interlinear'),
+    path('api/judas-editor/chapter/', apocrypha_editor_api.judas_chapter, name='judas_editor_chapter'),
+    path('api/judas-editor/verse/', apocrypha_editor_api.judas_verse, name='judas_editor_verse'),
+    path('api/judas-editor/interlinear/', apocrypha_editor_api.no_interlinear, name='judas_editor_interlinear'),
     path('footnotes/cleanup/', footnote_cleanup_views.page, name='footnote_cleanup'),
     path('api/footnotes/cleanup/apply/', footnote_cleanup_views.apply, name='footnote_cleanup_apply'),
     path('api/footnotes/cleanup/restore/', footnote_cleanup_views.restore, name='footnote_cleanup_restore'),

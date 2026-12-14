@@ -1,5 +1,6 @@
 /*
- * Reader toolbar: four interchangeable ways to control a chapter (Genesis, OT and NT pages).
+ * Reader toolbar: four interchangeable ways to control a chapter (Genesis, OT and NT pages,
+ * Joseph and Aseneth, the Gospel of Judas).
  *
  *   bar     a slim reading bar at the bottom, with a settings sheet and a chapter picker
  *   ribbon  a toolbar across the top of the text with every control in view
@@ -11,7 +12,8 @@
  * reader-paraphrase.js and the language modal keep driving them; every control here
  * clicks its original and reads its state back (aria-pressed, .active, .is-active, the
  * body's rbt-paraphrase-view class). So a page offers exactly the options it always did
- * (Literal and Notes only on OT pages, Paraphrase only where one exists), the keyboard
+ * (Literal and Notes only on OT pages, Paraphrase only where one exists; a page adds its own
+ * side panes with data-rtb-pane on a dock button, as the Gospel of Judas does), the keyboard
  * shortcuts keep working, and the toolbars stay in step with them.
  *
  * The reader picks a style under "Toolbar style"; ?toolbar=<name> also sets it.
@@ -70,14 +72,15 @@
             '<g clip-path="url(#rtb-ri)" fill="currentColor"><circle cx="15.4" cy="8.6" r="1.9"/><path d="M2.5 19.5l6-7.2 4 4.6 2.6-2.8 6.4 7.4z"/></g></svg>',
     };
 
-    // A drawn icon's name, a Font Awesome name, or 'he:<letter>' for a Hebrew letter drawn in the icon's place
+    // A drawn icon's name, a Font Awesome name, or 'he:<letter>' / 'el:<letter>' for a Hebrew or Greek letter drawn in the icon's place
     // (keeps the .fas class, so the toolbars' icon colours and states apply to it).
     function icon(name) {
         if (DRAWN[name]) {
             return el('i', { class: 'fas rtb-svg', 'aria-hidden': 'true', html: DRAWN[name] });
         }
-        if (name.indexOf('he:') === 0) {
-            return el('i', { class: 'fas rtb-glyph', lang: 'he', 'aria-hidden': 'true', text: name.slice(3) });
+        var glyph = /^(he|el):(.+)$/.exec(name);
+        if (glyph) {
+            return el('i', { class: 'fas rtb-glyph rtb-glyph--' + glyph[1], lang: glyph[1], 'aria-hidden': 'true', text: glyph[2] });
         }
         return el('i', { class: 'fas ' + name, 'aria-hidden': 'true' });
     }
@@ -103,9 +106,15 @@
             { id: 'notesToggleButton', fallback: 'Notes', key: 'N', icon: 'fa-sticky-note', group: 'pane', wordForWord: true, labelled: true },
             { id: 'blueToggleButton', fallback: 'Blue words', key: 'B', dot: 'blue', group: 'colour' },
             { id: 'magentaToggleButton', fallback: 'Magenta words', key: 'M', dot: 'magenta', group: 'colour' },
-        ].filter(function (t) {
+        ].concat(Array.prototype.map.call(dock.querySelectorAll('[data-rtb-pane]'), function (b) {
+            // A page's own side panes (Gospel of Judas: Greek, Coptic, Notes, Commentary).
+            return { id: b.id, fallback: b.dataset.rtbPane, key: b.dataset.rtbKey || '', icon: b.dataset.rtbIcon || 'fa-columns', group: 'pane', labelled: true };
+        })).filter(function (t) {
             t.button = byId(t.id);
             if (!t.button) return false;
+            // A page can relabel a toggle's icon or key (Joseph and Aseneth: the Literal is Greek).
+            if (t.button.dataset.rtbIcon) t.icon = t.button.dataset.rtbIcon;
+            if (t.button.dataset.rtbKey) t.key = t.button.dataset.rtbKey;
             t.label = t.dot ? t.fallback : labelOf(t.button, t.fallback);
             // Names, Literal and Notes keep their word beside the icon in the ribbon, even when
             // the other labels make way: their icons alone don't say what they do. Names: the
@@ -504,7 +513,8 @@
 
         // Fit the row to its own width (the text column, not the window): labels while they
         // fit, then icons only, then tighter still; on a phone it may still scroll sideways.
-        var FIT = ['rtb-fit-icons', 'rtb-fit-tight', 'rtb-fit-wrap'];
+        // Last resort (a page with many panes on a phone): icons alone, even on labelled chips.
+        var FIT = ['rtb-fit-icons', 'rtb-fit-tight', 'rtb-fit-wrap', 'rtb-fit-bare'];
         function fit() {
             FIT.forEach(function (c) { ribbon.classList.remove(c); });
             for (var i = 0; i < FIT.length && ribbon.scrollWidth > ribbon.clientWidth + 1; i++) {

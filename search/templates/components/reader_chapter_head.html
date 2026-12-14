@@ -1,0 +1,67 @@
+{% load static custom_tags %}
+{% comment %}
+The chapter page's styles and scripts, for reader pages outside the Bible (Joseph and
+Aseneth, the Gospel of Judas), as nt_chapter.html and chapter.html load them: styles before
+the first paint, the page fading in once its fonts are ready (at most 1.2 s), and moving
+between chapters crossfading where cross-document view transitions exist.
+Use inside {% block extra_head %}; with no_toolbar, the page keeps its plain chapter strip
+and no reader toolbar is built.
+{% endcomment %}
+{% static_version 'chapter-viewer.css' 'chapter-viewer.js' as chapter_viewer_version %}
+<link rel="stylesheet" href="{% static 'chapter-viewer.css' %}?v={{ chapter_viewer_version }}">
+{% static_version 'media-modal.js' 'media-modal.css' as media_modal_version %}
+<link rel="stylesheet" href="{% static 'media-modal.css' %}?v={{ media_modal_version }}">
+<script src="{% static 'media-modal.js' %}?v={{ media_modal_version }}" defer></script>
+{% static_version 'reader-signs.js' 'reader-signs.css' as reader_signs_version %}
+<link rel="stylesheet" href="{% static 'reader-signs.css' %}?v={{ reader_signs_version }}">
+<script src="{% static 'reader-signs.js' %}?v={{ reader_signs_version }}" defer></script>
+{% static_version 'reader-headings.js' as reader_headings_version %}
+<script src="{% static 'reader-headings.js' %}?v={{ reader_headings_version }}" defer></script>
+<script src="{% static 'translation-manager.js' %}"></script>
+<script src="{% static 'chapter-viewer.js' %}?v={{ chapter_viewer_version }}" defer></script>
+{% static_version 'reader-dock.js' 'reader-dock.css' as reader_dock_version %}
+<link rel="stylesheet" href="{% static 'reader-dock.css' %}?v={{ reader_dock_version }}">
+<script src="{% static 'reader-dock.js' %}?v={{ reader_dock_version }}" defer></script>
+{% if not no_toolbar %}
+{% static_version 'reader-toolbar.js' 'reader-toolbar.css' as reader_toolbar_version %}
+<link rel="stylesheet" href="{% static 'reader-toolbar.css' %}?v={{ reader_toolbar_version }}">
+<script src="{% static 'reader-toolbar.js' %}?v={{ reader_toolbar_version }}" defer></script>
+{% endif %}
+{% static_version 'reader-verses.js' 'reader-verses.css' as reader_verses_version %}
+<link rel="stylesheet" href="{% static 'reader-verses.css' %}?v={{ reader_verses_version }}">
+<script src="{% static 'reader-verses.js' %}?v={{ reader_verses_version }}" defer></script>
+<link rel="expect" href="#rbt-chapter-end" blocking="render">
+<style>
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+    .rbt-chapter-page { transition: opacity 0.2s ease; }
+    html.rbt-chapter-loading .rbt-chapter-page { opacity: 0; }
+    .rbt-chapter-book {
+        flex-basis: 100%; /* its own row in the .sanctum-chapters flex strip */
+        margin: 0 0 6px;
+        font-size: 1.15rem;
+        letter-spacing: 0.02em;
+        text-transform: none;
+    }
+</style>
+<script>
+(function () {
+    var root = document.documentElement;
+    var shown = false;
+    function show() {
+        if (shown) return;
+        shown = true;
+        root.classList.remove('rbt-chapter-loading');
+    }
+    root.classList.add('rbt-chapter-loading'{% if not no_toolbar %}, 'rbt-tb'{% endif %});
+    setTimeout(show, 1200);
+    window.addEventListener('pagereveal', function (event) { if (event.viewTransition) show(); });
+    document.addEventListener('DOMContentLoaded', function () {
+        if (!document.fonts || !document.fonts.load) return show();
+        Promise.all([
+            document.fonts.load('600 1em "Cormorant Garamond"'),
+            document.fonts.load('500 1em "Inter"'),
+        ]).then(show, show);
+    });
+})();
+</script>

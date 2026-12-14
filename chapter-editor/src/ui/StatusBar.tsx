@@ -4,7 +4,8 @@ import { verseLabel } from '../verseDom'
 interface Props {
   controller: ChapterEditorController
   snapshot: Snapshot
-  onOpenStudio: () => void
+  /** Absent where the page has no Paraphrase Studio. */
+  onOpenStudio?: () => void
 }
 
 function summary(snapshot: Snapshot): { text: string; tone: 'idle' | 'busy' | 'ok' | 'bad' } {
@@ -125,7 +126,7 @@ export function StatusBar({ controller, snapshot, onOpenStudio }: Props) {
             </svg>
           </button>
         )}
-        <StudioButton onClick={onOpenStudio} />
+        {onOpenStudio && <StudioButton onClick={onOpenStudio} />}
         <button
           type="button"
           className="rbt-ce-switch"

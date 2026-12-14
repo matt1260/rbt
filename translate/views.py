@@ -5268,12 +5268,11 @@ def edit_judas(request):
                     })
 
                 # Invalidate caches
-                from search.views.judas_views import CACHE_VERSION as JUDAS_CACHE_VERSION
+                from search.views.judas_views import clear_judas_cache
                 for item in updates:
                     codex_val = item.get('codex')
                     if codex_val is not None:
-                        for panel in ('', 'greek', 'coptic', 'notes', 'commentary'):
-                            cache.delete(f'judas_{codex_val}_{panel}_{JUDAS_CACHE_VERSION}')
+                        clear_judas_cache(codex_val)
 
                 total_matches = sum(item.get('count', 0) for item in updates)
                 try:
@@ -5339,9 +5338,8 @@ def edit_judas(request):
                     pass
 
                 # Invalidate caches for this codex
-                from search.views.judas_views import CACHE_VERSION as JUDAS_CACHE_VERSION
-                for panel in ('', 'greek', 'coptic', 'notes', 'commentary'):
-                    cache.delete(f'judas_{codex_num}_{panel}_{JUDAS_CACHE_VERSION}')
+                from search.views.judas_views import clear_judas_cache
+                clear_judas_cache(codex_num)
 
                 context = get_judas_line_context(codex_num, line_num)
                 context['edit_result'] = (
@@ -5380,9 +5378,8 @@ def edit_judas(request):
                     reference=f"{book_name} Codex {codex_int}",
                     update_text=f"Updated prose ({len((edited_prose or '').strip())} chars).",
                 )
-                from search.views.judas_views import CACHE_VERSION as JUDAS_CACHE_VERSION
-                for panel in ('', 'greek', 'coptic', 'notes', 'commentary'):
-                    cache.delete(f'judas_{codex_int}_{panel}_{JUDAS_CACHE_VERSION}')
+                from search.views.judas_views import clear_judas_cache
+                clear_judas_cache(codex_int)
                 messages.success(request, f"Codex {codex_int} prose updated successfully!")
             except psycopg2.Error as exc:
                 messages.error(request, f"Database error: {exc}")
@@ -5411,9 +5408,9 @@ def edit_judas(request):
                     update_text=f"Updated commentary ({len((edited_commentary or '').strip())} chars).",
                 )
                 # Invalidate commentary panel caches for all codex pages
-                from search.views.judas_views import CODEX_RANGE, CACHE_VERSION as JUDAS_CACHE_VERSION
+                from search.views.judas_views import CODEX_RANGE, clear_judas_cache
                 for codex_val in CODEX_RANGE:
-                    cache.delete(f'judas_{codex_val}_commentary_{JUDAS_CACHE_VERSION}')
+                    clear_judas_cache(codex_val)
                 messages.success(request, "Commentary updated successfully!")
             except psycopg2.Error as exc:
                 messages.error(request, f"Database error: {exc}")
