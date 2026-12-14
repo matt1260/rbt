@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patmos · Dust</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root { --gold:#b78550; --gold-light:#d4a96a; --ink:#1a1611; --parchment:#faf7f2; }
+html, body { margin:0; height:100%; overflow:hidden; background:#03060b; }
+canvas { position:fixed; inset:0; display:block; }
+.enter-wrap { position:fixed; left:0; right:0; bottom: 6vh; text-align:center; opacity:0; transition: opacity 2s ease; pointer-events:none; }
+.enter-wrap.show { opacity:1; }
+.enter-wrap.top { bottom:auto; top: 5vh; }
+a.enter { pointer-events:auto; display:inline-block; padding: 11px 30px; border-radius:999px; border:1px solid rgba(212,169,106,.7); color: var(--gold-light); text-decoration:none; font-family: Inter, sans-serif; font-size:.9rem; letter-spacing:.08em; background: rgba(3,6,11,.35); backdrop-filter: blur(2px); transition: background .3s, color .3s; }
+a.enter:hover { background: var(--gold-light); color: var(--ink); }
+.ref { display:none !important; position:fixed; left:0; right:0; text-align:center; font-family: Inter, sans-serif; font-size:.66rem; letter-spacing:.18em; text-transform:uppercase; color: rgba(212,169,106,.6); opacity:0; transition: opacity 1.2s ease; pointer-events:none; }
+.ref.show { opacity:1; }
+a.skip { position:fixed; top:16px; right:18px; font-family: Inter, sans-serif; font-size:.75rem; color: rgba(212,169,106,.6); text-decoration:none; letter-spacing:.08em; z-index:5; }
+a.skip:hover { color: var(--gold-light); }
+a:focus-visible { outline:2px solid var(--gold-light); outline-offset:3px; }
+</style>
+<style> html, body, canvas { touch-action: none; } </style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<p style="position:absolute;left:-9999px">I, Favored, your brother, your companion in the Squeezing and in patient waiting within Salvation, was born on the island called Fatherland — Patmos — because of the Ratio of God and the Testimony of Salvation.</p>
+<div class="enter-wrap" id="enter"><a class="enter" href="https://www.realbible.tech/">Enter</a></div>
+<script>
+// Shared night scene for the "John on Patmos" splash variations:
+// starry sky, crescent moon, glittering sea, a rocky islet with an oil lamp, and John writing.
+// Each variation page draws its own spoken-text layer on top.
+(function () {
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  // Paraphrase of Revelation 1:9 and 1:11 in RBT vocabulary (from the RBT reader text).
+  const STANZAS = [
+    { who: 'john', lines: [
+      'I, Favored, your brother,',
+      'your companion in the Squeezing',
+      'and in patient waiting within Salvation,',
+      'was born on the island called Fatherland — Patmos —',
+      'because of the Ratio of God and the Testimony of Salvation.',
+    ] },
+    { who: 'voice', lines: [
+      '“Write down in a book what you are looking at,',
+      'and send it forth...”',
+    ] },
+  ];
+
+  // Speaking schedule: word start times and durations, paced like a voice
+  // (longer words take longer; pauses after commas, dashes and full stops).
+  function speech(rate = 1, opts = {}) {
+    const hold = opts.hold ?? 2.4, lead = opts.lead ?? 1.2;
+    let t = lead;
+    return STANZAS.map(st => {
+      const words = [], s0 = t;
+      st.lines.forEach((line, li) => {
+        const toks = [];
+        line.split(' ').forEach(w => (w === '—' && toks.length) ? (toks[toks.length - 1] += ' —') : toks.push(w));
+        toks.forEach((w, wi) => {
+          const letters = w.replace(/[^\p{L}]/gu, '').length;
+          const dur = (0.13 + 0.052 * letters) / rate;
+          const last = wi === toks.length - 1;
+          words.push({ text: w, line: li, br: last, start: t, dur });
+          t += dur;
+          const end = w.slice(-1);
+          t += (/[.!”]/.test(end) ? 0.8 : /[,;:]/.test(end) ? 0.32 : end === '—' ? 0.4 : 0.045) / rate;
+          if (last) t += 0.15 / rate;
+        });
+      });
+      const out = { ...st, words, start: s0, end: t, out: t + hold };
+      t += hold + 1.4;
+      return out;
+    });
+  }
+
+  // Greedy line wrap that keeps the source line breaks; x is relative to the line centre.
+  function layout(ctx, words, font, maxW, lineH) {
+    ctx.font = font;
+    const space = ctx.measureText(' ').width, lines = [];
+    let cur = [], curW = 0;
+    const flush = () => { if (cur.length) lines.push({ items: cur, w: curW }); cur = []; curW = 0; };
+    words.forEach((w, i) => {
+      const ww = ctx.measureText(w.text).width;
+      if (cur.length && curW + space + ww > maxW) flush();
+      const x = cur.length ? curW + space : 0;
+      cur.push({ i, x, w: ww }); curW = x + ww;
+      if (w.br) flush();
+    });
+    flush();
+    lines.forEach((L, li) => { L.y = li * lineH; L.items.forEach(it => { it.x -= L.w / 2; }); });
+    return { lines, height: lines.length * lineH };
+  }
+  // Largest font size (between min and max) whose wrapped text fits maxH.
+  function fit(ctx, words, family, maxW, maxH, maxSize, minSize, lh = 1.32, style = '') {
+    for (let s = maxSize; s >= minSize; s -= 1) {
+      const L = layout(ctx, words, `${style}500 ${s}px ${family}`, maxW, s * lh);
+      if (L.height <= maxH) return { ...L, size: s };
+    }
+    const L = layout(ctx, words, `${style}500 ${minSize}px ${family}`, maxW, minSize * lh);
+    return { ...L, size: minSize };
+  }
+
+  function NightScene(cv, o = {}) {
+    const ctx = cv.getContext('2d');
+    const S = { ctx, cv, W: 0, H: 0, DPR: 1, ripples: [], speak: 0, writing: true, lookTarget: 0, look: 0, pen: { x: 0, y: 0 } };
+    const hzF = typeof o.horizon === 'function' ? o.horizon : () => (o.horizon ?? 0.36);
+    const isF = o.island ?? 0.30;
+    let stars = [], glints = [];
+    S.horizon = () => S.H * hzF(S);
+    S.island = () => ({ x: S.W * 0.5, y: S.horizon() + (S.H - S.horizon()) * isF });
+    S.moon = () => S.W < S.H ? { x: S.W * 0.84, y: S.horizon() * 0.84 } : { x: S.W * 0.84, y: S.H * 0.085 };
+    S.zy = z => S.horizon() + (S.H - S.horizon()) * z;
+
+    function resize() {
+      S.DPR = Math.min(2, devicePixelRatio || 1);
+      S.W = innerWidth; S.H = innerHeight;
+      cv.width = S.W * S.DPR; cv.height = S.H * S.DPR;
+      cv.style.width = S.W + 'px'; cv.style.height = S.H + 'px';
+      const hz = S.horizon();
+      stars = Array.from({ length: Math.round(S.W * hz / 1400) + 40 }, () => ({ x: rand(0, S.W), y: rand(0, hz - 4), r: rand(.3, 1.1), p: rand(0, 6.3), s: rand(.5, 2) }));
+      glints = Array.from({ length: Math.round(S.W * S.H / 700) }, () => ({ u: rand(-1.4, 1.4), z: Math.pow(Math.random(), 1.6), p: rand(0, 6.3), s: rand(.6, 1.8) }));
+      o.onResize && o.onResize(S);
+    }
+    addEventListener('resize', resize);
+
+    function sky(t) {
+      const hz = S.horizon(), W = S.W;
+      const g = ctx.createLinearGradient(0, 0, 0, hz);
+      g.addColorStop(0, '#03050c'); g.addColorStop(1, '#14213a');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz);
+      for (const s of stars) {
+        const a = 0.35 + 0.65 * Math.pow(Math.sin(t * s.s + s.p) * .5 + .5, 2);
+        ctx.fillStyle = `rgba(230,236,255,${a * .8})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+      }
+      const m = S.moon();
+      const mg = ctx.createRadialGradient(m.x, m.y, 10, m.x, m.y, 110);
+      mg.addColorStop(0, 'rgba(255,248,225,.22)'); mg.addColorStop(1, 'rgba(255,248,225,0)');
+      ctx.fillStyle = mg; ctx.fillRect(m.x - 110, m.y - 110, 220, 220);
+      ctx.save(); ctx.beginPath(); ctx.arc(m.x, m.y, 14, 0, 7); ctx.clip();
+      ctx.fillStyle = '#f6f0dc'; ctx.beginPath(); ctx.rect(m.x - 20, m.y - 20, 40, 40); ctx.arc(m.x + 6, m.y - 3, 12.6, 0, 7); ctx.fill('evenodd');
+      ctx.restore();
+    }
+
+    function sea(t) {
+      const hz = S.horizon(), W = S.W, H = S.H;
+      const g = ctx.createLinearGradient(0, hz, 0, H);
+      g.addColorStop(0, '#1b2a44'); g.addColorStop(.25, '#0b1628'); g.addColorStop(1, '#02050a');
+      ctx.fillStyle = g; ctx.fillRect(0, hz, W, H - hz);
+      const mx = S.moon().x;
+      for (const p of glints) {
+        const y = hz + (H - hz) * p.z, x = W / 2 + p.u * W * (0.35 + p.z * 0.9);
+        let a = Math.pow(Math.max(0, Math.sin(t * p.s * 1.4 + p.p)), 5);
+        a *= 0.05 + 0.75 * Math.exp(-Math.pow((x - mx) / (18 + 200 * p.z), 2));
+        if (a < 0.02) continue;
+        const len = 1 + 12 * p.z;
+        ctx.strokeStyle = `rgba(225,232,255,${a})`; ctx.lineWidth = .6 + p.z;
+        ctx.beginPath(); ctx.moveTo(x - len / 2, y); ctx.lineTo(x + len / 2, y); ctx.stroke();
+      }
+      // ripples (voice carried over the water)
+      for (const r of S.ripples) {
+        const k = r.age / r.life, rx = 10 + r.age * 70 * r.s;
+        ctx.strokeStyle = `rgba(${r.c || '220,228,255'},${0.35 * r.s * (1 - k) * (1 - k)})`; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.ellipse(r.x, r.y, rx, rx * 0.13, 0, 0, 7); ctx.stroke();
+      }
+      const { x: ix, y: iy } = S.island();
+      for (let i = 0; i < 26; i++) {
+        const yy = iy + 6 + i * 4.5, w = 3 + i * 0.9 + Math.sin(t * 3 + i) * 2;
+        const a = (1 - i / 26) * (0.25 + 0.2 * Math.sin(t * 5 + i * 1.7)) * (1 + S.speak * .6);
+        ctx.strokeStyle = `rgba(255,190,110,${Math.max(0, a)})`; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(ix + 9 - w / 2 + Math.sin(t * 2 + i) * 2, yy); ctx.lineTo(ix + 9 + w / 2, yy); ctx.stroke();
+      }
+    }
+
+    function john(x, y, s, t) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      const cyc = t % 7, writing = S.writing && cyc < 5.4;
+      const wx = writing ? Math.sin(t * 10) * 0.9 + ((cyc * 1.1) % 2.4) - 1.2 : -0.5;
+      const wy = writing ? -Math.abs(Math.sin(t * 10)) * 0.5 : -2;
+      const pause = S.writing && !writing ? -Math.sin((cyc - 5.4) / 1.6 * Math.PI) * 1.6 : 0;
+      const look = pause - S.look * 2.4, back = -S.look * 1.2;
+      ctx.fillStyle = '#05070c';
+      ctx.beginPath();
+      ctx.moveTo(-5, 0); ctx.quadraticCurveTo(-6.5, -9, -2, -15); ctx.quadraticCurveTo(1.5, -17, 4.5, -14.5);
+      ctx.lineTo(6.5, -9); ctx.lineTo(11, -7.2); ctx.quadraticCurveTo(13.2, -6.6, 13, -4); ctx.lineTo(14.5, 0); ctx.closePath(); ctx.fill();
+      const hx = 4.6 + back, hy = -18 + look;
+      ctx.beginPath(); ctx.arc(hx, hy, 3, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(hx + 1.4, hy + 1); ctx.quadraticCurveTo(hx + 3.6, hy + 4, hx + .6, hy + 4.4); ctx.lineTo(hx, hy + 3); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,190,110,.55)'; ctx.lineWidth = .5;
+      ctx.beginPath(); ctx.moveTo(6.5, -9); ctx.lineTo(11, -7.2); ctx.quadraticCurveTo(13.2, -6.6, 13, -4); ctx.lineTo(14.5, 0); ctx.stroke();
+      ctx.beginPath(); ctx.arc(hx, hy, 3, -1.2, 1.1); ctx.stroke();
+      ctx.save(); ctx.translate(9.5, -8.4); ctx.rotate(-0.22);
+      ctx.fillStyle = '#ffe2b0'; ctx.fillRect(-3, -0.8, 7.5, 1.6);
+      ctx.restore();
+      ctx.strokeStyle = '#05070c'; ctx.lineWidth = 1.9; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(3, -13.5); ctx.quadraticCurveTo(6.5, -9, 9.8 + wx, -9.8 + wy); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,200,130,.8)'; ctx.lineWidth = .4;
+      ctx.beginPath(); ctx.moveTo(9.8 + wx, -9.8 + wy); ctx.lineTo(12 + wx, -13.6 + wy); ctx.stroke();
+      ctx.restore();
+      S.pen = { x: x + (12 + wx) * s, y: y + (-13.6 + wy) * s };
+    }
+
+    function rock(t) {
+      const { x, y } = S.island();
+      const fl = 0.85 + 0.15 * Math.sin(t * 13) * Math.sin(t * 7.3) + S.speak * 0.35;
+      const lg = ctx.createRadialGradient(x + 22, y - 10, 1, x + 22, y - 10, 90 + S.speak * 20);
+      lg.addColorStop(0, `rgba(255,190,110,${.38 * fl})`); lg.addColorStop(1, 'rgba(255,190,110,0)');
+      ctx.fillStyle = lg; ctx.fillRect(x - 90, y - 120, 224, 224);
+      ctx.fillStyle = '#070a10';
+      ctx.beginPath();
+      ctx.moveTo(x - 46, y + 2); ctx.lineTo(x - 36, y - 6); ctx.lineTo(x - 30, y - 4); ctx.lineTo(x - 22, y - 15); ctx.lineTo(x - 14, y - 11);
+      ctx.lineTo(x - 6, y - 9); ctx.lineTo(x + 8, y - 8); ctx.lineTo(x + 26, y - 7); ctx.lineTo(x + 36, y - 3); ctx.lineTo(x + 44, y + 2); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,190,110,.35)'; ctx.lineWidth = .8;
+      ctx.beginPath(); ctx.moveTo(x - 6, y - 9); ctx.lineTo(x + 8, y - 8); ctx.lineTo(x + 26, y - 7); ctx.lineTo(x + 36, y - 3); ctx.stroke();
+      for (let i = 0; i < 2; i++) {
+        const k = (t * 0.22 + i / 2) % 1;
+        ctx.strokeStyle = `rgba(200,215,240,${0.25 * (1 - k)})`; ctx.lineWidth = .7;
+        ctx.beginPath(); ctx.ellipse(x, y + 2, 48 + k * 18, 3 + k * 2.5, 0, 0, 7); ctx.stroke();
+      }
+      ctx.fillStyle = '#2a1c10'; ctx.beginPath(); ctx.ellipse(x + 24, y - 8.5, 3, 1.3, 0, 0, 7); ctx.fill();
+      const fy = y - 11.5 - fl, fr = 6 + S.speak * 2;
+      const fg = ctx.createRadialGradient(x + 26, fy, .2, x + 26, fy, fr);
+      fg.addColorStop(0, 'rgba(255,245,210,1)'); fg.addColorStop(.35, 'rgba(255,190,100,.85)'); fg.addColorStop(1, 'rgba(255,150,60,0)');
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(x + 26, fy, fr, 0, 7); ctx.fill();
+      john(x + 3, y - 8.5, 1.05, t);
+    }
+
+    S.addRipple = (x, y, s = 1, c) => S.ripples.push({ x, y, s, c, age: 0, life: 3.2 });
+    S.draw = (t, dt) => {
+      S.look += (S.lookTarget - S.look) * Math.min(1, dt * 2.5);
+      S.speak *= Math.exp(-dt * 3.5);
+      for (const r of S.ripples) r.age += dt;
+      S.ripples = S.ripples.filter(r => r.age < r.life);
+      ctx.setTransform(S.DPR, 0, 0, S.DPR, 0, 0);
+      sky(t); sea(t); rock(t);
+    };
+    resize();
+    return S;
+  }
+
+  // Shared loop helper: calls step(t, dt) every frame after fonts are ready.
+  NightScene.run = async (step) => {
+    try { await document.fonts.load("500 48px 'Cormorant Garamond'"); await document.fonts.load("italic 500 48px 'Cormorant Garamond'"); } catch (e) {}
+    const start = performance.now(); let last = 0;
+    const frame = now => { const t = (now - start) / 1000, dt = Math.min(0.05, t - last); last = t; step(t, dt); requestAnimationFrame(frame); };
+    requestAnimationFrame(frame);
+  };
+  NightScene.STANZAS = STANZAS;
+  NightScene.speech = speech;
+  NightScene.layout = layout;
+  NightScene.fit = fit;
+  NightScene.reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.NightScene = NightScene;
+})();
+</script>
+<script>
+// Shared helpers for the particle-text variations: sample the verse into dots, track the pointer.
+// Builds on ../night/base.js (NightScene). Only the first stanza (Revelation 1:9 paraphrase) is used.
+(function () {
+  const FAM = "'Cormorant Garamond', Georgia, serif";
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  // The verse is laid out below John, between the island and the Enter button,
+  // then drawn to a hidden canvas whose pixels become particles.
+  function sample(S, opts = {}) {
+    const words = NightScene.speech(1)[0].words;
+    const iy = S.island().y;
+    const top = iy + Math.max(48, S.H * 0.06);
+    const bottom = S.H - (S.H * 0.06 + 74);
+    const maxSize = opts.maxSize || 30, minSize = opts.minSize || 12;
+    const lay = NightScene.fit(S.ctx, words, FAM, Math.min(S.W * 0.9, 820), bottom - top, maxSize, minSize, 1.5);
+    const y0 = top + Math.max(0, (bottom - top - lay.height) / 2);
+    const off = document.createElement('canvas'); off.width = S.W; off.height = S.H;
+    const o = off.getContext('2d', { willReadFrequently: true });
+    o.font = `500 ${lay.size}px ${FAM}`; o.fillStyle = '#fff'; o.textBaseline = 'alphabetic';
+    lay.lines.forEach(L => L.items.forEach(it => o.fillText(words[it.i].text, S.W / 2 + it.x, y0 + L.y + lay.size)));
+    const step = lay.size >= 19 ? 2 : 1;
+    const y1 = Math.max(0, Math.floor(y0 - 4)), y2 = Math.min(S.H, Math.ceil(y0 + lay.height + lay.size * .5));
+    const d = o.getImageData(0, y1, S.W, y2 - y1).data;
+    const parts = [];
+    let minX = 1e9, maxX = -1e9;
+    for (let y = 0; y < y2 - y1; y += step) for (let x = 0; x < S.W; x += step) {
+      if (d[(y * S.W + x) * 4 + 3] > 110) {
+        const hx = x + rand(-.3, .3), hy = y1 + y + rand(-.3, .3);
+        parts.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, a: 0, ph: rand(0, 6.3), line: Math.floor((hy - y0) / (lay.size * 1.5)) });
+        if (hx < minX) minX = hx; if (hx > maxX) maxX = hx;
+      }
+    }
+    parts.forEach(p => { p.fx = (p.hx - minX) / Math.max(1, maxX - minX); });
+    return { parts, size: lay.size, step, dot: step === 2 ? 1.55 : 1.05, top: y0, height: lay.height, lines: lay.lines.length, text: words.map(w => w.text).join(' ') };
+  }
+
+  // Pointer (mouse or finger): position, smoothed velocity, and whether it is over the page.
+  const ptr = { x: -1e4, y: -1e4, vx: 0, vy: 0, on: false, t: 0, taps: [] };
+  addEventListener('pointermove', e => {
+    const now = performance.now(), dt = Math.max(8, now - ptr.t) / 1000;
+    if (ptr.on) { ptr.vx = ptr.vx * .5 + .5 * (e.clientX - ptr.x) / dt; ptr.vy = ptr.vy * .5 + .5 * (e.clientY - ptr.y) / dt; }
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.t = now; ptr.on = true;
+  }, { passive: true });
+  addEventListener('pointerdown', e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; ptr.t = performance.now(); ptr.taps.push({ x: e.clientX, y: e.clientY }); });
+  addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') ptr.on = false; });
+  document.addEventListener('mouseleave', () => { ptr.on = false; });
+  addEventListener('blur', () => { ptr.on = false; });
+  ptr.decay = dt => { const k = Math.exp(-dt * 7); ptr.vx *= k; ptr.vy *= k; };
+
+  // Boot a page: scene with the island high enough to leave room for the verse below it.
+  function boot(opts = {}) {
+    const S = NightScene(document.getElementById('c'), { horizon: 0.30, island: 0.14 });
+    S.writing = true;
+    const sr = document.getElementById('sr');
+    return S;
+  }
+
+  window.TextParticles = { sample, ptr, boot, rand, FAM };
+})();
+</script>
+<script>
+// Dust — the verse fades in left to right as fine gold dust; the pointer pushes the dust aside and it springs back.
+const S = TextParticles.boot(), ptr = TextParticles.ptr, rand = TextParticles.rand;
+let P = null;
+function rebuild(settled) {
+  P = TextParticles.sample(S);
+  setup();
+  if (settled) P.parts.forEach(p => { p.done = true; p.a = 1; p.x = p.hx; p.y = p.hy; });
+}
+function setup() {
+  P.parts.forEach(p => { p.delay = 1.0 + p.fx * 1.8 + p.line * 0.25 + rand(0, .35); p.y = p.hy + 5; p.done = false; });
+}
+function update(t, dt) {
+  const R = 75, R2 = R * R, K = 22, damp = Math.exp(-5.5 * dt);
+  for (const p of P.parts) {
+    if (!p.done) { const k = (t - p.delay) / 1.3; if (k <= 0) continue; p.a = Math.min(1, k); if (k >= 1) p.done = true; }
+    let ax = (p.hx - p.x) * K, ay = (p.hy - p.y) * K;
+    if (ptr.on) {
+      const dx = p.x - ptr.x, dy = p.y - ptr.y, d2 = dx * dx + dy * dy;
+      if (d2 < R2) { const d = Math.sqrt(d2) + .01, f = Math.pow(1 - d / R, 2) * 5200; ax += dx / d * f; ay += dy / d * f; }
+    }
+    p.vx = (p.vx + ax * dt) * damp; p.vy = (p.vy + ay * dt) * damp;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+  }
+}
+function draw(t) {
+  const ctx = S.ctx, s = P.dot;
+  for (const p of P.parts) {
+    if (p.a <= 0) continue;
+    const sp = Math.min(1, Math.hypot(p.vx, p.vy) / 300), tw = .82 + .18 * Math.sin(t * 1.3 + p.ph);
+    ctx.fillStyle = `rgba(245,${222 + 30 * sp | 0},${175 + 70 * sp | 0},${p.a * tw})`;
+    ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+  }
+}
+addEventListener('resize', () => rebuild(true));
+NightScene.run((t, dt) => {
+  if (!P) rebuild(NightScene.reduce);
+  ptr.decay(dt);
+  S.draw(t, dt);
+  update(t, dt);
+  draw(t);
+  if (t > 3) document.getElementById('enter').classList.add('show');
+});
+</script>
+</body>
+</html>

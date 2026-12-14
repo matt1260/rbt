@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patmos · Spoken</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  .speech { position:fixed; left:50%; top: 6.5vh; transform: translateX(-50%); width: min(46rem, 92vw); text-align:center;
+    font-family:'Cormorant Garamond', Georgia, serif; font-weight:500; font-size: clamp(1.15rem, 2.5vw, 1.95rem); line-height:1.42; color:#f3e6cc; }
+  .speech.voice { font-style: italic; color:#fff3da; font-size: clamp(1.3rem, 3vw, 2.3rem); }
+  .line { display:block; text-wrap: balance; }
+  .w { display:inline-block; white-space:nowrap; }
+  .c { display:inline-block; opacity:0; filter: blur(6px); transform: translateY(.3em) scale(.9);
+    transition: opacity .55s ease, filter .7s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
+  .w.on .c { opacity:1; filter:none; transform:none; }
+  .w.say { animation: say var(--d) ease-out both; }
+  @keyframes say {
+    0% { text-shadow: 0 0 0 rgba(255,210,140,0); }
+    25% { text-shadow: 0 0 14px rgba(255,214,150,.95), 0 0 34px rgba(255,180,100,.55); color:#fffaf0; }
+    100% { text-shadow: 0 0 8px rgba(255,210,140,.18); }
+  }
+  .voice .w.say { animation-name: sayLoud; }
+  @keyframes sayLoud {
+    0% { text-shadow: 0 0 0 rgba(255,220,160,0); transform: scale(1); }
+    20% { text-shadow: 0 0 18px rgba(255,236,190,1), 0 0 48px rgba(255,190,110,.7); transform: scale(1.09); color:#fff; }
+    100% { text-shadow: 0 0 10px rgba(255,214,150,.3); transform: scale(1); }
+  }
+  /* once spoken, the letters keep breathing */
+  .w.alive .c { animation: breathe var(--bd) ease-in-out var(--bdl) infinite; }
+  @keyframes breathe {
+    0%,100% { opacity:1; transform: translateY(0); text-shadow: 0 0 6px rgba(255,210,140,.15); }
+    50% { opacity:.72; transform: translateY(-.045em); text-shadow: 0 0 12px rgba(255,210,140,.45); }
+  }
+  .speech.out .c { transition: opacity 1.3s ease var(--od), filter 1.3s ease var(--od), transform 1.6s ease var(--od); opacity:0 !important; filter: blur(5px); transform: translateY(-.6em) !important; animation:none !important; }
+  .ref { top: auto; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<a class="skip" href="https://www.realbible.tech/">Skip →</a>
+<div class="speech" id="speech" aria-live="polite"></div>
+<div class="ref" id="ref"></div>
+<div class="enter-wrap" id="enter"><a class="enter" href="https://www.realbible.tech/">Enter</a></div>
+<script src="base.js"></script>
+<script>
+// Variation A — "Spoken": each word breathes into being in time with a voice, letter by letter,
+// flares as it is said, sends a ripple out over the sea, then keeps breathing.
+const S = NightScene(document.getElementById('c'), { horizon: s => s.W < s.H ? 0.47 : 0.42, island: 0.32 });
+const plan = NightScene.speech(1);
+const box = document.getElementById('speech'), ref = document.getElementById('ref');
+let built = -1, nextWord = 0, spans = [];
+
+function build(si) {
+  const st = plan[si];
+  box.className = 'speech' + (st.who === 'voice' ? ' voice' : '');
+  box.innerHTML = ''; spans = [];
+  let line = null, li = -1;
+  st.words.forEach((w, i) => {
+    if (w.line !== li) { li = w.line; line = document.createElement('span'); line.className = 'line'; box.appendChild(line); }
+    const ws = document.createElement('span'); ws.className = 'w';
+    ws.style.setProperty('--d', Math.max(.9, w.dur * 2.6) + 's');
+    [...w.text].forEach((ch, j, arr) => {
+      const c = document.createElement('span'); c.className = 'c'; c.textContent = ch === ' ' ? '\u00a0' : ch;
+      c.style.transitionDelay = (j / arr.length * w.dur).toFixed(3) + 's';
+      c.style.setProperty('--bd', (3.2 + Math.random() * 2.6).toFixed(2) + 's');
+      c.style.setProperty('--bdl', (-Math.random() * 4).toFixed(2) + 's');
+      c.style.setProperty('--od', (Math.random() * .9).toFixed(2) + 's');
+      ws.appendChild(c);
+    });
+    line.appendChild(ws); line.appendChild(document.createTextNode(' '));
+    spans.push(ws);
+  });
+  ref.textContent = st.ref;
+  ref.classList.remove('show');
+  requestAnimationFrame(placeRef);
+  nextWord = 0; built = si;
+  S.writing = st.who === 'john';
+  S.lookTarget = st.who === 'voice' ? 1 : 0;
+}
+function placeRef() { const r = box.getBoundingClientRect(); ref.style.top = (r.bottom + 10) + 'px'; }
+addEventListener('resize', placeRef);
+
+if (NightScene.reduce) {
+  build(1); spans.forEach(s => s.classList.add('on')); ref.classList.add('show');
+  document.getElementById('enter').classList.add('show');
+}
+
+NightScene.run((t, dt) => {
+  if (!NightScene.reduce) {
+    const si = plan.findIndex((p, i) => t < (plan[i + 1] ? plan[i + 1].start : Infinity));
+    if (si !== built) build(si);
+    const st = plan[si];
+    while (nextWord < st.words.length && t >= st.words[nextWord].start) {
+      const w = st.words[nextWord], el = spans[nextWord];
+      el.classList.add('on', 'say');
+      setTimeout(() => el.classList.add('alive'), (w.dur * 2.6 + .6) * 1000);
+      const { x, y } = S.island(), loud = st.who === 'voice';
+      S.addRipple(x + (loud ? -30 : 4), y + 3, (loud ? .9 : .55) + Math.min(.6, w.text.length * .05), loud ? '255,214,150' : undefined);
+      S.speak = loud ? 1.2 : .8;
+      nextWord++;
+    }
+    if (nextWord === st.words.length && t > st.end - .4) ref.classList.add('show');
+    if (plan[si + 1] && t > st.out && !box.classList.contains('out')) { box.classList.add('out'); ref.classList.remove('show'); }
+    if (t > 3) document.getElementById('enter').classList.add('show');
+  }
+  S.draw(t, dt);
+});
+</script>
+</body>
+</html>

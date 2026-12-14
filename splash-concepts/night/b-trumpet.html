@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patmos · Trumpet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<a class="skip" href="https://www.realbible.tech/">Skip →</a>
+<div class="ref" id="ref"></div>
+<div class="enter-wrap" id="enter"><a class="enter" href="https://www.realbible.tech/">Enter</a></div>
+<p id="sr" style="position:absolute;left:-9999px" aria-live="polite"></p>
+<script src="base.js"></script>
+<script>
+// Variation B — "Trumpet": the words are made of sparks of sound.
+// John's own words (1:9) stream up from his pen and lamp; the Voice (1:11) comes from behind him
+// in rings like a trumpet blast, and its words shiver when they land, like a struck string.
+const S = NightScene(document.getElementById('c'), { horizon: s => s.W < s.H ? 0.47 : 0.42, island: 0.32 });
+const ctx = S.ctx, plan = NightScene.speech(0.95, { hold: 2.8 });
+const FAM = "'Cormorant Garamond', Georgia, serif";
+const ref = document.getElementById('ref');
+const off = document.createElement('canvas'), octx = off.getContext('2d', { willReadFrequently: true });
+let built = -1, parts = [], words = [], rings = [], leaving = [], lay = null, nextWord = 0;
+const rand = (a, b) => a + Math.random() * (b - a);
+const voiceSrc = () => ({ x: S.W * (S.W < S.H ? 0.08 : 0.16), y: S.horizon() * 0.62 });
+
+function build(si) {
+  const st = plan[si];
+  if (built >= 0) { // let the previous words go: they drift up and thin out into the stars
+    for (const p of parts) if (p.landed) leaving.push({ x: p.x, y: p.y, vx: rand(-8, 8), vy: rand(-26, -8), a: 1, life: rand(1.6, 3.2) });
+  }
+  built = si; parts = []; words = []; nextWord = 0;
+  const italic = st.who === 'voice' ? 'italic ' : '';
+  const top = S.H * 0.065, maxH = S.horizon() - top - 46;
+  lay = NightScene.fit(ctx, st.words, FAM, Math.min(S.W * 0.9, 900), maxH, st.who === 'voice' ? 48 : 42, 17, 1.32, italic);
+  const font = `${italic}500 ${lay.size}px ${FAM}`;
+  off.width = S.W; off.height = S.H; octx.font = font; octx.textBaseline = 'alphabetic'; octx.fillStyle = '#fff';
+  const step = lay.size > 34 ? 3 : 2;
+  lay.lines.forEach(L => L.items.forEach(it => {
+    const w = st.words[it.i], x0 = S.W / 2 + it.x, base = top + L.y + lay.size;
+    words[it.i] = { ...w, x: x0, base, font, landed: 0 };
+    const bx = Math.floor(x0 - 2), by = Math.floor(base - lay.size), bw = Math.ceil(it.w + 4), bh = Math.ceil(lay.size * 1.35);
+    octx.clearRect(bx, by, bw, bh); octx.fillText(w.text, x0, base);
+    const d = octx.getImageData(bx, by, bw, bh).data;
+    for (let y = 0; y < bh; y += step) for (let x = 0; x < bw; x += step) {
+      if (d[(y * bw + x) * 4 + 3] > 120) parts.push({ w: it.i, tx: bx + x + rand(-.4, .4), ty: by + y + rand(-.4, .4), spawn: w.start + rand(0, w.dur), ph: rand(0, 6.3), curl: rand(-1, 1), x: 0, y: 0, landed: false });
+    }
+  }));
+  ref.textContent = st.ref; ref.style.top = (top + lay.height + 8) + 'px'; ref.classList.remove('show');
+  document.getElementById('sr').textContent = st.words.map(w => w.text).join(' ');
+  S.writing = st.who === 'john'; S.lookTarget = st.who === 'voice' ? 1 : 0;
+}
+addEventListener('resize', () => { if (built >= 0) { const b = built; built = -1; leaving = []; build(b); } });
+
+function frameText(t, dt) {
+  const st = plan[built], loud = st.who === 'voice', FLY = loud ? .75 : 1.25;
+  while (nextWord < st.words.length && t >= st.words[nextWord].start) {
+    const w = st.words[nextWord++];
+    if (loud) { rings.push({ age: 0, s: .7 + Math.min(.6, w.text.length * .06) }); S.speak = 1.2; }
+    else { const { x, y } = S.island(); S.addRipple(x + 4, y + 3, .5 + Math.min(.5, w.text.length * .05)); S.speak = .8; }
+  }
+  // rings from behind John
+  const src = voiceSrc();
+  ctx.lineWidth = 1.2;
+  for (const r of rings) {
+    r.age += dt; const R = 30 + r.age * 480, a = .2 * r.s * Math.pow(Math.max(0, 1 - r.age / 1.6), 2);
+    if (a <= 0) continue;
+    ctx.strokeStyle = `rgba(255,214,150,${a})`;
+    ctx.beginPath(); ctx.arc(src.x, src.y, R, -1.2, 1.25); ctx.stroke();
+    ctx.strokeStyle = `rgba(255,214,150,${a * .4})`;
+    ctx.beginPath(); ctx.arc(src.x, src.y, R * .93, -1.1, 1.15); ctx.stroke();
+  }
+  rings = rings.filter(r => r.age < 1.6);
+  // faint body of each word once it has fully landed, for legibility
+  for (const w of words) {
+    if (!w || t < w.start + w.dur + FLY) continue;
+    w.landed = Math.min(1, w.landed + dt * .8);
+    ctx.font = w.font; ctx.fillStyle = `rgba(255,226,170,${.16 * w.landed})`; ctx.fillText(w.text, w.x, w.base);
+  }
+  // sparks
+  const pen = S.pen;
+  for (const p of parts) {
+    const k = (t - p.spawn) / FLY;
+    if (k < 0) continue;
+    let x, y, size, alpha;
+    if (k < 1) {
+      const e = 1 - Math.pow(1 - k, 3), sx = loud ? src.x : pen.x, sy = loud ? src.y : pen.y;
+      const mx = (sx + p.tx) / 2 + p.curl * (loud ? 60 : 120), my = (sy + p.ty) / 2 - (loud ? 20 : 80) + p.curl * 30;
+      x = (1 - e) * (1 - e) * sx + 2 * (1 - e) * e * mx + e * e * p.tx;
+      y = (1 - e) * (1 - e) * sy + 2 * (1 - e) * e * my + e * e * p.ty;
+      size = 1.9; alpha = .35 + .65 * k;
+    } else {
+      p.landed = true;
+      const since = t - p.spawn - FLY, env = Math.exp(-since * (loud ? 1.8 : 3)) * (loud ? 2.6 : 1);
+      x = p.tx + Math.sin(t * 34 + p.ph) * env + Math.sin(t * 1.6 + p.ph) * .3;
+      y = p.ty + Math.cos(t * 29 + p.ph) * env * .6 + Math.cos(t * 1.3 + p.ph) * .3;
+      size = 1.45; alpha = .72 + .28 * Math.sin(t * 2.1 + p.ph * 3);
+    }
+    p.x = x; p.y = y;
+    ctx.fillStyle = loud ? `rgba(255,240,205,${alpha})` : `rgba(255,214,150,${alpha})`;
+    ctx.fillRect(x - size / 2, y - size / 2, size, size);
+  }
+  for (const q of leaving) {
+    q.x += q.vx * dt; q.y += q.vy * dt; q.a -= dt / q.life;
+    if (q.a > 0) { ctx.fillStyle = `rgba(255,220,160,${q.a * .8})`; ctx.fillRect(q.x, q.y, 1.3, 1.3); }
+  }
+  leaving = leaving.filter(q => q.a > 0);
+  if (nextWord === st.words.length && t > st.end + .6) ref.classList.add('show');
+}
+
+NightScene.run((t, dt) => {
+  const T = NightScene.reduce ? plan[1].end + 30 : t;
+  const si = plan.findIndex((p, i) => T < (plan[i + 1] ? plan[i + 1].start : Infinity));
+  if (si !== built) build(si);
+  S.draw(t, dt);
+  frameText(T, dt);
+  if (t > 3 || NightScene.reduce) document.getElementById('enter').classList.add('show');
+});
+</script>
+</body>
+</html>

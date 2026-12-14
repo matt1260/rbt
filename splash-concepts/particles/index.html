@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Particle verse · variations</title>
+<style>
+  body { margin:0; background:#0b0d14; color:#f0ebe3; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 32px 24px 60px; }
+  h1 { font-family: Georgia, serif; font-weight:500; margin:0 0 6px; }
+  .lead { color:#a9a6b8; margin:0 0 28px; max-width: 48rem; line-height:1.55; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 26px; }
+  .card { background:#141826; border:1px solid #262c40; border-radius:12px; overflow:hidden; }
+  .frame { position:relative; aspect-ratio: 16/10; overflow:hidden; background:#000; }
+  .frame iframe { position:absolute; top:0; left:0; width:1280px; height:800px; border:0; transform-origin: 0 0; pointer-events:none; }
+  a.frame { display:block; }
+  .body { padding: 14px 16px 18px; }
+  .body h2 { margin:0 0 6px; font-size:1.05rem; }
+  .body p { margin:0 0 12px; color:#a9a6b8; font-size:.9rem; line-height:1.5; }
+  .body a, .back { color:#d4a96a; font-size:.9rem; }
+  .back { display:inline-block; margin-bottom:18px; }
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">← all concepts</a>
+<h1>The verse as particles</h1>
+<p class="lead">The whole verse fades in below John as a few thousand particles, drawn with plain canvas (no WebGL). Move the mouse through the text, or drag a finger on a phone, to disturb it, and the particles drift back into place. Click a preview or its link to open it full screen, which is where the mouse effect works. Reload to replay the fade-in.</p>
+<div class="grid">
+  <div class="card"><a class="frame" href="a-dust.html"><iframe src="a-dust.html" title="Dust" tabindex="-1"></iframe></a><div class="body">
+    <h2>A · Dust</h2><p>The verse fades in from left to right as fine gold dust. The pointer pushes the dust aside and it springs back, briefly brighter where it was disturbed.</p><a href="a-dust.html">Open full screen →</a></div></div>
+  <div class="card"><a class="frame" href="b-glitter.html"><iframe src="b-glitter.html" title="Glitter" tabindex="-1"></iframe></a><div class="body">
+    <h2>B · Glitter</h2><p>Moonlight glitter drifts in from all over the sea and gathers into the words. The pointer acts like wind, dragging the glitter along with it, and it floats slowly back.</p><a href="b-glitter.html">Open full screen →</a></div></div>
+  <div class="card"><a class="frame" href="c-embers.html"><iframe src="c-embers.html" title="Embers" tabindex="-1"></iframe></a><div class="body">
+    <h2>C · Embers</h2><p>Sparks pour out of John's lamp and settle into the verse, cooling to gold. The pointer heats them, so they glow, flicker and float upward, then cool and sink back into place.</p><a href="c-embers.html">Open full screen →</a></div></div>
+  <div class="card"><a class="frame" href="d-ripples.html"><iframe src="d-ripples.html" title="Ripples" tabindex="-1"></iframe></a><div class="body">
+    <h2>D · Ripples</h2><p>The verse condenses out of a haze, line by line. Moving the pointer drops rings into the water that roll through the letters. A click or tap makes a bigger ring that spreads out across the sea.</p><a href="d-ripples.html">Open full screen →</a></div></div>
+</div>
+<script>
+  function fit() { document.querySelectorAll('.frame').forEach(f => { f.querySelector('iframe').style.transform = `scale(${f.clientWidth / 1280})`; }); }
+  addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

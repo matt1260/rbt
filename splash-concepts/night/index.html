@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night variations · spoken text</title>
+<style>
+  body { margin:0; background:#0b0d14; color:#f0ebe3; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 32px 24px 60px; }
+  h1 { font-family: Georgia, serif; font-weight:500; margin:0 0 6px; }
+  .lead { color:#a9a6b8; margin:0 0 28px; max-width: 48rem; line-height:1.55; }
+  .lead em { color:#d4a96a; font-style:normal; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); gap: 26px; }
+  .card { background:#141826; border:1px solid #262c40; border-radius:12px; overflow:hidden; }
+  .frame { position:relative; aspect-ratio: 16/10; overflow:hidden; background:#000; }
+  .frame iframe { position:absolute; top:0; left:0; width:1280px; height:800px; border:0; transform-origin: 0 0; pointer-events:none; }
+  .body { padding: 14px 16px 18px; }
+  .body h2 { margin:0 0 6px; font-size:1.05rem; }
+  .body p { margin:0 0 12px; color:#a9a6b8; font-size:.9rem; line-height:1.5; }
+  .body a { color:#d4a96a; font-size:.9rem; }
+  .back { color:#d4a96a; font-size:.85rem; display:inline-block; margin-bottom:18px; }
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">← all concepts</a>
+<h1>Night on Patmos: the words spoken</h1>
+<p class="lead">The text is a paraphrase of Revelation 1:9 and 1:11 in RBT wording. First John speaks: <em>“I, Favored, your brother, your companion in the Squeezing and in patient waiting within Salvation, was born on the island called Fatherland — Patmos — because of the Ratio of God and the Testimony of Salvation.”</em> Then the Voice: <em>“Write down in a book what you are looking at, and send it forth...”</em> The words are paced like speech, with longer words taking longer and pauses at commas and full stops. The whole sequence lasts about 30 seconds, and Enter appears after about 3 seconds. Open each one full screen. Reload to replay.</p>
+<div class="grid">
+  <div class="card"><div class="frame"><iframe src="a-spoken.html" tabindex="-1" title="A"></iframe></div><div class="body">
+    <h2>A · Spoken</h2><p>Each word breathes in letter by letter out of a blur, flares as it is said, and sends a ripple across the sea from the island. Once spoken, the letters keep breathing. When the Voice speaks (1:11), John stops writing and lifts his head, and the words swell in larger gold italics.</p><a href="a-spoken.html">Open full screen →</a></div></div>
+  <div class="card"><div class="frame"><iframe src="b-trumpet.html" tabindex="-1" title="B"></iframe></div><div class="body">
+    <h2>B · Trumpet</h2><p>The words are built from sparks. John's words stream up from his pen. The Voice comes from behind him in rings like a trumpet blast, and its words shiver as they land, like a struck string. Between passages the sparks drift up into the stars.</p><a href="b-trumpet.html">Open full screen →</a></div></div>
+  <div class="card"><div class="frame"><iframe src="c-living-ink.html" tabindex="-1" title="C"></iframe></div><div class="body">
+    <h2>C · Living Ink</h2><p>Every letter leaves John's pen as a spark and arcs up into its place. The finished lines breathe, and a slow swell of light passes through them like breath. When a passage ends, its letters rise and turn into stars.</p><a href="c-living-ink.html">Open full screen →</a></div></div>
+  <div class="card"><div class="frame"><iframe src="d-on-the-water.html" tabindex="-1" title="D"></iframe></div><div class="body">
+    <h2>D · On the Water</h2><p>The words are spoken onto the sea itself. Moon-glitter gathers into each word as it is said, the line floats toward you on the swell, then breaks back into glitter. The Voice's words are gold and come to rest.</p><a href="d-on-the-water.html">Open full screen →</a></div></div>
+</div>
+<script>
+  function fit() { document.querySelectorAll('.frame').forEach(f => { f.querySelector('iframe').style.transform = `scale(${f.clientWidth / 1280})`; }); }
+  addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

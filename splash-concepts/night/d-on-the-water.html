@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patmos · On the water</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<a class="skip" href="https://www.realbible.tech/">Skip →</a>
+<div class="enter-wrap top" id="enter"><a class="enter" href="https://www.realbible.tech/">Enter</a></div>
+<div class="ref" id="ref"></div>
+<p id="sr" style="position:absolute;left:-9999px" aria-live="polite"></p>
+<script src="base.js"></script>
+<script>
+// Variation D — "On the water": the words are spoken onto the sea itself. Moon-glitter gathers
+// into each word as it is said, the line floats toward you on the swell, then breaks back into glitter.
+// The Voice's words (1:11) are gold, and they come to rest.
+const S = NightScene(document.getElementById('c'), { horizon: 0.27, island: 0.17 });
+const ctx = S.ctx, plan = NightScene.speech(0.95, { hold: 1.2, lead: 1.4 });
+const FAM = "'Cormorant Garamond', Georgia, serif", F = 64, FORE = 0.62;
+const ref = document.getElementById('ref');
+const off = document.createElement('canvas'), octx = off.getContext('2d', { willReadFrequently: true });
+const rand = (a, b) => a + Math.random() * (b - a);
+let lines = [], maxW = 0, K = 1;
+
+function prepare() {
+  maxW = S.W < 700 ? 600 : 1560;
+  lines = [];
+  plan.forEach((st, si) => {
+    const font = `${st.who === 'voice' ? 'italic ' : ''}500 ${F}px ${FAM}`;
+    const lay = NightScene.layout(octx, st.words, font, maxW, F);
+    off.width = maxW + 80; off.height = F * 1.6;
+    lay.lines.forEach((L, li) => {
+      octx.clearRect(0, 0, off.width, off.height); octx.font = font; octx.fillStyle = '#fff';
+      const cx = off.width / 2, base = F * 1.05, pts = [];
+      L.items.forEach(it => {
+        octx.clearRect(0, 0, off.width, off.height); octx.fillText(st.words[it.i].text, cx + it.x, base);
+        const d = octx.getImageData(0, 0, off.width, off.height).data;
+        for (let y = 0; y < off.height; y += 3) for (let x = 0; x < off.width; x += 3)
+          if (d[(y * off.width + x) * 4 + 3] > 110) pts.push({ lx: x - cx, ly: y - F * .7, w: it.i, p: rand(0, 6.3), s: rand(1.2, 2.6), dx: rand(-90, 90), dy: rand(-14, 14) });
+      });
+      const first = st.words[L.items[0].i], lastW = st.words[L.items[L.items.length - 1].i];
+      lines.push({ si, voice: st.who === 'voice', pts, start: first.start, end: lastW.start + lastW.dur, words: st.words, final: si === plan.length - 1, idx: li, count: lay.lines.length });
+    });
+  });
+  K = 0.94 * S.W / (maxW * (0.12 + 0.95));
+}
+const sc = z => K * (0.12 + z);
+
+function lineZ(L, t) {
+  const z0 = 0.27, age = t - L.start;
+  if (!L.final) return z0 + age * 0.052;
+  // the Voice's last words gather in place and stay, in reading order
+  return 0.48 + L.idx * Math.min(0.15, 0.3 / Math.max(1, L.count - 1)) + Math.sin(t * 0.6 + L.idx) * 0.004;
+}
+
+function drawLines(t) {
+  const W = S.W;
+  for (const L of lines) {
+    if (t < L.start - .2) continue;
+    const z = lineZ(L, t);
+    if (z > 1.02) continue;
+    const s = sc(z), y0 = S.zy(z);
+    const fade = L.final ? 1 : Math.max(0, Math.min(1, (0.97 - z) / 0.12));
+    const dash = Math.max(1.3, 2.7 * s), lw = Math.max(.8, 1.25 * s);
+    ctx.lineWidth = lw;
+    for (const p of L.pts) {
+      const w = L.words[p.w], k = (t - w.start) / 0.95;
+      if (k < 0) continue;
+      const e = Math.min(1, 1 - Math.pow(1 - Math.min(1, k), 3));
+      const gone = 1 - fade; // dissolving: spread back out into glitter
+      const ox = (1 - e) * p.dx * s + gone * p.dx * s * 1.4, oy = (1 - e) * p.dy + gone * p.dy * .5;
+      const X = W / 2 + p.lx * s + ox;
+      const Y = y0 + p.ly * s * FORE + oy + Math.sin(X * 0.018 + t * 1.4) * 1.3 * s;
+      const flash = Math.exp(-(t - w.start) * 1.6);
+      const flick = .55 + .45 * Math.sin(t * p.s + p.p);
+      const a = Math.min(1, (0.25 + 0.75 * e) * (0.6 + 0.4 * flick) * fade * fade + flash * .5 * e * fade);
+      if (a < .03) continue;
+      ctx.strokeStyle = L.voice ? `rgba(255,${214 + 30 * flash | 0},${150 + 60 * flash | 0},${a})` : `rgba(${215 + 40 * flash | 0},${226 + 29 * flash | 0},255,${a})`;
+      ctx.beginPath(); ctx.moveTo(X - dash / 2, Y); ctx.lineTo(X + dash / 2, Y); ctx.stroke();
+    }
+  }
+}
+
+let nextW = [0, 0], prevSi = -1;
+function cues(t) {
+  plan.forEach((st, si) => {
+    while (nextW[si] < st.words.length && t >= st.words[nextW[si]].start) {
+      const w = st.words[nextW[si]++];
+      const { x, y } = S.island(), loud = st.who === 'voice';
+      S.addRipple(x + (loud ? -20 : 6), y + 3, .5 + Math.min(.6, w.text.length * .05), loud ? '255,214,150' : undefined);
+      S.speak = loud ? 1.1 : .7;
+    }
+  });
+  const si = plan.findIndex((p, i) => t < (plan[i + 1] ? plan[i + 1].start : Infinity));
+  if (si !== prevSi) {
+    prevSi = si; const st = plan[si];
+    S.writing = st.who === 'john'; S.lookTarget = st.who === 'voice' ? 1 : 0;
+    ref.textContent = st.ref; ref.classList.remove('show');
+    document.getElementById('sr').textContent = st.words.map(w => w.text).join(' ');
+  }
+  if (t > plan[si].start + .5) ref.classList.add('show');
+}
+
+addEventListener('resize', prepare);
+NightScene.run((t, dt) => {
+  if (!lines.length) prepare();
+  const T = NightScene.reduce ? plan[1].end + 40 : t;
+  cues(T);
+  ref.style.top = (S.H * 0.05 + 58) + 'px';
+  S.draw(t, dt);
+  drawLines(T);
+  if (t > 2 || NightScene.reduce) document.getElementById('enter').classList.add('show');
+});
+</script>
+</body>
+</html>

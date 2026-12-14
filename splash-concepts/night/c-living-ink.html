@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patmos · Living ink</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<a class="skip" href="https://www.realbible.tech/">Skip →</a>
+<div class="ref" id="ref"></div>
+<div class="enter-wrap" id="enter"><a class="enter" href="https://www.realbible.tech/">Enter</a></div>
+<p id="sr" style="position:absolute;left:-9999px" aria-live="polite"></p>
+<script src="base.js"></script>
+<script>
+// Variation C — "Living ink": every letter leaves John's pen as a spark, arcs up into the sky
+// and takes its place. Once there, the letters breathe, and a slow swell of light passes
+// through the sentence like breath through a speaker. When a passage ends, its letters
+// rise and become stars.
+const S = NightScene(document.getElementById('c'), { horizon: s => s.W < s.H ? 0.47 : 0.42, island: 0.32 });
+const ctx = S.ctx, plan = NightScene.speech(0.9, { hold: 3 });
+const FAM = "'Cormorant Garamond', Georgia, serif";
+const ref = document.getElementById('ref');
+let built = -1, chars = [], rising = [], stars = [], lay = null, font = '', nextWord = 0;
+const rand = (a, b) => a + Math.random() * (b - a);
+
+function build(si) {
+  const st = plan[si];
+  if (built >= 0) for (const c of chars) if (c.done) rising.push({ ch: c.ch, x: c.tx, y: c.ty, vx: rand(-6, 6), vy: rand(-38, -16), a: 1, s: 1, ph: c.ph });
+  built = si; chars = []; nextWord = 0;
+  const top = S.H * 0.065, maxH = S.horizon() - top - 50;
+  lay = NightScene.fit(ctx, st.words, FAM, Math.min(S.W * 0.9, 880), maxH, st.who === 'voice' ? 48 : 40, 17, 1.32, st.who === 'voice' ? 'italic ' : '');
+  font = `${st.who === 'voice' ? 'italic ' : ''}500 ${lay.size}px ${FAM}`;
+  ctx.font = font;
+  let n = 0;
+  lay.lines.forEach(L => L.items.forEach(it => {
+    const w = st.words[it.i], base = top + L.y + lay.size, arr = [...w.text];
+    arr.forEach((ch, j) => {
+      const tx = S.W / 2 + it.x + ctx.measureText(arr.slice(0, j).join('')).width;
+      chars.push({ ch, tx, ty: base, spawn: w.start + j / arr.length * w.dur, ph: rand(0, 6.3), n: n++, curl: rand(-1, 1), done: false });
+    });
+  }));
+  chars.forEach(c => c.f = c.n / Math.max(1, n - 1));
+  ref.textContent = st.ref; ref.style.top = (top + lay.height + 8) + 'px'; ref.classList.remove('show');
+  document.getElementById('sr').textContent = st.words.map(w => w.text).join(' ');
+  S.writing = true; S.lookTarget = 0;
+}
+addEventListener('resize', () => { if (built >= 0) { const b = built; built = -1; rising = []; build(b); } });
+
+const FLY = 1.35;
+function frameText(t, dt) {
+  const st = plan[built], loud = st.who === 'voice';
+  while (nextWord < st.words.length && t >= st.words[nextWord].start) {
+    const w = st.words[nextWord++]; S.speak = loud ? 1 : .7;
+    const { x, y } = S.island(); S.addRipple(x + 4, y + 3, .45 + Math.min(.5, w.text.length * .04), '255,214,150');
+  }
+  ctx.textBaseline = 'alphabetic'; ctx.font = font;
+  const swell = (t * 0.16) % 1.6 - 0.3; // a slow wave of light that travels through the passage
+  const pen = S.pen;
+  for (const c of chars) {
+    const k = (t - c.spawn) / FLY;
+    if (k < 0) continue;
+    if (k < 1) {
+      // in flight: a tiny bright spark trailing ghosts, growing into its letter
+      for (let g = 3; g >= 0; g--) {
+        const kk = Math.max(0, k - g * 0.045), e = 1 - Math.pow(1 - kk, 2.6);
+        const mx = (pen.x + c.tx) / 2 + c.curl * 90, my = Math.min(pen.y, c.ty) - 60 - Math.abs(c.curl) * 40;
+        const x = (1 - e) * (1 - e) * pen.x + 2 * (1 - e) * e * mx + e * e * c.tx;
+        const y = (1 - e) * (1 - e) * pen.y + 2 * (1 - e) * e * my + e * e * c.ty;
+        if (g) { ctx.fillStyle = `rgba(255,210,140,${.35 / g})`; ctx.beginPath(); ctx.arc(x, y - lay.size * .3 * e, 1.6 - g * .3, 0, 7); ctx.fill(); }
+        else {
+          ctx.save(); ctx.translate(x, y); ctx.scale(.25 + .75 * e, .25 + .75 * e);
+          ctx.shadowColor = 'rgba(255,200,120,1)'; ctx.shadowBlur = 16;
+          ctx.fillStyle = `rgba(255,236,196,${.5 + .5 * k})`; ctx.fillText(c.ch, 0, 0);
+          ctx.restore();
+        }
+      }
+    } else {
+      c.done = true;
+      const since = t - c.spawn - FLY, flare = Math.exp(-since * 2.2);
+      const breath = Math.sin(t * 1.25 + c.ph), wave = Math.exp(-Math.pow((c.f - swell) / .09, 2));
+      const y = c.ty + breath * lay.size * .022 - wave * lay.size * .04;
+      ctx.shadowColor = 'rgba(255,196,110,.9)'; ctx.shadowBlur = 4 + 10 * wave + 14 * flare;
+      const a = .78 + .12 * breath + .1 * wave;
+      ctx.fillStyle = loud ? `rgba(255,${238 + 17 * wave | 0},${205 + 40 * wave | 0},${a})` : `rgba(244,${222 + 20 * wave | 0},${180 + 40 * wave | 0},${a})`;
+      ctx.fillText(c.ch, c.tx, y);
+    }
+  }
+  ctx.shadowBlur = 0;
+  for (const r of rising) {
+    r.x += r.vx * dt; r.y += r.vy * dt; r.a -= dt / 2.4; r.s = Math.max(.05, r.a);
+    if (r.a > 0) {
+      ctx.save(); ctx.translate(r.x, r.y); ctx.scale(r.s, r.s);
+      ctx.fillStyle = `rgba(255,226,170,${r.a})`; ctx.fillText(r.ch, 0, 0); ctx.restore();
+    } else if (!r.star) { r.star = true; if (Math.random() < .45 && r.y > 4) stars.push({ x: r.x, y: r.y, ph: r.ph }); }
+  }
+  rising = rising.filter(r => r.a > 0);
+  for (const s of stars) { ctx.fillStyle = `rgba(255,224,170,${.5 + .35 * Math.sin(t * 1.6 + s.ph)})`; ctx.beginPath(); ctx.arc(s.x, s.y, 1, 0, 7); ctx.fill(); }
+  if (nextWord === st.words.length && t > st.end + .8) ref.classList.add('show');
+}
+
+NightScene.run((t, dt) => {
+  const T = NightScene.reduce ? plan[1].end + 30 : t;
+  const si = plan.findIndex((p, i) => T < (plan[i + 1] ? plan[i + 1].start : Infinity));
+  if (si !== built) build(si);
+  S.draw(t, dt);
+  frameText(T, dt);
+  if (t > 3 || NightScene.reduce) document.getElementById('enter').classList.add('show');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real Bible Translation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --gold:#b78550; --gold-light:#d4a96a; --ink:#1a1611; --parchment:#faf7f2; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#03060b; }
+  canvas { position:fixed; inset:0; display:block; }
+  .ui { position:fixed; left:0; right:0; bottom:0; padding: 0 22px 7vh; text-align:center; pointer-events:none; }
+  .ui > * { opacity:0; transition: opacity 2s ease; }
+  .show > * { opacity:1; }
+  h1 { margin:0 0 6px; font-family:'Cormorant Garamond', Georgia, serif; font-weight:500; font-size: clamp(1.9rem, 5vw, 3rem); color: var(--parchment); letter-spacing:.02em; text-shadow: 0 0 24px rgba(212,169,106,.25); }
+  p { margin:0 0 24px; font-family:'Cormorant Garamond', Georgia, serif; font-style:italic; font-size: clamp(1.05rem, 2.3vw, 1.3rem); color: var(--gold-light); }
+  p span { display:block; font-family: Inter, sans-serif; font-style:normal; font-size:.68rem; letter-spacing:.16em; text-transform:uppercase; color: rgba(212,169,106,.65); margin-top:6px; }
+  a.enter { pointer-events:auto; display:inline-block; padding: 12px 30px; border-radius:999px; border:1px solid rgba(212,169,106,.7); color: var(--gold-light); text-decoration:none; font-family: Inter, sans-serif; font-size:.92rem; letter-spacing:.06em; transition: background .3s, color .3s; }
+  a.enter:hover { background: var(--gold-light); color: var(--ink); }
+  a.skip { position:fixed; top:16px; right:18px; font-family: Inter, sans-serif; font-size:.75rem; color: rgba(212,169,106,.6); text-decoration:none; letter-spacing:.08em; }
+  a.skip:hover { color: var(--gold-light); }
+  a:focus-visible { outline:2px solid var(--gold-light); outline-offset:3px; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<a class="skip" href="https://www.realbible.tech/">Skip →</a>
+<div class="ui" id="ui">
+  <h1>Real Bible Translation</h1>
+  <p>“Draw/write what you are looking at into a book.”<span>Revelation 1:11</span></p>
+  <a class="enter" href="https://www.realbible.tech/">Enter</a>
+</div>
+<script>
+// Concept 2 — "Letters into Stars": night on Patmos; the letters John writes rise off the page,
+// some settle as stars, and seven of them gather into the seven stars of Revelation 1:16.
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TEXT = 'ΑΠΟΚΑΛΥΨΙΣΙΗΣΟΥΧΡΙΣΤΟΥΗΝΕΔΩΚΕΝΑΥΤΩΟΘΕΟΣ';
+let W, H, DPR, stars = [], glints = [], letters = [], settled = [], seven = [], li = 0;
+const rand = (a, b) => a + Math.random() * (b - a);
+
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const hz = horizon();
+  stars = Array.from({ length: Math.round(W * hz / 1400) + 40 }, () => ({ x: rand(0, W), y: rand(0, hz - 4), r: rand(.3, 1.1), p: rand(0, 6.3), s: rand(.5, 2) }));
+  glints = Array.from({ length: Math.round(W * H / 700) }, () => ({ u: rand(-1.4, 1.4), z: Math.pow(Math.random(), 1.6), p: rand(0, 6.3), s: rand(.6, 1.8) }));
+  const cx = W / 2, cy = hz * 0.42, r = Math.min(W * 0.36, 260);
+  const old = seven.map(s => s.on);
+  seven = Array.from({ length: 7 }, (_, i) => {
+    const a = Math.PI * (1.18 + 0.64 * i / 6);
+    return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.32 + r * 0.32, on: old[i] || 0 };
+  });
+}
+const horizon = () => H * 0.36;
+const island = () => ({ x: W * 0.5, y: horizon() + (H - horizon()) * 0.30 });
+const moon = () => ({ x: W * 0.82, y: H * 0.09 });
+addEventListener('resize', resize); resize();
+
+function sky(t) {
+  const hz = horizon();
+  const g = ctx.createLinearGradient(0, 0, 0, hz);
+  g.addColorStop(0, '#03050c'); g.addColorStop(1, '#14213a');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz);
+  for (const s of stars) {
+    const a = 0.35 + 0.65 * Math.pow(Math.sin(t * s.s + s.p) * .5 + .5, 2);
+    ctx.fillStyle = `rgba(230,236,255,${a * .8})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+  }
+  const m = moon();
+  const mg = ctx.createRadialGradient(m.x, m.y, 10, m.x, m.y, 110);
+  mg.addColorStop(0, 'rgba(255,248,225,.22)'); mg.addColorStop(1, 'rgba(255,248,225,0)');
+  ctx.fillStyle = mg; ctx.fillRect(m.x - 120, m.y - 120, 240, 240);
+  ctx.save(); ctx.beginPath(); ctx.arc(m.x, m.y, 15, 0, 7); ctx.clip();
+  ctx.fillStyle = '#f6f0dc'; ctx.beginPath(); ctx.rect(m.x - 20, m.y - 20, 40, 40); ctx.arc(m.x + 6, m.y - 3, 13.5, 0, 7); ctx.fill('evenodd');
+  ctx.restore();
+}
+
+function sea(t) {
+  const hz = horizon();
+  const g = ctx.createLinearGradient(0, hz, 0, H);
+  g.addColorStop(0, '#1b2a44'); g.addColorStop(.25, '#0b1628'); g.addColorStop(1, '#02050a');
+  ctx.fillStyle = g; ctx.fillRect(0, hz, W, H - hz);
+  const { x: ix } = island(), mx = moon().x;
+  for (const p of glints) {
+    const y = hz + (H - hz) * p.z, x = W / 2 + p.u * W * (0.35 + p.z * 0.9);
+    let a = Math.pow(Math.max(0, Math.sin(t * p.s * 1.4 + p.p)), 5);
+    const nm = Math.exp(-Math.pow((x - mx) / (18 + 200 * p.z), 2));
+    a *= 0.05 + 0.75 * nm;
+    if (a < 0.02) continue;
+    const len = 1 + 12 * p.z;
+    ctx.strokeStyle = `rgba(225,232,255,${a})`; ctx.lineWidth = .6 + p.z;
+    ctx.beginPath(); ctx.moveTo(x - len / 2, y); ctx.lineTo(x + len / 2, y); ctx.stroke();
+  }
+  // lamp reflection
+  const { y: iy } = island();
+  for (let i = 0; i < 26; i++) {
+    const yy = iy + 6 + i * 4.5, w = 3 + i * 0.9 + Math.sin(t * 3 + i) * 2;
+    const a = (1 - i / 26) * (0.25 + 0.2 * Math.sin(t * 5 + i * 1.7));
+    ctx.strokeStyle = `rgba(255,190,110,${Math.max(0, a)})`; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(ix + 9 - w / 2 + Math.sin(t * 2 + i) * 2, yy); ctx.lineTo(ix + 9 + w / 2, yy); ctx.stroke();
+  }
+}
+
+function john(x, y, s, t) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const cyc = t % 7, writing = cyc < 5.4;
+  const wx = writing ? Math.sin(t * 10) * 0.9 + ((cyc * 1.1) % 2.4) - 1.2 : -0.5;
+  const wy = writing ? -Math.abs(Math.sin(t * 10)) * 0.5 : -2;
+  const look = writing ? 0 : -Math.sin((cyc - 5.4) / 1.6 * Math.PI) * 1.6;
+  ctx.fillStyle = '#05070c';
+  ctx.beginPath();
+  ctx.moveTo(-5, 0); ctx.quadraticCurveTo(-6.5, -9, -2, -15); ctx.quadraticCurveTo(1.5, -17, 4.5, -14.5);
+  ctx.lineTo(6.5, -9); ctx.lineTo(11, -7.2); ctx.quadraticCurveTo(13.2, -6.6, 13, -4); ctx.lineTo(14.5, 0); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(4.6, -18 + look, 3, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(6, -17 + look); ctx.quadraticCurveTo(8.2, -14 + look, 5.2, -13.6 + look); ctx.lineTo(4.6, -15 + look); ctx.fill();
+  // rim light from the lamp
+  ctx.strokeStyle = 'rgba(255,190,110,.55)'; ctx.lineWidth = .5;
+  ctx.beginPath(); ctx.moveTo(6.5, -9); ctx.lineTo(11, -7.2); ctx.quadraticCurveTo(13.2, -6.6, 13, -4); ctx.lineTo(14.5, 0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(4.6, -18 + look, 3, -1.2, 1.1); ctx.stroke();
+  ctx.save(); ctx.translate(9.5, -8.4); ctx.rotate(-0.22);
+  ctx.fillStyle = '#ffe2b0'; ctx.fillRect(-3, -0.8, 7.5, 1.6);
+  ctx.restore();
+  ctx.strokeStyle = '#05070c'; ctx.lineWidth = 1.9; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(3, -13.5); ctx.quadraticCurveTo(6.5, -9, 9.8 + wx, -9.8 + wy); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,200,130,.8)'; ctx.lineWidth = .4;
+  ctx.beginPath(); ctx.moveTo(9.8 + wx, -9.8 + wy); ctx.lineTo(12 + wx, -13.6 + wy); ctx.stroke();
+  ctx.restore();
+  return { x: x + (10 + wx) * s, y: y - 9.5 * s };
+}
+
+function rock(t) {
+  const { x, y } = island();
+  const fl = 0.85 + 0.15 * Math.sin(t * 13) * Math.sin(t * 7.3);
+  const lg = ctx.createRadialGradient(x + 22, y - 10, 1, x + 22, y - 10, 90);
+  lg.addColorStop(0, `rgba(255,190,110,${.38 * fl})`); lg.addColorStop(1, 'rgba(255,190,110,0)');
+  ctx.fillStyle = lg; ctx.fillRect(x - 68, y - 100, 180, 180);
+  ctx.fillStyle = '#070a10';
+  ctx.beginPath();
+  ctx.moveTo(x - 46, y + 2); ctx.lineTo(x - 36, y - 6); ctx.lineTo(x - 30, y - 4); ctx.lineTo(x - 22, y - 15); ctx.lineTo(x - 14, y - 11);
+  ctx.lineTo(x - 6, y - 9); ctx.lineTo(x + 8, y - 8); ctx.lineTo(x + 26, y - 7); ctx.lineTo(x + 36, y - 3); ctx.lineTo(x + 44, y + 2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,190,110,.35)'; ctx.lineWidth = .8;
+  ctx.beginPath(); ctx.moveTo(x - 6, y - 9); ctx.lineTo(x + 8, y - 8); ctx.lineTo(x + 26, y - 7); ctx.lineTo(x + 36, y - 3); ctx.stroke();
+  for (let i = 0; i < 2; i++) {
+    const k = (t * 0.22 + i / 2) % 1;
+    ctx.strokeStyle = `rgba(200,215,240,${0.25 * (1 - k)})`; ctx.lineWidth = .7;
+    ctx.beginPath(); ctx.ellipse(x, y + 2, 48 + k * 18, 3 + k * 2.5, 0, 0, 7); ctx.stroke();
+  }
+  // oil lamp
+  ctx.fillStyle = '#2a1c10'; ctx.beginPath(); ctx.ellipse(x + 24, y - 8.5, 3, 1.3, 0, 0, 7); ctx.fill();
+  const fy = y - 11.5 - fl;
+  const fg = ctx.createRadialGradient(x + 26, fy, .2, x + 26, fy, 6);
+  fg.addColorStop(0, 'rgba(255,245,210,1)'); fg.addColorStop(.35, 'rgba(255,190,100,.85)'); fg.addColorStop(1, 'rgba(255,150,60,0)');
+  ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(x + 26, fy, 6, 0, 7); ctx.fill();
+  return john(x + 3, y - 8.5, 1.05, t);
+}
+
+let last = 0, spawnAcc = 0, chosenAcc = 0, nextSeven = 0;
+function step(dt, t, pen) {
+  if (t > 1.2 && (t % 7) < 5.4) {
+    spawnAcc += dt; chosenAcc += dt;
+    while (spawnAcc > 0.28) {
+      spawnAcc -= 0.28;
+      const ch = TEXT[li++ % TEXT.length];
+      const chosen = chosenAcc > 2.1 && nextSeven < 7;
+      if (chosen) chosenAcc = 0;
+      letters.push({ ch, x: pen.x, y: pen.y, vx: rand(-6, 10), vy: rand(-20, -12), age: 0, life: rand(6, 9), target: chosen ? nextSeven++ : -1, sx: pen.x, sy: pen.y });
+    }
+  }
+  for (const L of letters) {
+    L.age += dt;
+    if (L.target >= 0) {
+      const s = seven[L.target], k = Math.min(1, L.age / 4.5), e = k * k * (3 - 2 * k);
+      const cx = (L.sx + s.x) / 2 + (s.x > L.sx ? 60 : -60);
+      L.x = (1 - e) * (1 - e) * L.sx + 2 * (1 - e) * e * cx + e * e * s.x;
+      L.y = (1 - e) * (1 - e) * L.sy + 2 * (1 - e) * e * (L.sy - 120) + e * e * s.y;
+      if (k >= 1) { s.on = 0.001; L.dead = true; }
+    } else {
+      L.x += (L.vx + Math.sin(L.age * 1.3) * 6) * dt; L.y += L.vy * dt;
+      if (L.age > L.life) { L.dead = true; if (Math.random() < .35 && settled.length < 90) settled.push({ x: L.x, y: L.y, p: rand(0, 6.3) }); }
+    }
+  }
+  letters = letters.filter(L => !L.dead);
+  for (const s of seven) if (s.on > 0 && s.on < 1) s.on = Math.min(1, s.on + dt / 1.5);
+}
+
+function drawLetters(t) {
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const s of settled) {
+    ctx.fillStyle = `rgba(240,210,150,${.45 + .35 * Math.sin(t * 1.7 + s.p)})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y, .9, 0, 7); ctx.fill();
+  }
+  for (const L of letters) {
+    const lifeK = L.target >= 0 ? Math.min(1, L.age / 4.5) : L.age / L.life;
+    const a = Math.min(1, L.age * 2) * (L.target >= 0 ? 1 : 1 - lifeK);
+    const size = L.target >= 0 ? 9 + 9 * Math.sin(Math.PI * lifeK) : 7 + 8 * lifeK;
+    ctx.font = `500 ${size}px 'Cormorant Garamond', Georgia, serif`;
+    ctx.shadowColor = 'rgba(255,200,120,.9)'; ctx.shadowBlur = L.target >= 0 ? 14 : 8;
+    ctx.fillStyle = `rgba(255,${L.target >= 0 ? 232 : 214},${L.target >= 0 ? 180 : 160},${a})`;
+    ctx.fillText(L.ch, L.x, L.y);
+  }
+  ctx.shadowBlur = 0;
+  for (const s of seven) {
+    if (!s.on) continue;
+    const pulse = 1 + 0.15 * Math.sin(t * 2.2 + s.x);
+    const r = 15 * s.on * pulse;
+    const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, r);
+    g.addColorStop(0, 'rgba(255,252,240,1)'); g.addColorStop(.18, 'rgba(255,226,160,.85)'); g.addColorStop(.45, 'rgba(255,200,120,.22)'); g.addColorStop(1, 'rgba(255,180,90,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, 7); ctx.fill();
+    ctx.strokeStyle = `rgba(255,236,190,${.55 * s.on})`; ctx.lineWidth = .8;
+    const L = 13 * s.on * pulse;
+    ctx.beginPath(); ctx.moveTo(s.x - L, s.y); ctx.lineTo(s.x + L, s.y); ctx.moveTo(s.x, s.y - L); ctx.lineTo(s.x, s.y + L); ctx.stroke();
+  }
+}
+
+const start = performance.now();
+let shown = false;
+if (reduce) seven.forEach(s => s.on = 1);
+function frame(now) {
+  const t = (now - start) / 1000, dt = Math.min(0.05, t - last); last = t;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  sky(t); sea(t);
+  const pen = rock(t);
+  if (!reduce) step(dt, t, pen);
+  drawLetters(t);
+  if (!shown && (t > 4 || reduce)) { shown = true; document.getElementById('ui').classList.add('show'); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

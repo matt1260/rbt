@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real Bible Translation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --gold:#b78550; --gold-light:#d4a96a; --ink:#1a1611; --parchment:#faf7f2; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#0f2433; }
+  canvas { position:fixed; inset:0; display:block; }
+  .ui { position:fixed; inset:0; pointer-events:none; display:flex; flex-direction:column; justify-content:space-between; align-items:center; padding: 6vh 22px 7vh; text-align:center; }
+  .brand { font-family: Inter, sans-serif; font-size: .78rem; letter-spacing: .32em; text-transform: uppercase; color: #fff6e6; text-shadow: 0 1px 12px rgba(0,0,0,.35); opacity:0; transition: opacity 1.6s ease; }
+  .bottom { opacity:0; transform: translateY(8px); transition: opacity 1.8s ease, transform 1.8s ease; pointer-events:auto; }
+  .show .brand { opacity:.92; }
+  .show .bottom { opacity:1; transform:none; }
+  blockquote { margin:0 0 6px; font-family:'Cormorant Garamond', Georgia, serif; font-style:italic; font-size: clamp(1.15rem, 2.6vw, 1.55rem); color:#fff6e6; text-shadow: 0 1px 14px rgba(0,0,0,.5); max-width: 32rem; }
+  cite { display:block; font-family: Inter, sans-serif; font-style:normal; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color: var(--gold-light); margin-bottom: 22px; }
+  a.enter { display:inline-block; padding: 12px 30px; border-radius:999px; background: rgba(250,247,242,.92); color: var(--ink); text-decoration:none; font-family: Inter, sans-serif; font-weight:500; font-size:.95rem; letter-spacing:.04em; box-shadow: 0 6px 30px rgba(0,0,0,.25); }
+  a.enter:hover { background:#fff; }
+  a.skip { position:fixed; top:16px; right:18px; font-family: Inter, sans-serif; font-size:.75rem; color: rgba(255,246,230,.7); text-decoration:none; letter-spacing:.08em; }
+  a.skip:hover { color:#fff; }
+  a:focus-visible { outline:2px solid var(--gold-light); outline-offset:3px; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<a class="skip" href="https://www.realbible.tech/">Skip →</a>
+<div class="ui" id="ui">
+  <div class="brand">Real Bible Translation</div>
+  <div class="bottom">
+    <blockquote>“Draw/write what you are looking at into a book.”</blockquote>
+    <cite>Revelation 1:11 · Real Bible Translation</cite>
+    <a class="enter" href="https://www.realbible.tech/">Enter</a>
+  </div>
+</div>
+<script>
+// Concept 1 — "The Vast Sea": open on John writing, then pull back until he is a speck in the sea.
+const ENTER = 'https://www.realbible.tech/';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, DPR, glints = [], swells = [], gulls = [];
+
+function rand(a, b) { return a + Math.random() * (b - a); }
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  glints = Array.from({ length: Math.round(W * H / 900) }, () => ({ u: rand(-1.4, 1.4), z: Math.pow(Math.random(), 1.7), p: rand(0, 6.28), s: rand(.6, 1.8) }));
+  swells = Array.from({ length: 46 }, (_, i) => ({ z: i / 46, ph: rand(0, 6.28) }));
+  gulls = Array.from({ length: 4 }, () => ({ x: rand(-.2, 1.2), y: rand(.03, .12), v: rand(.006, .014), f: rand(0, 6) }));
+}
+addEventListener('resize', resize); resize();
+
+const horizon = () => H * 0.14;
+const island = () => ({ x: W * 0.5, y: horizon() + (H - horizon()) * 0.46 });
+
+function zy(z) { const h = horizon(); return h + (H - h) * z; }
+
+function drawSky(t) {
+  const h = horizon();
+  const g = ctx.createLinearGradient(0, -H, 0, h);
+  g.addColorStop(0, '#16223a'); g.addColorStop(.55, '#4c5a7a'); g.addColorStop(.85, '#d49a7a'); g.addColorStop(1, '#f3c99a');
+  ctx.fillStyle = g; ctx.fillRect(-W, -H, W * 3, h + H);
+  const sx = W * 0.74, sy = h - 4;
+  const sg = ctx.createRadialGradient(sx, sy, 2, sx, sy, 140);
+  sg.addColorStop(0, 'rgba(255,240,205,1)'); sg.addColorStop(.12, 'rgba(255,224,170,.85)'); sg.addColorStop(1, 'rgba(255,200,150,0)');
+  ctx.fillStyle = sg; ctx.fillRect(sx - 140, sy - 140, 280, 280);
+  // gulls
+  ctx.strokeStyle = 'rgba(40,40,55,.55)'; ctx.lineWidth = 1.1;
+  for (const b of gulls) {
+    const x = ((b.x + t * b.v) % 1.4 - .2) * W, y = b.y * H * 0.9, f = Math.sin(t * 5 + b.f) * 2.2;
+    ctx.beginPath(); ctx.moveTo(x - 5, y - f); ctx.quadraticCurveTo(x - 2, y - 2, x, y); ctx.quadraticCurveTo(x + 2, y - 2, x + 5, y - f); ctx.stroke();
+  }
+}
+
+function drawSea(t) {
+  const h = horizon();
+  const g = ctx.createLinearGradient(0, h, 0, H);
+  g.addColorStop(0, '#a9b7ba'); g.addColorStop(.08, '#5f8494'); g.addColorStop(.45, '#24546a'); g.addColorStop(1, '#0c2332');
+  ctx.fillStyle = g; ctx.fillRect(-W, h, W * 3, H * 2);
+  // swells rolling toward the viewer
+  for (const s of swells) {
+    const z = (s.z + t * 0.006) % 1, zz = Math.pow(z, 1.6), y = zy(zz);
+    ctx.strokeStyle = `rgba(210,232,240,${0.03 + 0.07 * zz})`; ctx.lineWidth = .6 + zz * 3;
+    ctx.beginPath();
+    for (let x = -W * .2; x <= W * 1.2; x += 24) {
+      const yy = y + Math.sin(x * 0.012 / (0.15 + zz) + s.ph + t * .4) * (1 + 5 * zz);
+      x === -W * .2 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+  // sun path + scattered glints
+  const sunX = W * 0.74;
+  for (const p of glints) {
+    const y = zy(p.z), x = W / 2 + p.u * W * (0.35 + p.z * 0.9);
+    let a = Math.pow(Math.max(0, Math.sin(t * p.s * 1.6 + p.p)), 4);
+    const near = Math.exp(-Math.pow((x - sunX) / (40 + 260 * p.z), 2));
+    a *= 0.18 + 0.82 * near;
+    if (a < 0.02) continue;
+    const len = 1.5 + 16 * p.z;
+    ctx.strokeStyle = `rgba(255,240,210,${a})`; ctx.lineWidth = .7 + p.z * 1.4;
+    ctx.beginPath(); ctx.moveTo(x - len / 2, y); ctx.lineTo(x + len / 2, y); ctx.stroke();
+  }
+}
+
+function drawJohn(x, y, s, t) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const cyc = t % 7, writing = cyc < 5.4;
+  const wx = writing ? Math.sin(t * 10) * 0.9 + ((cyc * 1.1) % 2.4) - 1.2 : -0.5;
+  const wy = writing ? -Math.abs(Math.sin(t * 10)) * 0.5 : -2;
+  const look = writing ? 0 : -Math.sin((cyc - 5.4) / 1.6 * Math.PI) * 1.4;
+  ctx.fillStyle = '#3a2a1e';
+  ctx.beginPath();
+  ctx.moveTo(-5, 0); ctx.quadraticCurveTo(-6.5, -9, -2, -15); ctx.quadraticCurveTo(1.5, -17, 4.5, -14.5);
+  ctx.lineTo(6.5, -9); ctx.lineTo(11, -7.2); ctx.quadraticCurveTo(13.2, -6.6, 13, -4); ctx.lineTo(14.5, 0); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(4.6, -18 + look, 3, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(6, -17 + look); ctx.quadraticCurveTo(8.2, -14 + look, 5.2, -13.6 + look); ctx.lineTo(4.6, -15 + look); ctx.fill();
+  // scroll on knees
+  ctx.save(); ctx.translate(9.5, -8.4); ctx.rotate(-0.22);
+  ctx.fillStyle = '#f4ead8'; ctx.fillRect(-3, -0.8, 7.5, 1.6);
+  ctx.fillStyle = '#d9c7a4'; ctx.beginPath(); ctx.arc(-3, 0, 1.1, 0, 7); ctx.arc(4.5, 0, 1.1, 0, 7); ctx.fill();
+  ctx.restore();
+  // writing arm + reed pen
+  ctx.strokeStyle = '#3a2a1e'; ctx.lineWidth = 1.9; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(3, -13.5); ctx.quadraticCurveTo(6.5, -9, 9.8 + wx, -9.8 + wy); ctx.stroke();
+  ctx.strokeStyle = '#1b130c'; ctx.lineWidth = .45;
+  ctx.beginPath(); ctx.moveTo(9.8 + wx, -9.8 + wy); ctx.lineTo(12 + wx, -13.6 + wy); ctx.stroke();
+  ctx.restore();
+}
+
+function drawIsland(t) {
+  const { x, y } = island();
+  // foam rings
+  for (let i = 0; i < 3; i++) {
+    const k = ((t * 0.28 + i / 3) % 1);
+    ctx.strokeStyle = `rgba(240,250,252,${0.5 * (1 - k)})`; ctx.lineWidth = .8;
+    ctx.beginPath(); ctx.ellipse(x, y + .5, 27 + k * 16, 5.5 + k * 3.2, 0, 0, 7); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(120,190,190,.35)';
+  ctx.beginPath(); ctx.ellipse(x, y + .5, 30, 6, 0, 0, 7); ctx.fill();
+  // sand
+  const sg = ctx.createLinearGradient(0, y - 8, 0, y + 2);
+  sg.addColorStop(0, '#f0d9a6'); sg.addColorStop(1, '#c9a873');
+  ctx.fillStyle = sg;
+  ctx.beginPath(); ctx.moveTo(x - 27, y + 1); ctx.quadraticCurveTo(x - 14, y - 7.5, x - 2, y - 7.8); ctx.quadraticCurveTo(x + 14, y - 7, x + 26, y + 1); ctx.closePath(); ctx.fill();
+  // palm
+  const sway = Math.sin(t * 0.9) * 0.06;
+  ctx.strokeStyle = '#4a3726'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+  const tx = x - 17, ty = y - 4, topx = x - 6 + sway * 20, topy = y - 44;
+  ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(x - 20, y - 28, topx, topy); ctx.stroke();
+  ctx.strokeStyle = '#2f4a2c'; ctx.lineWidth = 1.7;
+  const fr = [-2.6, -2.0, -1.2, -0.45, 0.25, 0.9];
+  fr.forEach((a, i) => {
+    const aa = a + sway * (1 + i * .3) + Math.sin(t * 1.3 + i) * 0.04, L = 17 + (i % 2) * 3;
+    const ex = topx + Math.cos(aa) * L, ey = topy + Math.sin(aa) * L * 0.7 + 7;
+    const mx = topx + Math.cos(aa) * L * 0.55, my = topy + Math.sin(aa) * L * 0.5 - 3;
+    ctx.beginPath(); ctx.moveTo(topx, topy); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke();
+  });
+  ctx.fillStyle = '#5a3d22'; ctx.beginPath(); ctx.arc(topx + 1, topy + 2, 1.6, 0, 7); ctx.arc(topx - 1.5, topy + 2.4, 1.4, 0, 7); ctx.fill();
+  drawJohn(x - 2, y - 6.4, 0.78, t);
+}
+
+const ease = k => k < 0 ? 0 : k > 1 ? 1 : 1 - Math.pow(1 - k, 3.2);
+const start = performance.now();
+let shown = false;
+function frame(now) {
+  const t = reduce ? 30 + (now - start) / 4000 : (now - start) / 1000;
+  const k = reduce ? 1 : ease((t - 1.2) / 8.5);
+  const zoom = 9 - 8 * k;
+  const { x: ix, y: iy } = island();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.translate(ix, iy + 110 * (1 - k)); ctx.scale(zoom, zoom); ctx.translate(-ix, -iy);
+  drawSky(t); drawSea(t); drawIsland(t);
+  if (!shown && (k > 0.82 || reduce)) { shown = true; document.getElementById('ui').classList.add('show'); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
