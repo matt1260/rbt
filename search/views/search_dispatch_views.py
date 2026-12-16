@@ -9,7 +9,6 @@ Handles routing for different types of Bible content requests:
 """
 
 import re
-from urllib.parse import urlencode
 
 from django.core.cache import cache
 from django.shortcuts import redirect, render
@@ -35,6 +34,8 @@ from search.rbt_titles import rbt_books
 from search.translation_utils import SUPPORTED_LANGUAGES
 from search.db_utils import execute_query
 from search.greek_variants import GREEK_TEXT_LEGEND, greek_text_html, verse_variants
+from search import search_index
+from search.views.find_views import search_page
 
 
 def search(request):
@@ -102,8 +103,7 @@ def search(request):
     
     # Default: Show search input
     else:
-        context = {'error': error}
-        return render(request, 'search_input.html', context)
+        return search_page(request, error=error)
 
 
 def handle_reference_search(request, ref_query, language):
@@ -154,22 +154,20 @@ def handle_reference_search(request, ref_query, language):
         else:
             return handle_single_chapter(request, book, chapter_num, language)
     
-    # Error case
-    context = {'error': error}
-    return render(request, 'search_input.html', context)
+    # Not a reference pythonbible knows: try the reader's own parser (RBT titles, Aseneth,
+    # Judas, Strong's numbers), and otherwise search for the words the reader typed.
+    go = search_index.parse_reference(ref_query)
+    if go and (re.search(r'\d', ref_query) or go[0]['kind'] == 'word'):
+        url = go[0]['url']
+        if language and language != 'en' and language in SUPPORTED_LANGUAGES and go[0]['kind'] != 'word':
+            url = f'/{language}{url}'
+        return redirect(url)
+    return search_page(request, q=ref_query)
 
 
 def handle_keyword_search(request, query):
-    """Redirect keyword queries to the dedicated results page."""
-
-    params = {
-        'q': query,
-        'scope': request.GET.get('scope', 'all'),
-        'type': request.GET.get('type', 'keyword'),
-        'page': request.GET.get('page', '1'),
-    }
-    url = f"{reverse('search_results')}?{urlencode(params)}"
-    return redirect(url)
+    """Words to look for: the search page, arriving with its first results."""
+    return search_page(request)
 
 
 def _plain_verse_text(html):
@@ -219,8 +217,7 @@ def handle_single_verse(request, book, chapter_num, verse_num, language):
         has_ot_text = results.get('rbt') or results.get('rbt_text') or results.get('rbt_paraphrase')
         
         if not has_nt_data and not has_ot_text:
-            context = {'error': 'Verse is Invalid'}
-            return render(request, 'search_input.html', context)
+            return search_page(request, error='Verse is Invalid')
         
         replacements = load_json()  # NT - loads from InterlinearConfig DB
         greek = results['rbt_greek']
@@ -457,8 +454,7 @@ def handle_single_verse(request, book, chapter_num, verse_num, language):
         return render(request, 'verse.html', {'page_title': page_title, **context})
         
     except Exception as e:
-        context = {'error': "Invalid verse"}
-        return render(request, 'search_input.html', context)
+        return search_page(request, error='Invalid verse')
 
 
 def handle_single_chapter(request, book, chapter_num, language):
@@ -498,8 +494,7 @@ def handle_single_chapter(request, book, chapter_num, language):
             return handle_ot_chapter(request, book, chapter_num, results, language, source_book)
             
     except Exception as e:
-        context = {'error': e}
-        return render(request, 'search_input.html', context)
+        return search_page(request, error=e)
 
 
 def chapter_seo_view(request, book_slug, chapter, lang_code=None):
@@ -510,7 +505,7 @@ def chapter_seo_view(request, book_slug, chapter, lang_code=None):
     book_name = slug_to_book(book_slug)
     if not book_name:
         # Invalid slug, fallback or 404
-        return render(request, 'search_input.html', {'error': 'Book not found.'})
+        return search_page(request, error='Book not found.')
     
     language = lang_code or request.GET.get('lang', 'en')
     
@@ -528,7 +523,7 @@ def verse_seo_view(request, book_slug, chapter, verse, lang_code=None):
     """
     book_name = slug_to_book(book_slug)
     if not book_name:
-        return render(request, 'search_input.html', {'error': 'Book not found.'})
+        return search_page(request, error='Book not found.')
         
     language = lang_code or request.GET.get('lang', 'en')
     return handle_single_verse(request, book_name, chapter, verse, language)

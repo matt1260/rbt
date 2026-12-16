@@ -36,30 +36,12 @@ logger = logging.getLogger(__name__)
 
 
 def search_results_page(request):
-    """
-    Full search results page with pagination.
-    Renders the template which uses JavaScript to fetch results from the API.
-    
-    Query params:
-    - q: Search query
-    - scope: 'all', 'ot', 'nt', 'hebrew', 'greek', 'footnotes'
-    - page: Page number for pagination
-    """
-    query = request.GET.get('q', '').strip()
-    scope = request.GET.get('scope', 'all').lower()
-    search_type = request.GET.get('type', 'keyword')
-    page = _int_param(request, 'page', 1, minimum=1)
-    
-    if not query:
+    """The old results URL (/search/results/?q=&scope=), kept for links and the WordPress
+    search bar: the search page with the same query."""
+    from search.views.find_views import search_page
+    if not request.GET.get('q', '').strip():
         return redirect('/search/')
-    
-    context = {
-        'query': query,
-        'scope': scope,
-        'search_type': search_type,
-        'page': page,
-    }
-    return render(request, 'search_results_full.html', context)
+    return search_page(request)
 
 
 @require_GET

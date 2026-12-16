@@ -1,721 +1,322 @@
 {% extends 'base.html' %}
-{% load custom_tags %}
 {% load static %}
-{% block title %}Real Bible Translation Project | The Language of the Eternal One{% endblock %}
+{% block title %}{{ meta_title }}{% endblock %}
+{% block extra_head %}{% if q %}<meta name="robots" content="noindex, follow">{% endif %}{% endblock %}
 {% block content %}
-
+{% comment %}
+The search page. Results come from /api/find/ (search/views/find_views.py over
+search/search_index.py) and are drawn by static/js/search-page.js; with ?q= the first set
+arrives inside the page (sxInitial). "Other languages" asks the older /api/live/ translations search.
+{% endcomment %}
 <style>
-/* ============================================
-   SANCTUM-STYLE SEARCH PAGE
-   Gold + parchment, typography-first, airy.
-   ============================================ */
+  .wrapper { overflow: visible !important; overflow-x: clip !important; }
+  .sx {
+    --sx-ink: #1a1611; --sx-ink-soft: #4a3f33; --sx-stone: #8a7e70; --sx-gold: #b78550;
+    --sx-gold-deep: #8c5f2e; --sx-parchment: #faf7f2; --sx-tile: #f0ebe3; --sx-line: #ddd2c0;
+    --sx-rule: rgba(183, 133, 80, .28); --sx-mark: rgba(212, 169, 106, .34);
+    max-width: 1040px; margin: 0 auto 72px; padding: 0 18px;
+    color: var(--sx-ink); font-family: 'Inter', system-ui, sans-serif; text-align: left;
+  }
+  .sx *, .sx *::before, .sx *::after { box-sizing: border-box; }
+  .sx [hidden] { display: none !important; }
+  /* the site theme styles every button and input; start from nothing */
+  .sx button, .sx input { all: unset; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .sx button { cursor: pointer; }
+  .sx button:focus-visible, .sx a:focus-visible { outline: 2px solid var(--sx-gold); outline-offset: 2px; border-radius: 6px; }
+  .sx a { color: inherit; text-decoration: none; }
 
-:root {
-    --s-gold: #b78550;
-    --s-gold-light: #d4a96a;
-    --s-parchment: #faf7f2;
-    --s-ink: #1a1611;
-    --s-ink-soft: #4a3f33;
-    --s-stone: #8a7e70;
-    --s-cream: #f0ebe3;
-    --s-rule: rgba(183, 133, 80, 0.25);
-}
+  .sx-head { padding: 30px 0 4px; max-width: 46em; }
+  .sx-head h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-size: clamp(44px, 7vw, 76px); line-height: .95; letter-spacing: -.01em; margin: 0 0 14px; color: var(--sx-ink); }
+  .sx-lede { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px; line-height: 1.45; color: var(--sx-ink-soft); margin: 0; }
 
-.search-page {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 24px 20px 60px;
-    font-family: 'Inter', -apple-system, sans-serif;
-    color: var(--s-ink);
-}
+  /* ---- the pinned bar */
+  .sx-bar { position: sticky; top: 0; z-index: 30; padding: 14px 0 12px; margin: 22px 0 0; isolation: isolate; }
+  .sx-bar::before { content: ''; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: var(--sx-parchment); border-bottom: 1px solid var(--sx-rule); box-shadow: 0 6px 12px -10px rgba(21, 17, 13, .25); }
+  .sx-form { display: flex; align-items: center; gap: 10px; }
+  .sx-search { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 8px 0 18px; background: #fff; border: 1px solid var(--sx-line); border-radius: 999px; cursor: text; transition: border-color .15s, box-shadow .15s; }
+  .sx-search:focus-within { border-color: var(--sx-gold); box-shadow: 0 0 0 4px rgba(183, 133, 80, .15); }
+  .sx-search svg { flex: none; color: var(--sx-stone); }
+  .sx .sx-search input { flex: 1 1 auto; min-width: 0; height: 100%; font: 17px/1.2 'Inter', system-ui, sans-serif; color: var(--sx-ink); cursor: text; }
+  .sx .sx-search input, .sx .sx-search input:hover, .sx .sx-search input:focus { border: 0 !important; outline: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important; }
+  .sx-search input::placeholder { color: #9d9182; opacity: 1; }
+  .sx-search input::-webkit-search-cancel-button, .sx-search input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+  .sx-search input.he { font-family: 'SBL Hebrew', 'Ezra SIL', 'Frank Ruhl Libre', 'Times New Roman', serif; font-size: 21px; }
+  .sx-search input.gr { font-family: 'SBL Greek', 'Gentium Plus', 'Times New Roman', serif; font-size: 19px; }
+  .sx-clear { flex: none; display: none !important; width: 32px; height: 32px; border-radius: 50%; color: var(--sx-stone); align-items: center; justify-content: center; font-size: 20px; line-height: 1; }
+  .sx-search.has-text .sx-clear { display: inline-flex !important; }
+  .sx-clear:hover { color: var(--sx-ink); background: rgba(26, 22, 17, .07); }
+  .sx-slash { flex: none; font: 500 12px/1 'Inter', sans-serif; color: var(--sx-stone); border: 1px solid var(--sx-line); border-radius: 5px; padding: 4px 7px; margin-right: 6px; }
+  .sx-search:focus-within .sx-slash, .sx-search.has-text .sx-slash { display: none; }
+  .sx-keys { flex: none; display: flex; gap: 6px; }
+  .sx .sx-keys button { height: 52px; min-width: 52px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid var(--sx-line); display: inline-flex; align-items: center; justify-content: center; font: 20px/1 'SBL Hebrew', 'Ezra SIL', 'Frank Ruhl Libre', serif; color: var(--sx-ink-soft); transition: background-color .12s, border-color .12s; }
+  .sx .sx-keys button[data-kb="greek"] { font-family: 'SBL Greek', 'Gentium Plus', serif; font-size: 19px; }
+  .sx .sx-keys button:hover { border-color: #c2b092; color: var(--sx-ink); }
+  .sx .sx-keys button[aria-pressed="true"] { background: #f4e9da; border-color: var(--sx-gold); color: var(--sx-ink); }
+  .sx-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; opacity: 0; transition: opacity .2s; }
+  .sx-progress::after { content: ''; position: absolute; top: 0; bottom: 0; width: 30%; background: linear-gradient(90deg, transparent, var(--sx-gold), transparent); animation: sxSweep 1s ease-in-out infinite; }
+  .sx.loading .sx-progress { opacity: 1; }
+  @keyframes sxSweep { from { left: -30%; } to { left: 100%; } }
 
-/* Hero */
-.search-hero {
-    text-align: center;
-    padding: 52px 24px 42px;
-    margin: -24px -20px 36px;
-    color: #fff;
-    position: relative;
-    overflow: hidden;
-}
+  /* on-screen keyboards: no vowel points, since the search ignores them */
+  .sx-kb { margin-top: 10px; padding: 12px; background: #fff; border: 1px solid var(--sx-line); border-radius: 16px; }
+  .sx-kb-row { display: flex; justify-content: center; gap: 6px; margin: 0 0 6px; flex-wrap: wrap; }
+  .sx-kb-row:last-child { margin-bottom: 0; }
+  .sx .sx-kb button { min-width: 42px; height: 44px; padding: 0 8px; border-radius: 10px; background: var(--sx-parchment); border: 1px solid var(--sx-line); display: inline-flex; align-items: center; justify-content: center; font: 23px/1 'SBL Hebrew', 'Ezra SIL', 'Frank Ruhl Libre', serif; color: var(--sx-ink); }
+  .sx .sx-kb[data-kb="greek"] button { font-family: 'SBL Greek', 'Gentium Plus', serif; font-size: 21px; }
+  .sx .sx-kb button.wide { min-width: 88px; font: 500 13px/1 'Inter', sans-serif; color: var(--sx-ink-soft); }
+  .sx .sx-kb button:hover { background: #f4e9da; border-color: var(--sx-gold); }
+  .sx .sx-kb button:active { transform: translateY(1px); }
 
-.search-hero::after {
-    content: '';
-    position: absolute;
-    bottom: 0; left: 0; right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, transparent, var(--s-gold), transparent);
-}
+  /* ---- tabs, testaments and the books ribbon */
+  .sx-tools { margin-top: 12px; }
+  .sx-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .sx-tabs::-webkit-scrollbar { display: none; }
+  .sx .sx-tabs button { flex: none; height: 36px; padding: 0 15px; border-radius: 999px; border: 1px solid transparent; font: 500 14px/1 'Inter', sans-serif; color: var(--sx-ink-soft); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .sx .sx-tabs button:hover { background: rgba(183, 133, 80, .08); color: var(--sx-ink); }
+  .sx .sx-tabs button[aria-selected="true"] { background: var(--sx-ink); color: var(--sx-parchment); }
+  .sx-tabs .n { font-variant-numeric: tabular-nums; font-weight: 400; opacity: .75; }
+  .sx-tabs .n:empty { display: none; }
+  .sx-filters { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--sx-stone); }
+  .sx .sx-filters button { padding: 3px 0; border-bottom: 1.5px solid transparent; color: var(--sx-stone); font: 13px/1.4 'Inter', sans-serif; }
+  .sx .sx-filters button:hover { color: var(--sx-ink); }
+  .sx .sx-filters button[aria-pressed="true"] { color: var(--sx-ink); border-bottom-color: var(--sx-gold); }
+  .sx .sx-filters button[disabled] { opacity: .45; cursor: default; }
+  .sx-filters .n { font-variant-numeric: tabular-nums; }
+  .sx .sx-bookchip { display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 6px 0 11px; border-radius: 999px; background: #f4e9da; border: 1px solid var(--sx-gold); color: var(--sx-ink); font: 500 13px/1 'Inter', sans-serif; }
+  .sx-bookchip span { font-size: 16px; color: var(--sx-stone); }
+  .sx-canon { position: relative; display: flex; align-items: flex-end; height: 22px; gap: 2px; margin-top: 12px; }
+  .sx-canon .gap { flex: 0 0 10px; }
+  .sx .sx-canon button { position: relative; flex: var(--w) 1 0; min-width: 3px; height: 100%; display: flex; align-items: flex-end; }
+  .sx-canon button i { display: block; width: 100%; height: 3px; border-radius: 2px; background: #e5dccd; transition: height .2s, background-color .15s; }
+  .sx-canon button.hit i { height: var(--h); background: #c9a275; }
+  .sx-canon button.hit:nth-child(even) i { background: #b9915f; }
+  .sx-canon button:hover i, .sx-canon button:focus-visible i { background: var(--sx-gold-deep) !important; height: max(var(--h, 3px), 10px); }
+  .sx-canon button.on i { background: var(--sx-ink) !important; height: max(var(--h, 3px), 12px); }
+  .sx-canon button:not(.hit) { cursor: default; }
+  .sx-readout { position: relative; height: 16px; margin-top: 3px; font-size: 11.5px; line-height: 16px; color: var(--sx-stone); }
+  .sx-readout span { position: absolute; top: 0; left: var(--x, 0); transform: translateX(-50%); white-space: nowrap; color: var(--sx-ink); font-weight: 500; }
+  .sx-readout span.edge-l { transform: none; }
+  .sx-readout span.edge-r { transform: translateX(-100%); }
 
-.search-hero h1 {
-    font-family: 'Cormorant Garamond', serif;
-    font-weight: 300;
-    font-size: clamp(2rem, 5vw, 3.2rem);
-    margin: 0 0 10px;
-    color: var(--s-ink-soft);
-    letter-spacing: 0.02em;
-}
+  /* ---- status, go-to cards and words */
+  .sx-status { min-height: 22px; margin: 18px 0 6px; font-size: 13.5px; color: var(--sx-stone); font-variant-numeric: tabular-nums; }
+  .sx-status strong { color: var(--sx-ink); font-weight: 600; }
+  .sx-status .ms { opacity: .7; }
+  .sx-go { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 6px 0 18px; }
+  .sx-go:empty { display: none; }
+  .sx-go a { display: flex; align-items: flex-start; gap: 14px; padding: 14px 18px; background: var(--sx-ink); color: var(--sx-parchment); border-radius: 14px; transition: transform .12s, background-color .12s; }
+  .sx-go a.main:only-child { grid-column: 1 / -1; max-width: 760px; }
+  .sx-go .body { flex: 1 1 auto; min-width: 0; }
+  .sx-go .pre { margin: 8px 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 19px; line-height: 1.45; color: rgba(250, 247, 242, .88); }
+  .sx-go.books { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+  .sx-go.books .lead { font: 600 11.5px/1 'Inter', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--sx-stone); margin-right: 4px; }
+  .sx-go.books a.chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 7px 13px; border-radius: 999px; background: #fff; color: var(--sx-ink); border: 1px solid var(--sx-line); font-size: 14px; }
+  .sx-go.books a.chip:hover { border-color: var(--sx-gold); transform: none; background: #fff; }
+  .sx-go.books a.chip small { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 15px; color: var(--sx-stone); }
+  .sx-go a:hover { background: #2a231b; transform: translateY(-1px); }
+  .sx-go a.minor { background: #fff; color: var(--sx-ink); border: 1px solid var(--sx-line); }
+  .sx-go a.minor:hover { border-color: var(--sx-gold); background: #fff; }
+  .sx-go .arrow { margin-top: 2px; flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(250, 247, 242, .12); font-size: 17px; }
+  .sx-go a.minor .arrow { background: var(--sx-tile); }
+  .sx-go b { display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 23px; line-height: 1.1; }
+  .sx-go small { display: block; font-size: 12.5px; opacity: .72; margin-top: 3px; }
+  .sx-go kbd { margin-left: auto; flex: none; font: 500 11px/1 'Inter', sans-serif; padding: 4px 7px; border-radius: 5px; border: 1px solid rgba(250, 247, 242, .3); opacity: .8; }
 
-.search-hero h1 i { color: var(--s-gold); margin-right: 10px; font-size: 0.8em; }
+  .sx-words { margin: 4px 0 22px; }
+  .sx-words h2, .sx-results .sx-sep, .sx-start h2 { font: 600 11.5px/1 'Inter', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--sx-stone); margin: 0 0 10px; }
+  .sx-word-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .sx-word { display: block; padding: 13px 15px 12px; background: #fff; border: 1px solid var(--sx-line); border-radius: 14px; transition: border-color .12s, transform .12s; }
+  .sx-word:hover { border-color: var(--sx-gold); transform: translateY(-1px); }
+  .sx-word-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .sx-word .lemma { font-size: 27px; line-height: 1.15; color: var(--sx-ink); }
+  .sx-word .lemma.he { font-family: 'SBL Hebrew', 'Ezra SIL', 'Frank Ruhl Libre', serif; direction: rtl; }
+  .sx-word .lemma.gr { font-family: 'SBL Greek', 'Gentium Plus', serif; font-size: 24px; }
+  .sx-word .num { font-size: 11.5px; color: var(--sx-stone); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sx-word .tr { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 17px; color: var(--sx-ink-soft); }
+  .sx-word .rend { margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--sx-ink-soft); }
+  .sx-word .count { margin-top: 6px; font-size: 12px; color: var(--sx-gold-deep); }
 
-.search-hero p {
-    font-size: 0.92rem;
-    color: var(--s-stone);
-    margin: 0;
-    font-weight: 400;
-    letter-spacing: 0.02em;
-}
+  /* ---- results */
+  .sx ol.sx-results { list-style: none; margin: 0 !important; padding: 0 !important; }
+  .sx-results > li { list-style: none; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+  .sx-results > li::before, .sx-results > li::marker { content: none; }
+  .sx .sx-words-more { display: inline-block; margin-top: 10px; font-size: 13.5px; }
+  .sx-results .sx-sep { margin: 26px 0 8px; padding-bottom: 7px; border-bottom: 1px solid var(--sx-rule); display: flex; align-items: baseline; gap: 10px; }
+  .sx-results .sx-sep.book { font: 500 24px/1.1 'Cormorant Garamond', Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--sx-ink); }
+  .sx-results .sx-sep small { font: 400 12.5px/1 'Inter', sans-serif; letter-spacing: 0; text-transform: none; color: var(--sx-stone); }
+  .sx-results li:first-child.sx-sep { margin-top: 6px; }
+  .sx-hit a { display: block; padding: 13px 16px 14px; margin: 0 -16px; border-radius: 12px; transition: background-color .12s; }
+  .sx-hit a:hover, .sx-hit a:focus-visible { background: #fff; box-shadow: 0 1px 0 var(--sx-rule); outline: none; }
+  .sx-hit a:focus-visible { box-shadow: 0 0 0 2px var(--sx-gold); }
+  .sx-ref { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 5px; }
+  .sx-ref b { font: 600 15px/1.3 'Inter', sans-serif; color: var(--sx-gold-deep); }
+  .sx-ref small { font-size: 12.5px; color: var(--sx-stone); font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 15px; }
+  .sx-ref em { font: normal 500 10.5px/1 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; background: #f4e9da; color: var(--sx-gold-deep); }
+  .sx-text { display: flex; gap: 12px; align-items: baseline; margin-top: 3px; }
+  .sx-text .lab { flex: 0 0 76px; font: 500 10.5px/1.9 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--sx-stone); }
+  .sx-text .snip { flex: 1 1 auto; min-width: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 19.5px; line-height: 1.5; color: var(--sx-ink); overflow-wrap: anywhere; }
+  .sx-text .snip.he { font-family: 'SBL Hebrew', 'Ezra SIL', 'Frank Ruhl Libre', serif; font-size: 22px; line-height: 1.7; direction: rtl; text-align: right; }
+  .sx-text .snip.gr { font-family: 'SBL Greek', 'Gentium Plus', serif; font-size: 19px; }
+  .sx-text .snip.note { font-size: 18px; color: var(--sx-ink-soft); }
+  .sx mark { background: var(--sx-mark); color: inherit; padding: 0 .06em; border-radius: 3px; box-shadow: inset 0 -2px 0 rgba(183, 133, 80, .55); }
+  .sx .sx-more { display: flex; margin: 26px auto 0; height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--sx-line); background: #fff; align-items: center; gap: 8px; font: 500 14px/1 'Inter', sans-serif; color: var(--sx-ink-soft); }
+  .sx .sx-more:hover { border-color: var(--sx-gold); color: var(--sx-ink); }
+  .sx.loading .sx-results { opacity: .55; transition: opacity .2s .15s; }
 
-/* Search Container */
-.search-container {
-    background: #fff;
-    border: 1px solid var(--s-rule);
-    padding: 28px 32px;
-    margin-bottom: 36px;
-}
+  .sx-empty { padding: 36px 0 8px; max-width: 40em; }
+  .sx .sx-empty h2 { font: 500 30px/1.1 'Cormorant Garamond', Georgia, serif; margin: 0 0 10px; text-transform: none; letter-spacing: 0; }
+  .sx-empty p, .sx-empty li { font-size: 15px; line-height: 1.6; color: var(--sx-ink-soft); }
+  .sx-empty ul { padding-left: 1.1em; margin: 8px 0 0; }
+  .sx .sx-empty h2 .he { font: 1.05em/1 'SBL Hebrew', 'Ezra SIL', 'Frank Ruhl Libre', serif; }
+  .sx .sx-empty h2 .gr { font: 0.95em/1 'SBL Greek', 'Gentium Plus', serif; }
+  .sx .sx-empty a.sx-link { white-space: nowrap; }
+  .sx .sx-empty button, .sx .sx-link { color: var(--sx-gold-deep); border-bottom: 1px solid var(--sx-rule); cursor: pointer; }
+  .sx-error { padding: 14px 18px; border-radius: 12px; background: #fff5f2; border: 1px solid #f0c9bd; color: #8a2f1b; font-size: 14px; margin: 12px 0; }
 
-/* Tabs */
-.search-tabs {
-    display: flex; gap: 8px;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-}
+  /* ---- before a search: examples, how it works, the books */
+  .sx-start { margin-top: 26px; }
+  .sx-try { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 30px; }
+  .sx .sx-try button { height: 36px; padding: 0 15px; border-radius: 999px; background: #fff; border: 1px solid var(--sx-line); font: 14px/1 'Inter', sans-serif; color: var(--sx-ink-soft); display: inline-flex; align-items: center; }
+  .sx .sx-try button:hover { border-color: var(--sx-gold); color: var(--sx-ink); }
+  .sx .sx-try button.he { font: 20px/1 'SBL Hebrew', 'Ezra SIL', 'Frank Ruhl Libre', serif; }
+  .sx .sx-try button.gr { font: 18px/1 'SBL Greek', 'Gentium Plus', serif; }
+  .sx-how { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px 26px; margin: 0 0 42px; padding: 22px 0; border-top: 1px solid var(--sx-rule); border-bottom: 1px solid var(--sx-rule); }
+  .sx-how div { font-size: 14px; line-height: 1.55; color: var(--sx-ink-soft); }
+  .sx-how b { display: block; font: 500 21px/1.2 'Cormorant Garamond', Georgia, serif; color: var(--sx-ink); margin-bottom: 4px; }
+  .sx-how code { font: 13px/1 ui-monospace, Menlo, monospace; background: var(--sx-tile); padding: 2px 5px; border-radius: 4px; color: var(--sx-ink); }
+  .sx-books { columns: 3 240px; column-gap: 28px; margin: 0 0 30px; }
+  .sx-books h3 { column-span: all; font: 500 28px/1.1 'Cormorant Garamond', Georgia, serif; margin: 6px 0 12px; color: var(--sx-ink); }
+  .sx-books a { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; break-inside: avoid; padding: 6px 0; border-bottom: 1px solid rgba(183, 133, 80, .14); font-size: 14.5px; color: var(--sx-ink); }
+  .sx-books a small { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 15px; color: var(--sx-stone); text-align: right; }
+  .sx-books a:hover { color: var(--sx-gold-deep); }
+  .sx-books a:hover small { color: var(--sx-gold-deep); }
 
-.search-tab {
-    padding: 10px 20px;
-    border: 1px solid var(--s-rule);
-    background: var(--s-parchment);
-    cursor: pointer;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    transition: all 0.2s;
-    display: flex; align-items: center; gap: 8px;
-    color: var(--s-ink-soft);
-}
-
-.search-tab:hover { border-color: var(--s-gold); background: #fff; color: var(--s-ink); }
-.search-tab.active { border-color: var(--s-gold); background: var(--s-gold); color: #fff; }
-.search-tab i { font-size: 14px; }
-
-/* Scope */
-.scope-selector {
-    display: flex; gap: 6px; flex-wrap: wrap;
-    margin-bottom: 18px; justify-content: center;
-}
-.scope-selector.hidden { display: none; }
-
-.scope-option {
-    padding: 6px 14px;
-    border: 1px solid var(--s-rule);
-    font-family: 'Inter', sans-serif;
-    font-size: 0.72rem; font-weight: 600;
-    letter-spacing: 0.1em; text-transform: uppercase;
-    cursor: pointer; transition: all 0.15s;
-    background: transparent; color: var(--s-stone);
-}
-.scope-option:hover { border-color: var(--s-gold); color: var(--s-ink); }
-.scope-option.active { background: var(--s-gold); color: #fff; border-color: var(--s-gold); }
-
-/* Translation toggle */
-.translation-toggle {
-    margin: 0 0 16px;
-    display: flex; align-items: center; justify-content: center;
-    gap: 8px; font-size: 0.8rem; color: var(--s-stone);
-}
-.translation-toggle input { accent-color: var(--s-gold); transform: scale(1.1); }
-
-/* Search Input */
-.search-input-container { position: relative; margin-bottom: 16px; }
-.search-input-wrapper { display: flex; gap: 10px; align-items: stretch; }
-.search-input-field { flex: 1; position: relative; }
-
-@property --search-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-@keyframes searchBorderSpin { to { --search-angle: 360deg; } }
-
-.search-input-field::before {
-    content: '';
-    position: absolute; inset: -2px; border-radius: 14px;
-    background: conic-gradient(from var(--search-angle),
-        transparent 0%, transparent 60%,
-        #f0c070 75%, #b78550 85%, #f0c070 92%, transparent 100%);
-    z-index: 0; opacity: 0; transition: opacity 0.25s;
-    animation: searchBorderSpin 1.2s linear infinite;
-}
-.search-input-field.loading::before { opacity: 1; }
-
-.search-input-field input {
-    width: 100%;
-    padding: 16px 50px 16px 20px;
-    font-family: 'Inter', sans-serif; font-size: 17px;
-    border: 2px solid var(--s-rule);
-    border-radius: 12px; transition: all 0.3s;
-    background: #fff; color: var(--s-ink);
-    outline: none; box-shadow: none !important;
-    -webkit-appearance: none;
-    position: relative; z-index: 1; box-sizing: border-box;
-}
-.search-input-field input:focus {
-    border-color: var(--s-gold);
-    box-shadow: 0 0 0 4px rgba(183, 133, 80, 0.15) !important;
-}
-.search-input-field input::placeholder { color: var(--s-stone); font-style: italic; }
-.search-input-field input.rtl-input {
-    direction: rtl;
-    font-family: 'SBL Hebrew', 'Ezra SIL', 'Frank Ruhl Libre', serif;
-}
-.search-input-field input.greek-input {
-    font-family: 'SBL Greek', 'Gentium Plus', serif;
-}
-
-.search-input-field .input-icon {
-    position: absolute; right: 18px; top: 50%;
-    transform: translateY(-50%);
-    color: var(--s-stone); pointer-events: none;
-    z-index: 2; transition: opacity 0.2s;
-}
-.search-input-field .loading-spinner { display: none; }
-.search-input-field.loading .input-icon:not(.loading-spinner) { opacity: 0.25; }
-
-/* Keyboard Toggles */
-.keyboard-toggles { display: flex; gap: 8px; }
-.keyboard-btn {
-    padding: 8px 14px;
-    border: 1px solid var(--s-rule);
-    background: var(--s-parchment); color: var(--s-ink-soft);
-    cursor: pointer; font-size: 16px; font-weight: 600;
-    transition: all 0.2s; white-space: nowrap;
-    height: 55px; box-sizing: border-box;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center; line-height: 1.2;
-}
-.keyboard-btn:hover { border-color: var(--s-gold); background: #fff; }
-.keyboard-btn.active { border-color: var(--s-gold); background: var(--s-gold); color: #fff; }
-.keyboard-btn .kbd-label {
-    font-size: 0.68rem; display: block; margin-top: 2px;
-    opacity: 0.7; letter-spacing: 0.05em; text-transform: uppercase;
-}
-
-/* Search Button */
-.search-btn {
-    padding: 16px 28px;
-    background: var(--s-gold); color: #fff; border: none;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.78rem; font-weight: 600;
-    letter-spacing: 0.08em; text-transform: uppercase;
-    cursor: pointer; transition: all 0.2s;
-    display: flex; align-items: center; gap: 8px;
-    height: 55px; box-sizing: border-box;
-}
-.search-btn:hover { background: #965f35; }
-
-/* Virtual Keyboards */
-.virtual-keyboard {
-    display: none;
-    background: var(--s-parchment);
-    border: 1px solid var(--s-rule);
-    padding: 18px; margin-bottom: 20px;
-}
-.virtual-keyboard.active { display: block; }
-
-.keyboard-header {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 14px; padding-bottom: 10px;
-    border-bottom: 1px solid var(--s-rule);
-}
-.keyboard-header h4 {
-    margin: 0; font-family: 'Inter', sans-serif;
-    font-size: 0.72rem; font-weight: 600;
-    letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--s-stone);
-    display: flex; align-items: center; gap: 8px;
-}
-.keyboard-header h4 i { color: var(--s-gold); }
-
-.keyboard-close {
-    background: none; border: none;
-    font-size: 22px; cursor: pointer;
-    color: var(--s-stone); padding: 4px; line-height: 1;
-}
-.keyboard-close:hover { color: var(--s-ink); }
-
-.keyboard-row {
-    display: flex; justify-content: center;
-    gap: 5px; margin-bottom: 6px; flex-wrap: wrap;
-}
-
-.key {
-    min-width: 40px; height: 44px;
-    border: 1px solid var(--s-rule);
-    background: #fff; cursor: pointer;
-    font-size: 20px;
-    display: flex; align-items: center; justify-content: center;
-    transition: all 0.15s;
-    box-shadow: 0 1px 0 rgba(183, 133, 80, 0.2);
-}
-.key:hover { background: var(--s-gold); color: #fff; border-color: var(--s-gold); }
-.key:active { transform: translateY(1px); box-shadow: none; }
-.key.wide {
-    min-width: 80px; font-size: 0.78rem;
-    font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
-}
-.key.hebrew {
-    font-family: 'SBL Hebrew', 'Ezra SIL', 'Frank Ruhl Libre', serif;
-    font-size: 24px;
-}
-.key.greek {
-    font-family: 'SBL Greek', 'Gentium Plus', serif;
-    font-size: 22px;
-}
-
-/* Live Results Dropdown */
-.live-results {
-    display: none;
-    position: absolute; top: 100%; left: 0; right: 0;
-    background: #fff;
-    border: 1px solid var(--s-rule);
-    border-radius: 12px;
-    box-shadow: 0 8px 30px rgba(26, 22, 17, 0.15);
-    max-height: 450px; overflow-y: auto;
-    z-index: 10000; margin-top: 8px; text-align: left;
-}
-.live-results.active { display: block; }
-
-.results-meta {
-    padding: 12px 15px;
-    background: var(--s-parchment);
-    border-bottom: 1px solid var(--s-rule);
-    font-size: 13px; color: var(--s-stone);
-    display: flex; justify-content: space-between; align-items: center;
-}
-
-.results-category {
-    padding: 10px 15px;
-    background: var(--s-cream);
-    font-size: 0.68rem; font-weight: 600;
-    color: var(--s-stone);
-    text-transform: uppercase; letter-spacing: 0.5px;
-    display: flex; align-items: center; gap: 8px;
-}
-.results-category i { color: var(--s-gold); }
-
-.result-item {
-    padding: 14px 15px;
-    border-bottom: 1px solid var(--s-cream);
-    cursor: pointer; transition: background 0.15s;
-    text-decoration: none !important;
-    display: block; color: inherit !important;
-}
-.result-item:hover { background: var(--s-parchment); text-decoration: none !important; }
-.result-item:last-child { border-bottom: none; }
-
-.result-reference {
-    font-weight: 600; color: var(--s-gold);
-    margin-bottom: 5px;
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-}
-.result-reference .source-badge {
-    font-size: 10px; background: var(--s-cream);
-    padding: 2px 6px; border-radius: 4px;
-    color: var(--s-stone); font-weight: normal;
-}
-
-.result-preview { font-size: 14px; color: var(--s-ink-soft); line-height: 1.5; }
-.result-preview mark { background: #ffe500; padding: 2px 3px; border-radius: 4px; }
-
-.result-meta {
-    font-size: 12px; color: var(--s-stone);
-    margin-top: 5px; display: flex; gap: 15px;
-}
-
-.no-results { padding: 30px; text-align: center; color: var(--s-stone); }
-.no-results i { font-size: 40px; margin-bottom: 15px; display: block; color: var(--s-rule); }
-
-.view-all-results {
-    display: block; padding: 15px; text-align: center;
-    background: var(--s-parchment);
-    color: var(--s-gold) !important; font-weight: 600;
-    text-decoration: none !important;
-    border-radius: 0 0 12px 12px;
-    transition: all 0.2s; font-size: 0.85rem;
-}
-.view-all-results:hover { background: var(--s-gold); color: #fff !important; text-decoration: none !important; }
-
-.result-reference .hebrew-text {
-    font-family: 'SBL Hebrew', 'Ezra SIL', 'Frank Ruhl Libre', serif;
-    font-size: 18px;
-}
-.result-reference .greek-text {
-    font-family: 'SBL Greek', 'Gentium Plus', serif;
-    font-size: 16px;
-}
-
-/* Error */
-.error-message {
-    background: #fff5f5; border: 1px solid #feb2b2;
-    color: #c53030; padding: 15px 20px; margin-bottom: 20px;
-    display: flex; align-items: center; gap: 10px; font-size: 0.9rem;
-}
-
-/* Book Browser */
-.book-browser { margin-top: 48px; }
-.testament-section { margin-bottom: 36px; }
-
-.testament-header {
-    display: flex; align-items: center; gap: 10px;
-    margin-bottom: 16px; padding-bottom: 10px;
-    border-bottom: 2px solid var(--s-gold);
-}
-.testament-header h3 {
-    margin: 0; font-family: 'Cormorant Garamond', serif;
-    font-weight: 500; font-size: 1.4rem;
-    color: var(--s-ink); letter-spacing: 0.02em;
-}
-.testament-header i { color: var(--s-gold); }
-
-.books-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 8px;
-}
-
-.book-item {
-    padding: 12px 16px;
-    background: #fff;
-    border: 1px solid var(--s-rule);
-    text-decoration: none;
-    color: var(--s-ink-soft);
-    font-size: 0.85rem;
-    transition: all 0.2s;
-    display: flex; align-items: center; gap: 10px; line-height: 1.4;
-}
-.book-item:hover {
-    border-color: var(--s-gold);
-    background: var(--s-parchment);
-    color: var(--s-ink);
-    transform: translateX(4px);
-}
-.book-item i { color: var(--s-gold); font-size: 10px; flex-shrink: 0; }
-
-/* Responsive */
-@media (max-width: 768px) {
-    .search-hero { padding: 36px 16px 30px; }
-    .search-hero h1 { font-size: 1.7rem; }
-    .search-container { padding: 20px 16px; }
-    .search-input-wrapper { flex-direction: column; }
-    .keyboard-toggles { justify-content: center; }
-    .search-btn { width: 100%; justify-content: center; }
-    .search-tabs { justify-content: center; }
-    .key { min-width: 32px; height: 40px; font-size: 18px; }
-    .key.hebrew, .key.greek { font-size: 20px; }
-    .books-grid { grid-template-columns: 1fr; }
-}
+  @media (max-width: 640px) {
+    .sx { padding: 0 14px; }
+    .sx-bar { position: relative; }
+    .sx-canon, .sx-readout { display: none !important; }
+    .sx-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .sx-filters::-webkit-scrollbar { display: none; }
+    .sx-filters { margin-top: 4px; gap: 0 18px; }
+    .sx .sx-filters button { flex: none; white-space: nowrap; min-height: 40px; padding: 0; display: inline-flex; align-items: center; gap: 5px; border-bottom-width: 2px; font-size: 14px; }
+    /* with results showing, the page's title shrinks and its introduction steps aside */
+    .sx:has(#sxStart[hidden]) .sx-head { padding: 14px 0 0; }
+    .sx:has(#sxStart[hidden]) .sx-head h1 { font-size: 34px; margin-bottom: 10px; }
+    .sx:has(#sxStart[hidden]) .sx-lede { display: none; }
+    .sx-go .pre { font-size: 17.5px; }
+    .sx-go kbd { display: none; }
+    .sx-word-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sx-word { padding: 11px 12px 10px; }
+    .sx-word .lemma { font-size: 24px; }
+    .sx-word .rend { display: none; }
+    .sx-head { padding-top: 20px; }
+    .sx-lede { font-size: 18px; }
+    .sx-bar { padding: 10px 0 10px; }
+    .sx-search { height: 48px; padding-left: 14px; }
+    .sx .sx-keys button { height: 48px; min-width: 44px; padding: 0 10px; font-size: 18px; }
+    .sx-slash { display: none; }
+    .sx-text { display: block; }
+    .sx-text .lab { display: block; line-height: 1.4; }
+    .sx-text .snip { font-size: 18.5px; }
+    .sx .sx-kb button { min-width: 30px; height: 42px; padding: 0 4px; font-size: 20px; }
+    .sx .sx-kb button.wide { min-width: 70px; }
+    .sx-kb-row { gap: 4px; }
+    .sx-hit a { margin: 0 -10px; padding: 12px 10px; }
+  }
 </style>
 
-<div class="search-page">
-    <div class="search-hero">
-        <h1><i class="fas fa-search"></i> Real Bible Search</h1>
-        <p>Search across Hebrew, Greek, English translations, Non-English translations, and footnotes</p>
+<div class="sx" id="sx" data-tab="{{ tab }}" data-t="{{ t }}" data-book="{{ book }}">
+  <header class="sx-head">
+    <h1>Search</h1>
+    <p class="sx-lede">Every verse of the Real Bible Translation, the literal, the paraphrase, the Hebrew and the Greek, with its footnotes and the words behind them.</p>
+  </header>
+
+  <div class="sx-bar" id="sxBar">
+    <form class="sx-form" id="sxForm" role="search" action="/search/" method="get">
+      <label class="sx-search{% if q %} has-text{% endif %}" for="sxInput">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+        <input id="sxInput" name="q" type="search" value="{{ q }}" dir="auto"
+               placeholder="A word, a phrase, John 3:16, אור, λόγος…"
+               aria-label="Search the Real Bible Translation" aria-describedby="sxStatus" aria-controls="sxResults"
+               autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"{% if not q %} autofocus{% endif %}>
+        <span class="sx-slash" aria-hidden="true" title="Press / to search">/</span>
+        <button type="button" class="sx-clear" id="sxClear" aria-label="Clear the search">&times;</button>
+      </label>
+      <div class="sx-keys">
+        <button type="button" data-kb="hebrew" aria-pressed="false" aria-controls="sxKbHebrew" aria-label="Hebrew keyboard" title="Hebrew keyboard">אב</button>
+        <button type="button" data-kb="greek" aria-pressed="false" aria-controls="sxKbGreek" aria-label="Greek keyboard" title="Greek keyboard">Ελ</button>
+      </div>
+    </form>
+    <div class="sx-kb" id="sxKbHebrew" data-kb="hebrew" hidden></div>
+    <div class="sx-kb" id="sxKbGreek" data-kb="greek" hidden></div>
+
+    <div class="sx-tools" id="sxTools" hidden>
+      <div class="sx-tabs" role="tablist" aria-label="What to show">
+        <button type="button" role="tab" data-tab="verses" aria-selected="true">Verses <span class="n"></span></button>
+        <button type="button" role="tab" data-tab="notes" aria-selected="false">Footnotes <span class="n"></span></button>
+        <button type="button" role="tab" data-tab="languages" aria-selected="false">Other languages</button>
+      </div>
+      <div class="sx-filters" id="sxFilters">
+        <button type="button" data-t="all" aria-pressed="true">Everywhere <span class="n"></span></button>
+        <button type="button" data-t="ot" aria-pressed="false">Hebrew Scriptures <span class="n"></span></button>
+        <button type="button" data-t="nt" aria-pressed="false">New Testament <span class="n"></span></button>
+        <button type="button" data-t="apoc" aria-pressed="false">Beyond the Canon <span class="n"></span></button>
+        <button type="button" class="sx-bookchip" id="sxBookChip" hidden aria-label="Show every book"></button>
+      </div>
+      <div class="sx-canon" id="sxCanon" aria-label="Where the verses are, book by book"></div>
+      <div class="sx-readout" id="sxReadout" aria-hidden="true"></div>
     </div>
+    <div class="sx-progress" aria-hidden="true"></div>
+  </div>
 
-    <div class="search-container">
-        <div class="search-tabs">
-            <div class="search-tab active" data-type="keyword">
-                <i class="fas fa-font"></i> Keyword Search
-            </div>
-            <div class="search-tab" data-type="reference">
-                <i class="fas fa-bookmark"></i> Reference Lookup
-            </div>
-            <div class="search-tab" data-type="hebrew">
-                <i class="fas fa-scroll"></i> Hebrew Search
-            </div>
-            <div class="search-tab" data-type="greek">
-                <i class="fas fa-columns"></i> Greek Search
-            </div>
-        </div>
+  {% if error %}<div class="sx-error" role="alert">{{ error }}</div>{% endif %}
 
-        <div class="scope-selector">
-            <div class="scope-option active" data-scope="all"><i class="fas fa-globe"></i> All</div>
-            <div class="scope-option" data-scope="ot">Old Testament</div>
-            <div class="scope-option" data-scope="nt">New Testament</div>
-            <div class="scope-option" data-scope="hebrew"><i class="fas fa-language"></i> Hebrew Words</div>
-            <div class="scope-option" data-scope="greek"><i class="fas fa-language"></i> Greek Words</div>
-            <div class="scope-option" data-scope="footnotes"><i class="fas fa-sticky-note"></i> Footnotes</div>
-        </div>
+  <div class="sx-status" id="sxStatus" role="status" aria-live="polite"></div>
+  <div class="sx-go" id="sxGo"></div>
+  <section class="sx-words" id="sxWords" hidden aria-labelledby="sxWordsTitle">
+    <h2 id="sxWordsTitle">Words</h2>
+    <div class="sx-word-grid" id="sxWordGrid"></div>
+  </section>
+  <ol class="sx-results" id="sxResults" aria-label="Results"></ol>
+  <button type="button" class="sx-more" id="sxMore" hidden>Show more</button>
+  <div class="sx-empty" id="sxEmpty" hidden></div>
 
-        <div class="translation-toggle">
-            <input type="checkbox" id="translationsOnlyToggle" name="translations_only" value="1">
-            <label for="translationsOnlyToggle">Search translations only (non&#8209;English)</label>
-        </div>
-
-        <form id="searchForm" method="get" action="/search/">
-            <div class="search-input-container">
-                <div class="search-input-wrapper">
-                    <div class="search-input-field" id="searchInputField">
-                        <input type="text" id="searchInput" name="q"
-                            placeholder="Enter search term, reference, Hebrew or Greek…"
-                            autocomplete="off" autofocus>
-                        <i class="fas fa-search input-icon"></i>
-                        <i class="fas fa-spinner fa-spin input-icon loading-spinner"></i>
-                        <div class="live-results" id="liveResults"></div>
-                    </div>
-                    <div class="keyboard-toggles">
-                        <button type="button" class="keyboard-btn" id="hebrewKbdBtn" title="Hebrew Keyboard">
-                            &#x05E2;&#x05D1;
-                            <span class="kbd-label">Hebrew</span>
-                        </button>
-                        <button type="button" class="keyboard-btn" id="greekKbdBtn" title="Greek Keyboard">
-                            &#x0395;&#x03BB;
-                            <span class="kbd-label">Greek</span>
-                        </button>
-                    </div>
-                    <button type="submit" class="search-btn">
-                        <i class="fas fa-search"></i> Search
-                    </button>
-                </div>
-                <input type="hidden" name="scope" id="scopeInput" value="all">
-                <input type="hidden" name="type" id="typeInput" value="keyword">
-            </div>
-        </form>
-
-        <!-- Hebrew Keyboard -->
-        <div class="virtual-keyboard" id="hebrewKeyboard">
-            <div class="keyboard-header">
-                <h4><i class="fas fa-keyboard"></i> Hebrew Keyboard</h4>
-                <button type="button" class="keyboard-close" onclick="closeKeyboard('hebrew')">&#215;</button>
-            </div>
-            <div class="keyboard-row">
-                <div class="key hebrew" data-char="&#x05E7;">&#x05E7;</div>
-                <div class="key hebrew" data-char="&#x05E8;">&#x05E8;</div>
-                <div class="key hebrew" data-char="&#x05D0;">&#x05D0;</div>
-                <div class="key hebrew" data-char="&#x05D8;">&#x05D8;</div>
-                <div class="key hebrew" data-char="&#x05D5;">&#x05D5;</div>
-                <div class="key hebrew" data-char="&#x05DF;">&#x05DF;</div>
-                <div class="key hebrew" data-char="&#x05DD;">&#x05DD;</div>
-                <div class="key hebrew" data-char="&#x05E4;">&#x05E4;</div>
-            </div>
-            <div class="keyboard-row">
-                <div class="key hebrew" data-char="&#x05E9;">&#x05E9;</div>
-                <div class="key hebrew" data-char="&#x05D3;">&#x05D3;</div>
-                <div class="key hebrew" data-char="&#x05D2;">&#x05D2;</div>
-                <div class="key hebrew" data-char="&#x05DB;">&#x05DB;</div>
-                <div class="key hebrew" data-char="&#x05E2;">&#x05E2;</div>
-                <div class="key hebrew" data-char="&#x05D9;">&#x05D9;</div>
-                <div class="key hebrew" data-char="&#x05D7;">&#x05D7;</div>
-                <div class="key hebrew" data-char="&#x05DC;">&#x05DC;</div>
-                <div class="key hebrew" data-char="&#x05DA;">&#x05DA;</div>
-                <div class="key hebrew" data-char="&#x05E3;">&#x05E3;</div>
-            </div>
-            <div class="keyboard-row">
-                <div class="key hebrew" data-char="&#x05D6;">&#x05D6;</div>
-                <div class="key hebrew" data-char="&#x05E1;">&#x05E1;</div>
-                <div class="key hebrew" data-char="&#x05D1;">&#x05D1;</div>
-                <div class="key hebrew" data-char="&#x05D4;">&#x05D4;</div>
-                <div class="key hebrew" data-char="&#x05E0;">&#x05E0;</div>
-                <div class="key hebrew" data-char="&#x05DE;">&#x05DE;</div>
-                <div class="key hebrew" data-char="&#x05E6;">&#x05E6;</div>
-                <div class="key hebrew" data-char="&#x05EA;">&#x05EA;</div>
-                <div class="key hebrew" data-char="&#x05E5;">&#x05E5;</div>
-            </div>
-            <div class="keyboard-row">
-                <div class="key wide" data-char=" ">Space</div>
-                <div class="key wide" data-action="backspace">&#x232B; Delete</div>
-                <div class="key wide" data-action="clear">Clear</div>
-            </div>
-            <div class="keyboard-row" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--s-rule);">
-                <div class="key hebrew" data-char="&#x05B8;" title="Qamats">&#x05B8;</div>
-                <div class="key hebrew" data-char="&#x05B7;" title="Patach">&#x05B7;</div>
-                <div class="key hebrew" data-char="&#x05B5;" title="Tsere">&#x05B5;</div>
-                <div class="key hebrew" data-char="&#x05B6;" title="Segol">&#x05B6;</div>
-                <div class="key hebrew" data-char="&#x05B4;" title="Hiriq">&#x05B4;</div>
-                <div class="key hebrew" data-char="&#x05B9;" title="Holam">&#x05B9;</div>
-                <div class="key hebrew" data-char="&#x05BB;" title="Qubuts">&#x05BB;</div>
-                <div class="key hebrew" data-char="&#x05B0;" title="Sheva">&#x05B0;</div>
-                <div class="key hebrew" data-char="&#x05BC;" title="Dagesh">&#x05BC;</div>
-            </div>
-        </div>
-
-        <!-- Greek Keyboard -->
-        <div class="virtual-keyboard" id="greekKeyboard">
-            <div class="keyboard-header">
-                <h4><i class="fas fa-keyboard"></i> Greek Keyboard</h4>
-                <button type="button" class="keyboard-close" onclick="closeKeyboard('greek')">&#215;</button>
-            </div>
-            <div class="keyboard-row">
-                <div class="key greek" data-char="&#x03C2;">&#x03C2;</div>
-                <div class="key greek" data-char="&#x03B5;">&#x03B5;</div>
-                <div class="key greek" data-char="&#x03C1;">&#x03C1;</div>
-                <div class="key greek" data-char="&#x03C4;">&#x03C4;</div>
-                <div class="key greek" data-char="&#x03C5;">&#x03C5;</div>
-                <div class="key greek" data-char="&#x03B8;">&#x03B8;</div>
-                <div class="key greek" data-char="&#x03B9;">&#x03B9;</div>
-                <div class="key greek" data-char="&#x03BF;">&#x03BF;</div>
-                <div class="key greek" data-char="&#x03C0;">&#x03C0;</div>
-            </div>
-            <div class="keyboard-row">
-                <div class="key greek" data-char="&#x03B1;">&#x03B1;</div>
-                <div class="key greek" data-char="&#x03C3;">&#x03C3;</div>
-                <div class="key greek" data-char="&#x03B4;">&#x03B4;</div>
-                <div class="key greek" data-char="&#x03C6;">&#x03C6;</div>
-                <div class="key greek" data-char="&#x03B3;">&#x03B3;</div>
-                <div class="key greek" data-char="&#x03B7;">&#x03B7;</div>
-                <div class="key greek" data-char="&#x03BE;">&#x03BE;</div>
-                <div class="key greek" data-char="&#x03BA;">&#x03BA;</div>
-                <div class="key greek" data-char="&#x03BB;">&#x03BB;</div>
-            </div>
-            <div class="keyboard-row">
-                <div class="key greek" data-char="&#x03B6;">&#x03B6;</div>
-                <div class="key greek" data-char="&#x03C7;">&#x03C7;</div>
-                <div class="key greek" data-char="&#x03C8;">&#x03C8;</div>
-                <div class="key greek" data-char="&#x03C9;">&#x03C9;</div>
-                <div class="key greek" data-char="&#x03B2;">&#x03B2;</div>
-                <div class="key greek" data-char="&#x03BD;">&#x03BD;</div>
-                <div class="key greek" data-char="&#x03BC;">&#x03BC;</div>
-            </div>
-            <div class="keyboard-row">
-                <div class="key wide" data-char=" ">Space</div>
-                <div class="key wide" data-action="backspace">&#x232B; Delete</div>
-                <div class="key wide" data-action="clear">Clear</div>
-            </div>
-            <div class="keyboard-row" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--s-rule);">
-                <div class="key greek" data-char="&#x0391;">&#x0391;</div>
-                <div class="key greek" data-char="&#x0392;">&#x0392;</div>
-                <div class="key greek" data-char="&#x0393;">&#x0393;</div>
-                <div class="key greek" data-char="&#x0394;">&#x0394;</div>
-                <div class="key greek" data-char="&#x0395;">&#x0395;</div>
-                <div class="key greek" data-char="&#x0396;">&#x0396;</div>
-                <div class="key greek" data-char="&#x0397;">&#x0397;</div>
-                <div class="key greek" data-char="&#x0398;">&#x0398;</div>
-                <div class="key greek" data-char="&#x0399;">&#x0399;</div>
-                <div class="key greek" data-char="&#x039A;">&#x039A;</div>
-                <div class="key greek" data-char="&#x039B;">&#x039B;</div>
-                <div class="key greek" data-char="&#x039C;">&#x039C;</div>
-            </div>
-            <div class="keyboard-row">
-                <div class="key greek" data-char="&#x039D;">&#x039D;</div>
-                <div class="key greek" data-char="&#x039E;">&#x039E;</div>
-                <div class="key greek" data-char="&#x039F;">&#x039F;</div>
-                <div class="key greek" data-char="&#x03A0;">&#x03A0;</div>
-                <div class="key greek" data-char="&#x03A1;">&#x03A1;</div>
-                <div class="key greek" data-char="&#x03A3;">&#x03A3;</div>
-                <div class="key greek" data-char="&#x03A4;">&#x03A4;</div>
-                <div class="key greek" data-char="&#x03A5;">&#x03A5;</div>
-                <div class="key greek" data-char="&#x03A6;">&#x03A6;</div>
-                <div class="key greek" data-char="&#x03A7;">&#x03A7;</div>
-                <div class="key greek" data-char="&#x03A8;">&#x03A8;</div>
-                <div class="key greek" data-char="&#x03A9;">&#x03A9;</div>
-            </div>
-        </div>
+  <section class="sx-start" id="sxStart"{% if q %} hidden{% endif %}>
+    <h2>Try</h2>
+    <div class="sx-try">
+      <button type="button">John 3:16</button>
+      <button type="button">light</button>
+      <button type="button">"the Dual Heavens"</button>
+      <button type="button">I am</button>
+      <button type="button">mirror</button>
+      <button type="button" class="he">אור</button>
+      <button type="button" class="gr">λόγος</button>
+      <button type="button">agape</button>
+      <button type="button">H1961</button>
+      <button type="button">Aseneth 3</button>
     </div>
-
-    {% if error %}
-    <div class="error-message">
-        <i class="fas fa-exclamation-circle"></i>
-        {{ error }}
+    <div class="sx-how">
+      <div><b>Words and their forms</b>A word finds every form that begins with it: <code>light</code> finds lights and lightened. Several words find verses with all of them, the ones where they stand together first.</div>
+      <div><b>An exact phrase</b>Put it in quotation marks: <code>"the heavens"</code>.</div>
+      <div><b>Hebrew and Greek</b>Type with or without vowel points and accents: <code>אור</code>, <code>λογος</code>, or the transliteration, <code>hayah</code>, <code>logos</code>. The <span lang="he">אב</span> and Ελ buttons open keyboards.</div>
+      <div><b>Straight to a verse</b><code>ps 23</code>, <code>1 cor 13:4</code>, <code>In the Summit 1</code>, or a Strong's number, <code>H1961</code>, for every place a word stands.</div>
     </div>
-    {% endif %}
-
-    <div class="book-browser">
-        <div class="testament-section">
-            <div class="testament-header">
-                <i class="fas fa-scroll"></i>
-                <h3>Hebrew Testament (Old Testament)</h3>
-            </div>
-            <div class="books-grid">
-                <a href="/genesis/1/" class="book-item"><i class="fas fa-chevron-right"></i> In the Summit (Genesis)</a>
-                <a href="/exodus/1/" class="book-item"><i class="fas fa-chevron-right"></i> And a Mighty One of Names (Exodus)</a>
-                <a href="/leviticus/1/" class="book-item"><i class="fas fa-chevron-right"></i> And He is Summoning (Leviticus)</a>
-                <a href="/numbers/1/" class="book-item"><i class="fas fa-chevron-right"></i> And He is Setting in Order (Numbers)</a>
-                <a href="/deuteronomy/1/" class="book-item"><i class="fas fa-chevron-right"></i> A Mighty One of the Words (Deuteronomy)</a>
-                <a href="/joshua/1/" class="book-item"><i class="fas fa-chevron-right"></i> He Is Salvation (Joshua)</a>
-                <a href="/judges/1/" class="book-item"><i class="fas fa-chevron-right"></i> Judges</a>
-                <a href="/ruth/1/" class="book-item"><i class="fas fa-chevron-right"></i> Companion (Ruth)</a>
-                <a href="/1-samuel/1/" class="book-item"><i class="fas fa-chevron-right"></i> First Name of God</a>
-                <a href="/2-samuel/1/" class="book-item"><i class="fas fa-chevron-right"></i> Second Name of God</a>
-                <a href="/1-kings/1/" class="book-item"><i class="fas fa-chevron-right"></i> First Kings</a>
-                <a href="/2-kings/1/" class="book-item"><i class="fas fa-chevron-right"></i> Second Kings</a>
-                <a href="/1-chronicles/1/" class="book-item"><i class="fas fa-chevron-right"></i> First Words of the Days</a>
-                <a href="/2-chronicles/1/" class="book-item"><i class="fas fa-chevron-right"></i> Second Words of the Days</a>
-                <a href="/ezra/1/" class="book-item"><i class="fas fa-chevron-right"></i> Helper (Ezra)</a>
-                <a href="/nehemiah/1/" class="book-item"><i class="fas fa-chevron-right"></i> He Is Comforted (Nehemiah)</a>
-                <a href="/esther/1/" class="book-item"><i class="fas fa-chevron-right"></i> Star (Esther)</a>
-                <a href="/job/1/" class="book-item"><i class="fas fa-chevron-right"></i> Hateful (Job)</a>
-                <a href="/psalms/1/" class="book-item"><i class="fas fa-chevron-right"></i> Melodies (Psalms)</a>
-                <a href="/proverbs/1/" class="book-item"><i class="fas fa-chevron-right"></i> Comparisons (Proverbs)</a>
-                <a href="/ecclesiastes/1/" class="book-item"><i class="fas fa-chevron-right"></i> Words of the Collector (Ecclesiastes)</a>
-                <a href="/song-of-solomon/1/" class="book-item"><i class="fas fa-chevron-right"></i> The Song of Songs</a>
-                <a href="/isaiah/1/" class="book-item"><i class="fas fa-chevron-right"></i> He Who Is Liberates (Isaiah)</a>
-                <a href="/jeremiah/1/" class="book-item"><i class="fas fa-chevron-right"></i> He Who Is Lifts Up (Jeremiah)</a>
-                <a href="/lamentations/1/" class="book-item"><i class="fas fa-chevron-right"></i> How She Sat Desolate! (Lamentations)</a>
-                <a href="/ezekiel/1/" class="book-item"><i class="fas fa-chevron-right"></i> God Holds Strongly (Ezekiel)</a>
-                <a href="/daniel/1/" class="book-item"><i class="fas fa-chevron-right"></i> God Has Judged (Daniel)</a>
-                <a href="/hosea/1/" class="book-item"><i class="fas fa-chevron-right"></i> Salvation (Hosea)</a>
-                <a href="/joel/1/" class="book-item"><i class="fas fa-chevron-right"></i> Being God (Joel)</a>
-                <a href="/amos/1/" class="book-item"><i class="fas fa-chevron-right"></i> Heavy Burdened (Amos)</a>
-                <a href="/obadiah/1/" class="book-item"><i class="fas fa-chevron-right"></i> Slave of He Is (Obadiah)</a>
-                <a href="/jonah/1/" class="book-item"><i class="fas fa-chevron-right"></i> Dove (Jonah)</a>
-                <a href="/micah/1/" class="book-item"><i class="fas fa-chevron-right"></i> Who is Like Her? (Micah)</a>
-                <a href="/nahum/1/" class="book-item"><i class="fas fa-chevron-right"></i> Consolation (Nahum)</a>
-                <a href="/habakkuk/1/" class="book-item"><i class="fas fa-chevron-right"></i> Embrace-Embrace (Habakkuk)</a>
-                <a href="/zephaniah/1/" class="book-item"><i class="fas fa-chevron-right"></i> He Who Is Concealed (Zephaniah)</a>
-                <a href="/haggai/1/" class="book-item"><i class="fas fa-chevron-right"></i> Festival (Haggai)</a>
-                <a href="/zechariah/1/" class="book-item"><i class="fas fa-chevron-right"></i> He Who Is Remembered (Zechariah)</a>
-                <a href="/malachi/1/" class="book-item"><i class="fas fa-chevron-right"></i> Angel of Myself (Malachi)</a>
-            </div>
-        </div>
-
-        <div class="testament-section">
-            <div class="testament-header">
-                <i class="fas fa-scroll"></i>
-                <h3>Greek Testament (New Testament)</h3>
-            </div>
-            <div class="books-grid">
-                <a href="/matthew/1/" class="book-item"><i class="fas fa-chevron-right"></i> He Is a Gift (Matthew)</a>
-                <a href="/mark/1/" class="book-item"><i class="fas fa-chevron-right"></i> Hammer (Mark)</a>
-                <a href="/luke/1/" class="book-item"><i class="fas fa-chevron-right"></i> Light Giver (Luke)</a>
-                <a href="/john/1/" class="book-item"><i class="fas fa-chevron-right"></i> He Is Favored (John)</a>
-                <a href="/acts/1/" class="book-item"><i class="fas fa-chevron-right"></i> The Acts of the Messengers (Acts)</a>
-                <a href="/romans/1/" class="book-item"><i class="fas fa-chevron-right"></i> People of Bodily Strength (Romans)</a>
-                <a href="/1-corinthians/1/" class="book-item"><i class="fas fa-chevron-right"></i> First People of Young Maiden (1 Corinthians)</a>
-                <a href="/2-corinthians/1/" class="book-item"><i class="fas fa-chevron-right"></i> Second People of Young Maiden (2 Corinthians)</a>
-                <a href="/galatians/1/" class="book-item"><i class="fas fa-chevron-right"></i> People of the Land of Milk (Galatians)</a>
-                <a href="/ephesians/1/" class="book-item"><i class="fas fa-chevron-right"></i> People of the Land of Bees (Ephesians)</a>
-                <a href="/philippians/1/" class="book-item"><i class="fas fa-chevron-right"></i> People of the Horse (Philippians)</a>
-                <a href="/colossians/1/" class="book-item"><i class="fas fa-chevron-right"></i> People of the Colossal Ones (Colossians)</a>
-                <a href="/1-thessalonians/1/" class="book-item"><i class="fas fa-chevron-right"></i> First People of Prayer of Victory (1 Thessalonians)</a>
-                <a href="/2-thessalonians/1/" class="book-item"><i class="fas fa-chevron-right"></i> Second People of Prayer of Victory (2 Thessalonians)</a>
-                <a href="/1-timothy/1/" class="book-item"><i class="fas fa-chevron-right"></i> First Honored One (1 Timothy)</a>
-                <a href="/2-timothy/1/" class="book-item"><i class="fas fa-chevron-right"></i> Second Honored One (2 Timothy)</a>
-                <a href="/titus/1/" class="book-item"><i class="fas fa-chevron-right"></i> Avenged (Titus)</a>
-                <a href="/philemon/1/" class="book-item"><i class="fas fa-chevron-right"></i> The Kisser (Philemon)</a>
-                <a href="/hebrews/1/" class="book-item"><i class="fas fa-chevron-right"></i> Beyond Ones (Hebrews)</a>
-                <a href="/james/1/" class="book-item"><i class="fas fa-chevron-right"></i> Heel Chaser (James)</a>
-                <a href="/1-peter/1/" class="book-item"><i class="fas fa-chevron-right"></i> First Stone (1 Peter)</a>
-                <a href="/2-peter/1/" class="book-item"><i class="fas fa-chevron-right"></i> Second Stone (2 Peter)</a>
-                <a href="/1-john/1/" class="book-item"><i class="fas fa-chevron-right"></i> First Favored (1 John)</a>
-                <a href="/2-john/1/" class="book-item"><i class="fas fa-chevron-right"></i> Second Favored (2 John)</a>
-                <a href="/3-john/1/" class="book-item"><i class="fas fa-chevron-right"></i> Third Favored (3 John)</a>
-                <a href="/jude/1/" class="book-item"><i class="fas fa-chevron-right"></i> Praised (Jude)</a>
-                <a href="/revelation/1/" class="book-item"><i class="fas fa-chevron-right"></i> The Unveiling (Revelation)</a>
-            </div>
-        </div>
-
-        <div class="testament-section">
-            <div class="testament-header">
-                <i class="fas fa-scroll"></i>
-                <h3>Apocrypha &amp; Additional Texts</h3>
-            </div>
-            <div class="books-grid">
-                <a href="{% url 'aseneth_seo_view' chapter_num=1 %}" class="book-item"><i class="fas fa-chevron-right"></i> He Adds and Storehouse (Joseph &amp; Aseneth)</a>
-                <a href="{% url 'judas_seo_view' codex_num=33 %}" class="book-item"><i class="fas fa-chevron-right"></i> Gospel of Judas</a>
-            </div>
-        </div>
-    </div>
+    <nav class="sx-books" aria-label="Books">
+      <h3>Hebrew Scriptures</h3>
+      {% for b in books_ot %}<a href="{{ b.url }}">{{ b.name }}{% if b.title != b.name %} <small>{{ b.title }}</small>{% endif %}</a>{% endfor %}
+    </nav>
+    <nav class="sx-books" aria-label="New Testament books">
+      <h3>New Testament</h3>
+      {% for b in books_nt %}<a href="{{ b.url }}">{{ b.name }}{% if b.title != b.name %} <small>{{ b.title }}</small>{% endif %}</a>{% endfor %}
+    </nav>
+    <nav class="sx-books" aria-label="Books beyond the canon">
+      <h3>Beyond the Canon</h3>
+      {% for b in books_apoc %}<a href="{{ b.url }}">{{ b.name }}{% if b.title != b.name %} <small>{{ b.title }}</small>{% endif %}</a>{% endfor %}
+    </nav>
+  </section>
+  <noscript><p class="sx-error">Search needs JavaScript. You can still open any book from the list above.</p></noscript>
 </div>
-
-<script src="{% static 'js/search.js' %}"></script>
-
+{{ initial|json_script:"sxInitial" }}
+{{ books_json|json_script:"sxBooks" }}
+<script src="{% static 'js/search-page.js' %}?v=20261216c" defer></script>
 {% endblock %}

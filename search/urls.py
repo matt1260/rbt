@@ -2,6 +2,7 @@ from django.urls import path
 
 from . import views
 from .views.agent_api import agent_api
+from .views.find_views import find_api
 from .views.word_views import greek_word_occurrences, hebrew_word_occurrences, word_renderings
 from .views.signs_views import sign_detail, sign_thumb, signs_page
 from .views.research_views import research_page
@@ -25,6 +26,7 @@ urlpatterns = [
     path('footnote/<str:footnote_id>/json/', views.footnote_json, name='footnote_json'),
     
     # Search API endpoints (note: base URL is already /api/ from main urls.py)
+    path('find/', find_api, name='find_api'),
     path('live/', views.search_api, name='search_api'),
     path('suggest/', views.search_suggestions, name='search_suggestions'),
     path('translate_chapter/', views.translate_chapter_api, name='translate_chapter_api'),
