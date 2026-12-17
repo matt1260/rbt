@@ -769,7 +769,7 @@
      data-renderings="{% if is_nt %}{% url 'word_renderings' 'greek' %}{% else %}{% url 'word_renderings' 'hebrew' %}{% endif %}">
 
 <div class="vs-top">
-    <div class="vs-top__side"><span class="vs-kicker">{{ book }} {{ chapter_num }} · Verse {{ verse_num }}</span></div>
+    <div class="vs-top__side"><h1 class="vs-kicker">{{ book }} {{ chapter_num }}:{{ verse_num }}</h1></div>
     <div class="arrow-links">
         <a href="{{ chapter_url }}">Chapter {{ chapter_num }}</a>
         <h3 class="verse-view">
@@ -875,7 +875,10 @@
     {% endif %}
     <div id="inputText" hidden>{{ rbt_text }}</div>
     {% else %}
-    <p>No verses found for chapter {{ chapter_num }}.</p>
+    <div class="vs-block">
+        <h2 class="vs-label">RBT Translation</h2>
+        <div class="vs-empty">The RBT translation of {{ book }} {{ chapter_num }}:{{ verse_num }} is still being made. The {% if is_nt %}Greek{% else %}Hebrew{% endif %} text is above and every word of it, with its parsing and meaning, is in the interlinear below.</div>
+    </div>
     {% endif %}
 </div></section>
 

@@ -19,7 +19,7 @@ from django.contrib.auth import views as auth_views
 from django.http import HttpResponse
 from django.conf import settings
 from search.sitemaps import BibleChapterSitemap, StaticViewSitemap
-from search.views.sitemap_views import sitemap_xml
+from search.views.sitemap_views import sitemap_section, sitemap_xml
 
 from translate import views, word_rewrite_api
 from search.views import update_count
@@ -64,6 +64,7 @@ sitemaps_dict = {
 urlpatterns = [
     path('health', health_check, name='health_check'),
     path('sitemap.xml', sitemap_xml, name='sitemap_xml'),
+    path('sitemap-<slug:section>.xml', sitemap_section, name='sitemap_section'),
     path('robots.txt', robots_txt, name='robots_txt'),
     path('admin/', admin.site.urls),
     # The single auth URL root. Do not re-include this under other prefixes:

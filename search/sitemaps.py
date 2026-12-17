@@ -80,3 +80,32 @@ class StaticViewSitemap(Sitemap):
 
     def location(self, item):
         return reverse(item)
+
+
+class BibleVerseSitemap(Sitemap):
+    """Every English verse page of one testament ('ot' or 'nt'), from static/data/bible-index.json,
+    the same verse counts the reader's jump box and search use. One testament per file keeps each
+    sitemap under Google's 50,000-URL limit."""
+    changefreq = "monthly"
+    priority = 0.6
+    protocol = "https"
+
+    # The verse page's current shape (heading, canonical, untranslated-verse text) dates from here.
+    CONTENT_LASTMOD = datetime.date(2026, 12, 17)
+
+    def __init__(self, testament):
+        self.testament = testament
+
+    def items(self):
+        from search.search_index import BOOKS
+        return [(book['slug'], chapter, verse)
+                for book in BOOKS if book['t'] == self.testament
+                for chapter, count in enumerate(book['v'], start=1)
+                for verse in range(1, count + 1)]
+
+    def lastmod(self, item):
+        return self.CONTENT_LASTMOD
+
+    def location(self, item):
+        slug, chapter, verse = item
+        return f'/{slug}/{chapter}/{verse}/'

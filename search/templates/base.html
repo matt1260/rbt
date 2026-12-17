@@ -14,7 +14,8 @@
 {% if canonical_url %}
 <link rel="canonical" href="{{ canonical_url }}">
 {% else %}
-<link rel="canonical" href="{{ request.build_absolute_uri }}">
+{# the path alone: ?lang=, ?book= and the like are the same page, as the hreflang links below say #}
+<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
 {% endif %}
 
 {% comment %}
@@ -28,7 +29,7 @@ English page. Every page in a cluster lists every language plus x-default.
 <!-- Open Graph / Social Media -->
 <meta property="og:title" content="{% block og_title %}{{ meta_title|default:'Real Bible Translation Project | The Language of the Eternal One' }}{% endblock %}">
 <meta property="og:description" content="{% block og_description %}{{ meta_description|default:'The Real Bible Translation Project focuses on precise, trustworthy translations of scripture using extensive tools and comprehensive linguistic workflows.' }}{% endblock %}">
-<meta property="og:url" content="{% if canonical_url %}{{ canonical_url }}{% else %}{{ request.build_absolute_uri }}{% endif %}">
+<meta property="og:url" content="{% if canonical_url %}{{ canonical_url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endif %}">
 <meta property="og:type" content="{% block og_type %}website{% endblock %}">
 
 <!-- Twitter Cards -->
@@ -44,7 +45,7 @@ English page. Every page in a cluster lists every language plus x-default.
   "@type": "WebPage",
   "name": "{{ meta_title|default:'Real Bible Translation Project'|escapejs }}",
   "description": "{{ meta_description|default:'The Real Bible Translation Project focuses on precise, trustworthy translations of scripture using extensive tools and comprehensive linguistic workflows.'|escapejs }}",
-  "url": "{% if canonical_url %}{{ canonical_url|escapejs }}{% else %}{{ request.build_absolute_uri|escapejs }}{% endif %}",
+  "url": "{% if canonical_url %}{{ canonical_url|escapejs }}{% else %}{{ request.scheme }}://{{ request.get_host }}{{ request.path|escapejs }}{% endif %}",
   "publisher": {
     "@type": "Organization",
     "name": "Real Bible Translation"
@@ -1803,13 +1804,6 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
 <link rel="preload" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" as="style" onload="this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet"></noscript>
 <script type="text/javascript" src="https://www.realbible.tech/wp-includes/js/jquery/jquery.min.js?ver=3.7.0" id="jquery-core-js"></script>
-<link rel="https://api.w.org/" href="https://www.realbible.tech/wp-json/"><link rel="alternate" type="application/json" href="https://www.realbible.tech/wp-json/wp/v2/pages/9943"><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.realbible.tech/xmlrpc.php?rsd">
-<meta name="generator" content="WordPress 6.3.1">
-<link rel="canonical" href="https://www.realbible.tech/about/">
-<link rel="shortlink" href="https://www.realbible.tech/?p=9943">
-<link rel="alternate" type="application/json+oembed" href="https://www.realbible.tech/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.realbible.tech%2Fabout%2F">
-<link rel="alternate" type="text/xml+oembed" href="https://www.realbible.tech/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.realbible.tech%2Fabout%2F&amp;format=xml">
-<meta name="generator" content="Powered by Visual Composer - drag and drop page builder for WordPress.">
 <!--[if lte IE 9]><link rel="stylesheet" type="text/css" href="https://www.realbible.tech/wp-content/plugins/js_composer/assets/css/vc_lte_ie9.min.css" media="screen"><![endif]-->
 
 <link rel="icon" href="https://www.realbible.tech/wp-content/uploads/2022/05/cropped-Screen-Shot-2022-05-02-at-3.28.29-PM-32x32.png" sizes="32x32">
