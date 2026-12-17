@@ -3,7 +3,7 @@ import { undoDepth, redoDepth } from 'prosemirror-history'
 import type { EditorState } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 import { useLayoutEffect, useState, type MouseEvent } from 'react'
-import { isToolActive, TOOLS } from '../commands'
+import { indentMarksAt, isToolActive, TOOLS, type Tool } from '../commands'
 import { selectedCue, type ChapterEditorController } from '../controller'
 import { verseLabel } from '../verseDom'
 
@@ -37,8 +37,10 @@ export function Toolbar({ controller, kind, verse, view, state }: Props) {
   // Sun blocks belong to verses, quotes to paraphrase paragraphs (where h5 is the heading
   // above the paragraph); image notes take inline formatting only.
   // Outside verses the sun is the inline one.
-  const tools = kind === 'paragraph' ? TOOLS.filter((tool) => tool.id !== 'sun')
-    : kind === 'note' || kind === 'verseNote' || kind === 'footnote' ? TOOLS.filter((tool) => tool.kind !== 'block')
+  // The poetry indent is a verse's (base.html .poetry-indent).
+  const verseOnly = (tool: Tool) => tool.id !== 'indent' && tool.id !== 'outdent'
+  const tools = kind === 'paragraph' ? TOOLS.filter((tool) => tool.id !== 'sun' && verseOnly(tool))
+    : kind === 'note' || kind === 'verseNote' || kind === 'footnote' ? TOOLS.filter((tool) => tool.kind !== 'block' && verseOnly(tool))
     : TOOLS.filter((tool) => tool.id !== 'quote' && tool.id !== 'sun-inline')
   const [picking, setPicking] = useState(false)
   const cueSelected = kind === 'paragraph' && selectedCue(state)
@@ -105,7 +107,8 @@ export function Toolbar({ controller, kind, verse, view, state }: Props) {
                 className={`rbt-ce-tool rbt-ce-tool--${tool.id}`}
                 title={tool.title}
                 aria-label={tool.title}
-                aria-pressed={tool.kind === 'color' && !tool.spec ? undefined : active}
+                aria-pressed={(tool.kind === 'color' && !tool.spec) || tool.id === 'outdent' ? undefined : active}
+                disabled={tool.id === 'outdent' ? !indentMarksAt(state).length : undefined}
                 onMouseDown={keepFocus}
                 onClick={() => controller.runTool(tool)}
               >

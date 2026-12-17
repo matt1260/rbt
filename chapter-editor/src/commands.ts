@@ -34,6 +34,9 @@ export const TOOLS: Tool[] = [
   { kind: 'mark', id: 'greek-header', label: 'Ω', title: 'Greek header', spec: span({ class: 'greek-header' }) },
   { kind: 'mark', id: 'center', label: '≡', title: 'Center line', spec: span({ style: 'display: block; text-align: center;' }) },
   { kind: 'mark', id: 'last-center', label: '≡ₗ', title: 'Center last line', spec: span({ class: 'last_center' }) },
+  // Verses only (applyIndent, removeIndent).
+  { kind: 'mark', id: 'indent', label: '⇥', title: 'Poetry indent: the selected text, or from the caret to the end of the verse', spec: span({ class: 'poetry-indent' }) },
+  { kind: 'mark', id: 'outdent', label: '⇤', title: 'Remove the poetry indent the caret is in', spec: span({ class: 'poetry-indent' }) },
   { kind: 'block', id: 'sun', label: '☀', title: 'Sun', spec: { tag: 'div', attrs: { class: 'sun-icon' } } },
   // Outside verses (paraphrase paragraphs, notes, footnotes) the sun wraps the words inline.
   { kind: 'mark', id: 'sun-inline', label: '☀', title: 'Sun', spec: span({ class: 'sun-icon' }) },
@@ -104,6 +107,8 @@ function currentBlock(state: EditorState) {
 
 export function isToolActive(state: EditorState, tool: Tool): boolean {
   if (tool.id === 'quote') return currentBlock(state).node.attrs.tag === 'blockquote'
+  if (tool.id === 'indent') return indentMarksAt(state).length > 0
+  if (tool.id === 'outdent') return false
   if (tool.kind === 'list') {
     for (let depth = state.selection.$from.depth; depth > 0; depth--) {
       const type = state.selection.$from.node(depth).type
@@ -124,8 +129,85 @@ export function isToolActive(state: EditorState, tool: Tool): boolean {
   return rangeHasMark(state, range.from, range.to, [tool.spec, ...(tool.kind === 'mark' ? tool.aliases ?? [] : [])])
 }
 
+const INDENT: ElSpec = span({ class: 'poetry-indent' })
+
+/**
+ * The poetry-indent spans the selection touches; with a caret, the one it sits in or
+ * against (at either edge). Each span is its own mark (marks carry a unique key).
+ */
+export function indentMarksAt(state: EditorState): Mark[] {
+  const { from, to, empty, $from } = state.selection
+  const found: Mark[] = []
+  const add = (marks: readonly Mark[]) => {
+    for (const mark of marks) if (matches(mark, INDENT) && !found.some((m) => m.eq(mark))) found.push(mark)
+  }
+  if (empty) {
+    add($from.nodeBefore?.marks ?? [])
+    add($from.nodeAfter?.marks ?? [])
+  } else {
+    state.doc.nodesBetween(from, to, (node) => { add(node.marks) })
+  }
+  return found
+}
+
+/** Where one mark (one span) starts and ends in the doc. */
+function markExtent(doc: PMNode, mark: Mark): { from: number; to: number } | null {
+  let start = -1
+  let end = -1
+  doc.descendants((node, pos) => {
+    if (!node.isInline || !mark.isInSet(node.marks)) return
+    if (start < 0) start = pos
+    end = pos + node.nodeSize
+  })
+  return start < 0 ? null : { from: start, to: end }
+}
+
+/**
+ * Indent: the selected text, or with a caret everything from the caret (or the word it is
+ * in) to the end of the block, becomes a poetry indent. Inside an indent it does nothing
+ * (Remove indent takes it out).
+ */
+export function applyIndent(state: EditorState): Transaction | null {
+  if (indentMarksAt(state).length) return null
+  const { $from, $to, empty } = state.selection
+  if ($from.parent !== $to.parent || !$from.parent.isTextblock) return null
+  let from = state.selection.from
+  let to = state.selection.to
+  if (empty) {
+    from = targetRange(state)?.from ?? from
+    to = $from.end()
+  }
+  // Leave out spaces and line breaks at the ends: the indent starts its own line.
+  const text = state.doc.textBetween(from, to, '\n', '\n')
+  from += text.length - text.replace(/^\s+/u, '').length
+  to -= text.length - text.replace(/\s+$/u, '').length
+  if (from >= to) return null
+  // The indent goes outside the words' own styling, so it is saved as one span around them
+  // (addMark would put it innermost: a block-level span inside every colored word).
+  const start = $from.start()
+  const indent = createMark(INDENT)
+  const parts: PMNode[] = []
+  $from.parent.content.cut(from - start, to - start).forEach((node) => { parts.push(node.mark([indent, ...node.marks])) })
+  const tr = state.tr.replaceWith(from, to, Fragment.fromArray(parts))
+  return tr.setSelection(TextSelection.create(tr.doc, state.selection.from, state.selection.to)).scrollIntoView()
+}
+
+/** Remove indent: takes out every poetry-indent span the selection or caret touches, whole. */
+export function removeIndent(state: EditorState): Transaction | null {
+  const marks = indentMarksAt(state)
+  if (!marks.length) return null
+  const tr = state.tr
+  for (const mark of marks) {
+    const extent = markExtent(state.doc, mark)
+    if (extent) tr.removeMark(extent.from, extent.to, mark)
+  }
+  return tr.scrollIntoView()
+}
+
 /** Build the transaction for a toolbar click, or null when the tool can't apply here. */
 export function applyTool(state: EditorState, tool: Tool): Transaction | null {
+  if (tool.id === 'indent') return applyIndent(state)
+  if (tool.id === 'outdent') return removeIndent(state)
   if (tool.kind === 'block') return toggleBlock(state, tool.spec)
   if (tool.kind === 'list') return toggleList(state, tool.node)
   const range = targetRange(state)
