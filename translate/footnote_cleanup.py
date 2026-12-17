@@ -24,6 +24,7 @@ visible text differs (it should not) so a caller can refuse such changes.
 """
 import functools
 import re
+from urllib.parse import unquote_plus
 import warnings
 from dataclasses import dataclass, field
 
@@ -89,6 +90,9 @@ ICON_CLASS_RE = re.compile(r'^fa[srbl]?$|^fa-')  # Font Awesome icons (e.g. the 
 HEBREW_RE = re.compile('[\u0590-\u05FF]')
 GREEK_RE = re.compile('[\u0370-\u03FF\u1F00-\u1FFF]')
 LATIN_RE = re.compile('[A-Za-z]')
+RELATIVE_UP_RE = re.compile(r'^(?:\.\./)+')
+NEW_TAB_RE = re.compile(r'^https://(?:www\.realbible\.tech/|read\.realbible\.tech/lexicon/)')
+OLD_READER_RE = re.compile(r'^(?:edit/)?\?book=(?P<book>[^&]+)&(?:amp;)?chapter=(?P<chapter>\d+)(?:&(?:amp;)?verse=(?P<verse>\d+))?')
 
 
 @dataclass
@@ -173,6 +177,24 @@ def _script_class(text):
     if GREEK_RE.search(text) and not HEBREW_RE.search(text) and len(LATIN_RE.findall(text)) <= 2:
         return 'greek'
     return None
+
+
+def relative_link_target(href):
+    """
+    The full address of a link written relative to the old WordPress pages ("../../x/"):
+    a lexicon scan (../lexicon/fuerst/….jpg) is the reader's scan viewer; an old reader address
+    (../?book=Genesis&chapter=3&verse=10, ../edit/?book=…) the reader's page for that verse or
+    chapter; anything else an article on www.realbible.tech.
+    """
+    rest = RELATIVE_UP_RE.sub('', href)
+    if rest.startswith('lexicon/'):
+        return 'https://read.realbible.tech/' + rest
+    m = OLD_READER_RE.match(rest)
+    if m:
+        book = re.sub(r'\s+', '-', unquote_plus(m.group('book')).strip().lower())
+        path = f"{book}/{m.group('chapter')}/" + (f"{m.group('verse')}/" if m.group('verse') else '')
+        return 'https://read.realbible.tech/' + path
+    return 'https://www.realbible.tech/' + rest
 
 
 def _kids(tag):
@@ -358,6 +380,37 @@ def normalize(html):
                 el['style'] = _style_str(style)
             else:
                 del el['style']
+
+    # 3b. A "hebrew" span around running text (English, or a translation of it) sets the prose
+    # in the Hebrew face at 1.2× its size, and 1.44× when nested in another. Neither is a
+    # Hebrew word: the class goes (step 4 unwraps a span left with nothing) and step 7e marks
+    # the Hebrew words inside again.
+    for el in soup.find_all('span', class_='hebrew'):
+        if is_protected(el):
+            continue
+        other_letters = any(ch.isalpha() and not HEBREW_RE.match(ch) for ch in el.get_text())
+        nested = any(isinstance(p, Tag) and p.name == 'span' and 'hebrew' in p.get('class', []) for p in el.parents)
+        if other_letters or nested:
+            kept = [c for c in el.get('class', []) if c != 'hebrew']
+            if kept:
+                el['class'] = kept
+            else:
+                del el['class']
+            note('running text taken out of Hebrew spans')
+
+    # 3c. Links written relative to the old WordPress pages ("../../mighty-ones/") lead nowhere
+    # on the reader, where notes are shown now (relative_link_target).
+    for a in soup.find_all('a', href=RELATIVE_UP_RE):
+        if not is_protected(a):
+            a['href'] = relative_link_target(a['href'])
+            note('relative links → full addresses')
+    # 3d. Links that leave the reader (articles on www.realbible.tech, the lexicon scan viewer)
+    # open in a new tab, so the reader keeps its place.
+    for a in soup.find_all('a', href=NEW_TAB_RE):
+        if not is_protected(a) and a.get('target') != '_blank':
+            a['target'] = '_blank'
+            a['rel'] = 'noopener'
+            note('article and lexicon links open in a new tab')
 
     # 4. Unwrap spans that no longer carry anything (e.g. the old <span class="rbt_footnote">).
     for el in soup.find_all('span'):

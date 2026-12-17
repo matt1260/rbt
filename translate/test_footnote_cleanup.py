@@ -167,6 +167,30 @@ class HouseStyleTests(SimpleTestCase):
         self.assertClean('<p><u><a href="https://x.org">ba’ar</a></u></p>', '<p><a href="https://x.org">ba’ar</a></p>')
 
 
+    def test_running_text_in_a_hebrew_span_is_taken_out_and_its_hebrew_marked_again(self):
+        # Genesis 2:4: English paragraphs wrapped (twice) in Hebrew spans showed at 1.44×.
+        self.assertClean('<p><span class="hebrew"><span class="hebrew">And Deuteronomy says “not <strong>elah</strong>”.</span></span></p>',
+                         '<p>And Deuteronomy says “not <strong>elah</strong>”.</p>')
+        self.assertClean('<p><span class="hebrew"><span class="hebrew">לאלה שמיא</span> “to the elah” (Ezra 5:12)</span></p>',
+                         '<p><span class="hebrew">לאלה שמיא</span> “to the elah” (Ezra 5:12)</p>')
+        self.assertClean('<p><span class="hebrew"><span class="hebrew">ואשביעך ביהוה</span></span></p>',
+                         '<p><span class="hebrew">ואשביעך ביהוה</span></p>')
+        # A translation's prose is not Hebrew either.
+        self.assertClean('<p><span class="hebrew">Второзаконие</span></p>', '<p>Второзаконие</p>')
+        self.assertClean('<p>Word <span class="hebrew">אלה</span>.</p>', '<p>Word <span class="hebrew">אלה</span>.</p>')
+
+    def test_relative_wordpress_links_go_to_the_article_on_www(self):
+        self.assertClean('<p>See <a href="../../mighty-ones/">this</a>.</p>',
+                         '<p>See <a href="https://www.realbible.tech/mighty-ones/" rel="noopener" target="_blank">this</a>.</p>')
+        self.assertClean('<p><a href="/genesis/1/1/">Gen 1:1</a></p>', '<p><a href="/genesis/1/1/">Gen 1:1</a></p>')
+        # Lexicon scans and old reader addresses go to the reader.
+        self.assertClean('<p><a href="../lexicon/fuerst/fuerst_lex_0196.jpg">Fürst</a></p>',
+                         '<p><a href="https://read.realbible.tech/lexicon/fuerst/fuerst_lex_0196.jpg" rel="noopener" target="_blank">Fürst</a></p>')
+        self.assertClean('<p><a href="../edit/?book=Genesis&amp;chapter=3&amp;verse=10">Gen 3:10</a></p>',
+                         '<p><a href="https://read.realbible.tech/genesis/3/10/">Gen 3:10</a></p>')
+        self.assertClean('<p><a href="../?book=Song%20of%20Solomon&amp;chapter=8">Song 8</a></p>',
+                         '<p><a href="https://read.realbible.tech/song-of-solomon/8/">Song 8</a></p>')
+
 class ProofreadTests(SimpleTestCase):
     def test_listed_corrections(self):
         from translate.footnote_proofread import proofread
