@@ -13,6 +13,13 @@ document.addEventListener("DOMContentLoaded", function() {
             if (ref.closest('.ProseMirror, .rbt-paraphrase')) return;
             var next = ref.nextSibling;
             while (next && next.nodeType === Node.TEXT_NODE && !next.textContent.trim()) next = next.nextSibling;
+            // A verse that opens with a poetry indent (Genesis 2:17): the indent is a block, so
+            // the number would stand alone on the line above. It hangs in the indent's margin
+            // instead, level with the first line (reader-verses.css .rbt-ref-hang).
+            if (next && next.nodeType === Node.ELEMENT_NODE && next.classList.contains('poetry-indent')) {
+                ref.classList.add('rbt-ref-hang');
+                return;
+            }
             if (!next || next.nodeType !== Node.ELEMENT_NODE || !/^(DIV|P)$/.test(next.tagName)) return;
             if (next.classList.contains('rbt-inline-verse') || next.querySelector(INLINE_WRAP_BLOCKERS)) return;
             next.classList.add('rbt-inline-verse');

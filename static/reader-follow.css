@@ -100,6 +100,9 @@ body.rbt-paraphrase-view .rf-rule { display: none; }
 }
 .rf-note__body > :first-child { margin-top: 0 !important; }
 
+/* Tables in notes stack into entries when the panel is narrow (rbt-notes.css, rbt-note-tables.js). */
+.rf-panel__body { container: rbt-note / inline-size; }
+
 /* The literal: smaller than the translation beside it, a study text rather than a second reading text. */
 .rf-lit { font-size: 0.8em; line-height: 1.7; color: #2b2520; }
 .rf-lit + .rf-notes {

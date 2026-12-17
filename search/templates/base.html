@@ -2182,6 +2182,8 @@ h4 { font-size: 1.2rem; line-height: 1.35; font-weight: 500; }
 {# Footnotes look the same wherever they are shown or edited (static/rbt-notes.css). #}
 {% load custom_tags %}{% static_version 'rbt-notes.css' as rbt_notes_version %}
 <link rel="stylesheet" href="{% static 'rbt-notes.css' %}?v={{ rbt_notes_version }}">
+{% static_version 'rbt-note-tables.js' as rbt_note_tables_version %}
+<script src="{% static 'rbt-note-tables.js' %}?v={{ rbt_note_tables_version }}" defer></script>
 {# Styles a page needs before it first paints (chapter pages: see nt_chapter.html). #}
 {% block extra_head %}{% endblock %}
 </head>

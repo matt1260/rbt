@@ -149,11 +149,14 @@
   margin: 0.6em auto;
 }
 
-/* Tables inside a note (not the notes list itself, which is also a table). */
+/* Tables inside a note (not the notes list itself, which is also a table). As a block the
+   table keeps to the note: its rows wrap to the note's width, and only a table that cannot
+   wrap narrow enough scrolls sideways. The editor saves fixed widths inline (table 85%, each
+   column a percentage); the reading surfaces ignore them (below), or the columns squeeze. */
 :is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) :is(td, div, section) table,
 :is(.footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) > table {
-  display: block;  /* a wide table scrolls sideways inside the note instead of widening it */
-  width: max-content;
+  display: block;
+  width: auto;
   max-width: 100%;
   overflow-x: auto;
   border: 0 !important;
@@ -173,11 +176,71 @@
   vertical-align: top;
   font-size: inherit;
 }
+/* Reading surfaces only (the editors keep the saved widths so columns can still be resized). */
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content) :is(td, div, section) table,
+:is(.footnote-popup-content, .footnote-zoom-container .zoom-content) > table,
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content) :is(td, div, section) table :is(td, th),
+:is(.footnote-popup-content, .footnote-zoom-container .zoom-content) > table :is(td, th) {
+  width: auto !important;
+}
 :is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) :is(td, div, section) table th,
 :is(.footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) > table th {
   background: var(--fn-wash);
   font-weight: 600;
   text-align: left;
+}
+
+/* Tables in a narrow column (the reader's notes panel, the verse page's notes): each row an
+   entry, the short cells (the word, a gloss, the Strong's number) on one line, each long cell
+   below at full width, led by its column's name. rbt-note-tables.js marks the cells; a wide
+   column keeps the table. :is() carries an id: the table rules above reach these cells
+   through #notes-pane. */
+.vs-notes { container: rbt-note / inline-size; }
+@container rbt-note (max-width: 640px) {
+  :is(#rf-panel, .vs-notes) table.rbt-stack,
+  :is(#rf-panel, .vs-notes) table.rbt-stack > :is(tbody, thead) {
+    display: block;
+    width: 100% !important;
+  }
+  :is(#rf-panel, .vs-notes) table.rbt-stack {
+    margin: 0.9em 0 !important;
+    border-top: 1px solid var(--fn-rule) !important;
+  }
+  :is(#rf-panel, .vs-notes) table.rbt-stack tr.rbt-stack__head { display: none; }
+  :is(#rf-panel, .vs-notes) table.rbt-stack tr.rbt-stack__title > :is(td, th) {
+    flex: 1 0 100%;
+    font-weight: 600;
+  }
+  :is(#rf-panel, .vs-notes) table.rbt-stack tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25em 0.9em;
+    padding: 0.65em 0 0.7em;
+    border-bottom: 1px solid var(--fn-rule);
+  }
+  :is(#rf-panel, .vs-notes) table.rbt-stack tr > :is(td, th) {
+    display: block;
+    width: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: none;
+    box-shadow: none !important;
+  }
+  :is(#rf-panel, .vs-notes) table.rbt-stack td.rbt-c--first.rbt-c--short { font-weight: 600; }
+  :is(#rf-panel, .vs-notes) table.rbt-stack td.rbt-c--ref { margin-left: auto; font-size: 0.9em; }
+  :is(#rf-panel, .vs-notes) table.rbt-stack td.rbt-c--long { flex: 1 0 100%; order: 1; }
+  :is(#rf-panel, .vs-notes) table.rbt-stack td.rbt-c--long[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.1em;
+    font-size: 0.8em;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--fn-ink-3);
+  }
+  :is(#rf-panel, .vs-notes) table.rbt-stack td.rbt-c--long > :first-child { margin-top: 0; }
 }
 
 :is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text, .ote-footnote__editor) hr {

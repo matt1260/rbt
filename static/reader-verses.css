@@ -26,6 +26,17 @@
     text-decoration: none !important;
 }
 :is(#container, #mainTextArea) .verse_ref a:hover { color: #8f6332 !important; }
+/* A verse that opens with a poetry indent (a block; base.html .poetry-indent, 20px): the
+   number hangs in the indent's margin, level with the verse's first line (chapter-viewer.js
+   marks it). */
+:is(#container, #mainTextArea) .verse_ref.rbt-ref-hang {
+    float: left !important;
+    width: 20px;
+    padding: var(--rbt-hang-top, 0.55em) 0 0;
+    line-height: 1;
+    vertical-align: baseline;
+}
+:is(#container, #mainTextArea) .verse_ref.rbt-ref-hang :is(a, b) { line-height: 1; }
 
 /* ---- Verse highlight -------------------------------------------------------------------- */
 

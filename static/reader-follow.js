@@ -139,6 +139,7 @@
 
         var panel = document.createElement('aside');
         panel.className = 'rf-panel';
+        panel.id = 'rf-panel';
         panel.setAttribute('aria-live', 'polite');
         panel.innerHTML = '<button type="button" class="rf-panel__bar" aria-expanded="false">' +
             '<span class="rf-panel__ref"></span><span class="rf-panel__kind"></span>' +
@@ -221,6 +222,7 @@
                 } else {
                     box.innerHTML = '<p class="rf-none">No notes on this verse.</p>';
                 }
+                if (window.rbtStackNoteTables) window.rbtStackNoteTables(box);  // rbt-note-tables.js
                 body.appendChild(box);
             }
             body.scrollTop = 0;
