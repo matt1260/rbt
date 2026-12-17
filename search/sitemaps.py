@@ -109,3 +109,82 @@ class BibleVerseSitemap(Sitemap):
     def location(self, item):
         slug, chapter, verse = item
         return f'/{slug}/{chapter}/{verse}/'
+
+
+def sitemap_languages():
+    """Languages with at least one translated chapter (seo_utils.translated_chapters), in code order:
+    one translated-verse sitemap file each."""
+    languages = set()
+    for codes in translated_chapters().values():
+        languages |= codes
+    return sorted(lang for lang in languages if lang in SUPPORTED_LANGUAGES and lang != 'en')
+
+
+class TranslatedVerseSitemap(Sitemap):
+    """The verse pages of one language (/es/john/3/16/) that have that language's text: a real,
+    non-failed translation row, in a chapter the verse page's own hreflang advertises for the
+    language. Any other verse under the language's URL would show English, so it is left out."""
+    changefreq = "monthly"
+    priority = 0.5
+    protocol = "https"
+    CONTENT_LASTMOD = datetime.date(2026, 12, 17)
+
+    def __init__(self, language):
+        self.language = language
+
+    def items(self):
+        from search.db_utils import execute_query
+        from search.search_index import BOOKS
+
+        rows = execute_query(
+            """
+            SELECT DISTINCT book, chapter, verse FROM verse_translations
+            WHERE language_code = %s
+              AND footnote_id IS NULL
+              AND verse > 0
+              AND COALESCE(TRIM(verse_text), '') <> ''
+              AND verse_text NOT LIKE '[Translation%%'
+            """,
+            (self.language,),
+            fetch='all',
+        ) or []
+        order = {book['slug']: (i, book['v']) for i, book in enumerate(BOOKS)}
+        chapters = translated_chapters()
+        items = set()
+        for book, chapter, verse in rows:
+            slug = book_to_slug(book)
+            if slug not in order or self.language not in chapters.get((slug, chapter), ()):
+                continue
+            counts = order[slug][1]
+            if 1 <= chapter <= len(counts) and 1 <= verse <= counts[chapter - 1]:
+                items.add((slug, chapter, verse))
+        return sorted(items, key=lambda item: (order[item[0]][0], item[1], item[2]))
+
+    def lastmod(self, item):
+        return self.CONTENT_LASTMOD
+
+    def location(self, item):
+        slug, chapter, verse = item
+        return f'/{self.language}/{slug}/{chapter}/{verse}/'
+
+
+class WordOccurrenceSitemap(Sitemap):
+    """/word/greek/<N>/ and /word/hebrew/<N>/: every Strong's number that has occurrences (the same
+    counts the interlinear's occurrence bars link from)."""
+    changefreq = "monthly"
+    priority = 0.5
+    protocol = "https"
+    CONTENT_LASTMOD = datetime.date(2026, 12, 17)
+
+    def items(self):
+        from search.word_occurrences import strongs_counts
+        return [(language, number)
+                for language in ('greek', 'hebrew')
+                for number in sorted(strongs_counts(language), key=int)]
+
+    def lastmod(self, item):
+        return self.CONTENT_LASTMOD
+
+    def location(self, item):
+        language, number = item
+        return f'/word/{language}/{number}/'

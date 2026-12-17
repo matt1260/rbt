@@ -3,7 +3,8 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 from django.http import Http404, HttpResponse
 from django.urls import reverse
 
-from search.sitemaps import BibleChapterSitemap, BibleVerseSitemap, StaticViewSitemap
+from search.sitemaps import (BibleChapterSitemap, BibleVerseSitemap, StaticViewSitemap, TranslatedVerseSitemap,
+                             WordOccurrenceSitemap, sitemap_languages)
 from search.db_utils import safe_cache_get, safe_cache_set
 from lexicon.sitemaps import LexiconWordSitemap
 
@@ -14,10 +15,19 @@ SITEMAP_FILES = {
     'pages': lambda: (BibleChapterSitemap(), StaticViewSitemap(), LexiconWordSitemap()),
     'verses-ot': lambda: (BibleVerseSitemap('ot'),),
     'verses-nt': lambda: (BibleVerseSitemap('nt'),),
+    'words': lambda: (WordOccurrenceSitemap(),),
 }
 
+
+def _sitemap_files():
+    """SITEMAP_FILES plus one translated-verse file per language (verses-es, verses-fr, ...)."""
+    files = dict(SITEMAP_FILES)
+    for language in sitemap_languages():
+        files[f'verses-{language}'] = (lambda lang=language: (TranslatedVerseSitemap(lang),))
+    return files
+
 # Bump whenever a URL set changes, so a deploy doesn't keep serving the old one for the TTL.
-_VERSION = 'v4'
+_VERSION = 'v5'
 
 
 def _cached_xml(request, name, build):
@@ -33,7 +43,7 @@ def sitemap_xml(request):
     """The sitemap index: one entry per file in SITEMAP_FILES."""
     def build():
         index = Element('sitemapindex', {'xmlns': 'http://www.sitemaps.org/schemas/sitemap/0.9'})
-        for name in SITEMAP_FILES:
+        for name in _sitemap_files():
             entry = SubElement(index, 'sitemap')
             SubElement(entry, 'loc').text = request.build_absolute_uri(
                 reverse('sitemap_section', kwargs={'section': name}))
@@ -42,8 +52,9 @@ def sitemap_xml(request):
 
 
 def sitemap_section(request, section):
-    """One URL set: the chapter, static and lexicon pages, or one testament's verses."""
-    sources = SITEMAP_FILES.get(section)
+    """One URL set: the chapter, static and lexicon pages, one testament's verses, one language's
+    translated verses, or the word pages."""
+    sources = _sitemap_files().get(section)
     if sources is None:
         raise Http404('No such sitemap')
 
