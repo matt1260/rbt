@@ -2038,6 +2038,11 @@
   }));
 
   // ------------------------------------------------------------------ start
+  // Verse strip: bring the current verse into view in long chapters (sideways only, so the page does not jump).
+  const verseStrip = $('.ote-verses');
+  const currentVerse = verseStrip && $('.is-current', verseStrip);
+  if (currentVerse) verseStrip.scrollLeft = currentVerse.offsetLeft - verseStrip.offsetLeft - (verseStrip.clientWidth - currentVerse.offsetWidth) / 2;
+
   texts.forEach(refreshDirty);
   setActiveText(activeText);
 })();

@@ -49,6 +49,11 @@
       <label class="ote-switch" title="Paleo Hebrew font"><input type="checkbox" id="toggleHebrewFont"> Paleo</label>
       {% if reader_url %}<a class="ote-link" href="{{ reader_url }}" target="_blank" rel="noopener">Reader <i class="fas fa-arrow-up-right-from-square"></i></a>{% endif %}
     </div>
+    {% if chapter_verses|length > 1 %}
+    <nav class="ote-verses" aria-label="Verses in {{ book }} {{ chapter_num }}">
+      {% for n, href, current in chapter_verses %}<a class="ote-verses__v{% if current %} is-current{% endif %}" href="{{ href }}"{% if current %} aria-current="page"{% endif %} title="{{ book }} {{ chapter_num }}:{{ n }}">{{ n }}</a>{% endfor %}
+    </nav>
+    {% endif %}
   </header>
 
   {% if invalid_message %}

@@ -405,6 +405,26 @@ def _chapter_numbers(code):
     return sorted(numbers)
 
 
+def _chapter_verse_links(book, verse_ref):
+    """[(verse number, editor link, is current)] for every verse of the chapter, for the
+    verse strip in the top bar. Uses the same old_testament.ot rows as prev/next."""
+    chapter_ref, _, current = verse_ref.rpartition('.')
+    if not chapter_ref:
+        return []
+    rows = execute_query(
+        "SELECT Ref FROM old_testament.ot WHERE Ref LIKE %s ORDER BY id;",
+        (f'{chapter_ref}.%',), fetch='all',
+    ) or []
+    chapter = chapter_ref.split('.')[-1]
+    links = []
+    for (ref,) in rows:
+        number = ref.rsplit('.', 1)[-1]
+        if not number.isdigit():
+            continue
+        links.append((number, f'?book={book}&chapter={chapter}&verse={number}', number == current))
+    return links
+
+
 # --------------------------------------------------------------------------- page
 
 def legacy_translate_redirect(request):
@@ -447,6 +467,7 @@ def ot_editor(request):
         'verse_label': f'{book} {chapter}:{verse}',
         'chapters': _chapter_numbers(book_abbreviations.get(book, code)),
         'chapter_rows': _chapter_rows(prefix),
+        'chapter_verses': _chapter_verse_links(book, verse_ref),
     })
     if not rows:
         context['invalid_message'] = invalid or f'No Hebrew words are stored for {verse_ref}.'
