@@ -799,20 +799,92 @@
   // a hidden .tooltip. In the editor each block is one compact row that can't be typed into;
   // clicking it opens the image pop-up (media, URL, notes), as the NT inline editor does.
   // Function declarations only: makeText() below runs prepareMedia() while the page starts.
+  //
+  // Verse videos never become real <video> elements on this page. Every one is stored as
+  // <video autoplay muted loop>, and Firefox kept the paused copies busy (compositor, media
+  // cache, network) and ran the dialog's looping preview at full CPU with memory climbing until
+  // the computer stalled. Each video is shown as a still picture instead (its /signs/ thumbnail)
+  // whose data-ote-video points at the video's markup, kept here as text; cleanHtml() puts that
+  // markup back word for word, so the saved HTML is unchanged. Markup is parsed in a window-less
+  // document, where nothing loads or plays (as the chapter editor does, 6f9efff).
+  const inertDoc = document.implementation.createHTMLDocument('');
+  const videoMarkup = new Map();   // still id -> the video's original markup
+  let videoSeq = 0;
+  const STILL_RE = /<img\b[^>]*?\sdata-ote-video="(\d+)"[^>]*>/g;
+
+  function inertParse(html) {
+    const box = inertDoc.createElement('div');
+    box.innerHTML = html;
+    return box;
+  }
+  /** Verse HTML with every video swapped for its still: safe to put into the page. */
+  function stillHtml(html) {
+    if (!html || !/<video\b/i.test(html)) return html || '';
+    const box = inertParse(html);
+    $$('video', box).forEach((video) => {
+      const id = String(++videoSeq);
+      videoMarkup.set(id, video.outerHTML);
+      const still = inertDoc.createElement('img');
+      still.className = 'ote-video-still';
+      still.setAttribute('data-ote-video', id);
+      still.setAttribute('alt', 'Video');
+      video.replaceWith(still);
+    });
+    return box.innerHTML;
+  }
+  /** The reverse: stills back to the video markup they stand for. */
+  function videoHtml(html) {
+    return html.replace(STILL_RE, (tag, id) => (videoMarkup.has(id) ? videoMarkup.get(id) : tag));
+  }
+  function setRendered(el, html) {
+    el.innerHTML = stillHtml(html);
+    showStills(el);
+  }
+  function videoSrcOf(markup) {
+    const video = $('video', inertParse(markup));
+    if (!video) return '';
+    const source = $('source', video);
+    return (source && source.getAttribute('src')) || video.getAttribute('src') || '';
+  }
+  // The thumbnail the /signs/ page makes: /signs/thumb/<first 12 of sha1(url path)>.jpg.
+  const thumbs = new Map();
+  function thumbFor(url) {
+    if (!url) return Promise.resolve('');
+    if (!thumbs.has(url)) {
+      // The path as written in the HTML, as Python's urlsplit() gives it (no re-encoding).
+      const path = url.replace(/^(?:[a-z][a-z0-9+.-]*:)?\/\/[^/]*/i, '').split(/[?#]/)[0];
+      thumbs.set(url, !path || !window.crypto || !crypto.subtle ? Promise.resolve('')
+        : crypto.subtle.digest('SHA-1', new TextEncoder().encode(path)).then((buf) =>
+          '/signs/thumb/' + Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 12) + '.jpg')
+          .catch(() => ''));
+    }
+    return thumbs.get(url);
+  }
+  function showStills(root) {
+    $$('img[data-ote-video]', root).forEach((still) => {
+      if (still.getAttribute('src')) return;
+      thumbFor(videoSrcOf(videoMarkup.get(still.dataset.oteVideo) || '')).then((src) => {
+        if (src) still.src = src;
+      });
+    });
+  }
+
   function mediaBlocks(root) {
     return $$('.tooltip-container', root).filter((block) => !block.parentElement.closest('.tooltip, .tooltip2'));
   }
   function mediaOf(block) { return $('img, video', block); }
   function notesOf(block) { return $('.tooltip, .tooltip2', block); }
+  const isVideo = (media) => !!media && (media.tagName === 'VIDEO' || media.hasAttribute('data-ote-video'));
   function mediaSrc(block) {
     const media = mediaOf(block);
     if (!media) return '';
+    if (media.hasAttribute('data-ote-video')) return videoSrcOf(videoMarkup.get(media.dataset.oteVideo) || '');
     if (media.tagName === 'IMG') return media.getAttribute('src') || '';
     const source = $('source', media);
     return (source && source.getAttribute('src')) || media.getAttribute('src') || '';
   }
   function labelMedia(block) {
-    const kind = mediaOf(block) && mediaOf(block).tagName === 'VIDEO' ? 'Video' : 'Image';
+    const kind = isVideo(mediaOf(block)) ? 'Video' : 'Image';
     const notes = (notesOf(block) ? notesOf(block).textContent : '').replace(/\s+/g, ' ').trim();
     block.setAttribute('data-ote-label', `${kind} · ${notes || 'no notes yet'}`);
   }
@@ -832,14 +904,16 @@
 
   function renderMediaPreview(kind, url) {
     if (!url) { mediaPreview.innerHTML = `<p class="ote-muted">Paste the ${kind} URL to see it here.</p>`; return; }
-    mediaPreview.innerHTML = kind === 'video'
-      ? `<video src="${escapeHtml(url)}" controls muted loop autoplay playsinline></video>`
-      : `<img src="${escapeHtml(url)}" alt="">`;
+    if (kind !== 'video') { mediaPreview.innerHTML = `<img src="${escapeHtml(url)}" alt="">`; return; }
+    // No autoplay, no loop, nothing fetched until Play is pressed: the still is the poster.
+    mediaPreview.innerHTML = `<video src="${escapeHtml(url)}" controls muted playsinline preload="none"></video>`;
+    const video = $('video', mediaPreview);
+    thumbFor(url).then((src) => { if (src && video.isConnected) video.poster = src; });
   }
 
   function openMedia(ctx) {
     mediaCtx = ctx;
-    const kind = ctx.block ? (mediaOf(ctx.block) && mediaOf(ctx.block).tagName === 'VIDEO' ? 'video' : 'image') : ctx.kind;
+    const kind = ctx.block ? (isVideo(mediaOf(ctx.block)) ? 'video' : 'image') : ctx.kind;
     ctx.kind = kind;
     $('#oteMediaTitle').textContent = `${ctx.block ? 'Edit' : 'Add'} ${kind} · ${ctx.t.label.toLowerCase()}`;
     $('#oteMediaUrlLabel').firstChild.textContent = kind === 'video' ? 'Video URL ' : 'Image URL ';
@@ -857,7 +931,9 @@
 
   function closeMedia() {
     if (mediaCtx && mediaCtx.block) mediaCtx.block.classList.remove('is-selected');
-    mediaPreview.innerHTML = ''; // stops a playing video
+    const playing = $('video', mediaPreview);
+    if (playing) { playing.pause(); playing.removeAttribute('src'); playing.load(); } // frees its decoder now
+    mediaPreview.innerHTML = '';
     mediaCtx = null;
     toggleModal(mediaModal, false);
   }
@@ -889,12 +965,17 @@
     let notesHtml = cleanHtml(mediaNotes.cloneNode(true));
     if (block) {
       const media = mediaOf(block);
-      if (media && media.tagName === 'IMG') media.setAttribute('src', url);
-      else if (media) {
-        const source = $('source', media);
-        if (source) source.setAttribute('src', url); else media.setAttribute('src', url);
-        media.load();
-      }
+      if (media && media.hasAttribute('data-ote-video')) {
+        const id = media.dataset.oteVideo;
+        const video = $('video', inertParse(videoMarkup.get(id) || ''));
+        if (video) {
+          const source = $('source', video);
+          if (source) source.setAttribute('src', url); else video.setAttribute('src', url);
+          videoMarkup.set(id, video.outerHTML);
+          media.removeAttribute('src');
+          showStills(block);
+        }
+      } else if (media && media.tagName === 'IMG') media.setAttribute('src', url);
       let notes = notesOf(block);
       if (!notes) { notes = document.createElement('div'); notes.className = 'tooltip'; block.appendChild(notes); }
       notes.innerHTML = notesHtml;
@@ -905,7 +986,8 @@
       const html = kind === 'video'
         ? `<div class="tooltip-container"><video autoplay muted loop playsinline style="width:500px;display:block;margin:0 auto;border-radius:8px;"><source src="${escapeHtml(url)}" type="video/mp4">Your browser does not support the video tag.</video><i class="touch-indicator fas fa-hand-pointer"></i><div class="tooltip">${notesHtml}</div></div>`
         : `<div class="tooltip-container"><img src="${escapeHtml(url)}" style="width: 500px; display: block; margin: 0 auto;">  <i class="touch-indicator fas fa-hand-pointer"></i><div class="tooltip">${notesHtml}</div></div>`;
-      insertHtml(t.el, html, blockInsertionRange(t.el, range));
+      insertHtml(t.el, stillHtml(html), blockInsertionRange(t.el, range));
+      showStills(t.el);
       prepareMedia(t.el);
     }
     closeMedia();
@@ -959,7 +1041,7 @@
     $$('.is-selected', root).forEach((n) => n.classList.remove('is-selected'));
     FOREIGN_ATTRS.forEach((a) => $$(`[${a}]`, root).forEach((n) => n.removeAttribute(a)));
     $$('[class=""]', root).forEach((n) => n.removeAttribute('class'));
-    return root.innerHTML.trim().replace(/(<br\s*\/?>)+$/i, '').trim();
+    return videoHtml(root.innerHTML).trim().replace(/(<br\s*\/?>)+$/i, '').trim();
   }
 
   /** The text to save: in the HTML view exactly what was typed, otherwise the rendered text. */
@@ -1028,7 +1110,7 @@
   }
 
   function setHtml(t, html) {
-    t.el.innerHTML = html;
+    setRendered(t.el, html);
     prepareMedia(t.el);
     t.source.value = html;
   }
@@ -1048,6 +1130,7 @@
       suppressAutosave: false,
       pendingConflict: null,
     };
+    setRendered(t.el, t.source.value);
     prepareMedia(t.el);
     // Image blocks open the image pop-up. Capture phase: base.html's tooltip script stops
     // clicks on these blocks from bubbling on touch screens.
@@ -1078,7 +1161,7 @@
       t.autosave();
     });
     t.source.addEventListener('input', () => {
-      t.el.innerHTML = t.source.value;
+      setRendered(t.el, t.source.value);
       prepareMedia(t.el);
       refreshDirty(t);
       t.autosave();
@@ -1107,7 +1190,7 @@
       const showingSource = !t.source.hidden;
       if (showingSource) {
         const unchanged = t.source.value.trim() === t.lastSavedHtml;
-        t.el.innerHTML = t.source.value;
+        setRendered(t.el, t.source.value);
         prepareMedia(t.el);
         t.source.hidden = true; t.el.hidden = false;
         // Back in the rendered view the browser re-serialises the HTML; if nothing was edited,
@@ -1140,8 +1223,14 @@
 
   function refreshChapterRow(html) {
     const row = document.getElementById('chapter-verse-' + api.verse);
-    if (row) $('.ote-chapter__text', row).innerHTML = html;
+    if (row) setRendered($('.ote-chapter__text', row), html);
   }
+
+  // The chapter beside the verse comes as inert <template> HTML (its videos would load).
+  $$('.ote-chapter__text').forEach((el) => {
+    const tpl = el.firstElementChild;
+    if (tpl && tpl.tagName === 'TEMPLATE') setRendered(el, tpl.innerHTML);
+  });
 
   if (saveBtn) saveBtn.addEventListener('click', saveAll);
   document.addEventListener('keydown', (e) => {
@@ -1895,7 +1984,7 @@
           if (first && chunk.trim() === '') continue;
           if (first) { chunk = chunk.trimStart(); first = false; }
           buffer += chunk;
-          aiTarget().el.innerHTML = buffer;
+          setRendered(aiTarget().el, buffer);
         }
         loadSuggestion(buffer);
       }

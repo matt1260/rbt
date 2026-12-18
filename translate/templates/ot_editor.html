@@ -222,7 +222,7 @@
           <button type="button" class="tb-btn" data-act="conflict-load">Load the stored version</button>
           <button type="button" class="tb-btn tb-btn--ghost" data-act="conflict-keep">Keep mine and overwrite</button>
         </div>
-        <div class="ote-verse ote-editable tex2jax_ignore" contenteditable="true" spellcheck="false" aria-label="{{ text.label }}">{{ text.html|safe }}</div>
+        <div class="ote-verse ote-editable tex2jax_ignore" contenteditable="true" spellcheck="false" aria-label="{{ text.label }}"></div>{# filled from the textarea by ot-editor.js, videos as stills #}
         <textarea class="ote-source" hidden spellcheck="false" aria-label="{{ text.label }} HTML">{{ text.html }}</textarea>
       </div>
       {% endfor %}
@@ -277,7 +277,7 @@
       {% for n, html in chapter_rows %}
       <div class="ote-chapter__row{% if n == verse_num %} is-current{% endif %}" id="chapter-verse-{{ n }}">
         <a class="ote-chapter__num" href="?book={{ book|urlencode }}&chapter={{ chapter_num }}&verse={{ n }}">{{ n }}</a>
-        <div class="ote-chapter__text">{{ html|safe }}</div>
+        <div class="ote-chapter__text"><template>{{ html|safe }}</template></div>
       </div>
       {% empty %}<p class="ote-muted">No paraphrase stored for this chapter yet.</p>{% endfor %}
     </div>

@@ -490,3 +490,8 @@ textarea.ote-input { height: auto; padding: 8px 10px; }
 .ote-text .ote-conflict { margin-bottom: 8px; }
 /* A footnote card's Delete: quiet until hovered, then the warning colour. */
 .ote-fn__delete:hover:not(:disabled), .ote-fn__delete:focus-visible { color: #b3261e; border-color: rgba(179, 38, 30, 0.4); }
+
+/* A verse video shown as its still picture (ot-editor.js: videos never load in the editor).
+   Dark tile until the thumbnail arrives, or if the /signs/ page has none yet. */
+img.ote-video-still, .ote-verse .tooltip-container img.ote-video-still { background: #1f2026; color: transparent; min-width: 48px; min-height: 48px; object-fit: cover; }
+.ote-chapter__text img.ote-video-still { width: 120px !important; aspect-ratio: 1; }
