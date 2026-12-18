@@ -451,20 +451,65 @@ document.addEventListener("DOMContentLoaded", function() {
         return null;
     }
 
-    function toggleHighlight(kind, button) {
-        const root = document.getElementById('mainTextArea') || document.getElementById('container') || document.body;
-        const hide = highlightVisible[kind];
-        const flag = kind === 'blue' ? 'origColorBlue' : 'origColorMagenta';
-        root.querySelectorAll('span, font').forEach(function(node) {
-            if (hide) {
-                if (node.dataset[flag] === undefined && highlightKind(node) === kind) {
-                    node.dataset[flag] = node.style.color;
-                    node.style.color = 'inherit';
-                }
-            } else if (node.dataset[flag] !== undefined) {
+    // The word-for-word text and the paraphrase (#reader-paraphrase sits outside #container
+    // on OT pages) both carry the colours.
+    function highlightRoots() {
+        const roots = ['mainTextArea', 'container', 'reader-paraphrase']
+            .map(function(id) { return document.getElementById(id); })
+            .filter(Boolean);
+        const outer = roots.filter(function(root) {
+            return !roots.some(function(other) { return other !== root && other.contains(root); });
+        });
+        return outer.length ? outer : [document.body];
+    }
+
+    function highlightFlag(kind) { return kind === 'blue' ? 'origColorBlue' : 'origColorMagenta'; }
+
+    function hideHighlights(kind, scope) {
+        const flag = highlightFlag(kind);
+        const nodes = scope.matches && scope.matches('span, font') ? [scope] : [];
+        nodes.push.apply(nodes, scope.querySelectorAll ? scope.querySelectorAll('span, font') : []);
+        nodes.forEach(function(node) {
+            if (node.dataset[flag] === undefined && highlightKind(node) === kind) {
+                node.dataset[flag] = node.style.color;
+                node.style.color = 'inherit';
+            }
+        });
+    }
+
+    function showHighlights(kind, scope) {
+        const flag = highlightFlag(kind);
+        scope.querySelectorAll('span, font').forEach(function(node) {
+            if (node.dataset[flag] !== undefined) {
                 node.style.color = node.dataset[flag];
                 delete node.dataset[flag];
             }
+        });
+    }
+
+    // Text put in later (a translated paraphrase arriving, a staff edit, a chapter swap)
+    // follows the current choice.
+    if (window.MutationObserver) {
+        const highlightObserver = new MutationObserver(function(records) {
+            ['blue', 'magenta'].forEach(function(kind) {
+                if (highlightVisible[kind]) return;
+                records.forEach(function(record) {
+                    record.addedNodes.forEach(function(node) {
+                        if (node.nodeType === 1) hideHighlights(kind, node);
+                    });
+                });
+            });
+        });
+        highlightRoots().forEach(function(root) {
+            highlightObserver.observe(root, { childList: true, subtree: true });
+        });
+    }
+
+    function toggleHighlight(kind, button) {
+        const hide = highlightVisible[kind];
+        highlightRoots().forEach(function(root) {
+            if (hide) hideHighlights(kind, root);
+            else showHighlights(kind, root);
         });
         highlightVisible[kind] = !hide;
         if (button) {
