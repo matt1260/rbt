@@ -9,8 +9,10 @@
  * window.rbtVerseBox), so the two line up. On phones the panel is a sheet at the foot of
  * the screen: a bar with the verse that opens into the panel.
  *
- * The verse being read is the last one whose start has passed a reading line a third of
- * the way down the screen. chapter-viewer.js still owns the Literal/Notes toggles and the
+ * The verse being read is the one under the mouse (desktop; it stays while the pointer goes
+ * to the panel, until that verse scrolls off screen), else the last one whose start has passed
+ * a reading line a third of the way down the screen; at the end of the chapter that line moves
+ * down to the text's foot, so the last verses are reached too. chapter-viewer.js still owns the Literal/Notes toggles and the
  * panes' display; this script reads them. The panes stay in the page, hidden (the note
  * pop-ups and the editor use them). Nothing here changes saved text: the only additions
  * are empty anchors before each verse.
@@ -183,8 +185,19 @@
 
         function top(el) { return el.getBoundingClientRect().top; }
 
+        // The verse being read: the one under the mouse (desktop), else the reading line's.
         function currentVerse() {
-            var line = window.innerHeight * (PHONE.matches ? 0.3 : 0.32);
+            if (hovered && stillShown(hovered)) return hovered;
+            hovered = null;
+            var h = window.innerHeight;
+            var line = h * (PHONE.matches ? 0.3 : 0.32);
+            // Near the end of the chapter the page stops scrolling before the last verses reach
+            // the line: as the text's foot rises into the lower quarter of the screen, the line
+            // moves down to it, so every verse gets its turn.
+            var foot = trans.getBoundingClientRect().bottom;
+            var atEnd = window.scrollY + h >= document.documentElement.scrollHeight - 2;
+            if (atEnd) line = Math.max(line, foot - 4);
+            else if (foot < h) line = Math.max(line, line + (foot - 4 - line) * Math.min(1, (h - foot) / (h * 0.25)));
             var cur = T.order[0];
             for (var i = 0; i < T.order.length; i++) {
                 if (top(T.byKey[T.order[i]]) <= line) cur = T.order[i]; else break;
@@ -192,7 +205,54 @@
             return cur;
         }
 
-        var shown = null;
+        // ---- Hover (desktop with a mouse): the panel shows the verse the pointer is over --------
+        // It stays on that verse while the pointer goes elsewhere (to read the panel), until
+        // the verse leaves the screen; scrolling with the pointer over the text follows it.
+        var HOVER = window.matchMedia('(hover: hover) and (pointer: fine)');
+        var hovered = null, pointer = null, overText = false;
+        var held = false;  // a verse picked with previous / next: kept until the mouse really moves
+        var dwell = null, DWELL_MS = 140;
+        function verseAtPointer() {
+            if (!pointer || !window.rbtVerseAt) return null;
+            var key = window.rbtVerseAt(trans, pointer.x, pointer.y, pointer.target);
+            return key && T.byKey[key] ? key : null;
+        }
+        function stillShown(key) {
+            var a = T.byKey[key];
+            if (!a) return false;
+            var i = T.order.indexOf(key);
+            var next = T.byKey[T.order[i + 1]];
+            var startTop = top(a), end = next ? top(next) : trans.getBoundingClientRect().bottom;
+            return end > 40 && startTop < window.innerHeight - 40;
+        }
+        function hoverActive() {
+            return HOVER.matches && !PHONE.matches && !inParaphrase() && !document.body.classList.contains('rbt-edit-mode');
+        }
+        trans.addEventListener('mousemove', function (e) {
+            if (!hoverActive() || !openPane()) return;
+            overText = true;
+            // Browsers repeat a mousemove at the same spot after scrolling: not a move.
+            var moved = !pointer || pointer.x !== e.clientX || pointer.y !== e.clientY;
+            pointer = { x: e.clientX, y: e.clientY, target: e.target };
+            if (held && !moved) return;
+            held = false;
+            // Only a verse the pointer rests on: crossing other verses on the way to the
+            // panel doesn't change it.
+            clearTimeout(dwell);
+            dwell = setTimeout(function () {
+                var key = verseAtPointer();
+                if (key && key !== hovered) { hovered = key; soon(); }
+            }, DWELL_MS);
+        }, { passive: true });
+        trans.addEventListener('mouseleave', function () { clearTimeout(dwell); overText = false; pointer = null; held = false; });
+        window.addEventListener('scroll', function () {
+            if (!overText || !pointer || held) return;
+            pointer.target = null;  // the text moved under a still pointer
+            var key = verseAtPointer();
+            if (key) hovered = key;
+        }, { passive: true });
+
+        var shown = null, shownKey = null;
         function fill(key, pane) {
             var notes = notesByVerse[key] || [];
             var withLit = pane === 'literal' || pane === 'both';
@@ -222,6 +282,11 @@
                 } else {
                     box.innerHTML = '<p class="rf-none">No notes on this verse.</p>';
                 }
+                // Links in a note leave the page: open them in a new tab, so the reader keeps its place.
+                box.querySelectorAll('a[href^="http"]').forEach(function (a) {
+                    a.target = '_blank';
+                    a.rel = 'noopener';
+                });
                 if (window.rbtStackNoteTables) window.rbtStackNoteTables(box);  // rbt-note-tables.js
                 body.appendChild(box);
             }
@@ -282,7 +347,7 @@
             if (!pane) { shown = null; rule.style.display = 'none'; markSheet(); return; }
             var key = currentVerse();
             var sig = key + '|' + pane;
-            if (force || sig !== shown) { shown = sig; fill(key, pane); }
+            if (force || sig !== shown) { shown = sig; shownKey = key; fill(key, pane); }
             place();
             drawRule(key);
             markSheet();
@@ -321,5 +386,19 @@
         watch.observe(lit, { attributes: true, attributeFilter: ['style'] });
         watch.observe(notesPane, { attributes: true, attributeFilter: ['style'] });
         update(true);
+
+        // For reader-study.js's previous / next verse: the verses in order, the one shown, and
+        // a way to show one (held like a hovered verse, while it is on screen).
+        window.rbtFollow = {
+            order: T.order,
+            current: function () { return shownKey; },
+            show: function (key) {
+                if (!T.byKey[key]) return null;
+                hovered = key;
+                held = true;
+                update(false);
+                return T.byKey[key];
+            },
+        };
     }
 })();

@@ -275,3 +275,18 @@
    pushing the cards past the edge. */
 .vs-notes > table { table-layout: fixed; }
 :is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content) :is(td, p, li) { overflow-wrap: break-word; }
+
+/* Links that leave the page (every link in a note is a full https address) carry an
+   external-link mark; footnote markers and linked pictures don't. */
+:is(.rbt-notes, #notes-pane, .footnote-popup-content, .footnote-zoom-container .zoom-content, .ote-fn__text) a[href^="http"]:not(:has(img, svg, video)):not(.sdfootnoteanc)::after {
+  content: '';
+  display: inline-block;
+  width: 0.68em;
+  height: 0.68em;
+  margin-left: 0.18em;
+  vertical-align: 0.02em;
+  background-color: currentColor;
+  opacity: 0.75;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6'/%3E%3Cpath d='M20 4 10 14'/%3E%3Cpath d='M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6'/%3E%3Cpath d='M20 4 10 14'/%3E%3Cpath d='M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center / contain no-repeat;
+}

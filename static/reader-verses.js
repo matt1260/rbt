@@ -202,6 +202,18 @@
         return null;
     };
 
+    // For reader-follow.js: the public href of the verse under a point (viewport coordinates)
+    // in a pane, or null. target: the element there, if known (elementFromPoint otherwise).
+    window.rbtVerseAt = function (paneEl, x, y, target) {
+        if (!panes.length || !panes.some(function (p) { return p.el === paneEl; })) collect();
+        var pane = panes.filter(function (p) { return p.el === paneEl; })[0];
+        target = target || document.elementFromPoint(x, y);
+        if (!pane || !target || !paneEl.contains(target)) return null;
+        var node = nodeAtPoint(x, y, target);
+        var index = node && paneEl.contains(node) ? verseAt(pane, node) : -1;
+        return index < 0 ? null : publicHrefOf(pane.refs[index]);
+    };
+
     var pending = null;
     function onMove(event) {
         if (inEditMode()) { if (current) clear(); return; }

@@ -76,6 +76,10 @@ moving between chapters crossfades, holding the new page until its content is pa
 {% static_version 'reader-follow.js' 'reader-follow.css' as reader_follow_version %}
 <link rel="stylesheet" href="{% static 'reader-follow.css' %}?v={{ reader_follow_version }}">
 <script src="{% static 'reader-follow.js' %}?v={{ reader_follow_version }}" defer></script>
+{# Desktop Study view: Literal and Notes in a sheet beside the text (reader-study.js). #}
+{% static_version 'reader-study.js' 'reader-study.css' as reader_study_version %}
+<link rel="stylesheet" href="{% static 'reader-study.css' %}?v={{ reader_study_version }}">
+<script src="{% static 'reader-study.js' %}?v={{ reader_study_version }}" defer></script>
 
 <!-- Language Selection Modal -->
 <div id="languageModal" class="language-modal-overlay" style="display:none;visibility:hidden;opacity:0;">
@@ -266,6 +270,8 @@ function hideTranslationLoading() {
         <button type="button" id="verseRefToggleButton" class="rbt-dock__tool rbt-dock__item" data-label="{{ ui.ui_verse_refs|default:'Verse References' }} (V)" aria-label="{{ ui.ui_verse_refs|default:'Verse References' }}" title="{{ ui.ui_verse_refs|default:'Verse References' }} (V)"><i class="fas fa-list-ol" aria-hidden="true"></i></button>
         <button type="button" id="parenthesesToggleButton" class="rbt-dock__tool rbt-dock__item" data-label="{{ ui.ui_names|default:'Names' }} (P)" aria-label="{{ ui.ui_names|default:'Names' }}" title="{{ ui.ui_names|default:'Names' }} (P)" aria-pressed="false"><i class="fas fa-user" aria-hidden="true"></i></button>
         <button type="button" id="notesToggleButton" class="rbt-dock__tool rbt-dock__item" aria-label="Notes" title="Notes (N)" aria-pressed="false"><i class="fas fa-sticky-note" aria-hidden="true"></i></button>
+        {# Desktop: one Study button for Literal and Notes, a sheet beside the text (reader-study.js). #}
+        <button type="button" id="studyToggleButton" class="rbt-dock__tool rbt-dock__item" data-rtb-pane="Study" data-rtb-key="S" data-rtb-icon="fa-book-reader" data-rtb-wfw aria-label="Study" title="Study (S)" aria-pressed="false"><i class="fas fa-book-reader" aria-hidden="true"></i></button>
         <span class="rbt-dock__divider" aria-hidden="true"></span>
         <div class="rbt-dock__size" role="group" aria-label="Text size">
             <button type="button" class="rbt-dock__tool rbt-dock__size-option" data-font-size="small" aria-label="Small text" title="Small text" aria-pressed="false"><span aria-hidden="true">A</span></button>

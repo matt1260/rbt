@@ -165,6 +165,20 @@ def _plan_translations(plan, mapping):
                                                'old_hash': t.source_hash, 'new_hash': new_hash})
 
 
+def _move_translations(rows):
+    """Re-key translated notes [(pk, old id, new id)] in one statement per 5,000 (row by row, Genesis's
+    ~42,000 took longer than a web request may run on production). A row whose id is no longer the
+    old one is left alone, as before."""
+    table = connection.ops.quote_name(VerseTranslation._meta.db_table)
+    with connection.cursor() as cur:
+        for i in range(0, len(rows), 5000):
+            chunk = rows[i:i + 5000]
+            cur.execute(f'UPDATE {table} AS v SET footnote_id = m.new '
+                        'FROM unnest(%s::bigint[], %s::text[], %s::text[]) AS m(pk, old, new) '
+                        'WHERE v.id = m.pk AND v.footnote_id = m.old',
+                        ([r[0] for r in chunk], [r[1] for r in chunk], [r[2] for r in chunk]))
+
+
 def _rename(cur, pairs, expected=None):
     """Rename note ids [(old, new)] in two steps, so no two ids ever collide."""
     if not pairs:
@@ -210,8 +224,7 @@ def apply_renumber(token):
             for v in plan['verses']:
                 cur.execute('UPDATE genesis SET html = %s, rbt_reader = %s WHERE id = %s', (*v['new'], v['id']))
             _rename(cur, [(o, n) for o, n, _rows in plan['renames']], expected=sum(r for _o, _n, r in plan['renames']))
-        for t in plan['footnote_translations']:
-            VerseTranslation.objects.filter(pk=t['pk'], footnote_id=t['old']).update(footnote_id=t['new'])
+        _move_translations([(t['pk'], t['old'], t['new']) for t in plan['footnote_translations']])
         for t in plan['verse_translations']:
             VerseTranslation.objects.filter(pk=t['pk']).update(verse_text=t['new_text'], source_hash=t['new_hash'])
     cleared = clear_cache({(BOOK, v['chapter'], v['verse']) for v in plan['verses']})
@@ -245,8 +258,7 @@ def restore_renumber(backup):
             moved = _rename(cur, pairs)
             for v in backup['verses']:
                 cur.execute('UPDATE genesis SET html = %s, rbt_reader = %s WHERE id = %s', (v['html'], v['rbt_reader'], v['id']))
-        for t in backup.get('footnote_translations', []):
-            VerseTranslation.objects.filter(pk=t['pk'], footnote_id=t['now']).update(footnote_id=t['footnote_id'])
+        _move_translations([(t['pk'], t['now'], t['footnote_id']) for t in backup.get('footnote_translations', [])])
         for t in backup.get('verse_translations', []):
             VerseTranslation.objects.filter(pk=t['pk']).update(verse_text=t['verse_text'], source_hash=t['source_hash'])
     cleared = clear_cache({(BOOK, v['chapter'], v['verse']) for v in backup['verses']})

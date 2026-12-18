@@ -1,0 +1,126 @@
+/* Study view (reader-study.js): desktop only. Narrower screens keep Literal and Notes. */
+
+.rs-tools { display: none; }
+/* Study's button only on desktop… */
+[data-toggle="studyToggleButton"],
+#studyToggleButton { display: none !important; }
+
+@media (min-width: 1100px) {
+    /* …where it stands in for Literal and Notes, in every toolbar style and the old dock. */
+    html.rs-ready [data-toggle="studyToggleButton"] { display: inline-flex !important; }
+    html.rs-ready .rtb-switch[data-toggle="studyToggleButton"] { display: flex !important; }
+    html.rs-ready #studyToggleButton { display: inline-flex !important; }
+    html.rs-ready :is([data-toggle="literalToggleButton"], [data-toggle="notesToggleButton"], #literalToggleButton, #notesToggleButton) { display: none !important; }
+
+    /* ---- The wider page: text on the left, the sheet on the right ------------------------ */
+    html.rbt-study { --rs-w: min(1680px, calc(100vw - 72px)); --rs-text: 0.53; }
+    html.rbt-study body:not(.rbt-paraphrase-view) #container {
+        width: var(--rs-w) !important;
+        max-width: none !important;
+        margin-left: calc((100% - var(--rs-w)) / 2) !important;
+    }
+    html.rbt-study body:not(.rbt-paraphrase-view) #paraphraseContainer {
+        width: calc(var(--rs-text) * 100%) !important;
+        flex: none;
+        padding-right: 56px !important;
+    }
+    html.rbt-study body:not(.rbt-paraphrase-view) #toggleDivContainer {
+        width: calc((1 - var(--rs-text)) * 100%) !important;
+        flex: none;
+        border-left-color: transparent !important;
+        padding-left: 36px !important;
+    }
+    /* The chapter's title and the Word for word / Paraphrase tabs sit over the text column. */
+    html.rbt-study body:not(.rbt-paraphrase-view) :is(.rbt-chapter-title, .rtb-viewtabs-wrap) {
+        box-sizing: border-box;
+        width: calc(var(--rs-w) * var(--rs-text) - 56px) !important;
+        max-width: none !important;
+        margin-left: calc((100% - var(--rs-w)) / 2) !important;
+        margin-right: 0 !important;
+    }
+
+    /* ---- The sheet (reader-follow.js's panel, placed over the right column) --------------- */
+    html.rbt-study .rf-panel {
+        padding: 18px 22px 16px;
+        background: #fffdf9;
+        border: 1px solid rgba(138, 114, 88, 0.22);
+        border-radius: 14px;
+        box-shadow: 0 18px 50px rgba(43, 37, 32, 0.13), 0 2px 6px rgba(43, 37, 32, 0.06);
+        animation: rs-sheet-in 0.28s ease-out;
+    }
+    html.rbt-study .rf-panel__bar { order: 0; padding-bottom: 12px; }
+    html.rbt-study .rs-tools {
+        display: flex;
+        order: 1;
+        flex: none;
+        align-items: center;
+        gap: 4px;
+        margin: 0 0 14px;
+    }
+    html.rbt-study .rf-panel__body { order: 2; padding-right: 10px; }
+
+    /* Section labels. */
+    html.rbt-study :is(.rf-lit, .rf-notes)::before {
+        display: block;
+        margin: 0 0 8px;
+        font: 600 10.5px/1 system-ui, -apple-system, sans-serif;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #a8743c;
+    }
+    html.rbt-study .rf-lit::before { content: 'Hebrew literal'; }
+    html.rbt-study .rf-notes::before { content: 'Notes'; }
+    html.rbt-study .rf-lit { font-size: 0.9em; line-height: 1.75; }
+    html.rbt-study .rf-note { font-size: 14.5px; line-height: 1.6; }
+
+    /* Tabs: Both / Literal / Notes. */
+    html.rbt-study .rf-panel[data-tab="literal"] .rf-notes,
+    html.rbt-study .rf-panel[data-tab="notes"] .rf-lit { display: none; }
+    html.rbt-study .rf-panel[data-tab="notes"] .rf-notes { margin-top: 0; padding-top: 0; border-top: 0; }
+    html.rbt-study .rf-panel[data-tab="literal"] .rf-lit { font-size: 1em; }
+
+    /* The theme styles every <button> (fixed height, fill, caps): restate. */
+    .rs-tools button,
+    .rs-tools button:hover,
+    .rs-tools button:focus {
+        height: 26px !important;
+        min-height: 0 !important;
+        padding: 0 9px !important;
+        border: 1px solid rgba(138, 114, 88, 0.3) !important;
+        border-radius: 13px !important;
+        background: #fffdf9 !important;
+        color: #6b5134 !important;
+        box-shadow: none !important;
+        font: 500 12.5px/1 system-ui, -apple-system, sans-serif !important;
+        letter-spacing: 0 !important;
+        text-transform: none !important;
+        cursor: pointer;
+    }
+    .rs-tools button:hover { border-color: #b78550 !important; color: #2b2520 !important; }
+    .rs-tools .rs-step { width: 28px; padding: 0 !important; font-size: 17px !important; }
+    .rs-tabs {
+        display: inline-flex;
+        margin-right: auto;
+        padding: 2px;
+        border: 1px solid rgba(138, 114, 88, 0.25);
+        border-radius: 15px;
+        background: rgba(183, 133, 80, 0.06);
+    }
+    .rs-tools .rs-tabs button,
+    .rs-tools .rs-tabs button:hover { height: 24px !important; border-color: transparent !important; background: transparent !important; }
+    .rs-tools .rs-tabs button[aria-selected="true"] {
+        background: #fff !important;
+        border-color: rgba(138, 114, 88, 0.3) !important;
+        color: #2b2520 !important;
+        box-shadow: 0 1px 2px rgba(43, 37, 32, 0.08) !important;
+    }
+
+    @keyframes rs-sheet-in {
+        from { opacity: 0; transform: translateX(28px); }
+        to { opacity: 1; transform: none; }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.rbt-study .rf-panel { animation: none; }
+}

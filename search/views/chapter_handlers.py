@@ -261,12 +261,19 @@ def handle_genesis_chapter(request, book, chapter_num, results, language, source
                 reader_html = f'{heading}<span class="verse_ref" style="display: none;"><b><a href="{_get_verse_url(language, book, result.chapter, result.verse)}">{result.verse}</a> </b></span>{rest}{close_text}'
             else:
                 reader_html = f'<span class="verse_ref" style="display: none;"><b><a href="{_get_verse_url(language, book, result.chapter, result.verse)}">{result.verse}</a> </b></span>{verse_reader}{close_text}'
-        elif verse_reader == '':
+        elif not (verse_reader or '').strip():
+            # No word-for-word text yet (most verses of Gen 6–50): the verse's literal stands
+            # in, so the chapter reads through and the Literal panel can follow every verse.
+            # Not wrapped for the chapter editor: what it shows is not the text it would save.
             reader_html = ''
+            if (verse_html or '').strip():
+                reader_html = (f'<div class="rbt-wfw-literal" data-verse="{result.verse}" style="display: contents;">'
+                               f'{literal_html}{"" if verse_html.rstrip().endswith("</p>") else verse_close(verse_html)}</div>')
         else:
             reader_html = f'<span class="verse_ref" style="display: none;"><b><a href="{_get_verse_url(language, book, result.chapter, result.verse)}">{result.verse}</a> </b></span>{verse_reader}{close_text}'
         if reader_html:
-            paraphrase += _editable_verse(reader_html, result.verse) if staff_editing else reader_html
+            editable = staff_editing and not reader_html.startswith('<div class="rbt-wfw-literal"')
+            paraphrase += _editable_verse(reader_html, result.verse) if editable else reader_html
 
         if result.html:
             notes_sources.append(result.html)

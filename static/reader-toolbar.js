@@ -108,7 +108,8 @@
             { id: 'magentaToggleButton', fallback: 'Magenta words', key: 'M', dot: 'magenta', group: 'colour' },
         ].concat(Array.prototype.map.call(dock.querySelectorAll('[data-rtb-pane]'), function (b) {
             // A page's own side panes (Gospel of Judas: Greek, Coptic, Notes, Commentary).
-            return { id: b.id, fallback: b.dataset.rtbPane, key: b.dataset.rtbKey || '', icon: b.dataset.rtbIcon || 'fa-columns', group: 'pane', labelled: true };
+            // data-rtb-wfw: part of the word-for-word view, off in the paraphrase (Study).
+            return { id: b.id, fallback: b.dataset.rtbPane, key: b.dataset.rtbKey || '', icon: b.dataset.rtbIcon || 'fa-columns', group: 'pane', labelled: true, wordForWord: b.hasAttribute('data-rtb-wfw') };
         })).filter(function (t) {
             t.button = byId(t.id);
             if (!t.button) return false;
