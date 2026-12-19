@@ -35,6 +35,8 @@ from search.translation_utils import SUPPORTED_LANGUAGES
 from search.db_utils import execute_query
 from search.greek_variants import GREEK_TEXT_LEGEND, greek_text_html, verse_variants
 from search import search_index
+from search.chapter_verses import verse_strip
+from search.seo_utils import _get_verse_url
 from search.views.find_views import search_page
 
 
@@ -449,6 +451,9 @@ def handle_single_verse(request, book, chapter_num, verse_num, language):
             'jump_verse': verse_num,
             'jump_prefix': f'/{language}' if language and language != 'en' else '',
             'jump_names': _book_names_i18n().get(language, {}) if language != 'en' else {},
+            # every verse of the chapter, one click away (search/chapter_verses.py)
+            'chapter_verses': verse_strip(book, chapter_num, verse_num,
+                                          lambda n: _get_verse_url(language, book, chapter_num, n)),
         }
         page_title = meta_title
         return render(request, 'verse.html', {'page_title': page_title, **context})

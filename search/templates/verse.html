@@ -797,6 +797,14 @@
     </div>
 </div>
 
+{% if chapter_verses|length > 1 %}
+{# every verse of the chapter, one click away (search/chapter_verses.py); scrolls sideways in long chapters #}
+<nav class="vs-verses" aria-label="Verses in {{ book }} {{ chapter_num }}">
+    <span class="vs-verses__label">{{ book }} {{ chapter_num }}</span>
+    <div class="vs-verses__row" id="vsVerseStrip">{% for n, href, current in chapter_verses %}<a class="vs-verses__v{% if current %} is-current{% endif %}" href="{{ href }}"{% if current %} aria-current="page"{% endif %} title="{{ book }} {{ chapter_num }}:{{ n }}">{{ n }}</a>{% endfor %}</div>
+</nav>
+{% endif %}
+
 <div class="vs-grid">
 
 {# ---- Texts ------------------------------------------------------------------------- #}

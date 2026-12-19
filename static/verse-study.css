@@ -52,6 +52,38 @@
 .vs-top h1.vs-kicker { margin: 0; line-height: 1.4; font-family: var(--vs-ui) !important; font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--vs-ink-3); font-variant-numeric: lining-nums; }
 .vs-top .toggles-container { margin: 0; justify-content: flex-end; }
 
+/* ---- verse strip: every verse of the chapter, one click away ---------------------------- */
+.vs-verses {
+  display: flex; align-items: center; gap: 14px;
+  padding: 6px 24px; border-bottom: 1px solid var(--vs-rule); background: var(--vs-paper);
+  font-family: var(--vs-ui);
+}
+.vs-verses__label {
+  flex: 0 0 auto; font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--vs-ink-3); font-variant-numeric: lining-nums;
+}
+.vs-verses__row {
+  flex: 1 1 auto; min-width: 0; display: flex; gap: 2px; overflow-x: auto; overscroll-behavior-x: contain;
+  scrollbar-width: thin; padding: 2px 0;
+}
+.vs-verses__v {
+  flex: 0 0 auto; min-width: 26px; height: 24px; padding: 0 5px; border-radius: 5px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-variant-numeric: tabular-nums lining-nums; color: var(--vs-ink-2); text-decoration: none !important;
+}
+.vs-verses__v:hover { background: var(--vs-gold-soft); color: var(--vs-ink); }
+.vs-verses__v:focus-visible { outline: 2px solid var(--vs-gold); outline-offset: 1px; }
+.vs-verses__v.is-current { background: var(--vs-gold); color: #fff; font-weight: 600; }
+.vs-verses__tool {
+  flex: 0 0 auto; font-size: 12px; font-weight: 600; color: var(--vs-gold) !important; text-decoration: none !important;
+  border: 1px solid var(--vs-rule-2); border-radius: 999px; padding: 3px 10px;
+}
+.vs-verses__tool:hover { background: var(--vs-gold-wash); }
+@media (max-width: 700px) {
+  .vs-verses { padding: 6px 12px; gap: 8px; }
+  .vs-verses__label, .vs-verses__tool { display: none; }
+}
+
 /* ---- grid --------------------------------------------------------------------------- */
 .vs-grid {
   display: grid;

@@ -759,6 +759,25 @@ Cached: {{ cached_hit }}
         {{book}} {{ chapter_num }}:{{ verse_num }}<a href="{{ next_verse }}"><i
                 class="fas fa-chevron-circle-right"></i></a>
     </h3>
+    {% if chapter_verses|length > 1 %}
+    {# every verse of the chapter, one click away (search/chapter_verses.py) #}
+    <nav class="nve-verses" id="nveVerseStrip" aria-label="Verses in {{ book }} {{ chapter_num }}">
+        {% for n, href, current in chapter_verses %}<a class="nve-verses__v{% if current %} is-current{% endif %}" href="{{ href }}"{% if current %} aria-current="page"{% endif %} title="{{ book }} {{ chapter_num }}:{{ n }}">{{ n }}</a>{% endfor %}
+    </nav>
+    <style>
+        .nve-verses { display: flex; gap: 3px; overflow-x: auto; overscroll-behavior-x: contain; padding: 6px 0 8px; margin-bottom: 8px; border-bottom: 1px solid #e7ddcc; scrollbar-width: thin; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+        .nve-verses__v { flex: 0 0 auto; min-width: 26px; height: 24px; padding: 0 5px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-variant-numeric: tabular-nums; color: #5a5044; text-decoration: none !important; }
+        .nve-verses__v:hover { background: #f4ead6; color: #2a241c; }
+        .nve-verses__v.is-current { background: #94703d; color: #fff; font-weight: 600; }
+    </style>
+    <script>
+        (function () {
+            var strip = document.getElementById('nveVerseStrip');
+            var cur = strip && strip.querySelector('.is-current');
+            if (cur) strip.scrollLeft = cur.offsetLeft - strip.offsetLeft - (strip.clientWidth - cur.offsetWidth) / 2;
+        })();
+    </script>
+    {% endif %}
     Skip to verse:
     <form method="post" action="./" id="verse-navigation-form">
         {% csrf_token %}

@@ -8,6 +8,11 @@
 (function () {
     'use strict';
 
+    // Verse strip: bring the current verse into view in long chapters (sideways only, so the page does not jump).
+    var strip = document.getElementById('vsVerseStrip');
+    var stripCurrent = strip && strip.querySelector('.is-current');
+    if (stripCurrent) strip.scrollLeft = stripCurrent.offsetLeft - strip.offsetLeft - (strip.clientWidth - stripCurrent.offsetWidth) / 2;
+
     var root = document.getElementById('verseStudy');
     var body = document.getElementById('vsInspectorBody');
     var aside = document.getElementById('vsInspector');

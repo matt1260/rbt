@@ -586,7 +586,13 @@ def get_context(book, chapter_num, verse_num):
             else:
                 new_linear_english = linear_english
 
+        from search.chapter_verses import verse_strip
+        # every verse of the chapter, one click away, in the NT editor (search/chapter_verses.py)
+        chapter_verses = verse_strip(book2, chapter_num, verse_num,
+                                     lambda n: f'?book={book2}&chapter={chapter_num}&verse={n}')
+
         context = {
+            'chapter_verses': chapter_verses,
             'replacements': replacements,
             'interlinear': interlinear,
             'linear_english': new_linear_english,
