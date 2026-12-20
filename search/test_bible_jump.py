@@ -45,3 +45,4 @@ class PickerTemplateTests(SimpleTestCase):
         self.assertIn('data-prefix="/es"', html)
         self.assertIn('bible-index.json', html)
         self.assertIn('"luke": "Lucas"', html)
+        self.assertIn('data-num="english" aria-pressed="false"', html)     # Hebrew/English verse numbers

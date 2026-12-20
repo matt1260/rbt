@@ -769,7 +769,7 @@
      data-renderings="{% if is_nt %}{% url 'word_renderings' 'greek' %}{% else %}{% url 'word_renderings' 'hebrew' %}{% endif %}">
 
 <div class="vs-top">
-    <div class="vs-top__side"><h1 class="vs-kicker">{{ book }} {{ chapter_num }}:{{ verse_num }}</h1></div>
+    <div class="vs-top__side"><h1 class="vs-kicker">{{ book }} {{ chapter_num }}:{{ verse_num }}{% if other_numbering %} <span class="vs-numbering" title="{{ other_numbering.note }}">{{ other_numbering.system }} {{ other_numbering.ref }}</span>{% endif %}</h1></div>
     <div class="arrow-links">
         <a href="{{ chapter_url }}">Chapter {{ chapter_num }}</a>
         <h3 class="verse-view">
@@ -778,6 +778,7 @@
             {% include 'components/bible_jump.html' %}
             {% if next_verse %}<a href="{{ next_verse }}" aria-label="Next verse">{% endif %}<img src="http://www.realbible.tech/wp-content/uploads/2023/12/right_arrow-1-e1702991328715.png" alt="" style="height: 30px; vertical-align: middle;">{% if next_verse %}</a>{% endif %}
         </h3>
+        {% if other_numbering %}<div class="vs-numbering-line" title="{{ other_numbering.note }}">{{ other_numbering.system }} numbering: {{ other_numbering.ref }}</div>{% endif %}
     </div>
     <div class="vs-top__side vs-top__side--end">
         {% if hebrew_words %}

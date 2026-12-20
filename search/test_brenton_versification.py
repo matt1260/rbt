@@ -84,3 +84,35 @@ class EnglishReferenceTests(SimpleTestCase):
         from search.english_versification import english_note
         self.assertIn('Eng. 8:4', english_note('Psalms', 8, 5))
         self.assertEqual(english_note('Genesis', 1, 1), '')
+
+
+class OtherNumberingTests(SimpleTestCase):
+    """The verse page's "English 12:10" / "Hebrew 22:1" badge and the picker's English mode."""
+
+    def test_badge(self):
+        from search.english_versification import other_numbering
+        self.assertEqual(other_numbering('Hosea', 12, 11)['ref'], '12:10')
+        self.assertEqual(other_numbering('Hosea', 12, 11)['system'], 'English')
+        self.assertEqual(other_numbering('Exodus', 22, 2), {
+            'system': 'Hebrew', 'ref': '22:1',
+            'note': 'The Hebrew text numbers this verse 22:1; here the reader follows the English numbering.'})
+        self.assertEqual(other_numbering('Malachi', 4, 1)['ref'], '3:19')
+        self.assertIsNone(other_numbering('Genesis', 1, 1))
+        self.assertIsNone(other_numbering('Hosea', 'x', 1))
+
+    def test_hebrew_reference(self):
+        from search.english_versification import hebrew_reference
+        # reader (English-numbered in these four places) -> Hebrew
+        for (book, c, v), hebrew in [(('Exodus', 22, 1), (21, 37)), (('Exodus', 22, 31), (22, 30)),
+                                     (('Isaiah', 9, 1), (8, 23)), (('Isaiah', 9, 21), (9, 20)),
+                                     (('Joel', 2, 32), (3, 5)), (('Joel', 3, 21), (4, 21)),
+                                     (('Malachi', 4, 6), (3, 24)), (('Hosea', 12, 11), (12, 11))]:
+            self.assertEqual(hebrew_reference(book, c, v), hebrew)
+
+    def test_picker_english_data(self):
+        from search.management.commands.build_bible_index import _english
+        hosea = _english('Hosea', [9, 25, 5, 19, 15, 11, 16, 14, 17, 15, 11, 15, 15, 10])
+        self.assertEqual(hosea['e']['12:10'], '12:11')
+        self.assertEqual(hosea['e']['11:12'], '12:1')
+        self.assertEqual(hosea['ev'][10:], [12, 14, 16, 9])
+        self.assertEqual(_english('Genesis', [31, 25]), {})

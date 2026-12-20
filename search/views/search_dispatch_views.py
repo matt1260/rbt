@@ -18,6 +18,7 @@ from bs4 import BeautifulSoup
 import pythonbible as bible
 from pythonbible import InvalidBookError, InvalidChapterError, InvalidVerseError
 
+from search.english_versification import other_numbering
 from search.models import Genesis, VerseTranslation
 from search.views.chapter_views_part1 import get_results
 from search.views.footnote_views import get_footnote
@@ -442,6 +443,8 @@ def handle_single_verse(request, book, chapter_num, verse_num, language):
             'verse_signs': verse_signs,
             'verse_paraphrase': verse_paraphrase,
             'is_nt': is_nt,
+            # "English 12:10" beside the heading when English Bibles number the verse differently
+            'other_numbering': None if is_nt else other_numbering(book, chapter_num, verse_num),
             'meta_title': meta_title,
             'meta_description': meta_description,
             # the "go to" picker in the header (components/bible_jump.html)

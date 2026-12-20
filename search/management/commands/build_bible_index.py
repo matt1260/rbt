@@ -34,6 +34,39 @@ def _chapters(rows):
     return books
 
 
+def _english(book, counts):
+    """The English numbering of an OT book, where it differs from the reader's, for the picker's
+    English mode: 'ev' = verses per English chapter, 'e' = {English 'c:v': reader 'c:v'}."""
+    from search.english_versification import english_reference, hebrew_reference
+    eng_of = {}
+    for c, n in enumerate(counts, 1):
+        for v in range(1, n + 1):
+            hc, hv = hebrew_reference(book, c, v)
+            if (hc, hv) != (c, v):              # the reader already numbers this verse the English way
+                eng_of[(c, v)] = (c, v)
+                continue
+            ec, ev = english_reference(book, c, v)
+            eng_of[(c, v)] = (int(ec), int(ev))
+    to_reader = {}
+    for reader, eng in eng_of.items():
+        # several reader verses can share one English verse: Psalm titles (keep the last, the verse
+        # itself) and Hebrew verses that English joins (keep the first)
+        if eng not in to_reader or book == 'Psalms':
+            to_reader[eng] = reader
+    english_counts = []
+    for (ec, ev) in eng_of.values():
+        while len(english_counts) < ec:
+            english_counts.append(0)
+        english_counts[ec - 1] = max(english_counts[ec - 1], ev)
+    out = {}
+    diff = {f'{e[0]}:{e[1]}': f'{r[0]}:{r[1]}' for e, r in to_reader.items() if e != r}
+    if diff:
+        out['e'] = diff
+    if english_counts != counts:
+        out['ev'] = english_counts
+    return out
+
+
 class Command(BaseCommand):
     help = "Write static/data/bible-index.json (books, slugs and verse counts) for the verse page's picker."
 
@@ -62,8 +95,11 @@ class Command(BaseCommand):
                     raise CommandError(f'{code}: no URL slug')
                 if 0 in counts[code]:
                     raise CommandError(f'{code}: chapter {counts[code].index(0) + 1} has no verses')
-                books.append({'slug': slug, 'name': slug.replace('-', ' ').title().replace(' Of ', ' of '),
-                              't': testament, 'v': counts[code]})
+                book = {'slug': slug, 'name': slug.replace('-', ' ').title().replace(' Of ', ' of '),
+                        't': testament, 'v': counts[code]}
+                if testament == 'ot':
+                    book.update(_english(name or code, counts[code]))
+                books.append(book)
 
         os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
         with open(OUTPUT, 'w', encoding='utf-8') as handle:

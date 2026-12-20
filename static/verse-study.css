@@ -50,6 +50,9 @@
 .vs-top__side--end { justify-content: flex-end; }
 .vs-kicker { font-family: var(--vs-ui); font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--vs-ink-3); }
 .vs-top h1.vs-kicker { margin: 0; line-height: 1.4; font-family: var(--vs-ui) !important; font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--vs-ink-3); font-variant-numeric: lining-nums; }
+/* "English 12:10": how the other tradition numbers this verse (search.english_versification.other_numbering) */
+.vs-numbering-line { display: none; margin-top: 2px; font-family: var(--vs-ui); font-size: 11.5px; color: var(--vs-ink-3); text-align: center; cursor: help; }
+.vs-numbering { display: inline-block; margin-left: 6px; padding: 0 7px; border: 1px solid var(--vs-rule-2); border-radius: 999px; color: var(--vs-ink-2); letter-spacing: .06em; white-space: nowrap; cursor: help; }
 .vs-top .toggles-container { margin: 0; justify-content: flex-end; }
 
 /* ---- verse strip: every verse of the chapter, one click away ---------------------------- */
@@ -335,6 +338,7 @@
 @media (max-width: 760px) {
   .vs-top { grid-template-columns: 1fr; justify-items: center; padding: 6px 16px 10px; }
   .vs-top__side:first-child { display: none; }
+  .vs-numbering-line { display: block; }
   .vs-top__side--end { justify-content: center; }
   .vs-grid { display: block; }
   .vs-texts__in { padding: 18px 16px; }

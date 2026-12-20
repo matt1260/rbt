@@ -6,6 +6,8 @@ Context: jump_label (the reference shown), jump_slug, jump_chapter, jump_verse, 
 ('' or '/es'), jump_names (localized book names by slug, or {}).
 The book list and verse counts (static/data/bible-index.json, from manage.py build_bible_index)
 load the first time the panel opens, so the page itself carries none of it.
+"Verse numbers: Hebrew / English" (remembered in localStorage) lets people type and pick Old Testament
+references the English way (Hosea 12:10, Psalm 51:1); the links still open the reader's own verse.
 {% endcomment %}
 <style>
     .bj { position: relative; display: inline-block; }
@@ -262,6 +264,17 @@ load the first time the panel opens, so the page itself carries none of it.
 
     .bj-empty { padding: 12px 2px; color: #8a7a68; }
 
+    .bj-numbering { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: 12px; color: #6b5d4f; }
+    .bj .bj-num,
+    .bj .bj-num:focus,
+    .bj .bj-num:hover {
+        margin: 0; padding: 2px 9px; border: 1px solid rgba(183, 133, 80, 0.45); border-radius: 999px;
+        background: transparent !important; color: #6b5d4f !important; font: inherit; font-size: 12px;
+        letter-spacing: 0; text-transform: none; box-shadow: none !important; cursor: pointer;
+    }
+    .bj .bj-num[aria-pressed="true"] { background: #1a1611 !important; border-color: #1a1611; color: #faf7f2 !important; }
+    .bj-num-help { flex-basis: 100%; color: #8a7a68; font-size: 11.5px; }
+
     /* Phones: a sheet across the screen under the header. */
     @media (max-width: 599px) {
         .bj-panel {
@@ -293,6 +306,12 @@ load the first time the panel opens, so the page itself carries none of it.
                    aria-label="Type a book, chapter or verse">
             <a class="bj-go" href="#" hidden></a>
             <div class="bj-msg" role="status"></div>
+            <div class="bj-numbering" role="group" aria-label="Old Testament verse numbers">
+                <span>Verse numbers:</span>
+                <button type="button" class="bj-num" data-num="hebrew" aria-pressed="true">Hebrew</button>
+                <button type="button" class="bj-num" data-num="english" aria-pressed="false">English</button>
+                <span class="bj-num-help">The reader numbers the Old Testament as the Hebrew text does (Hosea 12:11 is English 12:10).</span>
+            </div>
         </div>
         <div class="bj-crumbs"><nav class="bj-steps" aria-label="Steps"></nav>
             <button type="button" class="bj-close" aria-label="Close">×</button></div>
@@ -317,6 +336,10 @@ load the first time the panel opens, so the page itself carries none of it.
     try { names = JSON.parse(document.getElementById('bibleJumpNames').textContent) || {}; } catch (e) {}
     var books = null, loading = null;
     var state = { step: 'books', book: null, chapter: 0 };
+    var NUM_KEY = 'rbtVerseNumbers';
+    var english = false;
+    try { english = localStorage.getItem(NUM_KEY) === 'english'; } catch (e) {}
+    var numButtons = root.querySelectorAll('.bj-num');
 
     // Short forms people type that are not the start of the book's name.
     var ALIASES = {
@@ -348,6 +371,8 @@ load the first time the panel opens, so the page itself carries none of it.
                 books.forEach(function (b) {
                     b.label = names[b.slug] || b.name;
                     b.keys = [key(b.name), key(b.slug), key(b.label)];
+                    b.toEnglish = {};
+                    Object.keys(b.e || {}).forEach(function (eng) { b.toEnglish[b.e[eng]] = eng; });
                 });
                 return books;
             }).catch(function (e) { loading = null; throw e; });
@@ -362,6 +387,32 @@ load the first time the panel opens, so the page itself carries none of it.
 
     function chapterUrl(book, chapter) { return prefix + '/' + book.slug + '/' + chapter + '/'; }
     function verseUrl(book, chapter, verse) { return chapterUrl(book, chapter) + verse + '/'; }
+
+    // English mode: chapters, verse counts and references follow the English numbering (book.ev, book.e
+    // from build_bible_index); links still point at the reader's own numbers.
+    function counts(book) { return english && book.ev ? book.ev : book.v; }
+    function readerRef(book, chapter, verse) {
+        var r = english && book.e && book.e[chapter + ':' + (verse || 1)];
+        if (!r) return [chapter, verse];
+        var p = r.split(':');
+        return [+p[0], verse ? +p[1] : 0];
+    }
+    function shownCurrent() {
+        if (!english) return current;
+        var b = books && bookBySlug(current.slug);
+        var e = b && b.toEnglish[current.chapter + ':' + current.verse];
+        if (!e) return current;
+        var p = e.split(':');
+        return { slug: current.slug, chapter: +p[0], verse: +p[1] };
+    }
+    function goChapter(book, chapter) { var r = readerRef(book, chapter, 0); return chapterUrl(book, r[0]); }
+    function goVerse(book, chapter, verse) { var r = readerRef(book, chapter, verse); return verseUrl(book, r[0], r[1]); }
+    function setNumbering(eng) {
+        english = !!eng;
+        try { localStorage.setItem(NUM_KEY, english ? 'english' : 'hebrew'); } catch (e) {}
+        numButtons.forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.num === 'english') === english)); });
+    }
+    setNumbering(english);
 
     function el(tag, cls, text) {
         var node = document.createElement(tag);
@@ -428,11 +479,11 @@ load the first time the panel opens, so the page itself carries none of it.
                 body.appendChild(grid);
             });
         } else if (step === 'chapters') {
-            var book = state.book;
-            body.appendChild(el('div', 'bj-group', book.label + ' · ' + book.v.length +
-                                (book.v.length === 1 ? ' chapter' : ' chapters')));
-            body.appendChild(numberGrid(book.v.length, function (n) {
-                return book.slug === current.slug && n === current.chapter;
+            var book = state.book, cur = shownCurrent();
+            body.appendChild(el('div', 'bj-group', book.label + ' · ' + counts(book).length +
+                                (counts(book).length === 1 ? ' chapter' : ' chapters')));
+            body.appendChild(numberGrid(counts(book).length, function (n) {
+                return book.slug === cur.slug && n === cur.chapter;
             }, function (n) {
                 var b = el('button', null, String(n));
                 b.type = 'button';
@@ -440,17 +491,18 @@ load the first time the panel opens, so the page itself carries none of it.
                 return b;
             }));
         } else {
-            var bk = state.book, ch = state.chapter;
-            body.appendChild(el('div', 'bj-group', bk.label + ' ' + ch + ' · ' + bk.v[ch - 1] + ' verses'));
-            body.appendChild(numberGrid(bk.v[ch - 1], function (n) {
-                return bk.slug === current.slug && ch === current.chapter && n === current.verse;
+            var bk = state.book, ch = state.chapter, now = shownCurrent();
+            body.appendChild(el('div', 'bj-group', bk.label + ' ' + ch + ' · ' + counts(bk)[ch - 1] + ' verses' +
+                                (english && bk.ev ? ' (English numbers)' : '')));
+            body.appendChild(numberGrid(counts(bk)[ch - 1], function (n) {
+                return bk.slug === now.slug && ch === now.chapter && n === now.verse;
             }, function (n) {
                 var a = el('a', null, String(n));
-                a.href = verseUrl(bk, ch, n);
+                a.href = goVerse(bk, ch, n);
                 return a;
             }));
             var whole = el('a', 'bj-chapter-link', 'Read all of ' + bk.label + ' ' + ch + ' →');
-            whole.href = chapterUrl(bk, ch);
+            whole.href = goChapter(bk, ch);
             body.appendChild(whole);
         }
         var focusable = body.querySelector('.is-current') || body.querySelector('.bj-item');
@@ -508,15 +560,17 @@ load the first time the panel opens, so the page itself carries none of it.
             return;
         }
         state.book = book;
-        if (q.chapter > book.v.length) {
-            msg.textContent = book.label + ' has ' + book.v.length + (book.v.length === 1 ? ' chapter.' : ' chapters.');
+        var v = counts(book);
+        if (q.chapter > v.length) {
+            msg.textContent = book.label + ' has ' + v.length + (v.length === 1 ? ' chapter.' : ' chapters.');
             show('chapters');
             return;
         }
         state.chapter = q.chapter;
         show('verses');
-        if (q.verse > book.v[q.chapter - 1]) {
-            msg.textContent = book.label + ' ' + q.chapter + ' has ' + book.v[q.chapter - 1] + ' verses.';
+        if (q.verse > v[q.chapter - 1]) {
+            msg.textContent = book.label + ' ' + q.chapter + ' has ' + v[q.chapter - 1] + ' verses' +
+                (english && book.ev ? ' in the English numbering.' : '.');
             return;
         }
         offer(book, q.chapter, q.verse);
@@ -528,10 +582,13 @@ load the first time the panel opens, so the page itself carries none of it.
             go.href = chapterUrl(book, 1);
         } else if (!verse) {
             go.textContent = 'Go to ' + book.label + ' ' + chapter + ' →';
-            go.href = chapterUrl(book, chapter);
+            go.href = goChapter(book, chapter);
         } else {
-            go.textContent = 'Go to ' + book.label + ' ' + chapter + ':' + verse + ' →';
-            go.href = verseUrl(book, chapter, verse);
+            var r = readerRef(book, chapter, verse);
+            var moved = r[0] !== chapter || r[1] !== verse;
+            go.textContent = 'Go to ' + book.label + ' ' + chapter + ':' + verse +
+                (moved ? ' (English) = ' + r[0] + ':' + r[1] + ' in the Hebrew numbering' : '') + ' →';
+            go.href = goVerse(book, chapter, verse);
         }
         go.hidden = false;
     }
@@ -546,7 +603,7 @@ load the first time the panel opens, so the page itself carries none of it.
         body.appendChild(el('div', 'bj-empty', 'Loading…'));
         load().then(function () {
             state.book = bookBySlug(current.slug);
-            state.chapter = state.book ? current.chapter : 0;
+            state.chapter = state.book ? shownCurrent().chapter : 0;
             show(state.book ? 'chapters' : 'books');
         }).catch(function () {
             body.textContent = '';
@@ -566,6 +623,14 @@ load the first time the panel opens, so the page itself carries none of it.
         if (panel.hidden) open(); else close(false);
     });
     root.querySelector('.bj-close').addEventListener('click', function () { close(true); });
+    numButtons.forEach(function (b) {
+        b.addEventListener('click', function () {
+            setNumbering(b.dataset.num === 'english');
+            if (!books) return;
+            if (input.value.trim()) onType();
+            else show(state.step);
+        });
+    });
     toggle.addEventListener('pointerenter', function () { load().catch(function () {}); }, { once: true });
     input.addEventListener('input', function () { if (books) onType(); });
     input.addEventListener('keydown', function (e) {

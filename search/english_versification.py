@@ -44,3 +44,39 @@ def english_note(book, chapter, verse):
     except (TypeError, ValueError):
         same = True
     return '' if same else f' <span class="lxx-ref">(Eng. {eng_chapter}:{eng_verse})</span>'
+
+
+def hebrew_reference(book, chapter, verse):
+    """(chapter, verse) in the Hebrew numbering for a reader verse. The reader follows the Hebrew
+    text except in four places where its verses were renumbered the English way (the inverse of
+    search.library.reader_verse): Exodus 22:1-31, Isaiah 9:1-21, Joel 2:28-3:21, Malachi 4."""
+    c, v = int(chapter), int(verse)
+    if book == 'Exodus' and c == 22:
+        return (21, 37) if v == 1 else (22, v - 1)
+    if book == 'Isaiah' and c == 9:
+        return (8, 23) if v == 1 else (9, v - 1)
+    if book == 'Joel' and c == 2 and v >= 28:
+        return 3, v - 27
+    if book == 'Joel' and c == 3:
+        return 4, v
+    if book == 'Malachi' and c == 4:
+        return 3, v + 18
+    return c, v
+
+
+def other_numbering(book, chapter, verse):
+    """How the other tradition numbers a reader verse, when it differs: {'system': 'English' or
+    'Hebrew', 'ref': '12:10', 'note': ...}, else None. Old Testament only."""
+    try:
+        c, v = int(chapter), int(verse)
+    except (TypeError, ValueError):
+        return None
+    hc, hv = hebrew_reference(book, c, v)
+    if (hc, hv) != (c, v):
+        return {'system': 'Hebrew', 'ref': f'{hc}:{hv}',
+                'note': f'The Hebrew text numbers this verse {hc}:{hv}; here the reader follows the English numbering.'}
+    ec, ev = english_reference(book, c, v)
+    if (int(ec), int(ev)) != (c, v):
+        return {'system': 'English', 'ref': f'{ec}:{ev}',
+                'note': f'English Bibles number this verse {ec}:{ev}; the reader follows the Hebrew text.'}
+    return None
