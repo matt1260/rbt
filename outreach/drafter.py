@@ -9,8 +9,6 @@ import os
 import re
 from decimal import Decimal
 
-import anthropic
-
 READER = 'https://read.realbible.tech'
 MAX_TURNS = 8
 X_URL_LENGTH = 23  # X counts every link as 23 characters
@@ -195,6 +193,10 @@ def draft(candidate, settings, client=None):
 
     Raises DraftError when Claude can't be reached or never hands in a usable draft.
     """
+    try:
+        import anthropic  # imported here so a missing package can only stop drafting, never the site
+    except ImportError:
+        raise DraftError('The anthropic package is not installed on this server.')
     model = settings.model if settings.model in PRICES else 'claude-opus-5-5'
     client = client or anthropic.Anthropic(api_key=os.getenv('ANTHROPIC_API_KEY', '').strip() or None, max_retries=3)
     system = SYSTEM.replace('{max_chars}', str(settings.max_reply_chars))

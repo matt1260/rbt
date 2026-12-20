@@ -24,6 +24,7 @@ django-cors-headers
 PyJWT
 cryptography
 openai
+anthropic>=2.23
 nh3==0.3.7
 Pillow==11.3.0
 imageio-ffmpeg==0.6.0
