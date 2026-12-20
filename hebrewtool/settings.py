@@ -145,6 +145,7 @@ INSTALLED_APPS = [
     'search',
     'translate',
     'lexicon',
+    'outreach',
     'rest_framework',
 ]
 

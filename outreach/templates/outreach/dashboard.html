@@ -1,0 +1,571 @@
+{% extends 'base.html' %}
+{% block title %}X reply desk{% endblock %}
+{% block content %}
+{% csrf_token %}
+<style>
+  .nv-content-wrap, .container.single-page-container { max-width: 100% !important; }
+  .od {
+    --gold: #b78550; --parchment: #faf7f2; --cream: #f0ebe3; --stone: #8a7e70; --rule: rgba(183, 133, 80, .25);
+    --ink: #1a1611; --ok: #3d7a4a; --bad: #b3261e; --warn: #9a6a12; --ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    max-width: 1200px; margin: 0 auto; padding: 8px 0 60px; font: 14px/1.5 var(--ui); color: var(--ink); text-align: left;
+  }
+  .od [hidden] { display: none !important; }
+  .od h1 { margin: 0 0 2px; font-size: 2rem; }
+  .od h2 { font-size: 1.15rem; margin: 22px 0 8px; }
+  .od a { color: #8c5f2e; }
+  .od-lede { color: #4a3f33; max-width: 900px; margin: 0 0 12px; }
+  .od-msg { padding: 9px 13px; border-radius: 8px; margin: 8px 0; border: 1px solid var(--rule); background: var(--parchment); }
+  .od-msg--error { border-color: #e3b1ad; background: #fbefee; color: var(--bad); }
+  .od-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 14px; background: var(--parchment);
+            border: 1px solid var(--rule); border-radius: 10px; margin: 10px 0 14px; }
+  .od-bar form { display: inline-flex; gap: 6px; margin: 0; }
+  .od-bar input[type=url] { height: 32px; min-width: 22em; padding: 0 8px; border: 1px solid #d9d2c6; border-radius: 6px; font: 14px var(--ui); }
+  .od-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; border: 1px solid var(--rule); background: #fff; }
+  .od-chip--ok { color: var(--ok); border-color: #b9d3bd; }
+  .od-chip--bad { color: var(--bad); border-color: #e3b1ad; }
+  .od-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 11px; font: 600 12.5px var(--ui); color: var(--ink);
+            background: #fff; border: 1px solid #d9d2c6; border-radius: 6px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .od-btn:hover { background: var(--cream); color: var(--ink); }
+  .od-btn:disabled { opacity: .5; cursor: default; }
+  .od-btn--go { background: #111; border-color: #111; color: #fff; }
+  .od-btn--go:hover { background: #333; color: #fff; }
+  .od-btn--ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .od-btn--ok:hover { background: #2f6239; color: #fff; }
+  .od-btn--quiet { border-color: transparent; background: transparent; color: var(--stone); }
+  .od-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin: 4px 0 10px; }
+  .od-tile { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; background: #fff; }
+  .od-tile b { display: block; font-size: 1.55rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .od-tile span { color: var(--stone); font-size: 12px; }
+  .od-tile small { display: block; color: var(--stone); font-size: 11.5px; margin-top: 2px; }
+  .od-meter { height: 6px; background: var(--cream); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .od-meter i { display: block; height: 100%; background: var(--gold); }
+  .od-meter--hot i { background: var(--bad); }
+  .od-chart { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px 4px; background: #fff; margin-bottom: 12px; }
+  .od-chart svg { width: 100%; height: 140px; display: block; }
+  .od-legend { display: flex; gap: 16px; font-size: 12px; color: var(--stone); }
+  .od-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .od-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--rule); margin: 18px 0 14px; }
+  .od-tabs a { padding: 8px 14px; text-decoration: none; color: var(--stone); font-weight: 600; border-bottom: 2px solid transparent; }
+  .od-tabs a[aria-current] { color: var(--ink); border-color: var(--gold); }
+  .od-card { border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; background: #fff; }
+  .od-card--opened { border-color: #c9b07a; background: #fffbf2; }
+  .od-card--approved { border-color: #9fc3a6; background: #f6faf6; }
+  .od-card--current { box-shadow: 0 0 0 3px rgba(183, 133, 80, .45); }
+  .od-chip--approved { color: var(--ok); border-color: #b9d3bd; }
+  .od-sel { width: 18px; height: 18px; margin: 0 2px 0 0; accent-color: var(--ok); align-self: center; }
+  .od-bulk { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 9px 12px;
+             margin: 0 0 12px; background: #fff; border: 1px solid var(--rule); border-radius: 10px; box-shadow: 0 2px 8px rgba(26, 22, 17, .06); }
+  .od-bulk label { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; font-size: 13px; }
+  .od-bulk .od-spacer { flex: 1; }
+  .od-pm { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(720px, calc(100% - 20px)); z-index: 50;
+           background: #fff; border: 1px solid var(--gold); border-radius: 14px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(26, 22, 17, .25); }
+  .od-pm-head { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 6px; }
+  .od-pm-head .od-spacer { flex: 1; }
+  .od-pm-post { color: var(--stone); font-size: 13px; margin: 6px 0; white-space: pre-wrap; }
+  .od-pm-reply { white-space: pre-wrap; padding: 10px 12px; background: var(--parchment); border-radius: 8px; font-size: 15px; }
+  .od-card--failed { border-color: #e3b1ad; }
+  .od-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; color: var(--stone); font-size: 12.5px; }
+  .od-meta strong { color: var(--ink); font-size: 14px; }
+  .od-post { white-space: pre-wrap; margin: 8px 0 10px; padding: 10px 12px; background: var(--parchment); border-radius: 8px; }
+  .od-why { font-size: 13px; margin: 2px 0; }
+  .od-why em { font-style: normal; color: var(--stone); }
+  .od-refs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .od-card textarea { width: 100%; min-height: 96px; box-sizing: border-box; padding: 10px; border: 1px solid #d9d2c6; border-radius: 8px;
+                      font: 15px/1.45 var(--ui); resize: vertical; }
+  .od-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .od-count { font-size: 12px; color: var(--stone); margin-left: auto; font-variant-numeric: tabular-nums; }
+  .od-count--over { color: var(--bad); font-weight: 700; }
+  .od-note { color: var(--stone); font-size: 13px; }
+  .od-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .od-table th, .od-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .od-table th { color: var(--stone); font-weight: 600; font-size: 12px; }
+  .od-table .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .od-table pre { white-space: pre-wrap; font-size: 12px; margin: 6px 0 0; }
+  .od-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 18px; }
+  .od-form label { display: block; font-weight: 600; font-size: 13px; }
+  .od-form label small { display: block; font-weight: 400; color: var(--stone); }
+  .od-form input, .od-form select, .od-form textarea, .od-q input, .od-q textarea {
+    width: 100%; box-sizing: border-box; margin-top: 4px; padding: 6px 8px; border: 1px solid #d9d2c6; border-radius: 6px; font: 14px var(--ui); }
+  .od-wide { grid-column: 1 / -1; }
+  .od-q { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--rule); border-radius: 10px; background: var(--parchment); margin: 8px 0; }
+  .od-q textarea { min-height: 60px; }
+  .od-sub { display: flex; gap: 10px; margin: -4px 0 12px; font-size: 13px; }
+  .od-sub a[aria-current] { font-weight: 700; color: var(--ink); text-decoration: none; }
+  @media (max-width: 640px) { .od-bar input[type=url] { min-width: 0; width: 100%; } .od-tiles { grid-template-columns: 1fr 1fr; } }
+</style>
+
+<div class="od">
+  <h1>X reply desk</h1>
+  {% if not_ready %}
+    <div class="od-msg od-msg--error">{{ not_ready }}</div>
+  {% else %}
+  <p class="od-lede">Posts about the Bible found on X, each with a reply drafted from the RBT. Read it, edit it, press
+    <b>Reply on X</b>: X's compose box opens with the text filled in and you post it yourself. Nothing here posts on its own
+    (X's rules forbid automated replies triggered by keyword searches).</p>
+
+  {% for m in messages %}<div class="od-msg{% if m.tags == 'error' %} od-msg--error{% endif %}">{{ m }}</div>{% endfor %}
+
+  <div class="od-bar">
+    <span class="od-chip {% if settings.scanning_enabled %}od-chip--ok{% endif %}">Scanning {{ settings.scanning_enabled|yesno:"on,off" }}</span>
+    <form method="post" action="{% url 'outreach_save_settings' %}">{% csrf_token %}
+      <input type="hidden" name="toggle_scanning" value="1"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="od-btn" type="submit">{% if settings.scanning_enabled %}Switch off{% else %}Switch on{% endif %}</button>
+    </form>
+    <button class="od-btn" type="button" id="od-scan" {% if stats.running %}disabled{% endif %}>{% if stats.running %}Running…{% else %}Scan now{% endif %}</button>
+    <form id="od-paste"><input type="url" name="url" placeholder="Paste an x.com post link to draft a reply" required>
+      <button class="od-btn od-btn--go" type="submit">Draft</button></form>
+    <span class="od-chip {% if stats.checks.x %}od-chip--ok{% else %}od-chip--bad{% endif %}">X token</span>
+    <span class="od-chip {% if stats.checks.claude %}od-chip--ok{% else %}od-chip--bad{% endif %}">Claude key</span>
+    <span class="od-chip {% if stats.checks.handle %}od-chip--ok{% else %}od-chip--bad{% endif %}">{% if settings.x_handle %}@{{ settings.x_handle }}{% else %}No handle set{% endif %}</span>
+    {% if stats.last_run %}<span class="od-note">Last run {{ stats.last_run.started_at|timesince }} ago{% if not stats.last_run.ok %} · <b style="color:var(--bad)">failed</b>{% endif %}</span>{% endif %}
+  </div>
+
+  <div class="od-tiles">
+    <div class="od-tile"><span>Replies today</span><b>{{ stats.replies_today }} <small style="display:inline;font-size:13px">/ {{ stats.goal }}</small></b>
+      <div class="od-meter"><i style="width:{% widthratio stats.replies_today stats.goal 100 %}%"></i></div></div>
+    <div class="od-tile"><span>Drafts waiting</span><b>{{ stats.waiting }}</b><small>{{ stats.approved }} approved · {{ stats.drafts_today }} of {{ stats.draft_cap }} drafted today</small></div>
+    <div class="od-tile"><span>Followers</span><b>{% if stats.followers is not None %}{{ stats.followers }}{% else %}–{% endif %}</b>
+      <small>{% if stats.gain7 is not None %}{{ stats.gain7|stringformat:"+d" }} in 7 days{% endif %}{% if stats.gain30 is not None %} · {{ stats.gain30|stringformat:"+d" }} in 30{% endif %}</small></div>
+    <div class="od-tile"><span>New followers per 100 replies</span><b>{% if stats.follows_per_reply is not None %}{{ stats.follows_per_reply }}{% else %}–{% endif %}</b>
+      <small>{% if stats.conversion_since %}Since {{ stats.conversion_since.0|date:"j M" }}, {{ stats.conversion_since.1 }} replies.{% else %}Needs follower history and replies.{% endif %} Under ~2 means the drafts or searches need work.</small></div>
+    <div class="od-tile"><span>Likes per reply</span><b>{{ stats.avg_likes }}</b><small>{% if stats.answered_pct is not None %}{{ stats.answered_pct }}% got a reply back{% endif %}{% if stats.avg_impressions %} · {{ stats.avg_impressions }} views avg{% endif %}</small></div>
+    <div class="od-tile"><span>X reads this month</span><b>${{ stats.month_x|floatformat:2 }}</b>
+      <div class="od-meter {% if stats.x_budget_pct >= 90 %}od-meter--hot{% endif %}"><i style="width:{{ stats.x_budget_pct }}%"></i></div>
+      <small>of ${{ stats.x_budget|floatformat:0 }} budget (estimate)</small></div>
+    <div class="od-tile"><span>Claude this month</span><b>${{ stats.month_llm|floatformat:2 }}</b><small>{{ settings.model }}, {{ settings.effort }}</small></div>
+  </div>
+
+  <div class="od-chart">
+    <div class="od-legend"><span><i style="background:#d8c3a5"></i>Replies per day (30 days)</span>
+      <span><i style="background:#3d7a4a"></i>Followers{% if stats.followers is not None %} ({{ stats.followers_lo }}–{{ stats.followers_hi }}){% endif %}</span></div>
+    <svg viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="Replies per day and followers over 30 days">
+      {% for s in stats.series %}<rect x="{{ s.x }}" y="{{ s.bar_y }}" width="14" height="{{ s.bar }}" fill="#d8c3a5"><title>{{ s.label }}: {{ s.replies }} replies{% if s.followers is not None %}, {{ s.followers }} followers{% endif %}</title></rect>{% endfor %}
+      {% if stats.line_points %}<polyline points="{{ stats.line_points }}" fill="none" stroke="#3d7a4a" stroke-width="2" vector-effect="non-scaling-stroke"/>{% endif %}
+      <line x1="0" y1="120" x2="600" y2="120" stroke="rgba(183,133,80,.35)"/>
+      <line x1="0" y1="{{ stats.goal_y }}" x2="600" y2="{{ stats.goal_y }}" stroke="#b78550" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+      <text x="2" y="{{ stats.goal_y|add:'-3' }}" font-size="10" fill="#b78550">goal {{ stats.goal }}/day</text>
+      <text x="0" y="136" font-size="10" fill="#8a7e70">{{ stats.series.0.label }}</text>
+      <text x="600" y="136" font-size="10" fill="#8a7e70" text-anchor="end">today</text>
+    </svg>
+  </div>
+
+  <nav class="od-tabs">
+    {% for t, label in tab_labels %}<a href="?tab={{ t }}" {% if tab == t %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+
+  {% if tab == 'queue' or tab == 'replied' or tab == 'skipped' %}
+    {% if tab == 'skipped' %}
+      <div class="od-sub">Show:
+        {% for k, label in skip_views %}<a href="?tab=skipped&show={{ k }}" {% if show == k %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+      </div>
+    {% endif %}
+    {% if tab == 'replied' %}
+      <table class="od-table" id="od-replied"><thead><tr><th>When</th><th>Post</th><th>Your reply</th><th class="n">Likes</th><th class="n">Replies</th><th class="n">Views</th><th>Search</th></tr></thead><tbody></tbody></table>
+    {% endif %}
+    {% if tab == 'queue' %}
+      <div class="od-bulk" id="od-bulk">
+        <label><input type="checkbox" class="od-sel" id="od-all"> All drafts</label>
+        <span class="od-note" id="od-selcount"></span>
+        <button class="od-btn od-btn--ok" type="button" id="od-approve" disabled>Approve selected</button>
+        <button class="od-btn" type="button" id="od-unapprove" disabled>Unapprove</button>
+        <button class="od-btn od-btn--quiet" type="button" id="od-skipsel" disabled>Skip selected…</button>
+        <span class="od-spacer"></span>
+        <button class="od-btn od-btn--go" type="button" id="od-postmode" disabled>Post approved (0) ▶</button>
+      </div>
+      <div class="od-pm" id="od-pm" hidden role="dialog" aria-label="Posting approved replies">
+        <div class="od-pm-head">Posting approved replies <span class="od-chip" id="od-pm-pos"></span><span class="od-spacer"></span>
+          <button class="od-btn od-btn--quiet" type="button" id="od-pm-stop">Close</button></div>
+        <div class="od-meta" id="od-pm-to"></div>
+        <div class="od-pm-post" id="od-pm-post"></div>
+        <div class="od-pm-reply" id="od-pm-reply"></div>
+        <div class="od-row"><button class="od-btn od-btn--go" type="button" id="od-pm-go">Post on X ↗</button>
+          <button class="od-btn" type="button" id="od-pm-skip">Leave for later</button>
+          <span class="od-note" id="od-pm-last"></span></div>
+        <p class="od-note" style="margin:8px 0 0">X opens with the reply filled in; press Post there, then come back for the next one.</p>
+      </div>
+    {% endif %}
+    <div id="od-list"></div>
+    <p class="od-note" id="od-empty" hidden>{% if tab == 'queue' %}Nothing waiting. Paste a post link above, or switch scanning on with some searches.{% else %}Nothing here.{% endif %}</p>
+  {% endif %}
+
+  {% if tab == 'searches' %}
+    <p class="od-note">Each search runs on X's recent-search API in turn ({{ settings.queries_per_tick }} per run, {{ settings.posts_per_query }} posts each; every post read costs about ${{ settings.x_post_read_price }}).
+      Make them specific: broad words fill the queue with noise and spend the budget. Syntax: <a href="https://docs.x.com/x-api/posts/search/integrate/build-a-query" target="_blank" rel="noopener">X query operators</a>.
+      The briefing goes to the drafter with every post from that search: RBT's position, articles worth linking, cautions.</p>
+    {% if not queries %}
+      <form method="post" action="{% url 'outreach_starter_queries' %}">{% csrf_token %}<button class="od-btn od-btn--go">Add starter searches</button></form>
+    {% else %}
+      <table class="od-table"><thead><tr><th>Search</th><th class="n">Read</th><th class="n">Kept</th><th class="n">Drafted</th><th class="n">Drafter skipped</th><th class="n">Replied</th><th class="n">Likes/reply</th><th>Last run</th><th></th></tr></thead><tbody>
+      {% for q in queries %}
+        <tr><td><b>{{ q.label }}</b>{% if not q.active %} <span class="od-chip">paused</span>{% endif %}<br><code style="font-size:11.5px">{{ q.query }}</code></td>
+          <td class="n">{{ q.total_found }}</td><td class="n">{{ q.kept }}</td><td class="n">{{ q.drafted }}</td><td class="n">{{ q.model_skips }}</td>
+          <td class="n">{{ q.replied }}</td><td class="n">{{ q.likes|floatformat:1|default:"–" }}</td>
+          <td>{% if q.last_scanned_at %}{{ q.last_scanned_at|timesince }} ago{% else %}never{% endif %}</td>
+          <td><form method="post" action="{% url 'outreach_save_query' %}" style="display:inline">{% csrf_token %}<input type="hidden" name="id" value="{{ q.id }}"><input type="hidden" name="toggle" value="1"><button class="od-btn">{% if q.active %}Pause{% else %}Resume{% endif %}</button></form></td></tr>
+        <tr><td colspan="9"><details><summary class="od-note">Edit</summary>
+          <form class="od-q" method="post" action="{% url 'outreach_save_query' %}">{% csrf_token %}<input type="hidden" name="id" value="{{ q.id }}">
+            <label>Name <input name="label" value="{{ q.label }}" maxlength="80" required></label>
+            <label>X query <input name="query" value="{{ q.query }}" maxlength="512" required></label>
+            <label>Briefing for the drafter <textarea name="briefing">{{ q.briefing }}</textarea></label>
+            <label><input type="checkbox" name="active" {% if q.active %}checked{% endif %} style="width:auto"> Active</label>
+            <div class="od-row"><button class="od-btn od-btn--ok">Save</button>
+              <button class="od-btn od-btn--quiet" formaction="{% url 'outreach_delete_query' q.id %}" onclick="return confirm('Delete this search? Posts it found stay.')">Delete</button></div>
+          </form></details></td></tr>
+      {% endfor %}</tbody></table>
+    {% endif %}
+    <h2>New search</h2>
+    <form class="od-q" method="post" action="{% url 'outreach_save_query' %}">{% csrf_token %}
+      <label>Name <input name="label" maxlength="80" required placeholder="e.g. Nephilim"></label>
+      <label>X query <input name="query" maxlength="512" required placeholder='(Nephilim OR "Genesis 6:4") -is:retweet lang:en'></label>
+      <label>Briefing for the drafter <textarea name="briefing" placeholder="What the RBT says on this, articles to link, what not to claim"></textarea></label>
+      <div><button class="od-btn od-btn--ok">Add search</button></div>
+    </form>
+  {% endif %}
+
+  {% if tab == 'runs' %}
+    <table class="od-table"><thead><tr><th>Started</th><th>Trigger</th><th></th><th class="n">Posts read</th><th class="n">Kept</th><th class="n">Drafted</th><th class="n">Replies seen</th><th class="n">X $</th><th class="n">Claude $</th><th>Log</th></tr></thead><tbody>
+    {% for r in runs %}
+      <tr><td>{{ r.started_at|date:"j M H:i" }}</td><td>{{ r.trigger }}</td>
+        <td>{% if not r.finished_at %}running{% elif r.ok %}ok{% else %}<b style="color:var(--bad)">failed</b>{% endif %}</td>
+        <td class="n">{{ r.posts_read }}</td><td class="n">{{ r.new_candidates }}</td><td class="n">{{ r.drafted }}</td><td class="n">{{ r.replies_matched }}</td>
+        <td class="n">{{ r.x_cost_usd|floatformat:3 }}</td><td class="n">{{ r.llm_cost_usd|floatformat:3 }}</td>
+        <td><details><summary class="od-note">log</summary><pre>{{ r.log }}</pre></details></td></tr>
+    {% empty %}<tr><td colspan="10" class="od-note">No runs yet.</td></tr>{% endfor %}
+    </tbody></table>
+  {% endif %}
+
+  {% if tab == 'settings' %}
+    <form method="post" action="{% url 'outreach_save_settings' %}">{% csrf_token %}
+      <h2>Account</h2>
+      <div class="od-form">
+        <label>Your X handle<small>Used to count followers and spot your replies, so posted drafts move to Replied by themselves.</small>
+          <input name="x_handle" value="{{ settings.x_handle }}" placeholder="without @"></label>
+      </div>
+      <h2>Pace and filters</h2>
+      <div class="od-form">
+        <label>Drafts per day<small>Most replies Claude drafts in a day.</small><input type="number" min="0" name="daily_draft_cap" value="{{ settings.daily_draft_cap }}"></label>
+        <label>Daily reply goal<small>Shown on the dashboard.</small><input type="number" min="0" name="daily_reply_goal" value="{{ settings.daily_reply_goal }}"></label>
+        <label>Days between replies to one person<small>Don't pester anyone.</small><input type="number" min="0" name="author_cooldown_days" value="{{ settings.author_cooldown_days }}"></label>
+        <label>Smallest audience<small>Skip authors with fewer followers.</small><input type="number" min="0" name="min_author_followers" value="{{ settings.min_author_followers }}"></label>
+        <label>Oldest post (hours)<small>Replies to old posts are rarely seen.</small><input type="number" min="1" name="max_post_age_hours" value="{{ settings.max_post_age_hours }}"></label>
+        <label>Longest reply (characters)<small>280, or more with X Premium.</small><input type="number" min="100" name="max_reply_chars" value="{{ settings.max_reply_chars }}"></label>
+      </div>
+      <h2>X spend</h2>
+      <div class="od-form">
+        <label>Monthly X budget (USD)<small>Scanning stops at the day's share of it.</small><input name="monthly_x_budget_usd" value="{{ settings.monthly_x_budget_usd }}"></label>
+        <label>Searches per run<input type="number" min="1" name="queries_per_tick" value="{{ settings.queries_per_tick }}"></label>
+        <label>Posts per search (10–100)<input type="number" min="10" max="100" name="posts_per_query" value="{{ settings.posts_per_query }}"></label>
+        <label>Price per post read (USD)<small>Check the X Developer Console.</small><input name="x_post_read_price" value="{{ settings.x_post_read_price }}"></label>
+        <label>Price per user read (USD)<input name="x_user_read_price" value="{{ settings.x_user_read_price }}"></label>
+      </div>
+      <h2>Drafter</h2>
+      <div class="od-form">
+        <label>Model<select name="model">{% for id, label, i, o in models %}<option value="{{ id }}" {% if settings.model == id %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Effort<select name="effort">{% for e in efforts %}<option {% if settings.effort == e %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></label>
+        <label class="od-wide">Voice notes<small>Added to the drafter's instructions: how you write, phrases you never use, topics to stay off.</small>
+          <textarea name="voice_notes" rows="5">{{ settings.voice_notes }}</textarea></label>
+      </div>
+      <div class="od-row"><button class="od-btn od-btn--ok">Save settings</button></div>
+    </form>
+    <h2>Running it on Northflank</h2>
+    <p class="od-note">Add a <b>cron job</b> to the project, built from the same repository and Dockerfile as the web service, with schedule
+      <code>*/30 6-23 * * *</code> (every half hour from 6:00 to 23:30), command <code>python manage.py outreach_tick</code>, and the web
+      service's secrets (DATABASE_URL, ANTHROPIC_API_KEY) plus <code>X_BEARER_TOKEN</code> and <code>RUN_MIGRATIONS=false</code>.
+      The job only scans and drafts while scanning is switched on here.</p>
+  {% endif %}
+  {% endif %}
+</div>
+
+{% if not not_ready %}
+{{ items_json|json_script:"od-items" }}
+<script>
+(function () {
+  const TAB = '{{ tab }}', MAX = {{ settings.max_reply_chars|default:280 }};
+  const CSRF = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  const BASE = '/translate/outreach/api/';
+  const list = document.getElementById('od-list');
+  const items = JSON.parse(document.getElementById('od-items').textContent) || [];
+  const QUEUE_STATES = ['new', 'drafting', 'drafted', 'approved', 'opened', 'failed'];
+
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') n.className = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    return n;
+  }
+  const xlen = (t) => (t || '').replace(/https?:\/\/\S+/g, 'x'.repeat(23)).length;
+  const ago = (iso) => { if (!iso) return ''; const h = (Date.now() - new Date(iso)) / 36e5; return h < 1 ? Math.round(h * 60) + ' min' : h < 48 ? Math.round(h) + ' h' : Math.round(h / 24) + ' d'; };
+  const num = (n) => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
+
+  async function call(path, body, method) {
+    const r = await fetch(BASE + path, { method: method || 'POST', headers: { 'X-CSRFToken': CSRF, 'Content-Type': 'application/json' },
+                                         body: method === 'GET' ? undefined : JSON.stringify(body || {}) });
+    const data = await r.json().catch(() => ({ error: 'Bad response (' + r.status + ')' }));
+    if (!r.ok || data.error) throw new Error(data.error || r.status);
+    return data;
+  }
+  function composeUrl(c, text) {
+    return 'https://x.com/intent/post?' + new URLSearchParams({ in_reply_to: c.x_id, text: text });
+  }
+
+  const state = {};  // id -> latest candidate dict
+  const SELECTABLE = ['new', 'drafted', 'approved', 'failed'];
+
+  function card(c) {
+    state[c.id] = c;
+    const node = el('article', { class: 'od-card od-card--' + c.status, 'data-id': c.id, 'data-status': c.status });
+    const replace = (d) => { const fresh = card(d); node.replaceWith(fresh); if (d.status === 'drafting') poll(d.id); updateBulk(); return fresh; };
+    const act = async (action, body, btn) => {
+      if (btn) btn.disabled = true;
+      try { const d = await call('candidate/' + c.id + '/' + action + '/', body); if (TAB === 'queue' && !QUEUE_STATES.includes(d.status)) { node.remove(); updateBulk(); } else replace(d); checkEmpty(); }
+      catch (e) { alert(e.message); if (btn) btn.disabled = false; }
+    };
+    node._replace = replace;
+
+    const span = (t) => t ? el('span', {}, t) : null;
+    const sel = TAB === 'queue' && SELECTABLE.includes(c.status)
+      ? el('input', { type: 'checkbox', class: 'od-sel', 'aria-label': 'Select @' + c.author_handle, onchange: updateBulk }) : null;
+    node.append(el('div', { class: 'od-meta' }, sel,
+      el('strong', {}, '@' + c.author_handle), span(c.author_name), span(num(c.author_followers) + ' followers' + (c.author_verified ? ' ✓' : '')),
+      span(ago(c.posted_at) ? ago(c.posted_at) + ' ago' : ''), span('♥ ' + c.likes + '  ↩ ' + c.replies),
+      span(c.query ? 'from “' + c.query + '”' : ''), el('span', { class: 'od-chip od-chip--' + c.status }, c.status_label),
+      el('a', { href: c.post_url, target: '_blank', rel: 'noopener' }, 'Open post ↗')));
+    node.append(el('div', { class: 'od-post' }, c.text));
+
+    if (c.skip_reason) node.append(el('p', { class: 'od-why' }, el('em', {}, 'Skipped: '), c.skip_reason));
+    if (c.draft_error) node.append(el('p', { class: 'od-why', style: 'color:var(--bad)' }, c.draft_error));
+    if (c.draft_angle) node.append(el('p', { class: 'od-why' }, el('em', {}, 'Challenges: '), c.draft_angle));
+    if (c.draft_hook) node.append(el('p', { class: 'od-why' }, el('em', {}, 'Hook: '), c.draft_hook));
+    if (c.draft_refs && c.draft_refs.length) node.append(el('div', { class: 'od-refs' },
+      c.draft_refs.map((r) => r.url ? el('a', { class: 'od-chip', href: r.url, target: '_blank', rel: 'noopener' }, r.ref) : el('span', { class: 'od-chip' }, r.ref))));
+
+    if (c.status === 'drafting') { node.append(el('p', { class: 'od-note' }, 'Drafting… (looking verses up; about half a minute)')); return node; }
+
+    if (TAB === 'replied') return node;
+    if (TAB === 'skipped') {
+      node.append(el('div', { class: 'od-row' }, el('button', { class: 'od-btn', onclick: (e) => act('restore', {}, e.target) }, 'Back to the queue')));
+      return node;
+    }
+
+    const ta = el('textarea', { 'aria-label': 'Reply draft' });
+    ta.value = c.draft_text || '';
+    node._ta = ta;
+    const count = el('span', { class: 'od-count' });
+    const recount = () => { const n = xlen(ta.value); count.textContent = n + ' / ' + MAX; count.classList.toggle('od-count--over', n > MAX); };
+    ta.addEventListener('input', recount); recount();
+    node.append(ta);
+
+    const tooLong = () => xlen(ta.value) > MAX && !confirm('This is longer than ' + MAX + ' characters. Go ahead anyway?');
+    const row = el('div', { class: 'od-row' });
+    if (c.status === 'opened') {
+      row.append(
+        el('span', { class: 'od-note' }, 'Sent to X compose. Did you post it?'),
+        el('button', { class: 'od-btn od-btn--ok', onclick: (e) => { const url = prompt('Posted. Paste the link to your reply if you have it (optional; the next run finds it anyway):', ''); if (url === null) return; act('replied', { reply_url: url }, e.target); } }, 'Yes, posted'),
+        el('button', { class: 'od-btn', onclick: (e) => act('approve', { text: ta.value }, e.target) }, 'No, keep it approved'),
+        el('a', { class: 'od-btn', href: composeUrl(c, ta.value), target: '_blank', rel: 'noopener' }, 'Open compose again'));
+    } else if (c.draft_text) {
+      if (c.status === 'approved') {
+        row.append(
+          el('button', { class: 'od-btn od-btn--go', onclick: (e) => { if (tooLong()) return; window.open(composeUrl(c, ta.value), '_blank', 'noopener'); act('opened', { text: ta.value }, e.target); } }, 'Post on X ↗'),
+          el('button', { class: 'od-btn', onclick: (e) => act('unapprove', {}, e.target) }, 'Unapprove'));
+      } else {
+        row.append(
+          el('button', { class: 'od-btn od-btn--ok', onclick: (e) => { if (tooLong()) return; act('approve', { text: ta.value }, e.target); } }, 'Approve ✓'),
+          el('button', { class: 'od-btn', onclick: (e) => { if (tooLong()) return; window.open(composeUrl(c, ta.value), '_blank', 'noopener'); act('opened', { text: ta.value }, e.target); } }, 'Reply on X now ↗'));
+      }
+      row.append(el('button', { class: 'od-btn', onclick: (e) => act('save', { text: ta.value }, e.target) }, 'Save edit'));
+    }
+    row.append(
+      el('button', { class: 'od-btn', onclick: (e) => { const note = prompt(c.draft_text ? 'What should change? (e.g. "shorter", "lead with the Greek", "less combative")' : 'Anything the drafter should know? (optional)', ''); if (note === null) return; act('redraft', { note: note }, e.target); } }, c.draft_text ? 'Redraft…' : 'Draft now'),
+      el('button', { class: 'od-btn od-btn--quiet', onclick: (e) => { const why = prompt('Why skip? (helps tune the searches)', 'not worth it'); if (why === null) return; act('skip', { reason: why }, e.target); } }, 'Skip'),
+      count);
+    node.append(row);
+    return node;
+  }
+
+  // ---- Selection and bulk actions -------------------------------------------------------------
+  const bulkBar = document.getElementById('od-bulk');
+  const cards = () => list ? [...list.querySelectorAll('article[data-id]')] : [];
+  const selected = () => cards().filter((n) => { const b = n.querySelector('.od-sel'); return b && b.checked; });
+
+  function updateBulk() {
+    if (!bulkBar) return;
+    const sel = selected();
+    const approved = cards().filter((n) => n.dataset.status === 'approved').length;
+    document.getElementById('od-selcount').textContent = sel.length ? sel.length + ' selected' : 'Tick drafts to approve or skip them together';
+    for (const id of ['od-approve', 'od-unapprove', 'od-skipsel']) document.getElementById(id).disabled = !sel.length;
+    const pm = document.getElementById('od-postmode');
+    pm.disabled = !approved;
+    pm.textContent = 'Post approved (' + approved + ') ▶';
+    const all = document.getElementById('od-all');
+    const drafts = cards().filter((n) => n.dataset.status === 'drafted');
+    all.checked = drafts.length > 0 && drafts.every((n) => n.querySelector('.od-sel').checked);
+  }
+
+  async function bulk(action, extra) {
+    const sel = selected();
+    if (!sel.length) return;
+    const items = sel.map((n) => ({ id: Number(n.dataset.id), text: n._ta ? n._ta.value : '' }));
+    if (action === 'approve') {
+      const empty = sel.filter((n) => !n._ta || !n._ta.value.trim()).length;
+      const over = sel.filter((n) => n._ta && xlen(n._ta.value) > MAX).length;
+      if (over && !confirm(over + ' of these are longer than ' + MAX + ' characters. Approve anyway?')) return;
+      if (empty) alert(empty + ' selected have no draft yet and will be left as they are.');
+    }
+    try {
+      const out = await call('bulk/', Object.assign({ action: action, items: items }, extra || {}));
+      for (const d of out.items) {
+        const n = list.querySelector('[data-id="' + d.id + '"]');
+        if (!n) continue;
+        if (QUEUE_STATES.includes(d.status)) n._replace(d); else n.remove();
+      }
+      updateBulk(); checkEmpty();
+    } catch (e) { alert(e.message); }
+  }
+
+  if (bulkBar) {
+    document.getElementById('od-all').addEventListener('change', (e) => {
+      cards().filter((n) => n.dataset.status === 'drafted').forEach((n) => { n.querySelector('.od-sel').checked = e.target.checked; });
+      updateBulk();
+    });
+    document.getElementById('od-approve').addEventListener('click', () => bulk('approve'));
+    document.getElementById('od-unapprove').addEventListener('click', () => bulk('unapprove'));
+    document.getElementById('od-skipsel').addEventListener('click', () => {
+      const why = prompt('Why skip these? (helps tune the searches)', 'not worth it');
+      if (why !== null) bulk('skip', { reason: why });
+    });
+    document.getElementById('od-postmode').addEventListener('click', startPosting);
+  }
+
+  // ---- Posting run: one approved reply after another -------------------------------------------
+  // Each "Post on X" tap opens X's compose box filled in; you press Post there. Back on this page,
+  // the next one is ready. The next cron run finds your replies and moves them to Replied.
+  const pm = document.getElementById('od-pm');
+  let run = null;
+
+  function startPosting() {
+    const ids = cards().filter((n) => n.dataset.status === 'approved').map((n) => Number(n.dataset.id));
+    if (!ids.length) return;
+    run = { ids: ids, i: 0, sent: 0, last: null };
+    pm.hidden = false;
+    showStep();
+  }
+
+  function showStep() {
+    const last = document.getElementById('od-pm-last');
+    last.replaceChildren();
+    if (run.last) {
+      last.append('Sent @' + run.last.author_handle + ' to X. ',
+        el('button', { class: 'od-btn od-btn--quiet', onclick: async (e) => {
+          e.target.disabled = true;
+          try { const d = await call('candidate/' + run.last.id + '/approve/', { text: run.last.draft_text }); const n = list.querySelector('[data-id="' + d.id + '"]'); if (n) n._replace(d); run.sent -= 1; run.last = null; last.replaceChildren('Kept @' + d.author_handle + ' approved.'); }
+          catch (err) { alert(err.message); }
+        } }, 'Not posted? Keep it approved'));
+    }
+    const go = document.getElementById('od-pm-go'), skip = document.getElementById('od-pm-skip');
+    while (run.i < run.ids.length && (state[run.ids[run.i]] || {}).status !== 'approved') run.i += 1;
+    if (run.i >= run.ids.length) {
+      document.getElementById('od-pm-pos').textContent = 'Done';
+      document.getElementById('od-pm-to').replaceChildren(run.sent + ' sent to X. The next run checks your account and moves the ones you posted to Replied.');
+      document.getElementById('od-pm-post').replaceChildren();
+      document.getElementById('od-pm-reply').replaceChildren();
+      go.hidden = skip.hidden = true;
+      return;
+    }
+    const id = run.ids[run.i], c = state[id];
+    const node = list.querySelector('[data-id="' + id + '"]');
+    const text = node && node._ta ? node._ta.value : c.draft_text;
+    document.getElementById('od-pm-pos').textContent = (run.i + 1) + ' of ' + run.ids.length;
+    document.getElementById('od-pm-to').replaceChildren(el('strong', {}, 'Reply to @' + c.author_handle), ' · ' + num(c.author_followers) + ' followers');
+    document.getElementById('od-pm-post').textContent = c.text.length > 220 ? c.text.slice(0, 220) + '…' : c.text;
+    document.getElementById('od-pm-reply').textContent = text;
+    go.hidden = skip.hidden = false;
+    go.disabled = false;
+    if (node) { cards().forEach((n) => n.classList.remove('od-card--current')); node.classList.add('od-card--current'); node.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  }
+
+  if (pm) {
+    document.getElementById('od-pm-go').addEventListener('click', async (e) => {
+      const id = run.ids[run.i], c = state[id];
+      const node = list.querySelector('[data-id="' + id + '"]');
+      const text = node && node._ta ? node._ta.value : c.draft_text;
+      window.open(composeUrl(c, text), '_blank', 'noopener');   // must stay inside the click
+      e.target.disabled = true;
+      try {
+        const d = await call('candidate/' + id + '/opened/', { text: text });
+        if (node) node._replace(d);
+        run.sent += 1; run.last = d;
+      } catch (err) { alert(err.message); }
+      run.i += 1;
+      showStep();
+    });
+    document.getElementById('od-pm-skip').addEventListener('click', () => { run.i += 1; showStep(); });
+    document.getElementById('od-pm-stop').addEventListener('click', () => {
+      pm.hidden = true; run = null;
+      cards().forEach((n) => n.classList.remove('od-card--current'));
+    });
+  }
+
+  function repliedRow(c) {
+    return el('tr', {},
+      el('td', {}, c.replied_at ? new Date(c.replied_at).toLocaleDateString() : ''),
+      el('td', {}, el('a', { href: c.post_url, target: '_blank', rel: 'noopener' }, '@' + c.author_handle), el('br'), el('span', { class: 'od-note' }, c.text.slice(0, 140))),
+      el('td', {}, c.my_reply_url ? el('a', { href: c.my_reply_url, target: '_blank', rel: 'noopener' }, (c.draft_text || 'reply').slice(0, 140)) : (c.draft_text || '').slice(0, 140)),
+      el('td', { class: 'n' }, c.reply_likes), el('td', { class: 'n' }, c.reply_replies), el('td', { class: 'n' }, c.reply_impressions || '–'),
+      el('td', {}, c.query));
+  }
+
+  function checkEmpty() {
+    const empty = document.getElementById('od-empty');
+    if (empty) empty.hidden = !!(list && list.children.length) || !!document.querySelector('#od-replied tbody tr');
+  }
+
+  const polling = new Set();
+  function poll(id) {
+    if (polling.has(id)) return; polling.add(id);
+    const tickPoll = async () => {
+      try {
+        const d = await call('candidate/' + id + '/', null, 'GET');
+        if (d.status === 'drafting') return setTimeout(tickPoll, 4000);
+        polling.delete(id);
+        const old = list.querySelector('[data-id="' + id + '"]');
+        if (old) old.replaceWith(card(d)); else list.prepend(card(d));
+        checkEmpty(); updateBulk();
+      } catch (e) { polling.delete(id); }
+    };
+    setTimeout(tickPoll, 4000);
+  }
+
+  if (TAB === 'replied') { const tb = document.querySelector('#od-replied tbody'); items.forEach((c) => tb.append(repliedRow(c))); }
+  else if (list) { items.forEach((c) => { list.append(card(c)); if (c.status === 'drafting') poll(c.id); }); }
+  checkEmpty(); updateBulk();
+
+  const paste = document.getElementById('od-paste');
+  paste.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = paste.querySelector('button'); btn.disabled = true;
+    try {
+      const d = await call('add-post/', { url: paste.url.value });
+      paste.url.value = '';
+      if (TAB !== 'queue') { location.href = '?tab=queue'; return; }
+      const old = list.querySelector('[data-id="' + d.id + '"]');
+      if (old) old.replaceWith(card(d)); else list.prepend(card(d));
+      if (d.status === 'drafting') poll(d.id);
+      checkEmpty();
+    } catch (err) { alert(err.message); }
+    btn.disabled = false;
+  });
+
+  const scanBtn = document.getElementById('od-scan');
+  scanBtn.addEventListener('click', async () => {
+    scanBtn.disabled = true; scanBtn.textContent = 'Running…';
+    try { await call('scan-now/'); setTimeout(() => location.reload(), 45000); }
+    catch (e) { alert(e.message); scanBtn.disabled = false; scanBtn.textContent = 'Scan now'; }
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}
