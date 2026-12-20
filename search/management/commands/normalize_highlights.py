@@ -22,7 +22,7 @@ from translate import highlight_colours as hc
 
 
 class Command(BaseCommand):
-    help = 'Normalise NT highlight colours (dry run unless --apply).'
+    help = 'Normalize NT highlight colors (dry run unless --apply).'
 
     def add_arguments(self, parser):
         parser.add_argument('--book', action='append', default=[], help='nt.book code (Mat, Act, Rom…); repeatable.')

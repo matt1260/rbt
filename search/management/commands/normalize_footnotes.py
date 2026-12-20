@@ -27,7 +27,7 @@ def _ids(items):
 
 
 class Command(BaseCommand):
-    help = 'Normalise NT footnote HTML (dry run unless --apply).'
+    help = 'Normalize NT footnote HTML (dry run unless --apply).'
 
     def add_arguments(self, parser):
         parser.add_argument('--book', action='append', default=[], help='Book abbreviation (Mat, Joh, 1Co…); repeatable.')

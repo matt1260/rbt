@@ -297,7 +297,7 @@ def check_markup(original, new):
     old_tags, new_tags = _tags(original), _tags(new)
     protected = lambda tags: [(close, name, attrs) for close, name, attrs, _s, _a, _b in tags if name not in FREE_TAGS]
     if protected(old_tags) != protected(new_tags):
-        errors.append('Links, footnote markers, images or headings changed (only text and colour spans may change).')
+        errors.append('Links, footnote markers, images or headings changed (only text and color spans may change).')
     old_free = {(name, attrs) for close, name, attrs, *_ in old_tags if not close and name in FREE_TAGS}
     for close, name, attrs, *_ in new_tags:
         if close or name not in FREE_TAGS or (name, attrs) in old_free:
@@ -307,7 +307,7 @@ def check_markup(original, new):
                 continue
             if attr == 'class' and SAFE_CLASS.match(value):
                 continue
-            errors.append(f'Added <{name}> has an attribute that isn\'t a colour or class: {attr}.')
+            errors.append(f'Added <{name}> has an attribute that isn\'t a color or class: {attr}.')
             break
     old_stack, old_error = _balance(old_tags)
     new_stack, new_error = _balance(new_tags)

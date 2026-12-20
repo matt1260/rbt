@@ -328,10 +328,10 @@ def normalize(html):
             figure.append(media.extract())
             if top is not media and top.parent is not None:
                 top.decompose()
-            note('pictures on their own line → centred figures')
+            note('pictures on their own line → centered figures')
         elif _centred_image(img) and 'img-center' not in img.get('class', []):
             img['class'] = img.get('class', []) + ['img-center']
-            note('centred pictures within text keep their centring')
+            note('centered pictures within text keep their centering')
 
     # 3. Attributes, classes and inline styles.
     for el in soup.find_all(True):
@@ -375,7 +375,7 @@ def normalize(html):
                 style.pop('font-variant')
             if 'color' in style and _color(style['color']) != style['color']:
                 style['color'] = _color(style['color'])
-                note('colours → the two RBT colours (#ff00aa, blue)')
+                note('colors → the two RBT colors (#ff00aa, blue)')
             if style:
                 el['style'] = _style_str(style)
             else:

@@ -6,7 +6,7 @@ from search import signs
 
 
 class Command(BaseCommand):
-    help = 'Make the missing thumbnails of the signs catalogue (video frames, small pictures).'
+    help = 'Make the missing thumbnails of the signs catalog (video frames, small pictures).'
 
     def add_arguments(self, parser):
         parser.add_argument('--retry-failed', action='store_true', help='Also retry files that failed in the last day.')
