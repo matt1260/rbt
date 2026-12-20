@@ -766,7 +766,8 @@
 {# Study layout: texts | words | word inspector (static/verse-study.css, static/verse-study.js). #}
 <div class="vs {% if is_nt %}vs--nt{% else %}vs--ot{% endif %}" id="verseStudy"
      data-lang="{% if is_nt %}greek{% else %}hebrew{% endif %}"
-     data-renderings="{% if is_nt %}{% url 'word_renderings' 'greek' %}{% else %}{% url 'word_renderings' 'hebrew' %}{% endif %}">
+     data-renderings="{% if is_nt %}{% url 'word_renderings' 'greek' %}{% else %}{% url 'word_renderings' 'hebrew' %}{% endif %}"{% if not is_nt %}
+     data-etymology="{% url 'word_etymology' 'hebrew' %}"{% endif %}>
 
 <div class="vs-top">
     <div class="vs-top__side"><h1 class="vs-kicker">{{ book }} {{ chapter_num }}:{{ verse_num }}{% if other_numbering %} <span class="vs-numbering" title="{{ other_numbering.note }}">{{ other_numbering.system }} {{ other_numbering.ref }}</span>{% endif %}</h1></div>

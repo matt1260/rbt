@@ -1,0 +1,84 @@
+<style>
+.lex-klein h2 small { font-family: 'Inter', sans-serif; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.02em; color: var(--sanctum-stone); margin-left: 0.5rem; }
+.lex-klein [lang="he"], .lex-klein .lib-xref { font-family: var(--lex-heb-font); font-size: 1.12em; direction: rtl; unicode-bidi: isolate; }
+.lex-klein a { color: var(--sanctum-gold); text-decoration: none; }
+.lex-klein a:hover { text-decoration: underline; }
+.lex-klein-entry { border: 1px solid var(--sanctum-rule); padding: 1.1rem 1.3rem; margin-bottom: 1rem; }
+.lex-klein-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.7rem; margin-bottom: 0.6rem; }
+.lex-klein-head .lex-entry-hebrew { margin-right: 0; }
+.lex-klein-hom { font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; color: var(--sanctum-gold); margin-left: -0.45rem; }
+.lex-klein-morph { font-size: 0.8rem; color: var(--sanctum-stone); }
+.lex-klein-match { font-family: 'Inter', sans-serif; font-size: 0.68rem; color: var(--sanctum-stone); border: 1px solid var(--sanctum-rule); border-radius: 999px; padding: 0 0.55rem; cursor: help; }
+.lex-klein-label { font-family: 'Inter', sans-serif; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sanctum-gold); margin: 0.9rem 0 0.25rem; }
+.lex-klein-etym { line-height: 1.65; }
+.lex-klein-etym--none { color: var(--sanctum-stone); font-style: italic; font-size: 0.9rem; }
+.lex-klein .lib-senses { margin: 0.2rem 0 0 !important; padding-left: 1.2rem !important; line-height: 1.5; }
+.lex-klein .lib-senses .lib-senses { margin: 0.05rem 0 0.2rem !important; }
+.lex-klein .lib-senses li { margin: 0.1rem 0 !important; padding: 0 !important; line-height: 1.5; }
+.lex-klein .lib-senses li.is-later { color: var(--sanctum-stone); }
+.lex-klein .lib-n { font-weight: 600; margin-right: 0.15rem; }
+.lex-klein .lib-stem { font-family: 'Inter', sans-serif; font-size: 0.78rem; font-weight: 600; }
+.lex-klein .lib-lang { font-family: 'Inter', sans-serif; font-size: 0.66rem; letter-spacing: 0.04em; color: var(--sanctum-stone); border: 1px solid var(--sanctum-rule); border-radius: 3px; padding: 0 0.2rem; cursor: help; }
+.lex-klein-der { line-height: 1.6; font-size: 0.92rem; }
+.lex-klein-hmap { margin-top: 1rem; padding: 0.8rem 1rem; border: 1px solid var(--sanctum-gold); border-left-width: 4px; background: rgba(176, 141, 87, 0.07); }
+.lex-klein-hmap p { margin: 0 0 0.5rem; font-size: 0.88rem; }
+.lex-klein-hmap ol { list-style: none; margin: 0 !important; padding: 0 !important; }
+.lex-klein-hmap li { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: 0.6rem; align-items: baseline; margin: 0; padding: 0.2rem 0.45rem; font-size: 0.9rem; line-height: 1.45; }
+.lex-klein-hmap li::before, .lex-klein-hmap li::after { content: none; }
+.lex-klein-hmap li b { font-family: 'Inter', sans-serif; color: var(--sanctum-gold); }
+.lex-klein-hmap li.is-cur { background: rgba(176, 141, 87, 0.18); font-weight: 600; }
+.lex-klein-hmap .lex-klein-nums { font-family: 'Inter', sans-serif; font-size: 0.78rem; white-space: nowrap; }
+.lex-klein-hmap .lex-klein-nums a + a { margin-left: 0.35rem; }
+.lex-klein-hmap .lex-klein-none { color: var(--sanctum-stone); }
+.lex-klein-hmap .lex-klein-all { display: inline-block; margin-top: 0.5rem; font-size: 0.82rem; }
+.lex-klein-src { display: inline-block; margin-top: 0.8rem; font-size: 0.8rem; }
+.lex-klein-credit { margin-top: 0.4rem; font-size: 0.78rem; line-height: 1.5; color: var(--sanctum-stone); }
+.lex-klein-credit a { color: var(--sanctum-stone); text-decoration: underline; }
+</style>
+<div class="lex-section lex-klein" id="etymology">
+    <h2>Etymology <small>Klein’s Etymological Dictionary</small></h2>
+    {% for e in klein.entries %}
+    <div class="lex-klein-entry">
+        <div class="lex-klein-head">
+            <span class="lex-entry-hebrew" lang="he" dir="rtl">{{ e.headword }}</span>
+            {% if e.homonym %}<sup class="lex-klein-hom" title="Klein’s homonym number">{{ e.homonym }}</sup>{% endif %}
+            {% if e.morph %}<span class="lex-klein-morph">{{ e.morph }}</span>{% endif %}
+            {% if e.match %}<span class="lex-klein-match" title="{{ e.match.1 }}">{{ e.match.0 }}</span>{% endif %}
+        </div>
+        {% if e.etymology %}
+        <div class="lex-klein-etym">{{ e.etymology|safe }}</div>
+        {% else %}
+        <div class="lex-klein-etym lex-klein-etym--none">Klein gives no derivation for this word.</div>
+        {% endif %}
+        {% if e.senses %}
+        <div class="lex-klein-label">Meanings</div>
+        {{ e.senses|safe }}
+        {% endif %}
+        {% if e.derivatives %}
+        <div class="lex-klein-label">Derivatives</div>
+        <div class="lex-klein-der">{{ e.derivatives|safe }}</div>
+        {% endif %}
+        {% if e.map %}
+        <div class="lex-klein-hmap">
+            <p>Klein separates {{ e.map.count }} words spelled <span lang="he" dir="rtl">{{ e.map.headword }}</span>:</p>
+            <ol>
+                {% for h in e.map.rows %}
+                <li{% if h.cur %} class="is-cur" title="This word"{% endif %}>
+                    <b>{{ h.n }}</b>
+                    <span>{{ h.gloss }}</span>
+                    {% if h.strongs %}
+                    <span class="lex-klein-nums">{% for n in h.strongs %}<a href="/lexicon/hebrew/h{{ n }}/">H{{ n }}</a>{% endfor %}</span>
+                    {% else %}
+                    <span class="lex-klein-nums lex-klein-none" title="Not in the Bible, or not linked to a Strong’s number">—</span>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ol>
+            <a class="lex-klein-all" href="/homonyms/?q={{ e.map.q|urlencode }}">All of Klein’s homonyms, mapped →</a>
+        </div>
+        {% endif %}
+        {% if e.link %}<a class="lex-klein-src" href="{{ e.link }}" target="_blank" rel="noopener">This entry on Sefaria ↗</a>{% endif %}
+    </div>
+    {% endfor %}
+    {% if klein.credit.html %}<p class="lex-klein-credit">{{ klein.credit.html|safe }}</p>{% endif %}
+</div>

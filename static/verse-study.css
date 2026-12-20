@@ -517,3 +517,45 @@
   .vh__head, .vh__sec, .vh__foot { padding-left: 18px; padding-right: 18px; }
   .vh-card, .vh-split { grid-template-columns: 1fr; gap: 16px; }
 }
+
+/* ---- Etymology (Klein, from the library: search/library.py) -------------------------- */
+.vs-etym .lib-e { padding: 0 0 12px; margin: 0 0 12px; border-bottom: 1px dashed var(--vs-rule); }
+.vs-etym .lib-e:last-of-type { border-bottom: 0; margin-bottom: 4px; padding-bottom: 0; }
+.lib-e__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 6px; }
+.lib-e__hw { font-family: var(--vs-heb); font-size: 22px; line-height: 1.2; color: var(--vs-ink); }
+.lib-e__hom { font-family: var(--vs-head); font-size: 13px; font-weight: 600; color: var(--vs-gold); margin-left: -4px; }
+.lib-e__morph { font-family: var(--vs-ui); font-size: 11.5px; color: var(--vs-ink-3); }
+.lib-e__match { font-family: var(--vs-ui); font-size: 10.5px; color: var(--vs-ink-3); border: 1px solid var(--vs-rule-2); border-radius: 999px; padding: 0 7px; cursor: help; }
+.lib-e__etym { font-size: 15px; line-height: 1.6; color: var(--vs-ink); }
+.lib-e__etym--none { color: var(--vs-ink-3); font-size: 13.5px; font-style: italic; }
+.vs-etym [lang="he"] { font-family: var(--vs-heb); font-size: 1.12em; }
+.vs-etym a { color: var(--vs-gold); text-decoration: none; }
+.vs-etym a:hover { text-decoration: underline; }
+.vs-etym .lib-xref { font-family: var(--vs-heb); font-size: 1.12em; }
+
+/* homonym map: the other words Klein spells the same way */
+.lib-hom { margin: 10px 0 2px; padding: 9px 11px; background: var(--vs-gold-wash); border: 1px solid var(--vs-gold-soft); border-radius: 8px; }
+.lib-hom__t { font-family: var(--vs-ui); font-size: 11.5px; color: var(--vs-ink-2); margin-bottom: 6px; }
+.lib-hom__l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.lib-hom__l li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; margin: 0; padding: 2px 6px; min-height: 0; font-size: 13.5px; line-height: 1.4; color: var(--vs-ink-2); border-radius: 4px; }
+.lib-hom__l li::before, .lib-hom__l li::after { content: none; }
+.lib-hom__l li b { font-family: var(--vs-head); font-size: 14px; color: var(--vs-gold); }
+.lib-hom__l li.is-cur { background: var(--vs-sel); color: var(--vs-ink); }
+.lib-hom__n { font-family: var(--vs-ui); font-size: 11px; white-space: nowrap; }
+.lib-hom__n a + a { margin-left: 4px; }
+.lib-hom__n--none { color: var(--vs-ink-3); }
+.lib-hom__all { display: inline-block; margin-top: 7px; font-family: var(--vs-ui); font-size: 11.5px; }
+
+.lib-more { margin-top: 8px; }
+.lib-more summary { cursor: pointer; font-family: var(--vs-ui); font-size: 12px; color: var(--vs-gold); }
+.lib-senses { margin: 6px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.5; color: var(--vs-ink-2); }
+.lib-senses .lib-senses { margin-top: 2px; }
+.lib-senses li { margin: 2px 0; }
+.lib-senses li.is-later { color: var(--vs-ink-3); }
+.lib-n { font-weight: 600; color: var(--vs-ink); margin-right: 2px; }
+.lib-stem { font-family: var(--vs-ui); font-size: 11.5px; font-weight: 600; color: var(--vs-ink); }
+.lib-lang { font-family: var(--vs-ui); font-size: 10px; letter-spacing: .04em; color: var(--vs-ink-3); border: 1px solid var(--vs-rule-2); border-radius: 3px; padding: 0 3px; cursor: help; }
+.lib-e__der { margin: 6px 0 0; font-size: 13.5px; color: var(--vs-ink-2); }
+.lib-e__src { display: inline-block; margin-top: 8px; font-family: var(--vs-ui); font-size: 11.5px; }
+.lib-credit { margin: 6px 0 0; font-family: var(--vs-ui); font-size: 11px; line-height: 1.5; color: var(--vs-ink-3); }
+.lib-credit a { color: var(--vs-ink-3); text-decoration: underline; }

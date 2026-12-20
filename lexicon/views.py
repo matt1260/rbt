@@ -12,6 +12,7 @@ from translate.translator import (
     convert_book_name,
 )
 from search.db_utils import safe_cache_get, safe_cache_set
+from search.library import lexicon_buhl, lexicon_etymology
 from search.seo_utils import generate_lexicon_schema, _get_verse_url
 from search.views.utils import strip_hebrew_vowels
 
@@ -188,12 +189,20 @@ def lexicon_word_detail(request, strongs):
         if link:
             verse_links.append({**occurrence, **link})
 
+    klein = lexicon_etymology(word['strong_number'])
+    buhl = lexicon_buhl(word['strong_number'])
+
     short_def = (word['strongs_def'] or word['kjv_def'] or '')[:160]
-    meta_title = f"{word['lemma']} ({word['strong_number']}) — Hebrew Lexicon | RBT"
+    if klein or buhl:
+        meta_title = f"{word['lemma']} ({word['strong_number']}) — Meaning & Etymology | Hebrew Lexicon | RBT"
+        sources = "Strong's, BDB, Fürst, Gesenius" + (", Gesenius-Buhl (in English)" if buhl else "") + \
+            (" and Klein's etymology" if klein else "")
+    else:
+        meta_title = f"{word['lemma']} ({word['strong_number']}) — Hebrew Lexicon | RBT"
+        sources = "Strong's, BDB, Fürst, and Gesenius Hebrew lexicon entries"
     meta_description = (
-        f"{word['lemma']} ({word['strong_number']}): {short_def} "
-        f"Full Strong's, BDB, Fürst, and Gesenius Hebrew lexicon entries with "
-        f"{word['occurrence_count']} Bible occurrences."
+        f"{word['lemma']} ({word['strong_number']}): " + (f"{short_def.rstrip(' .;,')}. " if short_def.strip() else '') +
+        f"Full {sources} with {word['occurrence_count']} Bible occurrences."
     ).strip()
 
     context = {
@@ -203,5 +212,7 @@ def lexicon_word_detail(request, strongs):
         'verse_links': verse_links,
         'jsonld_schemas': generate_lexicon_schema(request, word),
         'rbt_entry': rbt_entry(word['strong_number']),
+        'klein': klein,
+        'buhl': buhl,
     }
     return render(request, 'lexicon_word.html', context)

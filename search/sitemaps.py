@@ -76,7 +76,7 @@ class StaticViewSitemap(Sitemap):
     protocol = "https"
 
     def items(self):
-        return ['search', 'storehouse', 'updates', 'signs']
+        return ['search', 'storehouse', 'updates', 'signs', 'homonyms']
 
     def location(self, item):
         return reverse(item)
@@ -188,3 +188,18 @@ class WordOccurrenceSitemap(Sitemap):
     def location(self, item):
         language, number = item
         return f'/word/{language}/{number}/'
+
+
+class LibraryBuhlSitemap(Sitemap):
+    """The Gesenius-Buhl edition: its front page and every printed page (search/views/library_views.py)."""
+    changefreq = "monthly"
+    priority = 0.5
+    protocol = "https"
+
+    def items(self):
+        from search.library import buhl_page_list
+        pages = buhl_page_list()
+        return [''] + [p['label'] for p in pages] if pages else []
+
+    def location(self, item):
+        return reverse('library_buhl_page', kwargs={'label': item}) if item else reverse('library_buhl')

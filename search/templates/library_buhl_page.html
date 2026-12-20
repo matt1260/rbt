@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# One printed page of Gesenius-Buhl (1915): English beside Buhl's German, with the scan (search/views/library_views.py). #}
+{% if page.prev %}<link rel="prev" href="/library/gesenius-buhl/{{ page.prev.label }}/">{% endif %}
+{% if page.next %}<link rel="next" href="/library/gesenius-buhl/{{ page.next.label }}/">{% endif %}
+{% if og_image %}<meta property="og:image" content="{{ og_image }}">
+<meta name="twitter:image" content="{{ og_image }}">{% endif %}
+{% include 'components/library_buhl_style.html' %}
+{% endblock %}
+{% block content %}
+<div class="gb" id="gbPage" data-mode="both">
+
+<nav class="gb-crumbs" aria-label="Breadcrumb">
+    <a href="/library/gesenius-buhl/">Gesenius–Buhl</a><span aria-hidden="true">›</span>{{ page.section_name }}<span aria-hidden="true">›</span><span aria-current="page">{{ title_page|capfirst }}</span>
+</nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">Hebrew and Aramaic Dictionary · {{ book.edition }} · in English</p>
+    <h1>{{ book.title }}, {{ title_page }}{% if span %} <span class="gb-span"{% if is_dictionary %} lang="he" dir="rtl"{% endif %}>{{ span }}</span>{% endif %}</h1>
+    <p class="gb-sub">{{ page.section_name }} · page {{ page.number }} of {{ page.total }} in the book{% if page.head and is_dictionary %} · running head <span lang="he" dir="rtl">{{ page.head }}</span>{% endif %}</p>
+</header>
+
+<div class="gb-bar">
+    <div class="gb-pager">
+        {% if page.prev %}<a class="gb-btn" href="/library/gesenius-buhl/{{ page.prev.label }}/" rel="prev" title="Previous page (←)">‹ p. {{ page.prev.label }}</a>{% else %}<span class="gb-btn is-off">‹</span>{% endif %}
+        <form class="gb-go" action="/library/gesenius-buhl/" method="get" role="search">
+            <label class="gb-sr" for="gbGo">Go to page</label>
+            <input id="gbGo" name="p" inputmode="text" autocomplete="off" placeholder="{{ page.label }}" aria-label="Go to page" size="4">
+        </form>
+        {% if page.next %}<a class="gb-btn" href="/library/gesenius-buhl/{{ page.next.label }}/" rel="next" title="Next page (→)">p. {{ page.next.label }} ›</a>{% else %}<span class="gb-btn is-off">›</span>{% endif %}
+    </div>
+    <div class="gb-seg" role="group" aria-label="Language">
+        <button type="button" data-mode="en" aria-pressed="false">English</button>
+        <button type="button" data-mode="both" aria-pressed="true">Both</button>
+        <button type="button" data-mode="de" aria-pressed="false">German</button>
+    </div>
+    {% if page.scan_image %}<button type="button" class="gb-btn gb-scan-toggle" id="gbScanToggle" aria-controls="gbScan" aria-expanded="false">Printed page</button>{% endif %}
+</div>
+
+<div class="gb-layout">
+    <div class="gb-text">
+        {% if is_dictionary %}<div class="gb-cols" aria-hidden="true"><span>English</span><span>Buhl’s German</span></div>{% endif %}
+        {% for b in blocks %}
+        <article class="gb-entry{% if b.continued %} is-cont{% endif %}" id="{{ b.id }}">
+            <header class="gb-entry__h">
+                {% if b.continued %}<a class="gb-from" href="{{ b.from }}" title="Where this entry begins">continued from p. {{ b.from_label }}</a>{% endif %}
+                <h2 class="gb-hw"{% if is_dictionary %} lang="he" dir="rtl"{% endif %}>{{ b.headword }}</h2>{% if b.homonym %}<sup class="gb-hom" title="Buhl’s homonym number">{{ b.homonym }}</sup>{% endif %}
+                {% if b.strongs %}<span class="gb-sns">{% for s in b.strongs %}<a class="gb-sn" href="/lexicon/hebrew/h{{ s.n }}/" title="Strong’s H{{ s.n }} in the RBT lexicon">H{{ s.n }}{% if s.g %}<span>{{ s.g }}</span>{% endif %}</a>{% endfor %}</span>{% endif %}
+            </header>
+            {% for p in b.paras %}
+            <div class="gb-p">
+                <div class="gb-en" lang="en">{{ p.en|safe }}</div>
+                <div class="gb-de" lang="de">{{ p.de|safe }}</div>
+            </div>
+            {% endfor %}
+        </article>
+        {% endfor %}
+
+        {% if page.uncertain %}
+        <aside class="gb-uncertain">
+            <h2>Where the reading is uncertain</h2>
+            <p>The machine reading of this page flagged these places; the printed page decides.</p>
+            <ul>{% for u in page.uncertain %}<li>{{ u }}</li>{% endfor %}</ul>
+        </aside>
+        {% endif %}
+
+        <nav class="gb-pager gb-pager--foot" aria-label="Pages">
+            {% if page.prev %}<a class="gb-btn" href="/library/gesenius-buhl/{{ page.prev.label }}/">‹ Page {{ page.prev.label }}{% if page.prev.first %} <span{% if page.prev.section == 'hebrew' or page.prev.section == 'aramaic' %} lang="he" dir="rtl"{% endif %}>{{ page.prev.first }}</span>{% endif %}</a>{% endif %}
+            <a class="gb-btn" href="/library/gesenius-buhl/">All pages</a>
+            {% if page.next %}<a class="gb-btn" href="/library/gesenius-buhl/{{ page.next.label }}/">Page {{ page.next.label }}{% if page.next.first %} <span{% if page.next.section == 'hebrew' or page.next.section == 'aramaic' %} lang="he" dir="rtl"{% endif %}>{{ page.next.first }}</span>{% endif %} ›</a>{% endif %}
+        </nav>
+    </div>
+
+    {% if page.scan_image %}
+    <aside class="gb-scan" id="gbScan" hidden>
+        <a href="{{ page.scan }}" target="_blank" rel="noopener" title="Open this page in the Internet Archive scan">
+            <img src="{{ page.scan_image }}" alt="Page {{ page.label }} of Gesenius–Buhl, 1915, as printed" loading="lazy" decoding="async" width="778" height="1121">
+        </a>
+        <p>The 1915 printing · <a href="{{ page.scan }}" target="_blank" rel="noopener">Internet Archive ↗</a></p>
+    </aside>
+    {% endif %}
+</div>
+
+<footer class="gb-foot">
+    <p><b>About this edition.</b> {{ book.authors }}, <i>{{ book.full_title }}</i>, {{ book.edition }} (Leipzig: F. C. W. Vogel), public domain. Each page was read by machine from the Internet Archive scan, translated into English for the RBT and checked for Hebrew, Aramaic, Syriac, Arabic and Greek forms against the German; entries are linked to Strong’s numbers and their Bible references to the RBT reader. Machine reading makes mistakes: where it matters, the printed page decides.</p>
+    <p>Buhl’s signs (<a href="/library/gesenius-buhl/xiii/#n0016-072">p. XIII</a>): <b>†</b> at the end of an entry means every passage where the word occurs is cited; <b>*</b> means the form cannot be attested.</p>
+</footer>
+</div>
+
+<script>
+(function () {
+    var root = document.getElementById('gbPage');
+    if (!root) return;
+    var MODE_KEY = 'rbtBuhlMode', SCAN_KEY = 'rbtBuhlScan';
+    function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+    var buttons = root.querySelectorAll('.gb-seg button');
+    function setMode(mode) {
+        root.setAttribute('data-mode', mode);
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); });
+    }
+    buttons.forEach(function (b) {
+        b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); store(MODE_KEY, b.getAttribute('data-mode')); });
+    });
+    var saved = read(MODE_KEY);
+    if (saved === 'en' || saved === 'de' || saved === 'both') setMode(saved);
+
+    var toggle = document.getElementById('gbScanToggle'), scan = document.getElementById('gbScan');
+    function setScan(open) {
+        if (!toggle || !scan) return;
+        scan.hidden = !open;
+        root.classList.toggle('has-scan', open);
+        toggle.setAttribute('aria-expanded', String(open));
+    }
+    if (toggle) {
+        toggle.addEventListener('click', function () {
+            var open = scan.hidden;
+            setScan(open);
+            store(SCAN_KEY, open ? '1' : '0');
+        });
+        if (read(SCAN_KEY) === '1') setScan(true);
+    }
+
+    // the browser jumps to #entry before the web fonts arrive; once they have, the entry has moved
+    var target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target && document.fonts && document.fonts.ready) {
+        var moved = false;
+        ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+            window.addEventListener(t, function () { moved = true; }, { once: true, passive: true });
+        });
+        Promise.all([document.fonts.ready, new Promise(function (ok) {
+            if (document.readyState === 'complete') ok(); else window.addEventListener('load', ok, { once: true });
+        })]).then(function () { if (!moved) target.scrollIntoView(); });
+    }
+
+    // ← and → turn the page, unless typing
+    document.addEventListener('keydown', function (e) {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        var t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        var link = root.querySelector(e.key === 'ArrowLeft' ? 'a[rel="prev"]' : 'a[rel="next"]');
+        if (link) { e.preventDefault(); location.href = link.href; }
+    });
+})();
+</script>
+{% endblock %}

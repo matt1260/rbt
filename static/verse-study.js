@@ -4,7 +4,8 @@
 // lexicon popups the server renders for the OT (Strong's, Fürst, Gesenius, BDB) and the LXX
 // statistics. Selecting a word fills the inspector from them. Hovering a word lights up the
 // same word in the Hebrew line. How the RBT renders each word elsewhere comes from one
-// request per page (/word/<language>/renderings/?n=...), made after the page has loaded.
+// request per page (/word/<language>/renderings/?n=...), made after the page has loaded; so does
+// the OT Etymology section (/word/hebrew/etymology/?n=..., Klein's dictionary, search/library.py).
 (function () {
     'use strict';
 
@@ -42,7 +43,8 @@
     var isNT = root.classList.contains('vs--nt');
     var language = root.dataset.lang;
     var NAMES = { STRONGS: "Strong's", 'STRONG\'S': "Strong's", 'FÜRST': 'Fürst', FURST: 'Fürst', GESENIUS: 'Gesenius', BDB: 'BDB' };
-    var state = { sel: -1, tab: null, renderings: null };
+    var state = { sel: -1, tab: null, renderings: null, etym: null };
+    var etymUrl = isNT ? '' : (root.dataset.etymology || '');
     var mobile = window.matchMedia('(max-width: 760px)');
 
     function esc(s) {
@@ -256,6 +258,64 @@
         return '<div class="vs-insp__lbl">How the RBT renders it' + meta + '</div>';
     }
 
+    // ---- etymology (Klein) ------------------------------------------------------------
+    // Entry HTML was cleaned when it was imported (search/library.py clean_html); glosses are text.
+    var MATCH_NOTE = {
+        'pointed+gloss': 'Linked by spelling, and by meaning where Klein has several words spelled the same way',
+        'consonantal+gloss': 'Linked by consonants and meaning (the pointing differs)',
+        'skeleton+gloss': 'Linked by meaning; Klein spells it with or without vowel letters',
+        'pointed-ambiguous': 'Possible match: same spelling, meanings not compared'
+    };
+    function homonymMap(e, here) {
+        if (!e.homonyms || e.homonyms.length < 2) return '';
+        return '<div class="lib-hom"><div class="lib-hom__t">Klein separates ' + e.homonyms.length + ' words spelled ' +
+            '<span lang="he" dir="rtl">' + esc(e.headword) + '</span></div><ol class="lib-hom__l">' +
+            e.homonyms.map(function (h) {
+                var cur = here.indexOf(h.n) >= 0;
+                var nums = (h.strongs || []).map(function (n) { return '<a href="/word/hebrew/' + n + '/">H' + n + '</a>'; }).join(' ');
+                return '<li' + (cur ? ' class="is-cur" title="Linked to this word"' : '') + '><b>' + esc(h.n) + '</b><span>' + esc(h.gloss || '') +
+                    '</span>' + (nums ? '<span class="lib-hom__n">' + nums + '</span>' : '<span class="lib-hom__n lib-hom__n--none" title="Not in the Bible, or not linked to a Strong\u2019s number">—</span>') + '</li>';
+            }).join('') + '</ol><a class="lib-hom__all" href="/homonyms/?q=' + encodeURIComponent(e.headword.normalize('NFD').replace(/[^\u05D0-\u05EA]/g, '')) +
+            '">All of Klein\u2019s homonyms, mapped \u2192</a></div>';
+    }
+    function etymEntry(e, map) {
+        var note = MATCH_NOTE[e.method];
+        return '<div class="lib-e">' +
+            '<div class="lib-e__head"><span class="lib-e__hw" lang="he" dir="rtl">' + esc(e.headword) + '</span>' +
+                (e.homonym ? '<sup class="lib-e__hom" title="Klein\u2019s homonym number">' + esc(e.homonym) + '</sup>' : '') +
+                (e.morph ? '<span class="lib-e__morph">' + esc(e.morph) + '</span>' : '') +
+                (note ? '<span class="lib-e__match" title="' + esc(note) + '">' + (e.method === 'pointed-ambiguous' ? 'possible match' : 'matched by meaning') + '</span>' : '') +
+            '</div>' +
+            (e.etymology ? '<div class="lib-e__etym">' + e.etymology + '</div>' : '<div class="lib-e__etym lib-e__etym--none">Klein gives no derivation for this word.</div>') +
+            (map || '') +
+            (e.senses || e.derivatives ? '<details class="lib-more"><summary>Klein\u2019s meanings' + (e.derivatives ? ' and derivatives' : '') + '</summary>' +
+                (e.senses || '') + (e.derivatives ? '<p class="lib-e__der">' + e.derivatives + '</p>' : '') + '</details>' : '') +
+            (e.link ? '<a class="lib-e__src" href="' + esc(e.link) + '" target="_blank" rel="noopener">This entry on Sefaria \u2197</a>' : '') +
+            '</div>';
+    }
+    function etymInner(w) {
+        var n = w.dataset.number;
+        var lbl = '<div class="vs-insp__lbl">Etymology<small>Klein 1987</small></div>';
+        if (!state.etym) return lbl + '<div class="vs-empty">Loading\u2026</div>';
+        var list = n && state.etym.words && state.etym.words[n];
+        if (!list || !list.length) return '';
+        var c = state.etym.credit;
+        // one homonym map per set, under the last of this word's entries from that set
+        var key = function (e) { return e.homonyms && e.homonyms.length > 1 ? e.headword + '|' + e.homonyms.length : ''; };
+        return lbl + list.map(function (e, k) {
+            var kk = key(e);
+            var last = kk && !list.slice(k + 1).some(function (x) { return key(x) === kk; });
+            var here = list.filter(function (x) { return key(x) === kk; }).map(function (x) { return x.homonym; });
+            return etymEntry(e, last ? homonymMap(e, here) : '');
+        }).join('') +
+            (c && c.html ? '<p class="lib-credit">' + c.html + '</p>' : '');
+    }
+    function etymSection(w) {
+        if (!etymUrl || !w.dataset.number) return '';
+        var inner = etymInner(w);
+        return inner ? '<div class="vs-insp__sec vs-etym" data-part="etymology">' + inner + '</div>' : '';
+    }
+
     // ---- inspector -------------------------------------------------------------------
     function render() {
         var i = state.sel, w = words[i];
@@ -298,6 +358,7 @@
                     return '<button type="button" role="tab" class="vs-tab" data-tab="' + esc(l.label) + '" aria-selected="' + (l === current) + '">' + esc(l.label) + '<kbd>' + (k + 1) + '</kbd></button>';
                 }).join('') + '</div>') +
                 '<div class="vs-lex"' + (lex.length < 2 ? '' : ' role="tabpanel"') + '>' + (current ? current.html : '') + '</div></div>' : '') +
+            etymSection(w) +
             '<div class="vs-insp__sec" data-part="renderings">' + renderingsLabel(w) + renderingsHTML(w) + '</div>' +
             (lxx ? '<div class="vs-insp__sec"><div class="vs-insp__lbl">Septuagint equivalents</div>' + lxx + '</div>' : '') +
             '<div class="vs-kbd"><kbd>←</kbd> <kbd>→</kbd> step through words' + (lex.length > 1 ? ' · <kbd>1</kbd>–<kbd>' + lex.length + '</kbd> lexicon' : '') + (explodeBtn && !explodeBtn.hidden ? ' · <kbd>E</kbd> explode words' : '') + (help ? ' · <kbd>?</kbd> guide' : '') + '</div>';
@@ -455,6 +516,21 @@
         var part = body.querySelector('[data-part="renderings"]');
         if (part && state.sel >= 0) part.innerHTML = renderingsLabel(words[state.sel]) + renderingsHTML(words[state.sel]);
     }
-    if (document.readyState === 'complete') setTimeout(loadRenderings, 200);
-    else window.addEventListener('load', function () { setTimeout(loadRenderings, 200); });
+    function loadEtymology() {
+        var numbers = words.map(function (w) { return w.dataset.number; }).filter(Boolean);
+        if (!etymUrl || !numbers.length || !window.fetch) return;
+        fetch(etymUrl + '?n=' + Array.from(new Set(numbers)).join(','), { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .catch(function () { return {}; })
+            .then(function (data) {
+                state.etym = data && data.words ? data : { words: {} };
+                var part = body.querySelector('[data-part="etymology"]');
+                if (!part || state.sel < 0) return;
+                var inner = etymInner(words[state.sel]);
+                if (inner) part.innerHTML = inner; else part.remove();
+            });
+    }
+    function afterLoad() { setTimeout(loadRenderings, 200); setTimeout(loadEtymology, 250); }
+    if (document.readyState === 'complete') afterLoad();
+    else window.addEventListener('load', afterLoad);
 })();

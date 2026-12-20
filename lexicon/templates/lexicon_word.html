@@ -75,6 +75,8 @@
     color: var(--sanctum-stone);
 }
 
+/* the headword line is the page's h1; it keeps the look it had as a div */
+h1.lex-headword { font: inherit; font-family: inherit !important; letter-spacing: normal; color: inherit; margin-top: 0; }
 .lex-headword {
     display: flex;
     align-items: baseline;
@@ -248,12 +250,12 @@
         </label>
     </div>
 
-    <div class="lex-headword">
+    <h1 class="lex-headword">
         <span class="lex-hebrew">{{ word.lemma }}</span>
         {% if word.xlit %}<span class="lex-xlit">{{ word.xlit }}</span>{% endif %}
         {% if word.pron %}<span class="lex-pron">{{ word.pron }}</span>{% endif %}
         <span class="lex-badge">{{ word.strong_number }}</span>
-    </div>
+    </h1>
 
     {% if rbt_entry %}
     <div class="lex-section lex-rbt">
@@ -276,6 +278,10 @@
             Source: <a href="{{ word.biblehub_url }}" target="_blank" rel="noopener noreferrer">Strong's Exhaustive Concordance — {{ word.strong_number }}</a>
         </div>
     </div>
+
+    {% if klein %}{% include "_lexicon_klein.html" %}{% endif %}
+
+    {% if buhl %}{% include "_lexicon_buhl.html" %}{% endif %}
 
     {% if word.bdb_html %}
     <div class="lex-section">

@@ -82,6 +82,9 @@
     color: var(--sanctum-stone);
     margin: 0;
 }
+.lex-hero p.lex-hero-more { margin-top: 10px; font-size: 0.85rem; }
+.lex-hero-more a { color: var(--sanctum-gold); text-decoration: none; }
+.lex-hero-more a:hover { text-decoration: underline; }
 
 .lex-search-box {
     max-width: 480px;
@@ -206,6 +209,7 @@
     <div class="lex-hero">
         <h1>Hebrew Lexicon</h1>
         <p>{{ total_words }} words — Strong's, BDB, Fürst &amp; Gesenius entries with scanned dictionary pages and Bible occurrences.</p>
+        <p class="lex-hero-more">Also in the library: <a href="/library/gesenius-buhl/">Gesenius-Buhl (1915), the whole dictionary in English</a> · <a href="/homonyms/">Homonyms: one spelling, several words</a></p>
     </div>
 
     <div class="lex-font-toggle">

@@ -1,10 +1,12 @@
-from django.urls import path
+from django.urls import path, re_path
 
 from . import views
 from .views.agent_api import agent_api
 from .views.find_views import find_api
-from .views.word_views import greek_word_occurrences, hebrew_word_occurrences, word_renderings
+from .views.word_views import (greek_word_occurrences, hebrew_word_occurrences, homonyms_page, word_etymology,
+                               word_renderings)
 from .views.signs_views import sign_detail, sign_thumb, signs_page
+from .views.library_views import buhl_index, buhl_page
 from .views.research_views import research_page
 from translate import views as translate_views
 
@@ -83,9 +85,16 @@ urlpatterns = [
     path('word/hebrew/<int:strongs>/', hebrew_word_occurrences, name='hebrew_word_occurrences'),
     # the verse page's word inspector: how the RBT renders each of a verse's words
     path('word/<str:language>/renderings/', word_renderings, name='word_renderings'),
+    # ... and the etymology library's entries for them (search/library.py)
+    path('word/<str:language>/etymology/', word_etymology, name='word_etymology'),
 
     # The signs catalogue: every picture and video in the verses (search/signs.py)
     path('signs/', signs_page, name='signs'),
+    # One spelling, several words: Klein's homonyms mapped to Strong's numbers (search/library.py)
+    path('homonyms/', homonyms_page, name='homonyms'),
+    # The Gesenius-Buhl reading edition, page by page (search/views/library_views.py)
+    path('library/gesenius-buhl/', buhl_index, name='library_buhl'),
+    re_path(r'^library/gesenius-buhl/(?P<label>[0-9]{1,4}|[ivxlcIVXLC]{1,7})/$', buhl_page, name='library_buhl_page'),
     path('research/', research_page, name='research'),
     path('signs/api/<str:sign_id>/', sign_detail, name='sign_detail'),
     path('signs/thumb/<str:sign_id>.jpg', sign_thumb, name='sign_thumb'),

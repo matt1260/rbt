@@ -167,3 +167,42 @@ def word_renderings(request, language):
     response = JsonResponse(renderings(numbers, language))
     response['Cache-Control'] = 'public, max-age=3600'
     return response
+
+
+def word_etymology(request, language):
+    """Klein's etymology for each of a verse's words, for the verse page's word inspector:
+    GET ?n=5315,1254,... -> {"credit": {...}, "words": {"5315": [entry, ...]}} (search/library.py).
+    One request per verse page, made after it loads, like word_renderings. Hebrew only for now."""
+    from django.http import JsonResponse
+    from search.library import etymology
+
+    if language not in ('greek', 'hebrew'):
+        raise Http404
+    numbers = [n for n in (request.GET.get('n') or '').split(',') if n.strip()]
+    response = JsonResponse(etymology(numbers, language))
+    response['Cache-Control'] = 'public, max-age=86400'
+    return response
+
+
+def homonyms_page(request):
+    """/homonyms/: every set of Klein homonyms with a word in the Hebrew Bible, each drawn as a map
+    from Klein's words to the Strong's numbers (search/library.py homonym_sets; drawn by
+    static/homonyms.js). ?q= filters by Hebrew or English."""
+    from django.shortcuts import render
+    from search.library import homonym_sets
+
+    try:
+        data = homonym_sets()
+    except Exception:
+        # the library tables are not there yet (production before the Klein import)
+        raise Http404('The homonyms map is not available yet.')
+    stats = data['stats']
+    return render(request, 'homonyms.html', {
+        'homonym_data': data,
+        'shown': {k: f'{v:,}' for k, v in stats.items()},
+        'query': (request.GET.get('q') or '')[:60],
+        'meta_title': 'Homonyms — one spelling, several words in the Hebrew Bible | RBT',
+        'meta_description': (f"{stats['sets']:,} Hebrew spellings that stand for more than one word, from Klein's "
+                             f"etymological dictionary, mapped to Strong's numbers: {stats['merged']:,} places where "
+                             f"one Strong's number holds two of Klein's words."),
+    })

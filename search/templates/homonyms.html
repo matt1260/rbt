@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load custom_tags %}
+{% load static %}
+{% block extra_head %}
+{# One spelling, several words: Klein's homonyms mapped to Strong's numbers (search/library.py, static/homonyms.js). #}
+{% static_version 'homonyms.js' as homonyms_version %}
+<script src="{% static 'homonyms.js' %}?v={{ homonyms_version }}" defer></script>
+{% endblock %}
+{% block content %}
+<style>
+  .wrapper { overflow: visible !important; overflow-x: clip !important; }
+  .hm {
+    --hm-ink: #1a1611; --hm-ink-2: #4a3f33; --hm-ink-3: #8a7e70;
+    --hm-gold: #b78550; --hm-gold-deep: #8c5f2e; --hm-gold-wash: #faf3e4; --hm-gold-soft: #f1e4cc;
+    --hm-paper: #faf7f2; --hm-card: #fffefb; --hm-rule: rgba(183, 133, 80, 0.28);
+    --hm-merge: #a8452b;
+    --hm-head: 'Cormorant Garamond', Georgia, serif;
+    --hm-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --hm-heb: 'SBL Hebrew', 'Frank Ruhl Libre', 'Ezra SIL', 'Times New Roman', serif;
+    max-width: 1240px; margin: 0 auto 64px; padding: 0 16px; color: var(--hm-ink); font-family: var(--hm-ui); text-align: left;
+  }
+  .hm *, .hm *::before, .hm *::after { box-sizing: border-box; }
+  .hm-head { padding: 28px 0 8px; max-width: 48em; }
+  .hm-head h1 { font-family: var(--hm-head); font-weight: 500; font-size: clamp(44px, 7vw, 76px); line-height: .95; margin: 0 0 14px; color: var(--hm-ink); }
+  .hm-lede { font-family: var(--hm-head); font-size: 21px; line-height: 1.45; color: var(--hm-ink-2); margin: 0 0 10px; }
+  .hm-lede [lang="he"] { font-family: var(--hm-heb); font-size: .95em; }
+  .hm-stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 18px 0 0; font-size: 13px; color: var(--hm-ink-3); }
+  .hm-stats b { font-family: var(--hm-head); font-size: 26px; font-weight: 600; color: var(--hm-ink); margin-right: 5px; }
+  .hm-stats .is-merge b { color: var(--hm-merge); }
+
+  .hm-bar { position: sticky; top: 58px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px 0; margin: 20px 0 8px; isolation: isolate; }
+  .hm-bar::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); z-index: -1; background: var(--hm-paper); border-bottom: 1px solid var(--hm-rule); box-shadow: 0 6px 12px -10px rgba(21, 17, 13, .25); }
+  .hm-bar button, .hm-bar input { all: unset; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .hm-bar button { cursor: pointer; }
+  .hm-bar button:focus-visible, .hm-bar input:focus-visible { outline: 2px solid var(--hm-gold); outline-offset: 2px; }
+  .hm-search { flex: 1 1 260px; max-width: 420px; height: 38px; padding: 0 14px; border: 1px solid var(--hm-rule); border-radius: 999px; background: #fff; font-size: 14px; color: var(--hm-ink); }
+  .hm-seg { display: inline-flex; border: 1px solid var(--hm-rule); border-radius: 999px; overflow: hidden; background: #fff; }
+  .hm-seg button { padding: 8px 14px; font-size: 13px; color: var(--hm-ink-2); }
+  .hm-seg button[aria-pressed="true"] { background: var(--hm-ink); color: #fff; }
+  .hm-count { font-size: 13px; color: var(--hm-ink-3); margin-left: auto; }
+
+  .hm-key { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 4px 0 16px; font-size: 12.5px; color: var(--hm-ink-3); }
+  .hm-key span { display: inline-flex; align-items: center; gap: 7px; }
+  .hm-key svg { width: 30px; height: 8px; }
+
+  .hm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 16px; }
+  .hm-card { background: var(--hm-card); border: 1px solid var(--hm-rule); border-radius: 12px; padding: 14px 16px 12px; }
+  .hm-card.is-merge { border-color: rgba(168, 69, 43, .35); }
+  .hm-card__h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+  .hm-card__w { font-family: var(--hm-heb); font-size: 30px; line-height: 1.1; color: var(--hm-ink); }
+  .hm-card__meta { font-size: 12px; color: var(--hm-ink-3); }
+  .hm-card__badge { margin-left: auto; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--hm-merge); background: rgba(168, 69, 43, .08); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+
+  /* the map: Klein's words | lines | Strong's numbers; rows are a fixed height so the lines can be drawn */
+  .hm-map { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr); --row: 34px; }
+  /* the site theme gives every <ol> a margin; the lines need the rows exactly where the SVG expects them */
+  .hm .hm-col { list-style: none; margin: 0 !important; padding: 0 !important; }
+  .hm-col li { height: var(--row); margin: 0; padding: 0 8px; display: flex; align-items: center; gap: 8px; font-size: 13.5px; line-height: 1.25; border-radius: 6px; min-width: 0; }
+  .hm-col li::before { content: none; }
+  .hm-k li b { flex: none; width: 30px; font-family: var(--hm-head); font-size: 15px; color: var(--hm-gold-deep); }
+  .hm-k li span.g { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--hm-ink); }
+  .hm-k li.is-off span.g { color: var(--hm-ink-3); }
+  .hm-k li.is-off b { color: var(--hm-ink-3); }
+  .hm-lang { flex: none; font-size: 9.5px; letter-spacing: .04em; color: var(--hm-ink-3); border: 1px solid var(--hm-rule); border-radius: 3px; padding: 0 3px; cursor: help; }
+  .hm-s li { background: var(--hm-gold-wash); }
+  .hm-s li.is-merge { background: rgba(168, 69, 43, .08); }
+  .hm-s li a { flex: none; font-weight: 600; font-size: 12.5px; color: var(--hm-gold-deep); text-decoration: none; }
+  .hm-s li a:hover { text-decoration: underline; }
+  .hm-s li span.g { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--hm-ink-2); }
+  .hm-s li span.c { flex: none; margin-left: auto; font-size: 11.5px; color: var(--hm-ink-3); }
+  .hm-lines { width: 100%; overflow: visible; }
+  .hm-lines path { fill: none; stroke: var(--hm-gold); stroke-width: 1.6; }
+  .hm-lines path.is-guess { stroke-dasharray: 4 3; }
+  .hm-lines path.is-merge { stroke: var(--hm-merge); stroke-width: 2.2; }
+  .hm-lines circle { fill: var(--hm-gold); }
+  .hm-lines circle.is-merge { fill: var(--hm-merge); }
+
+  .hm-more { display: block; margin: 22px auto 0; padding: 10px 22px; border: 1px solid var(--hm-rule); border-radius: 999px; background: #fff; font: 500 14px var(--hm-ui); color: var(--hm-ink-2); cursor: pointer; }
+  .hm-empty { padding: 40px 0; color: var(--hm-ink-3); font-size: 15px; }
+  .hm-foot { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--hm-rule); max-width: 52em; font-size: 12.5px; line-height: 1.6; color: var(--hm-ink-3); }
+  .hm-foot a { color: var(--hm-ink-3); }
+  @media (max-width: 560px) {
+    .hm-map { grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr); }
+    .hm-s li span.g { display: none; }
+  }
+</style>
+
+<div class="hm" id="homonyms">
+  <header class="hm-head">
+    <h1>Homonyms</h1>
+    <p class="hm-lede">One spelling, several words. Ernest Klein's etymological dictionary numbers the words that are written alike but come from different roots: <span lang="he" dir="rtl">בַּר</span> I “son”, II “grain”, III “pure”. Each set below is drawn as a map from Klein's words to the Strong's numbers that index the words of the Bible.</p>
+    <p class="hm-lede">Where two lines meet at one number, Strong's files two of Klein's words under one entry, and a single English gloss may be standing for two different words.</p>
+    <div class="hm-stats">
+      <span><b>{{ shown.sets }}</b>spellings with more than one word</span>
+      <span class="is-merge"><b>{{ shown.merged }}</b>where one Strong's number holds two or more</span>
+      <span><b>{{ shown.merged_occurrences }}</b>words in the Bible carry those numbers</span>
+    </div>
+  </header>
+
+  <div class="hm-bar" role="search">
+    <input class="hm-search" id="hmSearch" type="search" placeholder="בר, grain, H1254 …" aria-label="Search the homonyms" value="{{ query }}" autocomplete="off">
+    <div class="hm-seg" role="group" aria-label="Show">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="merge" aria-pressed="false">Merged in Strong's</button>
+    </div>
+    <div class="hm-seg" role="group" aria-label="Order">
+      <button type="button" data-sort="freq" aria-pressed="true">Most frequent</button>
+      <button type="button" data-sort="alpha" aria-pressed="false">א–ת</button>
+    </div>
+    <span class="hm-count" id="hmCount" aria-live="polite"></span>
+  </div>
+
+  <div class="hm-key" aria-hidden="true">
+    <span><svg viewBox="0 0 30 8"><path d="M1 4H29" stroke="#b78550" stroke-width="1.6"/></svg>same spelling in both dictionaries</span>
+    <span><svg viewBox="0 0 30 8"><path d="M1 4H29" stroke="#b78550" stroke-width="1.6" stroke-dasharray="4 3"/></svg>linked by consonants and meaning</span>
+    <span><svg viewBox="0 0 30 8"><path d="M1 4H29" stroke="#a8452b" stroke-width="2.2"/></svg>two of Klein's words under one Strong's number</span>
+  </div>
+
+  <div class="hm-list" id="hmList"></div>
+  <p class="hm-empty" id="hmEmpty" hidden>No set matches that search.</p>
+  <button type="button" class="hm-more" id="hmMore" hidden>Show more</button>
+
+  <footer class="hm-foot">
+    <p>Klein's words and glosses: Ernest Klein, <i>A Comprehensive Etymological Dictionary of the Hebrew Language for Readers of English</i> (Carta Jerusalem / University of Haifa, 1987), text from <a href="https://www.sefaria.org/Klein_Dictionary" target="_blank" rel="noopener">Sefaria</a>, licensed <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC</a>. Klein also lists words that first appear after the Bible; they are marked (PBH Post-Biblical, MH Medieval, NH Modern Hebrew) and have no line. The lines were drawn by matching the two dictionaries' spellings and English glosses, not by hand, so a few will be wrong. Each Strong's number opens every place the word occurs; select a word on any verse page to see Klein's etymology.</p>
+  </footer>
+</div>
+{{ homonym_data|json_script:"hmData" }}
+{% endblock %}
