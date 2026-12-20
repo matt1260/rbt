@@ -73,6 +73,41 @@ def as_dict(c):
 
 
 # ---------------------------------------------------------------------------
+# Setup
+
+def setup_problems(settings):
+    """What stops the desk working, in the order to fix it."""
+    out = []
+    if not xapi.configured():
+        out.append({'blocks_scan': True, 'text': 'X_BEARER_TOKEN is not set on the server. Get a bearer token from your '
+                    'app in the X Developer Console (with pay-per-use credits) and add it to the rbt-app service\'s '
+                    'environment in Northflank (and to the cron job).'})
+    if not WatchQuery.objects.filter(active=True).exists():
+        out.append({'blocks_scan': True, 'text': 'There are no active searches. Add some on the Searches tab '
+                    '("Add starter searches" gives you seven to edit).'})
+    if not drafter.configured():
+        out.append({'blocks_scan': False, 'text': 'ANTHROPIC_API_KEY is not set on the server, so posts are found but '
+                    'no replies are drafted. Add a key with credits to the rbt-app environment.'})
+    if not settings.x_handle:
+        out.append({'blocks_scan': False, 'text': 'Your X handle is not set (Settings), so followers and your posted '
+                    'replies are not tracked.'})
+    if not settings.scanning_enabled:
+        out.append({'blocks_scan': False, 'text': 'Scanning is switched off, so the cron job does nothing on its own '
+                    '("Scan now" still works).'})
+    return out
+
+
+def run_problem(run):
+    """The line of a run's log worth showing in the top bar, if any."""
+    if not run:
+        return ''
+    for line in run.log.splitlines():
+        if any(k in line for k in ('not set', 'error', 'budget', 'refused', 'rate limit', 'no active', 'cap reached')):
+            return line
+    return ''
+
+
+# ---------------------------------------------------------------------------
 # Monitoring
 
 def _snapshot_on_or_before(day):
@@ -148,6 +183,9 @@ def stats(settings):
         'series': series, 'line_points': ' '.join(points) if len(points) > 1 else '', 'followers_lo': lo, 'followers_hi': hi,
         'last_run': last, 'running': engine.running_tick(),
         'checks': {'x': xapi.configured(), 'claude': drafter.configured(), 'handle': bool(settings.x_handle)},
+        'last_problem': run_problem(last),
+        'last_summary': (f'read {last.posts_read} posts, kept {last.new_candidates}, drafted {last.drafted}'
+                         if last and last.finished_at else ''),
     }
 
 
@@ -187,6 +225,7 @@ def dashboard(request):
     except DatabaseError:
         return render(request, 'outreach/dashboard.html', {'not_ready': NOT_READY})
     ctx = {'tab': tab, 'settings': settings, 'stats': stats(settings), 'models': drafter.MODELS,
+           'problems': setup_problems(settings),
            'efforts': [e for e, _ in OutreachSettings.EFFORTS]}
     if tab == 'queue':
         ctx['items'] = [as_dict(c) for c in Candidate.objects.filter(
@@ -363,8 +402,29 @@ def add_post(request):
 def scan_now(request):
     if engine.running_tick():
         return JsonResponse({'error': 'A run is already going.'}, status=409)
+    problems = setup_problems(OutreachSettings.load())
+    blocking = [p['text'] for p in problems if p['blocks_scan']]
+    if blocking:
+        return JsonResponse({'error': 'Scanning can\'t start yet:\n\n• ' + '\n• '.join(blocking)}, status=400)
+    run_before = ScanRun.objects.order_by('-id').values_list('id', flat=True).first() or 0
     engine.in_background(engine.tick, trigger='manual')
-    return JsonResponse({'ok': True})
+    return JsonResponse({'ok': True, 'after': run_before,
+                         'warning': ' '.join(p['text'] for p in problems if not p['blocks_scan'])})
+
+
+@staff_only
+@require_GET
+def run_status(request):
+    """The newest run after ?after=<id>: whether it has finished, and its log."""
+    try:
+        after = int(request.GET.get('after', 0))
+    except ValueError:
+        after = 0
+    r = ScanRun.objects.filter(id__gt=after).order_by('-id').first()
+    if not r:
+        return JsonResponse({'started': False})
+    return JsonResponse({'started': True, 'finished': bool(r.finished_at), 'ok': r.ok, 'log': r.log,
+                         'posts_read': r.posts_read, 'new': r.new_candidates, 'drafted': r.drafted})
 
 
 # ---------------------------------------------------------------------------

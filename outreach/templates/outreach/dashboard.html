@@ -32,6 +32,10 @@
   .od-btn--ok { background: var(--ok); border-color: var(--ok); color: #fff; }
   .od-btn--ok:hover { background: #2f6239; color: #fff; }
   .od-btn--quiet { border-color: transparent; background: transparent; color: var(--stone); }
+  .od-setup { border: 1px solid #e3b1ad; background: #fbefee; border-radius: 10px; padding: 10px 14px; margin: -4px 0 14px; }
+  .od-setup ol { margin: 6px 0 0; padding-left: 20px; }
+  .od-setup li { margin: 3px 0; color: #4a3f33; }
+  .od-setup li.od-setup--block { color: var(--bad); font-weight: 600; }
   .od-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin: 4px 0 10px; }
   .od-tile { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; background: #fff; }
   .od-tile b { display: block; font-size: 1.55rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
@@ -117,8 +121,15 @@
     <span class="od-chip {% if stats.checks.x %}od-chip--ok{% else %}od-chip--bad{% endif %}">X token</span>
     <span class="od-chip {% if stats.checks.claude %}od-chip--ok{% else %}od-chip--bad{% endif %}">Claude key</span>
     <span class="od-chip {% if stats.checks.handle %}od-chip--ok{% else %}od-chip--bad{% endif %}">{% if settings.x_handle %}@{{ settings.x_handle }}{% else %}No handle set{% endif %}</span>
-    {% if stats.last_run %}<span class="od-note">Last run {{ stats.last_run.started_at|timesince }} ago{% if not stats.last_run.ok %} · <b style="color:var(--bad)">failed</b>{% endif %}</span>{% endif %}
+    {% if stats.last_run %}<span class="od-note" id="od-lastrun">Last run {{ stats.last_run.started_at|timesince }} ago{% if not stats.last_run.ok %} · <b style="color:var(--bad)">failed</b>{% endif %}{% if stats.last_problem %} · <b style="color:var(--bad)">{{ stats.last_problem }}</b>{% elif stats.last_summary %} · {{ stats.last_summary }}{% endif %}</span>{% endif %}
   </div>
+
+  {% if problems %}
+  <div class="od-setup">
+    <b>To get it working:</b>
+    <ol>{% for p in problems %}<li{% if p.blocks_scan %} class="od-setup--block"{% endif %}>{{ p.text }}</li>{% endfor %}</ol>
+  </div>
+  {% endif %}
 
   <div class="od-tiles">
     <div class="od-tile"><span>Replies today</span><b>{{ stats.replies_today }} <small style="display:inline;font-size:13px">/ {{ stats.goal }}</small></b>
@@ -561,9 +572,25 @@
 
   const scanBtn = document.getElementById('od-scan');
   scanBtn.addEventListener('click', async () => {
-    scanBtn.disabled = true; scanBtn.textContent = 'Running…';
-    try { await call('scan-now/'); setTimeout(() => location.reload(), 45000); }
-    catch (e) { alert(e.message); scanBtn.disabled = false; scanBtn.textContent = 'Scan now'; }
+    scanBtn.disabled = true; scanBtn.textContent = 'Starting…';
+    let started;
+    try { started = await call('scan-now/'); }
+    catch (e) { alert(e.message); scanBtn.disabled = false; scanBtn.textContent = 'Scan now'; return; }
+    if (started.warning) alert('Running, but note: ' + started.warning);
+    scanBtn.textContent = 'Running…';
+    const t0 = Date.now();
+    const check = async () => {
+      try {
+        const r = await (await fetch(BASE + 'run-status/?after=' + started.after)).json();
+        if (r.started && r.finished) {
+          const msg = (r.ok ? 'Run finished: ' : 'Run failed: ') + 'read ' + r.posts_read + ' posts, kept ' + r.new + ', drafted ' + r.drafted + '.\n\n' + r.log.trim();
+          alert(msg); location.reload(); return;
+        }
+        scanBtn.textContent = 'Running… ' + Math.round((Date.now() - t0) / 1000) + ' s';
+      } catch (e) { /* keep waiting */ }
+      if (Date.now() - t0 < 15 * 60 * 1000) setTimeout(check, 3000); else location.reload();
+    };
+    setTimeout(check, 2000);
   });
 })();
 </script>

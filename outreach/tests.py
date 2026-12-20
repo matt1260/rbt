@@ -258,6 +258,36 @@ class DashboardTests(TestCase):
         self.assertEqual((s.x_handle, s.daily_draft_cap, s.posts_per_query, s.model, s.effort),
                          ('rbt', 30, 10, 'claude-sonnet-5-5', 'low'))
 
+    def test_scan_now_says_what_is_missing(self):
+        self.client.login(username='ed', password='pw')
+        with mock.patch.object(xapi, 'configured', return_value=False), mock.patch.object(engine, 'in_background') as bg:
+            r = self.client.post('/translate/outreach/api/scan-now/')
+        self.assertEqual(r.status_code, 400)
+        self.assertIn('X_BEARER_TOKEN', r.json()['error'])
+        self.assertIn('no active searches', r.json()['error'])
+        bg.assert_not_called()
+        page = self.client.get('/translate/outreach/')
+        self.assertContains(page, 'To get it working')
+        WatchQuery.objects.create(label='q', query='q')
+        with mock.patch.object(xapi, 'configured', return_value=True), mock.patch.object(drafter, 'configured', return_value=False), \
+                mock.patch.object(engine, 'in_background') as bg:
+            r = self.client.post('/translate/outreach/api/scan-now/')
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('ANTHROPIC_API_KEY', r.json()['warning'])
+        bg.assert_called_once()
+
+    def test_run_status(self):
+        self.client.login(username='ed', password='pw')
+        self.assertFalse(self.client.get('/translate/outreach/api/run-status/?after=0').json()['started'])
+        run = ScanRun.objects.create(trigger='manual')
+        run.note('scan: X_BEARER_TOKEN is not set')
+        run.finished_at = timezone.now()
+        run.save()
+        d = self.client.get('/translate/outreach/api/run-status/?after=0').json()
+        self.assertTrue(d['finished'])
+        self.assertIn('not set', d['log'])
+        self.assertContains(self.client.get('/translate/outreach/'), 'X_BEARER_TOKEN is not set')
+
     def test_post_id_from_url(self):
         self.assertEqual(xapi.post_id_from_url('https://x.com/foo/status/123?s=20'), '123')
         self.assertEqual(xapi.post_id_from_url('https://twitter.com/i/web/status/456'), '456')
