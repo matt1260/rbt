@@ -509,3 +509,72 @@ textarea.ote-input { height: auto; padding: 8px 10px; }
    Dark tile until the thumbnail arrives, or if the /signs/ page has none yet. */
 img.ote-video-still, .ote-verse .tooltip-container img.ote-video-still { background: #1f2026; color: transparent; min-width: 48px; min-height: 48px; object-fit: cover; }
 .ote-chapter__text img.ote-video-still { width: 120px !important; aspect-ratio: 1; }
+
+/* ---- Word inspector in the lexicon pane (static/ot-editor.js showLexicon) -------------------
+   Laid out like the public verse page's word inspector (static/verse-study.css): the word,
+   its gloss and parse, then the dictionaries as tabs, then Klein's etymology. */
+.ote-panel--right { width: 540px; }
+.ote-lex-word.ote-insp { font-family: var(--ote-ui); font-size: 14px; text-align: left; padding: 2px 2px 12px; border-bottom: 1px solid var(--ote-rule); }
+.ote-insp:empty { display: none; }
+.ote-insp__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.ote-insp__ref { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ote-stone); }
+.ote-insp__lemma { font-family: var(--ote-heb); font-size: 21px; line-height: 1.3; color: var(--ote-stone); margin-top: 4px; text-align: left; }
+.ote-insp__word { font-family: var(--ote-heb); font-size: 40px; line-height: 1.15; color: var(--ote-ink); }
+.ote-insp__gloss { margin-top: 6px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 23px; line-height: 1.25; color: var(--ote-ink); }
+.ote-insp__gloss.g-m { color: var(--ote-masc); }
+.ote-insp__gloss.g-f { color: var(--ote-fem); }
+.ote-insp__morph { margin-top: 4px; font-size: 12.5px; color: var(--ote-stone); }
+.ote-insp__morph code { font-size: 10.5px; color: #a69782; }
+.ote-insp__stats { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 12.5px; color: var(--ote-stone); }
+.ote-insp__stats b { color: var(--ote-ink); }
+.ote-insp__stats a { color: var(--ote-gold); text-decoration: none; font-weight: 600; }
+.ote-insp__stats a:hover { text-decoration: underline; }
+
+/* dictionaries as underline tabs */
+.ote-lex-chips { gap: 0; margin: 12px 0 14px; border-bottom: 1px solid var(--ote-rule); flex-wrap: wrap; }
+.ote-dtab { flex: 1 0 auto; padding: 8px 6px 9px; border: 0; background: none; font-family: var(--ote-ui); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ote-stone); cursor: pointer; box-shadow: none; }
+.ote-dtab:hover { color: var(--ote-ink); }
+.ote-dtab.is-active { color: var(--ote-gold); box-shadow: inset 0 -2px 0 var(--ote-gold); }
+.ote-lex-chips .ote-muted { display: none; }
+
+/* Buhl chip on the cards, Klein mark */
+.ote-card__lex .buhl-trigger { display: inline-flex; align-items: center; height: 19px; padding: 0 5px; font-family: var(--ote-ui); font-size: 10px; font-weight: 700; color: #fff; background: #9a6a3a; border: 1px solid #9a6a3a; border-radius: 999px; cursor: pointer; }
+.ote-card__lex .buhl-popup:hover > .buhl-trigger { background: #7f5428; }
+.ote-card__lex .buhl-popup.is-open > .buhl-trigger { background: var(--ote-ink); border-color: var(--ote-ink); }
+.ote-etym-chip { display: inline-flex; align-items: center; height: 19px; padding: 0 5px; font-family: var(--ote-ui); font-size: 10px; font-weight: 700; color: #5f6b3a; background: #f1f3e6; border: 1px solid #d9ddc2; border-radius: 999px; cursor: pointer; }
+.ote-etym-chip:hover { background: #e4e8d2; }
+
+/* library entries (Gesenius-Buhl, Klein) */
+.ote-lib-entry { padding: 0 0 12px; margin: 0 0 12px; border-bottom: 1px dashed var(--ote-rule); }
+.ote-lib-entry:last-of-type { border-bottom: 0; margin-bottom: 4px; }
+.ote-lib-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 6px; }
+.ote-lib-hw { font-family: var(--ote-heb); font-size: 24px; line-height: 1.2; color: var(--ote-ink); }
+.ote-lib-hom { font: 600 13px/1 Georgia, serif; color: var(--ote-gold); margin-left: -4px; }
+.ote-lib-morph { font-size: 11.5px; color: var(--ote-stone); }
+.ote-lib-match { font-size: 10.5px; color: var(--ote-stone); border: 1px solid var(--ote-rule); border-radius: 999px; padding: 0 7px; cursor: help; }
+.ote-lib-pages { margin-left: auto; font-size: 11.5px; white-space: nowrap; }
+.ote-lib-pages a, .ote-lib-entry a { color: var(--ote-gold); text-decoration: none; }
+.ote-lib-entry a:hover { text-decoration: underline; }
+.ote-lib-body, .ote-lib-etym { position: relative; font-family: Georgia, 'Times New Roman', serif; font-size: 14.5px; line-height: 1.65; color: var(--ote-ink); overflow-wrap: anywhere; }
+.ote-lib-entry [lang="he"], .ote-lib-homs [lang="he"] { font-family: var(--ote-heb); font-size: 1.12em; unicode-bidi: isolate; }
+.ote-lib-entry [lang="ar"], .ote-lib-entry [lang="syc"] { unicode-bidi: isolate; }
+.ote-lib-body.is-long:not(.is-open) { max-height: 19rem; overflow: hidden; }
+.ote-lib-body.is-long:not(.is-open)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3.5rem; background: linear-gradient(rgba(255,255,255,0), #fff); }
+.ote-lib-more { margin-top: 6px; padding: 0; border: 0; background: none; font-size: 12px; font-weight: 600; color: var(--ote-gold); cursor: pointer; }
+.ote-lib-credit { margin: 8px 0 0; font-size: 11px; line-height: 1.5; color: var(--ote-stone); }
+.ote-lib-credit a { color: var(--ote-stone); text-decoration: underline; }
+.ote-lib-senses { margin-top: 8px; font-size: 13.5px; line-height: 1.5; }
+.ote-lib-senses summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--ote-gold); }
+.ote-lib-senses ol, .ote-lib-senses ul { margin: 6px 0 0; padding-left: 18px; }
+.ote-lib-homs { margin: 10px 0 2px; padding: 9px 11px; background: #fbf5ea; border: 1px solid #ecd9bf; border-radius: 8px; }
+.ote-lib-homs__t { font-size: 11.5px; color: var(--ote-stone); margin-bottom: 6px; }
+.ote-lib-homs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.ote-lib-homs li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 2px 6px; font-size: 13px; line-height: 1.4; border-radius: 4px; }
+.ote-lib-homs li b { font: 600 13px Georgia, serif; color: var(--ote-gold); }
+.ote-lib-homs li.is-cur { background: #f3e2c9; }
+.ote-lib-homs__n { font-size: 11px; white-space: nowrap; }
+
+/* Klein under the dictionaries */
+.ote-insp__etym { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--ote-rule); }
+.ote-insp__lbl { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ote-gold); margin-bottom: 10px; display: flex; justify-content: space-between; }
+.ote-insp__lbl small { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ote-stone); font-size: 11px; }

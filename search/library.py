@@ -604,11 +604,42 @@ BUHL_NOTES = {
 }
 
 
+def _buhl_entries(rows):
+    """Entry dicts from rows of (strongs, headword, homonym, body_html, original_html, pages, method, source_id),
+    grouped by Strong's key ('H430') and ranked as BUHL_RANK says."""
+    import json
+    out = {}
+    for strongs, headword, hom, body, original, pages, method, source_id in sorted(
+            rows or [], key=lambda r: (BUHL_RANK.get(r[6], 5), r[7])):
+        if isinstance(pages, str):
+            pages = json.loads(pages)
+        pages = pages if isinstance(pages, list) else []
+        out.setdefault(strongs, []).append({
+            'headword': headword, 'homonym': ROMAN_TEXT.get(hom) if hom else None,
+            'body': body or '', 'original': original or '',
+            'pages': [{'printed': p.get('printed'), 'scan': p.get('scan'),
+                       'href': buhl_page_href(buhl_label(p), source_id if k == 0 else '')}
+                      for k, p in enumerate(pages) if p.get('scan')],
+            'note': BUHL_NOTES.get(method),
+        })
+    return out
+
+
+_BUHL_SQL = """SELECT es.strongs, e.headword, e.homonym, e.body_html, e.original_html, e.raw->'pages', es.method, e.source_id
+                 FROM library.entry_strongs es JOIN library.entry e ON e.id = es.entry_id
+                WHERE es.strongs = ANY(%s) AND e.work = %s"""
+
+
+def _buhl_credit():
+    rows = execute_query('SELECT credit_html FROM library.work WHERE key = %s', (BUHL,), fetch='all')
+    return rows[0][0] if rows else ''
+
+
 def lexicon_buhl(strong_number):
     """Gesenius-Buhl entries for one Strong's number, for the lexicon word page, or None.
 
     {'entries': [{headword, homonym, body (English HTML), original (German HTML), pages: [{printed,
-    scan}], note}], 'credit': html}."""
+    scan, href}], note}], 'credit': html}."""
     m = re.search(r'\d+', str(strong_number or ''))
     if not m:
         return None
@@ -619,31 +650,36 @@ def lexicon_buhl(strong_number):
     if cached is not None:
         return cached or None
     try:
-        rows = execute_query(
-            """SELECT e.headword, e.homonym, e.body_html, e.original_html, e.raw->'pages', es.method, e.source_id
-                 FROM library.entry_strongs es JOIN library.entry e ON e.id = es.entry_id
-                WHERE es.strongs = %s AND e.work = %s""", (key, BUHL), fetch='all')
-        credit = execute_query('SELECT credit_html FROM library.work WHERE key = %s', (BUHL,), fetch='all') if rows else []
+        entries = _buhl_entries(execute_query(_BUHL_SQL, ([key], BUHL), fetch='all')).get(key) or []
+        credit = _buhl_credit() if entries else ''
     except Exception:
         return None      # tables not there yet
-    entries = []
-    for headword, hom, body, original, pages, method, source_id in sorted(
-            rows or [], key=lambda r: (BUHL_RANK.get(r[5], 5), r[6])):
-        if isinstance(pages, str):
-            import json
-            pages = json.loads(pages)
-        pages = pages if isinstance(pages, list) else []
-        entries.append({
-            'headword': headword, 'homonym': ROMAN_TEXT.get(hom) if hom else None,
-            'body': body or '', 'original': original or '',
-            'pages': [{'printed': p.get('printed'), 'scan': p.get('scan'),
-                       'href': buhl_page_href(buhl_label(p), source_id if k == 0 else '')}
-                      for k, p in enumerate(pages) if p.get('scan')],
-            'note': BUHL_NOTES.get(method),
-        })
-    result = {'entries': entries, 'credit': credit[0][0] if credit else ''} if entries else {}
+    result = {'entries': entries, 'credit': credit} if entries else {}
     safe_cache_set(cache_key, result, 60 * 60 * 24 if result else 60 * 60)
     return result or None
+
+
+def buhl_for_words(numbers, limit=400):
+    """Gesenius-Buhl for the words of a verse or chapter (the verse page's word inspector, the OT editor):
+    {'credit': html, 'words': {'430': [{headword, homonym, body, pages, note}, ...]}}. English only (the
+    German is on the edition page each entry links to); one query for all the numbers."""
+    keys = []
+    for raw in numbers:
+        m = re.search(r'\d+', str(raw))
+        if m and ('H' + str(int(m.group(0)))) not in keys:
+            keys.append('H' + str(int(m.group(0))))
+    keys = keys[:limit]
+    if not keys:
+        return {'credit': '', 'words': {}}
+    try:
+        found = _buhl_entries(execute_query(_BUHL_SQL, (keys, BUHL), fetch='all'))
+        credit = _buhl_credit() if found else ''
+    except Exception:
+        return {'credit': '', 'words': {}}
+    for entries in found.values():
+        for e in entries:
+            e.pop('original', None)
+    return {'credit': credit, 'words': {k[1:]: v for k, v in found.items()}}
 
 
 # ---- the Gesenius-Buhl reading edition (/library/gesenius-buhl/) -----------------------------------

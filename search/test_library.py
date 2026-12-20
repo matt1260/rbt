@@ -121,6 +121,38 @@ class EtymologyEndpointTests(SimpleTestCase):
             word_views.word_etymology(RequestFactory().get('/'), 'latin')
 
 
+class BuhlForWordsTests(SimpleTestCase):
+    ROW = ('H430', 'אֱלֹהִים', None, 'English <span lang="he">x</span>', 'Deutsch', '[{"printed": "39", "scan": 60}]',
+           'pointed', 'b3001')
+
+    def test_one_query_grouped_by_number_without_german(self):
+        with mock.patch.object(lib, 'execute_query', side_effect=[[self.ROW], [('credit html',)]]) as q:
+            data = lib.buhl_for_words(['430', 'H430', 'x', '7965'])
+        keys = q.call_args_list[0][0][1][0]
+        self.assertEqual(keys, ['H430', 'H7965'])
+        self.assertEqual(data['credit'], 'credit html')
+        entry = data['words']['430'][0]
+        self.assertEqual(entry['headword'], 'אֱלֹהִים')
+        self.assertNotIn('original', entry)
+        self.assertEqual(entry['pages'][0]['href'], '/library/gesenius-buhl/39/#b3001')
+
+    def test_missing_tables_and_empty_input(self):
+        self.assertEqual(lib.buhl_for_words([]), {'credit': '', 'words': {}})
+        with mock.patch.object(lib, 'execute_query', side_effect=Exception('relation "library.entry" does not exist')):
+            self.assertEqual(lib.buhl_for_words(['430']), {'credit': '', 'words': {}})
+
+    def test_endpoint(self):
+        req = RequestFactory().get('/word/hebrew/gesenius-buhl/', {'n': '430,7965'})
+        with mock.patch('search.library.buhl_for_words', return_value={'credit': '', 'words': {}}) as f:
+            resp = word_views.word_buhl(req, 'hebrew')
+        f.assert_called_once_with(['430', '7965'])
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn('max-age=86400', resp['Cache-Control'])
+        from django.http import Http404
+        with self.assertRaises(Http404):
+            word_views.word_buhl(RequestFactory().get('/'), 'greek')
+
+
 class HomonymSetsTests(SimpleTestCase):
     ROWS = [  # base, homonym, headword, gloss, lang_code, links
         ('בַּר', 1, 'בַּר ᴵ', 'son', None, ['H1248 pointed']),
@@ -283,14 +315,14 @@ class LexiconBuhlTests(SimpleTestCase):
 
     def test_entries_ordered_with_pages(self):
         pages = '[{"image": "n30", "printed": "7", "scan": "https://archive.org/x"}]'
-        rows = [('בָּרָא', 3, '<p>III</p>', '<p>DE</p>', pages, 'root+gloss', 'n0123-002'),
-                ('בָּרָא', 1, '<p>I</p>', '', pages, 'root', 'n0123-001'),
-                ('בְּרִיא', None, '<p>x</p>', '', pages, 'inside', 'n0124-001')]
+        rows = [('H1254', 'בָּרָא', 3, '<p>III</p>', '<p>DE</p>', pages, 'root+gloss', 'n0123-002'),
+                ('H1254', 'בָּרָא', 1, '<p>I</p>', '', pages, 'root', 'n0123-001'),
+                ('H1254', 'בְּרִיא', None, '<p>x</p>', '', pages, 'inside', 'n0124-001')]
         with mock.patch.object(lib, 'execute_query', side_effect=[rows, [('credit html',)]]) as q:
             out = lib.lexicon_buhl('H1254')
             lib.lexicon_buhl('h1254')                         # second call from the cache
         self.assertEqual(q.call_count, 2)
-        self.assertEqual(q.call_args_list[0].args[1], ('H1254', lib.BUHL))
+        self.assertEqual(q.call_args_list[0].args[1], (['H1254'], lib.BUHL))
         self.assertEqual([e['homonym'] for e in out['entries']], ['I', 'III', None])
         self.assertEqual(out['entries'][0]['pages'], [{'printed': '7', 'scan': 'https://archive.org/x',
                                                         'href': '/library/gesenius-buhl/7/#n0123-001'}])

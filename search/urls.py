@@ -3,7 +3,7 @@ from django.urls import path, re_path
 from . import views
 from .views.agent_api import agent_api
 from .views.find_views import find_api
-from .views.word_views import (greek_word_occurrences, hebrew_word_occurrences, homonyms_page, word_etymology,
+from .views.word_views import (greek_word_occurrences, hebrew_word_occurrences, homonyms_page, word_buhl, word_etymology,
                                word_renderings)
 from .views.signs_views import sign_detail, sign_thumb, signs_page
 from .views.library_views import buhl_index, buhl_page
@@ -87,6 +87,7 @@ urlpatterns = [
     path('word/<str:language>/renderings/', word_renderings, name='word_renderings'),
     # ... and the etymology library's entries for them (search/library.py)
     path('word/<str:language>/etymology/', word_etymology, name='word_etymology'),
+    path('word/<str:language>/gesenius-buhl/', word_buhl, name='word_buhl'),
 
     # The signs catalogue: every picture and video in the verses (search/signs.py)
     path('signs/', signs_page, name='signs'),

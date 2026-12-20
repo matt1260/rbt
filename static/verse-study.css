@@ -276,17 +276,15 @@
   display: flex;
   gap: 2px;
   margin: 0 0 12px;
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--vs-rule);
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
 }
 .vs-tabs::-webkit-scrollbar { display: none; }
 .vs .vs-tab, .vs .vs-tab:hover, .vs .vs-tab:focus, .vs .vs-tab:active {
-  flex: none;
+  flex: 1 0 auto;
   min-height: 0;
   margin: 0;
-  padding: 8px 10px 9px;
+  padding: 8px 6px 9px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -294,7 +292,7 @@
   font-family: var(--vs-ui);
   font-size: 11px;
   font-weight: 500;
-  letter-spacing: .1em;
+  letter-spacing: .06em;
   line-height: 1.2;
   text-transform: uppercase;
   color: var(--vs-ink-3);
@@ -304,7 +302,9 @@
 .vs .vs-tab:hover { color: var(--vs-ink); }
 .vs .vs-tab:focus-visible { outline: 2px solid var(--vs-gold-2); outline-offset: -2px; }
 .vs .vs-tab[aria-selected="true"] { color: var(--vs-gold); font-weight: 600; box-shadow: inset 0 -2px 0 var(--vs-gold); }
-.vs-tab kbd { font-family: var(--vs-ui); font-size: 9px; color: var(--vs-ink-3); border: 1px solid var(--vs-rule); border-radius: 3px; padding: 0 3px; margin-left: 5px; background: none; box-shadow: none; }
+.vs-tab kbd { font-family: var(--vs-ui); font-size: 9px; color: var(--vs-ink-3); border: 1px solid var(--vs-rule); border-radius: 3px; padding: 0 3px; margin-left: 4px; background: none; box-shadow: none; }
+/* the 1-5 key hints need room; below this the tabs keep to one line without them */
+@media (max-width: 1300px) { .vs-tab kbd { display: none; } }
 .vs-lex { font-size: 15px; line-height: 1.6; }
 .vs-lex .strongs-title, .vs-lex .lxx-popup-header, .vs-lex .bdb-title, .vs-lex .fuerst-title { display: none; }
 .vs-lex .popup-content, .vs-lex .lxx-popup-content { display: block !important; position: static !important; opacity: 1 !important; transform: none !important; width: auto !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; background: none !important; }
@@ -559,3 +559,20 @@
 .lib-e__src { display: inline-block; margin-top: 8px; font-family: var(--vs-ui); font-size: 11.5px; }
 .lib-credit { margin: 6px 0 0; font-family: var(--vs-ui); font-size: 11px; line-height: 1.5; color: var(--vs-ink-3); }
 .lib-credit a { color: var(--vs-ink-3); text-decoration: underline; }
+
+/* ---- Gesenius-Buhl tab (search/library.py buhl_for_words) ------------------------------ */
+.lib-b { padding: 0 0 12px; margin: 0 0 12px; border-bottom: 1px dashed var(--vs-rule); }
+.lib-b:last-of-type { border-bottom: 0; margin-bottom: 4px; padding-bottom: 0; }
+.lib-b__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 6px; }
+.lib-b__pages { margin-left: auto; font-family: var(--vs-ui); font-size: 11.5px; white-space: nowrap; }
+.lib-b__pages a { text-decoration: none; }
+.lib-b__body { font-size: 14.5px; line-height: 1.65; color: var(--vs-ink); position: relative; overflow-wrap: anywhere; }
+.lib-b__body [lang="he"] { font-family: var(--vs-heb); font-size: 1.12em; unicode-bidi: isolate; }
+.lib-b__body [lang="ar"], .lib-b__body [lang="syc"] { unicode-bidi: isolate; }
+.lib-b__body a { text-decoration: none; }
+.lib-b__body a:hover { text-decoration: underline; }
+.lib-b__body.is-long:not(.is-open) { max-height: 17rem; overflow: hidden; }
+.lib-b__body.is-long:not(.is-open)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3.5rem; background: linear-gradient(rgba(255,255,255,0), var(--vs-paper, #fff)); }
+.lib-b__more { margin-top: 6px; padding: 0; border: 0; background: none; font-family: var(--vs-ui); font-size: 12px; color: var(--vs-gold); cursor: pointer; }
+.vs-lex .lib-credit { font-size: 11px; }
+.lib-b__title { margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--vs-rule); font-family: var(--vs-ui); font-size: 11px; letter-spacing: .04em; color: var(--vs-ink-3); }

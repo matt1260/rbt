@@ -1633,7 +1633,7 @@
   document.addEventListener('click', (e) => {
     const openPanelEl = Object.values(panels).find((p) => p.classList.contains('is-open'));
     if (!openPanelEl || pressedInPanel || !document.contains(e.target) || openPanelEl.contains(e.target)) return;
-    if (e.target.closest('.ote-card__lex .popup-container, [data-act="map"], [data-toggle-panel], .gemini-modal, .ote-pop, .ote-toast')) return;
+    if (e.target.closest('.ote-card__lex .popup-container, .ote-etym-chip, [data-act="map"], [data-toggle-panel], .gemini-modal, .ote-pop, .ote-toast')) return;
     closePanels();
   });
   document.addEventListener('keydown', (e) => {
@@ -1656,6 +1656,10 @@
   // ------------------------------------------------------------------ lexicon panel
   const lexTitle = $('#oteLexTitle'), lexWord = $('#oteLexWord'), lexChips = $('#oteLexChips'), lexContent = $('#oteLexContent');
   let lexCard = null;
+  // the pane's top block is the word inspector's header now (pointed word, gloss, parse, links)
+  lexWord.removeAttribute('dir');
+  lexWord.classList.add('ote-insp');
+  lexContent.innerHTML = '<p class="ote-muted">Click a dictionary chip on a word card (Strong’s, Fürst, Ges., BDB, Buhl, LXX) or its Etym. mark.</p>';
 
   // Short chip labels keep a card's lexicon row on one line; the full name stays for the
   // tooltip and the side panel.
@@ -1671,39 +1675,183 @@
     return trigger ? (trigger.title || trigger.dataset.full || trigger.textContent).trim() : 'Lexicon';
   }
 
-  function showLexicon(card, container) {
-    lexCard = card;
-    const containers = $$('.ote-card__lex .popup-container', card);
-    $$('.ote-card__lex .popup-container.is-open').forEach((c) => c.classList.remove('is-open'));
-    container.classList.add('is-open');
-    lexWord.textContent = card.dataset.niqqud;
-    lexTitle.textContent = `${chipLabel(container)} · ${card.dataset.ref}`;
-    lexChips.innerHTML = '';
-    containers.forEach((c) => {
+  // ------------------------------------------------------------------ the library: Klein + Gesenius-Buhl
+  // Loaded once for the verse's words after the page (search/library.py: etymology, buhl_for_words).
+  // Buhl becomes a dictionary chip on each card; Klein's etymology shows under the dictionaries in
+  // the word inspector, as on the public verse page (static/verse-study.js).
+  const library = { klein: null, buhl: null };
+  const cardNumber = (card) => tokenStrongsNumber(card.dataset.strongs).replace(/^H/, '');
+  const MATCH_NOTE = {
+    'pointed+gloss': 'Linked by spelling, and by meaning where Klein has several words spelled the same way',
+    'consonantal+gloss': 'Linked by consonants and meaning (the pointing differs)',
+    'skeleton+gloss': 'Linked by meaning; Klein spells it with or without vowel letters',
+    'pointed-ambiguous': 'Possible match: same spelling, meanings not compared',
+  };
+
+  // Entry HTML from the library was built on the server from escaped text; names and glosses are text.
+  function buhlHTML(list, credit) {
+    return '<div class="ote-lexicon-title">Gesenius–Buhl · 1915 · in English</div>' + list.map((e) => {
+      const long = e.body.length > 2400;
+      return `<div class="ote-lib-entry">
+        <div class="ote-lib-head"><span class="ote-lib-hw" lang="he" dir="rtl">${escapeHtml(e.headword)}</span>${e.homonym ? `<sup class="ote-lib-hom" title="Buhl’s homonym number">${escapeHtml(e.homonym)}</sup>` : ''}${e.note ? `<span class="ote-lib-match" title="${escapeHtml(e.note)}">${/inside/.test(e.note) ? 'related entry' : 'matched by meaning'}</span>` : ''}
+          <span class="ote-lib-pages">${(e.pages || []).map((pg) => `<a href="${escapeHtml(pg.href)}" target="_blank" rel="noopener" title="Page ${escapeHtml(pg.printed)} of the edition: English beside the German and the printed page">p. ${escapeHtml(pg.printed)}</a>`).join(' ')}</span></div>
+        <div class="ote-lib-body${long ? ' is-long' : ''}">${e.body}</div>${long ? '<button type="button" class="ote-lib-more">Show the whole entry</button>' : ''}
+      </div>`;
+    }).join('') + `<p class="ote-lib-credit"><a href="/library/gesenius-buhl/" target="_blank" rel="noopener">Gesenius–Buhl page by page</a>${credit ? ' · ' + credit : ''}</p>`;
+  }
+
+  function kleinHTML(list, credit) {
+    const key = (e) => (e.homonyms && e.homonyms.length > 1 ? `${e.headword}|${e.homonyms.length}` : '');
+    return list.map((e, k) => {
+      const kk = key(e);
+      const last = kk && !list.slice(k + 1).some((x) => key(x) === kk);
+      const here = list.filter((x) => key(x) === kk).map((x) => x.homonym);
+      const note = MATCH_NOTE[e.method];
+      const map = !last ? '' : `<div class="ote-lib-homs"><div class="ote-lib-homs__t">Klein separates ${e.homonyms.length} words spelled <span lang="he" dir="rtl">${escapeHtml(e.headword)}</span></div><ol>${
+        e.homonyms.map((h) => `<li${here.includes(h.n) ? ' class="is-cur" title="Linked to this word"' : ''}><b>${escapeHtml(h.n)}</b><span>${escapeHtml(h.gloss || '')}</span><span class="ote-lib-homs__n">${
+          (h.strongs || []).map((n) => `<a href="/lexicon/hebrew/h${n}/" target="_blank" rel="noopener">H${n}</a>`).join(' ') || '—'}</span></li>`).join('')
+      }</ol></div>`;
+      return `<div class="ote-lib-entry">
+        <div class="ote-lib-head"><span class="ote-lib-hw" lang="he" dir="rtl">${escapeHtml(e.headword)}</span>${e.homonym ? `<sup class="ote-lib-hom" title="Klein’s homonym number">${escapeHtml(e.homonym)}</sup>` : ''}${e.morph ? `<span class="ote-lib-morph">${escapeHtml(e.morph)}</span>` : ''}${note ? `<span class="ote-lib-match" title="${escapeHtml(note)}">${e.method === 'pointed-ambiguous' ? 'possible match' : 'matched by meaning'}</span>` : ''}</div>
+        ${e.etymology ? `<div class="ote-lib-etym">${e.etymology}</div>` : '<div class="ote-lib-etym ote-muted"><i>Klein gives no derivation for this word.</i></div>'}
+        ${map}
+        ${e.senses || e.derivatives ? `<details class="ote-lib-senses"><summary>Klein’s meanings${e.derivatives ? ' and derivatives' : ''}</summary>${e.senses || ''}${e.derivatives ? `<p>${e.derivatives}</p>` : ''}</details>` : ''}
+      </div>`;
+    }).join('') + (credit && credit.html ? `<p class="ote-lib-credit">${credit.html}</p>` : '');
+  }
+
+  // a Buhl chip on each card that has an entry, after BDB (before the LXX chip and the count bar)
+  function addBuhlChips() {
+    $$('.ote-card').forEach((card) => {
+      const n = cardNumber(card);
+      const list = n && library.buhl.words[n];
+      const row = $('.ote-card__lex', card);
+      if (!list || !list.length || !row || $('.buhl-popup', row)) return;
+      const box = document.createElement('span');
+      box.className = 'popup-container buhl-popup';
+      box.innerHTML = `<span class="buhl-trigger" data-full="Gesenius–Buhl" title="Gesenius–Buhl">Buhl</span><div class="popup-content">${buhlHTML(list, library.buhl.credit)}</div>`;
+      const after = $('.bdb-popup', row) || $('.gesenius-popup', row) || $('.fuerst-popup', row) || $('.strongs-popup', row);
+      if (after) after.after(' ', box); else row.prepend(box, ' ');
+    });
+  }
+  function markKlein() {
+    $$('.ote-card').forEach((card) => {
+      const n = cardNumber(card);
+      const row = $('.ote-card__lex', card);
+      if (!row || !n || !(library.klein.words[n] || []).length || $('.ote-etym-chip', row)) return;
       const chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = 'ote-chip' + (c === container ? ' is-active' : '');
-      if (c === container) chip.style.background = 'var(--ote-gold)', chip.style.color = '#fff', chip.style.borderColor = 'var(--ote-gold)';
-      chip.textContent = chipLabel(c);
-      chip.addEventListener('click', () => showLexicon(card, c));
-      lexChips.appendChild(chip);
+      chip.className = 'ote-etym-chip';
+      chip.title = 'Klein’s etymology';
+      chip.textContent = 'Etym.';
+      row.appendChild(chip);
     });
-    const strongs = card.dataset.strongs;
-    if (strongs) {
-      const meta = document.createElement('span');
-      meta.className = 'ote-muted';
-      meta.style.cssText = 'font-size:11px;align-self:center;margin-left:auto;';
-      meta.textContent = strongs.split(/[\/|]/).map((s) => s.split(/[=«]/)[0]).join(' · ');
-      lexChips.appendChild(meta);
+  }
+  async function loadLibrary() {
+    const numbers = [...new Set($$('.ote-card').map(cardNumber).filter(Boolean))];
+    if (!numbers.length) return;
+    const get = (url) => fetch(`${url}?n=${numbers.join(',')}`, { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    const [klein, buhl] = await Promise.all([get('/word/hebrew/etymology/'), get('/word/hebrew/gesenius-buhl/')]);
+    library.klein = klein && klein.words ? klein : { words: {} };
+    library.buhl = buhl && buhl.words ? buhl : { words: {} };
+    addBuhlChips();
+    markKlein();
+    if (lexCard && panels.lexicon.classList.contains('is-open')) {
+      const open = $('.ote-card__lex .popup-container.is-open', lexCard);
+      if (open) showLexicon(lexCard, open, { keepScroll: true });
     }
-    const content = $('.popup-content', container);
-    lexContent.innerHTML = content ? content.innerHTML : '<p class="ote-muted">Nothing to show.</p>';
+  }
+  setTimeout(loadLibrary, 300);
+
+  // ------------------------------------------------------------------ word inspector (lexicon pane)
+  function inspectorHead(card) {
+    const n = cardNumber(card);
+    const parts = (card.dataset.strongs || '').split(/[\/|]/).map((p) => p.split('='))
+      .filter((p) => /^H\d/.test(p[0]) && parseInt(p[0].slice(1), 10) < 9000);
+    const lemma = parts.length ? parts[0][1] || '' : '';
+    const gloss = $('.ote-gloss', card);
+    const morph = $('.ote-morph', card);
+    const code = $('.ote-morph-code', card);
+    return `<div class="ote-insp__top">
+        <div class="ote-insp__meta">
+          <div class="ote-insp__ref">${escapeHtml(card.dataset.ref || '')}</div>
+          ${lemma ? `<div class="ote-insp__lemma" lang="he" dir="rtl">${escapeHtml(lemma)}</div>` : ''}
+        </div>
+        <div class="ote-insp__word" lang="he" dir="rtl">${escapeHtml(card.dataset.niqqud || '')}</div>
+      </div>
+      ${gloss && gloss.textContent.trim() ? `<div class="ote-insp__gloss g-${escapeHtml(card.dataset.gender || '0')}">${gloss.innerHTML}</div>` : ''}
+      ${morph && morph.textContent.trim() ? `<div class="ote-insp__morph">${escapeHtml(morph.textContent.trim())}${code ? ` <code>${escapeHtml(code.textContent)}</code>` : ''}</div>` : ''}
+      <div class="ote-insp__stats">
+        ${card.dataset.countConsonantal ? `<span><b>${escapeHtml(card.dataset.countConsonantal)}</b> with these consonants</span>` : ''}
+        ${n ? `<span>Strong’s <b>H${n}</b></span><a href="/lexicon/hebrew/h${n}/" target="_blank" rel="noopener">Lexicon page ↗</a><a href="/word/hebrew/${n}/" target="_blank" rel="noopener">Every occurrence ↗</a>` : ''}
+      </div>`;
+  }
+
+  function showLexicon(card, container, opts = {}) {
+    lexCard = card;
+    const body = lexContent.closest('.ote-panel__body');
+    const top = body ? body.scrollTop : 0;
+    const etymOnly = container.classList.contains('ote-etym-chip');
+    const containers = $$('.ote-card__lex .popup-container', card);
+    if (etymOnly) container = $('.ote-card__lex .popup-container.is-open', card) || containers[0];
+    $$('.ote-card__lex .popup-container.is-open').forEach((c) => c.classList.remove('is-open'));
+    if (container) container.classList.add('is-open');
+    lexWord.innerHTML = inspectorHead(card);
+    lexTitle.textContent = `Word ${card.querySelector('.ote-card__num')?.textContent.trim() || ''} · ${card.dataset.ref}`;
+    lexChips.innerHTML = '';
+    containers.forEach((c, k) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'ote-dtab' + (c === container ? ' is-active' : '');
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', String(c === container));
+      tab.textContent = chipLabel(c).replace('Brown-Driver-Briggs', 'BDB').replace('Septuagint', 'LXX').replace('Gesenius–Buhl', 'Buhl');
+      tab.title = chipLabel(c);
+      tab.addEventListener('click', () => showLexicon(card, c, { keepScroll: true }));
+      lexChips.appendChild(tab);
+    });
+    const content = container && $('.popup-content', container);
+    lexContent.innerHTML = content ? content.innerHTML : '<p class="ote-muted">No dictionary entry for this word.</p>';
+
+    let etym = $('#oteLexEtym');
+    if (!etym) {
+      etym = document.createElement('section');
+      etym.id = 'oteLexEtym';
+      etym.className = 'ote-insp__etym';
+      lexContent.after(etym);
+    }
+    const n = cardNumber(card);
+    const kl = library.klein && n && library.klein.words[n];
+    etym.innerHTML = !library.klein ? '<div class="ote-insp__lbl">Etymology <small>Klein 1987</small></div><p class="ote-muted">Loading…</p>'
+      : kl && kl.length ? `<div class="ote-insp__lbl">Etymology <small>Klein 1987</small></div>${kleinHTML(kl, library.klein.credit)}` : '';
+    etym.hidden = !etym.innerHTML;
+
     showTab('lexicon');
     openPanel('lexicon');
     activateCard(card.dataset.token, false);
+    if (body) {
+      if (etymOnly) setTimeout(() => etym.scrollIntoView({ block: 'start', behavior: 'smooth' }), 320);
+      else body.scrollTop = opts.keepScroll ? top : 0;
+    }
   }
 
+  lexContent.closest('.ote-panel__body')?.addEventListener('click', (e) => {
+    const b = e.target.closest('.ote-lib-more');
+    if (!b) return;
+    const box = b.previousElementSibling;
+    const open = !box.classList.contains('is-open');
+    box.classList.toggle('is-open', open);
+    b.textContent = open ? 'Show less' : 'Show the whole entry';
+  });
+
   document.addEventListener('click', (e) => {
+    const etymChip = e.target.closest('.ote-card__lex .ote-etym-chip');
+    if (etymChip) {
+      e.preventDefault();
+      showLexicon(etymChip.closest('.ote-card'), etymChip);
+      return;
+    }
     const container = e.target.closest('.ote-card__lex .popup-container');
     if (container) {
       e.preventDefault();

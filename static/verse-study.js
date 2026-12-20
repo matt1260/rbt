@@ -43,8 +43,10 @@
     var isNT = root.classList.contains('vs--nt');
     var language = root.dataset.lang;
     var NAMES = { STRONGS: "Strong's", 'STRONG\'S': "Strong's", 'FÜRST': 'Fürst', FURST: 'Fürst', GESENIUS: 'Gesenius', BDB: 'BDB' };
-    var state = { sel: -1, tab: null, renderings: null, etym: null };
+    var state = { sel: -1, tab: null, renderings: null, etym: null, buhl: null };
     var etymUrl = isNT ? '' : (root.dataset.etymology || '');
+    // Gesenius-Buhl in English (/word/hebrew/gesenius-buhl/?n=..., search/library.py buhl_for_words)
+    var buhlUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'gesenius-buhl/') : '';
     var mobile = window.matchMedia('(max-width: 760px)');
 
     function esc(s) {
@@ -68,6 +70,8 @@
                 list.push({ label: NAMES[raw.toUpperCase()] || raw, html: content.innerHTML });
             });
         }
+        var buhl = buhlHTML(w);
+        if (buhl) list.push({ label: 'Buhl', html: buhl });
         var links = w.querySelector('template.vs-w__links');
         if (links) list.push({ label: 'Links', html: links.innerHTML });
         return list;
@@ -256,6 +260,29 @@
         var r = n && state.renderings && state.renderings[n];
         var meta = r ? '<small>' + r.verses.toLocaleString() + ' verses · ' + r.forms.toLocaleString() + ' renderings</small>' : '';
         return '<div class="vs-insp__lbl">How the RBT renders it' + meta + '</div>';
+    }
+
+    // ---- Gesenius-Buhl ----------------------------------------------------------------
+    // Entry HTML was built on the server from escaped text (search/library.py buhl_html).
+    function buhlHTML(w) {
+        var n = w.dataset.number;
+        var list = n && state.buhl && state.buhl.words && state.buhl.words[n];
+        if (!list || !list.length) return '';
+        return '<div class="lib-b__title">Gesenius\u2013Buhl \u00b7 Hebrew and Aramaic Dictionary, 1915 \u00b7 in English</div>' + list.map(function (e) {
+            var long = e.body.length > 2200;
+            return '<div class="lib-b">' +
+                '<div class="lib-b__head"><span class="lib-e__hw" lang="he" dir="rtl">' + esc(e.headword) + '</span>' +
+                    (e.homonym ? '<sup class="lib-e__hom" title="Buhl\u2019s homonym number">' + esc(e.homonym) + '</sup>' : '') +
+                    (e.note ? '<span class="lib-e__match" title="' + esc(e.note) + '">' + (/inside/.test(e.note) ? 'related entry' : 'matched by meaning') + '</span>' : '') +
+                    '<span class="lib-b__pages">' + (e.pages || []).map(function (p) {
+                        return '<a href="' + esc(p.href) + '" title="Page ' + esc(p.printed) + ' of Gesenius\u2013Buhl, in English beside the German and the printed page">p. ' + esc(p.printed) + '</a>';
+                    }).join(' ') + '</span></div>' +
+                '<div class="lib-b__body' + (long ? ' is-long' : '') + '">' + e.body + '</div>' +
+                (long ? '<button type="button" class="lib-b__more">Show the whole entry</button>' : '') +
+                '</div>';
+        }).join('') +
+            '<p class="lib-credit"><a href="/library/gesenius-buhl/">Gesenius\u2013Buhl page by page</a>' +
+            (state.buhl.credit ? ' \u00b7 ' + state.buhl.credit : '') + '</p>';
     }
 
     // ---- etymology (Klein) ------------------------------------------------------------
@@ -530,7 +557,30 @@
                 if (inner) part.innerHTML = inner; else part.remove();
             });
     }
-    function afterLoad() { setTimeout(loadRenderings, 200); setTimeout(loadEtymology, 250); }
+    function loadBuhl() {
+        var numbers = words.map(function (w) { return w.dataset.number; }).filter(Boolean);
+        if (!buhlUrl || !numbers.length || !window.fetch) return;
+        fetch(buhlUrl + '?n=' + Array.from(new Set(numbers)).join(','), { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .catch(function () { return {}; })
+            .then(function (data) {
+                state.buhl = data && data.words ? data : { words: {} };
+                if (state.sel < 0) return;
+                var n = words[state.sel].dataset.number;
+                if (!n || !state.buhl.words[n]) return;
+                var top = body.parentElement.scrollTop;      // the open word gains a tab
+                render();
+                body.parentElement.scrollTop = top;
+            });
+    }
+    body.addEventListener('click', function (e) {
+        var b = e.target.closest('.lib-b__more');
+        if (!b) return;
+        var box = b.previousElementSibling, open = !box.classList.contains('is-open');
+        box.classList.toggle('is-open', open);
+        b.textContent = open ? 'Show less' : 'Show the whole entry';
+    });
+    function afterLoad() { setTimeout(loadRenderings, 200); setTimeout(loadEtymology, 250); setTimeout(loadBuhl, 300); }
     if (document.readyState === 'complete') afterLoad();
     else window.addEventListener('load', afterLoad);
 })();

@@ -184,6 +184,21 @@ def word_etymology(request, language):
     return response
 
 
+def word_buhl(request, language):
+    """Gesenius-Buhl (in English) for each of a verse's words: GET ?n=5315,1254,... ->
+    {"credit": html, "words": {"5315": [entry, ...]}} (search/library.py buhl_for_words). Loaded after
+    the page by the verse page's word inspector and by the OT editor's word cards. Hebrew only."""
+    from django.http import JsonResponse
+    from search.library import buhl_for_words
+
+    if language != 'hebrew':
+        raise Http404
+    numbers = [n for n in (request.GET.get('n') or '').split(',') if n.strip()]
+    response = JsonResponse(buhl_for_words(numbers))
+    response['Cache-Control'] = 'public, max-age=86400'
+    return response
+
+
 def homonyms_page(request):
     """/homonyms/: every set of Klein homonyms with a word in the Hebrew Bible, each drawn as a map
     from Klein's words to the Strong's numbers (search/library.py homonym_sets; drawn by
