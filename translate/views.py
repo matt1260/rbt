@@ -590,9 +590,25 @@ def get_context(book, chapter_num, verse_num):
         # every verse of the chapter, one click away, in the NT editor (search/chapter_verses.py)
         chapter_verses = verse_strip(book2, chapter_num, verse_num,
                                      lambda n: f'?book={book2}&chapter={chapter_num}&verse={n}')
+        # chapter pills in the top bar: verse 1 of each chapter, in this editor
+        chapter_nav = []
+        for number in chapter_list or []:
+            try:
+                n = int(number)
+            except (TypeError, ValueError):
+                continue
+            chapter_nav.append((n, f'?book={book2}&chapter={n}&verse=1', str(n) == str(chapter_num)))
+        chapter_slug = book_to_slug(book2) or book_to_slug(convert_book_name(book2) or '')
+        try:
+            chapter_page_url = (reverse('chapter_seo_view', kwargs={'book_slug': chapter_slug, 'chapter': int(chapter_num)})
+                                if chapter_slug else '')
+        except (TypeError, ValueError):
+            chapter_page_url = ''
 
         context = {
             'chapter_verses': chapter_verses,
+            'chapter_nav': chapter_nav,
+            'chapter_page_url': chapter_page_url,
             'replacements': replacements,
             'interlinear': interlinear,
             'linear_english': new_linear_english,

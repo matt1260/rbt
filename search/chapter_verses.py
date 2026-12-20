@@ -42,7 +42,8 @@ def chapter_verse_numbers(book, chapter):
         if number.isdigit() and number not in seen:
             seen.add(number)
             numbers.append(number)
-    safe_cache_set(key, numbers, CACHE_SECONDS)
+    if numbers:  # an empty answer is usually a failed query (execute_query returns None): retry next time
+        safe_cache_set(key, numbers, CACHE_SECONDS)
     return numbers
 
 
