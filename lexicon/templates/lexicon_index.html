@@ -1,296 +1,175 @@
 {% extends 'base.html' %}
-{% load static %}
-{% block content %}
-
+{% block extra_head %}
+{# The Hebrew lexicon's front page: search, the library's dictionaries, Alef to Tav, every word (lexicon/views.py). #}
+{% include '_lexicon_style.html' %}
 <style>
-.lex-index {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 24px 20px 60px;
-    font-family: 'Inter', -apple-system, sans-serif;
-    color: var(--sanctum-ink);
-    --lex-heb-font: "SBL Hebrew", "David", "Noto Serif Hebrew", serif;
-}
-.lex-index.lex-paleo {
-    --lex-heb-font: 'siloam_hebrew', "SBL Hebrew", "David", serif;
-}
+  .lx-lede { font-family: var(--gb-head); font-size: 21px; line-height: 1.45; color: var(--gb-ink-2); margin: 6px 0 10px; max-width: 46em; }
+  .lx-stats { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 14px 0 0; font-size: 13px; color: var(--gb-ink-3); }
+  .lx-stats b { font-family: var(--gb-head); font-size: 28px; font-weight: 600; color: var(--gb-ink); margin-right: 5px; }
 
-.lex-font-toggle {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 0.6rem;
-}
-.toggle-switch {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    user-select: none;
-}
-.toggle-switch input[type="checkbox"] {
-    position: absolute;
-    opacity: 0;
-    width: 0;
-    height: 0;
-    pointer-events: none;
-}
-.toggle-switch .slider {
-    width: 36px;
-    height: 14px;
-    background: #d3d3d3;
-    border-radius: 999px;
-    position: relative;
-    transition: background 0.18s ease;
-    box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
-}
-.toggle-switch .slider::after {
-    content: "";
-    position: absolute;
-    left: 2px;
-    top: 1px;
-    width: 12px;
-    height: 12px;
-    background: #fff;
-    border-radius: 50%;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.12);
-    transition: transform 0.18s ease;
-}
-.toggle-switch input:checked + .slider {
-    background: linear-gradient(90deg, var(--sanctum-gold-light), var(--sanctum-gold));
-}
-.toggle-switch input:checked + .slider::after {
-    transform: translateX(20px);
-}
-.toggle-switch .label-text {
-    font-size: 0.78rem;
-    color: var(--sanctum-stone);
-}
+  .lx-find { position: relative; margin: 26px 0 0; }
+  .lx-find input { width: 100%; max-width: 640px; height: 48px; padding: 0 18px; border: 1px solid var(--gb-rule); border-radius: 999px; background: #fff; font-size: 16px; color: var(--gb-ink); }
+  .lx-find small { display: block; margin: 8px 0 0 18px; font-size: 12px; color: var(--gb-ink-3); }
+  .lx-results { margin: 10px 0 0; padding: 0; list-style: none; }
+  .lx-results:empty { display: none; }
 
-.lex-hero {
-    text-align: center;
-    padding: 40px 24px 32px;
-    margin: -24px -20px 32px;
-}
-.lex-hero h1 {
-    font-weight: 300 !important;
-    font-size: clamp(2rem, 5vw, 3rem) !important;
-    color: var(--sanctum-ink-soft);
-    margin: 0 0 10px;
-}
-.lex-hero p {
-    font-size: 0.92rem;
-    color: var(--sanctum-stone);
-    margin: 0;
-}
-.lex-hero p.lex-hero-more { margin-top: 10px; font-size: 0.85rem; }
-.lex-hero-more a { color: var(--sanctum-gold); text-decoration: none; }
-.lex-hero-more a:hover { text-decoration: underline; }
+  .lx-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px; margin: 34px 0 0; }
+  .lx-shelf a, .lx-shelf div { display: block; padding: 16px 18px 15px; color: var(--gb-ink-2) !important; }
+  .lx-shelf a:hover { text-decoration: none; border-color: var(--gb-gold); background: var(--gb-gold-wash); }
+  .lx-shelf h3 { margin: 0 0 4px; font-family: var(--gb-head) !important; font-size: 21px; font-weight: 600 !important; letter-spacing: 0; color: var(--gb-ink); }
+  .lx-shelf p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+  .lx-shelf .k { display: block; margin-bottom: 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gb-gold-deep); }
 
-.lex-search-box {
-    max-width: 480px;
-    margin: 0 auto 32px;
-    position: relative;
-}
-.lex-search-box input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 0.8rem 1rem;
-    border: 1px solid var(--sanctum-rule);
-    font-family: 'Inter', sans-serif;
-    font-size: 0.95rem;
-    background: #fff;
-}
-.lex-search-box input:focus { outline: none; border-color: var(--sanctum-gold); }
-.lex-search-results {
-    position: absolute;
-    top: 100%; left: 0; right: 0;
-    background: #fff;
-    border: 1px solid var(--sanctum-rule);
-    border-top: none;
-    max-height: 340px;
-    overflow-y: auto;
-    z-index: 10;
-    display: none;
-}
-.lex-search-results.open { display: block; }
-.lex-search-result {
-    display: block;
-    padding: 0.6rem 1rem;
-    text-decoration: none;
-    color: var(--sanctum-ink-soft);
-    border-bottom: 1px solid var(--sanctum-rule);
-    font-size: 0.85rem;
-}
-.lex-search-result:hover { background: var(--sanctum-parchment); }
-.lex-search-result .lex-sr-heb {
-    font-family: var(--lex-heb-font);
-    font-size: 1.1rem;
-    margin-right: 0.5rem;
-}
+  .lx-listhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; margin: 40px 0 12px; }
+  .lx-listhead .lx-h2 { margin: 0; }
+  .lx-tools { display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--gb-ink-3); }
 
-.lex-letters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    justify-content: center;
-    margin-bottom: 32px;
-}
-.lex-letter {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid var(--sanctum-rule);
-    text-decoration: none;
-    color: var(--sanctum-ink-soft);
-    font-family: var(--lex-heb-font);
-    font-size: 1.1rem;
-}
-.lex-letter:hover, .lex-letter.active { border-color: var(--sanctum-gold); color: var(--sanctum-gold); }
+  /* the word list: number | Hebrew | transliteration | meaning | the library */
+  .lx-rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--gb-rule); }
+  .lx-rows li { margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; border-bottom: 1px solid var(--gb-rule); }
+  .lx-rows li::before { content: none; }
+  .lx-row { display: grid; grid-template-columns: 64px minmax(90px, 150px) minmax(80px, 150px) minmax(0, 1fr); align-items: baseline; gap: 14px; padding: 10px 8px; min-width: 0; color: var(--gb-ink-2) !important; border-radius: 6px; }
+  .lx a.lx-row:hover { text-decoration: none; background: var(--gb-gold-wash); }
+  .lx-row .n { font-size: 12px; font-weight: 600; color: var(--gb-gold-deep); font-variant-numeric: tabular-nums; }
+  .lx-row .h { font-size: 24px; line-height: 1.15; color: var(--gb-ink); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lx-row .x { font-family: var(--gb-head); font-style: italic; font-size: 17px; color: var(--gb-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lx-row .d { font-size: 14px; line-height: 1.45; color: var(--gb-ink-2); min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .lx-row .d i { font-style: normal; color: var(--gb-ink-3); }
+  .lx-lib { display: flex; gap: 6px; align-items: center; padding-right: 8px; }
 
-.lex-word-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 0.7rem;
-    margin-bottom: 32px;
-}
-.lex-word-card {
-    display: block;
-    border: 1px solid var(--sanctum-rule);
-    padding: 0.8rem 1rem;
-    text-decoration: none;
-    color: var(--sanctum-ink);
-}
-.lex-word-card:hover { border-color: var(--sanctum-gold); }
-.lex-word-card .lex-wc-heb {
-    font-family: var(--lex-heb-font);
-    font-size: 1.3rem;
-    margin-right: 0.5rem;
-}
-.lex-word-card .lex-wc-xlit {
-    font-family: 'Cormorant Garamond', Georgia, serif;
-    font-style: italic;
-    color: var(--sanctum-ink-soft);
-}
-.lex-word-card .lex-wc-def {
-    display: block;
-    font-size: 0.78rem;
-    color: var(--sanctum-stone);
-    margin-top: 0.3rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
+  .lx-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 26px 0 0; }
+  .lx-pages a, .lx-pages span { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border: 1px solid var(--gb-rule); border-radius: 999px; background: #fff; font-size: 13px; color: var(--gb-ink-2) !important; }
+  .lx-pages a:hover { text-decoration: none; border-color: var(--gb-gold); }
+  .lx-pages .is-on { background: var(--gb-ink); border-color: var(--gb-ink); color: #fff !important; }
+  .lx-pages .gap { border: 0; background: none; }
 
-.lex-pagination {
-    display: flex;
-    justify-content: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-}
-.lex-pagination a, .lex-pagination span {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 2.2rem;
-    height: 2.2rem;
-    padding: 0 0.5rem;
-    border: 1px solid var(--sanctum-rule);
-    text-decoration: none;
-    color: var(--sanctum-ink-soft);
-    font-size: 0.85rem;
-}
-.lex-pagination a:hover { border-color: var(--sanctum-gold); color: var(--sanctum-gold); }
-.lex-pagination .current { background: var(--sanctum-gold); color: #fff; border-color: var(--sanctum-gold); }
+  @media (max-width: 760px) {
+    .lx-rows li { grid-template-columns: 1fr; gap: 0; padding-bottom: 8px; }
+    .lx-row { grid-template-columns: 54px auto minmax(0, 1fr); gap: 4px 10px; }
+    .lx-row .h { grid-column: 2; text-align: left; }
+    .lx-row .x { grid-column: 3; }
+    .lx-row .d { grid-column: 1 / -1; }
+    .lx-lib { padding: 0 8px; }
+  }
 </style>
+{% endblock %}
+{% block content %}
+<div class="gb lx" id="lexIndexPage">
 
-<div class="lex-index" id="lexIndexPage">
-    <div class="lex-hero">
-        <h1>Hebrew Lexicon</h1>
-        <p>{{ total_words }} words — Strong's, BDB, Fürst &amp; Gesenius entries with scanned dictionary pages and Bible occurrences.</p>
-        <p class="lex-hero-more">Also in the library: <a href="/library/gesenius-buhl/">Gesenius-Buhl (1915), the whole dictionary in English</a> · <a href="/homonyms/">Homonyms: one spelling, several words</a></p>
+<header class="gb-head">
+    <p class="gb-kicker">The RBT library · Old Testament</p>
+    <h1>Hebrew Lexicon</h1>
+    <p class="lx-lede">Every word of the Hebrew Bible by its Strong’s number: what it means, where it comes from in Klein’s etymology, what Gesenius–Buhl says in English, the entries of BDB, Fürst and Gesenius, and every verse it is in.</p>
+    <div class="lx-stats">
+        <span><b>{{ total_words }}</b>words</span>
+        {% if stats.buhl != '0' %}<span><b>{{ stats.buhl }}</b>with Gesenius–Buhl</span>{% endif %}
+        {% if stats.klein != '0' %}<span><b>{{ stats.klein }}</b>with Klein’s etymology</span>{% endif %}
     </div>
+</header>
 
-    <div class="lex-font-toggle">
-        <label class="toggle-switch" title="Toggle Paleo Hebrew script">
-            <input id="lexToggleHebrewFont" type="checkbox" aria-checked="false" />
-            <span class="slider" role="switch" aria-labelledby="lexToggleHebrewFontLabel"></span>
-            <span class="label-text" id="lexToggleHebrewFontLabel">Paleo Hebrew</span>
-        </label>
-    </div>
+<form class="lx-find" role="search" action="/lexicon/hebrew/" onsubmit="return false">
+    <label class="gb-sr" for="lexSearchInput">Search the lexicon</label>
+    <input id="lexSearchInput" type="search" autocomplete="off" placeholder="A Hebrew word, a transliteration, an English meaning or a Strong’s number">
+    <small>For example <a href="#" data-try="שָׁלוֹם">שָׁלוֹם</a>, <a href="#" data-try="ruach">ruach</a>, <a href="#" data-try="light">light</a> or <a href="#" data-try="H430">H430</a>.</small>
+    <ul class="lx-rows lx-results" id="lexSearchResults" aria-live="polite"></ul>
+</form>
 
-    <div class="lex-search-box">
-        <input type="text" id="lexSearchInput" placeholder="Search by Hebrew, transliteration, or meaning..." autocomplete="off">
-        <div class="lex-search-results" id="lexSearchResults"></div>
-    </div>
-
-    <div class="lex-letters">
-        <a href="/lexicon/hebrew/" class="lex-letter{% if not active_letter %} active{% endif %}">All</a>
-        {% for letter in letters %}
-        <a href="/lexicon/hebrew/?letter={{ letter }}" class="lex-letter{% if letter == active_letter %} active{% endif %}">{{ letter }}</a>
-        {% endfor %}
-    </div>
-
-    <div class="lex-word-list">
-        {% for w in page %}
-        <a class="lex-word-card" href="/lexicon/hebrew/{{ w.slug }}/">
-            <span class="lex-wc-heb">{{ w.lemma }}</span>
-            <span class="lex-wc-xlit">{{ w.xlit }}</span>
-            <span class="lex-wc-def">{{ w.strongs_def }}</span>
-        </a>
-        {% endfor %}
-    </div>
-
-    <div class="lex-pagination">
-        {% if page.has_previous %}
-        <a href="?page={{ page.previous_page_number }}{% if active_letter %}&letter={{ active_letter }}{% endif %}">&laquo;</a>
-        {% endif %}
-        <span class="current">{{ page.number }} / {{ page.paginator.num_pages }}</span>
-        {% if page.has_next %}
-        <a href="?page={{ page.next_page_number }}{% if active_letter %}&letter={{ active_letter }}{% endif %}">&raquo;</a>
-        {% endif %}
+<div class="lx-shelf">
+    <a class="lx-card" href="/library/gesenius-buhl/">
+        <span class="k">Read it page by page</span>
+        <h3>Gesenius–Buhl, 1915</h3>
+        <p>The whole Hebrew and Aramaic dictionary in English beside Buhl’s German{% if stats.buhl_entries %}: {{ stats.buhl_entries }} entries{% endif %}, with the printed pages.</p>
+    </a>
+    <a class="lx-card" href="/homonyms/">
+        <span class="k">One spelling, several words</span>
+        <h3>Homonyms</h3>
+        <p>Every Hebrew spelling that Klein separates into different words, mapped to the Strong’s numbers.</p>
+    </a>
+    <div class="lx-card">
+        <span class="k">On every word page</span>
+        <h3>Klein, BDB, Fürst, Gesenius</h3>
+        <p>Klein’s etymology, Brown-Driver-Briggs, and the scanned pages of Fürst and Gesenius, side by side.</p>
     </div>
 </div>
 
+<div class="lx-listhead">
+    <h2 class="lx-h2">{% if letter_name %}Words beginning with {{ letter_name }}{% else %}Alef to Tav{% endif %}<small>{{ shown_words }} words{% if page.paginator.num_pages > 1 %} · page {{ page.number }} of {{ page.paginator.num_pages }}{% endif %}</small></h2>
+    <div class="lx-tools">
+        <label class="lx-paleo" title="Show the Hebrew in the Paleo-Hebrew script">
+            <input id="lexToggleHebrewFont" type="checkbox"><span class="slider" aria-hidden="true"></span> Paleo Hebrew
+        </label>
+    </div>
+</div>
+
+<nav class="lx-az" aria-label="Words by first letter">
+    <a class="lx-az__all{% if not active_letter %} is-on{% endif %}" href="/lexicon/hebrew/"><b>All</b><small>{{ total_words }}</small></a>
+    {% for c, name, count in letters %}<a href="/lexicon/hebrew/?letter={{ c }}" class="{% if c == active_letter %}is-on{% endif %}" title="{{ name }}: {{ count }} words"><b lang="he">{{ c }}</b><small>{{ name }}</small></a>{% endfor %}
+</nav>
+
+<ul class="lx-rows" style="margin-top: 18px">
+    {% for w in rows %}
+    <li>
+        <a class="lx-row" href="/lexicon/hebrew/{{ w.slug }}/">
+            <span class="n">{{ w.strong_number }}</span>
+            <span class="h" lang="he" dir="rtl">{{ w.lemma }}</span>
+            <span class="x">{{ w.xlit }}</span>
+            <span class="d">{{ w.strongs_def|truncatechars:150 }}{% if w.buhl.gloss %} <i>· Buhl: {{ w.buhl.gloss }}</i>{% endif %}</span>
+        </a>
+        <span class="lx-lib">
+            {% if w.buhl %}<a class="lx-mark lx-mark--gb" href="/library/gesenius-buhl/{{ w.buhl.label }}/#{{ w.buhl.anchor }}" title="Gesenius–Buhl, page {{ w.buhl.label }}, in English">G–B p. {{ w.buhl.label }}</a>{% endif %}
+            {% if w.klein %}<span class="lx-mark lx-mark--klein" title="Klein’s etymology is on the word page">Etym.</span>{% endif %}
+        </span>
+    </li>
+    {% endfor %}
+</ul>
+
+{% if page.paginator.num_pages > 1 %}
+<nav class="lx-pages" aria-label="Pages">
+    {% if page.has_previous %}<a href="?{% if active_letter %}letter={{ active_letter }}&amp;{% endif %}page={{ page.previous_page_number }}" rel="prev">‹ Previous</a>{% endif %}
+    {% for n in page_numbers %}{% if n == page.paginator.ELLIPSIS %}<span class="gap">…</span>{% elif n == page.number %}<span class="is-on" aria-current="page">{{ n }}</span>{% else %}<a href="?{% if active_letter %}letter={{ active_letter }}&amp;{% endif %}page={{ n }}">{{ n }}</a>{% endif %}{% endfor %}
+    {% if page.has_next %}<a href="?{% if active_letter %}letter={{ active_letter }}&amp;{% endif %}page={{ page.next_page_number }}" rel="next">Next ›</a>{% endif %}
+</nav>
+{% endif %}
+
+<footer class="gb-foot">
+    <p>Strong’s numbers and definitions: James Strong, <i>Exhaustive Concordance</i> (1890). Etymology: Ernest Klein (1987), via Sefaria. Gesenius–Buhl (1915), BDB (1906), Fürst (1867) and Gesenius (1846) are public domain; Gesenius–Buhl was read and translated by machine for the RBT. Each word’s verses open in the RBT reader.</p>
+</footer>
+</div>
+
 <script>
-(function() {
+(function () {
     var input = document.getElementById('lexSearchInput');
-    var results = document.getElementById('lexSearchResults');
-    var timer = null;
-
-    function renderResults(items) {
-        if (!items.length) {
-            results.innerHTML = '';
-            results.classList.remove('open');
-            return;
-        }
-        results.innerHTML = items.map(function(item) {
-            var heb = item.lemma ? '<span class="lex-sr-heb">' + item.lemma + '</span>' : '';
-            return '<a class="lex-search-result" href="' + item.url + '">' + heb + item.xlit + ' (' + item.strong_number + ') &mdash; ' + item.strongs_def + '</a>';
-        }).join('');
-        results.classList.add('open');
+    var list = document.getElementById('lexSearchResults');
+    var timer = null, last = '';
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function row(r) {
+        var lib = (r.buhl ? '<a class="lx-mark lx-mark--gb" href="/library/gesenius-buhl/' + esc(r.buhl.label) + '/#' + esc(r.buhl.anchor) + '">G–B p. ' + esc(r.buhl.label) + '</a>' : '') +
+            (r.klein ? '<span class="lx-mark lx-mark--klein">Etym.</span>' : '');
+        return '<li><a class="lx-row" href="' + esc(r.url) + '"><span class="n">' + esc(r.strong_number) + '</span>' +
+            '<span class="h" lang="he" dir="rtl">' + esc(r.lemma) + '</span><span class="x">' + esc(r.xlit) + '</span>' +
+            '<span class="d">' + esc(r.strongs_def) + (r.buhl && r.buhl.gloss ? ' <i>· Buhl: ' + esc(r.buhl.gloss) + '</i>' : '') + '</span></a>' +
+            '<span class="lx-lib">' + lib + '</span></li>';
     }
-
-    input.addEventListener('input', function() {
+    function run() {
         var term = input.value.trim();
-        clearTimeout(timer);
-        if (term.length < 2) {
-            renderResults([]);
-            return;
-        }
-        timer = setTimeout(function() {
-            fetch('/lexicon/hebrew/search/?term=' + encodeURIComponent(term))
-                .then(function(r) { return r.json(); })
-                .then(function(data) { renderResults(data.results || []); })
-                .catch(function() { renderResults([]); });
-        }, 200);
+        if (term === last) return;
+        last = term;
+        if (term.length < 2 && !/^\d+$/.test(term)) { list.innerHTML = ''; return; }
+        fetch('/lexicon/hebrew/search/?term=' + encodeURIComponent(term))
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (input.value.trim() !== term) return;
+                var items = data.results || [];
+                list.innerHTML = items.length ? items.map(row).join('') : '<li><span class="lx-row"><span class="d" style="grid-column: 1 / -1">Nothing found for “' + esc(term) + '”.</span></span></li>';
+            })
+            .catch(function () { list.innerHTML = ''; });
+    }
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 180); });
+    input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { var a = list.querySelector('a.lx-row'); if (a) location.href = a.href; }
     });
-
-    document.addEventListener('click', function(e) {
-        if (!results.contains(e.target) && e.target !== input) {
-            results.classList.remove('open');
-        }
+    document.querySelectorAll('[data-try]').forEach(function (a) {
+        a.addEventListener('click', function (e) { e.preventDefault(); input.value = a.getAttribute('data-try'); run(); input.focus(); });
     });
 })();
 
@@ -299,21 +178,14 @@
     var page = document.getElementById('lexIndexPage');
     var checkbox = document.getElementById('lexToggleHebrewFont');
     if (!page || !checkbox) return;
-
-    function apply(checked) {
-        page.classList.toggle('lex-paleo', !!checked);
-        checkbox.checked = !!checked;
-    }
-
+    function apply(on) { page.classList.toggle('lex-paleo', !!on); checkbox.checked = !!on; }
     var stored = null;
     try { stored = localStorage.getItem(KEY); } catch (e) {}
     apply(stored === '1');
-
     checkbox.addEventListener('change', function () {
         try { localStorage.setItem(KEY, this.checked ? '1' : '0'); } catch (e) {}
         apply(this.checked);
     });
 })();
 </script>
-
 {% endblock %}

@@ -1,0 +1,44 @@
+{% comment %}The Hebrew lexicon's look (lexicon_index.html, lexicon_word.html): the Gesenius-Buhl edition's design
+(components/library_buhl_style.html) plus the lexicon's own parts. The Paleo switch swaps --lex-heb-font.{% endcomment %}
+{% include 'components/library_buhl_style.html' %}
+<style>
+  .lx {
+    --lex-heb-font: "SBL Hebrew", "Frank Ruhl Libre", "David", "Noto Serif Hebrew", "Times New Roman", serif;
+    --gb-heb: var(--lex-heb-font);
+    /* the Klein and Buhl sections (_lexicon_klein.html, _lexicon_buhl.html) use the site's sanctum colours */
+    --sanctum-gold: var(--gb-gold-deep); --sanctum-rule: var(--gb-rule); --sanctum-stone: var(--gb-ink-3);
+  }
+  .lx.lex-paleo { --lex-heb-font: 'siloam_hebrew', "SBL Hebrew", "David", serif; }
+  .lx [lang="he"], .lx .lex-hebrew, .lx .lex-entry-hebrew { font-family: var(--lex-heb-font); unicode-bidi: isolate; }
+
+  /* Paleo switch */
+  .lx-paleo { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; font-size: 12px; color: var(--gb-ink-3); }
+  .lx-paleo input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+  .lx-paleo .slider { width: 34px; height: 16px; background: #ddd5c8; border-radius: 999px; position: relative; transition: background .18s; }
+  .lx-paleo .slider::after { content: ''; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.15); transition: transform .18s; }
+  .lx-paleo input:checked + .slider { background: var(--gb-gold); }
+  .lx-paleo input:checked + .slider::after { transform: translateX(18px); }
+  .lx-paleo input:focus-visible + .slider { outline: 2px solid var(--gb-gold); outline-offset: 2px; }
+
+  /* shared bits */
+  .lx-h2 { font-family: var(--gb-head); font-weight: 500 !important; font-size: 30px; line-height: 1.15; margin: 0 0 12px; color: var(--gb-ink); }
+  .lx-h2 small { font-family: var(--gb-ui); font-size: 12.5px; font-weight: 400; letter-spacing: 0; color: var(--gb-ink-3); margin-left: 8px; }
+  .lx-card { background: var(--gb-card); border: 1px solid var(--gb-rule); border-radius: 12px; }
+  .lx-chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 11px; border-radius: 999px; background: var(--gb-gold-wash); border: 1px solid var(--gb-gold-soft); font-size: 12.5px; color: var(--gb-ink-2) !important; white-space: nowrap; }
+  .lx a.lx-chip:hover { text-decoration: none; border-color: var(--gb-gold); }
+  .lx-chip b { font-weight: 600; color: var(--gb-gold-deep); }
+  .lx-mark { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; padding: 1px 7px; border-radius: 4px; border: 1px solid var(--gb-rule); color: var(--gb-ink-3); white-space: nowrap; }
+  .lx-mark--gb { color: var(--gb-gold-deep) !important; background: var(--gb-gold-wash); border-color: var(--gb-gold-soft); }
+  .lx a.lx-mark--gb:hover { text-decoration: none; border-color: var(--gb-gold); }
+  .lx-mark--klein { color: #5b6b4a; border-color: rgba(91, 107, 74, .35); background: rgba(91, 107, 74, .07); }
+
+  /* Alef to Tav */
+  .lx-az { display: flex; flex-wrap: wrap; gap: 6px; direction: rtl; margin: 0 0 6px; }
+  .lx-az a { direction: ltr; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 56px; height: 62px; padding: 0 6px; border: 1px solid var(--gb-rule); border-radius: 10px; background: var(--gb-card); color: var(--gb-ink) !important; }
+  .lx-az a:hover { text-decoration: none; border-color: var(--gb-gold); background: var(--gb-gold-wash); }
+  .lx-az a.is-on { background: var(--gb-ink); border-color: var(--gb-ink); color: #fff !important; }
+  .lx-az a.is-on small { color: rgba(255,255,255,.7); }
+  .lx-az b { font-family: var(--lex-heb-font); font-size: 26px; font-weight: 400; line-height: 1; }
+  .lx-az small { margin-top: 3px; font-size: 10px; color: var(--gb-ink-3); }
+  .lx-az a.lx-az__all b { font-family: var(--gb-ui); font-size: 13px; font-weight: 600; }
+</style>

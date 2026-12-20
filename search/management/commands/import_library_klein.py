@@ -94,3 +94,4 @@ class Command(BaseCommand):
         if not dry_run:
             from django.core.cache import cache
             cache.delete(lib.HOMONYMS_CACHE_KEY)      # the Homonyms page is built from these links
+            cache.delete(lib.LEXICON_MAP_CACHE_KEY)   # the lexicon index marks words Klein has

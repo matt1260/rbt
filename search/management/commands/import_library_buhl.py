@@ -95,7 +95,8 @@ class Command(BaseCommand):
                 self.stdout.write('dry run: rolled back')
                 return
         from django.core.cache import cache
-        cache.delete_many([lib.BUHL_PAGES_CACHE_KEY, lib.BUHL_LETTERS_CACHE_KEY, 'library_buhl_stats_v1'])
+        cache.delete_many([lib.BUHL_PAGES_CACHE_KEY, lib.BUHL_LETTERS_CACHE_KEY, 'library_buhl_stats_v1',
+                           lib.LEXICON_MAP_CACHE_KEY])
         self.stdout.write('lexicon pages pick up the new text within a day (cache ' + lib.BUHL_CACHE_PREFIX + '*)')
 
     def render_pages(self, entries, book_pages):

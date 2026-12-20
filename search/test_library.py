@@ -239,6 +239,7 @@ class LexiconPageEtymologyTests(SimpleTestCase):
         for klein, title in (({'entries': [1]}, 'Meaning & Etymology'), (None, 'Hebrew Lexicon')):
             with mock.patch.object(lex_views, 'is_lexicon_excluded', return_value=False), \
                     mock.patch.object(lex_views, 'safe_cache_get', return_value=word), \
+                    mock.patch.object(lex_views, '_all_dictionary_words', return_value=[word]), \
                     mock.patch.object(lex_views, 'lexicon_etymology', return_value=klein), \
                     mock.patch.object(lex_views, 'lexicon_buhl', return_value=None), \
                     mock.patch.object(lex_views, 'rbt_entry', return_value=None), \
@@ -465,3 +466,74 @@ class SeoHeadingTests(SimpleTestCase):
     def test_plain_headwords_for_titles(self):
         from search.views.library_views import _plain
         self.assertEqual(_plain('נַ֫חַת*'), 'נַחַת')
+
+
+class LexiconRebuildTests(TestCase):
+    """The rebuilt lexicon: index rows carry the library, search ranks sensibly, word pages link out."""
+    WORDS = [
+        {'strong_number': 'H215', 'slug': 'h215', 'lemma': 'אור', 'xlit': 'ʼôwr', 'strongs_def': 'to be (causative, make) luminous'},
+        {'strong_number': 'H216', 'slug': 'h216', 'lemma': 'אור', 'xlit': 'ʼôwr', 'strongs_def': 'illumination or (concrete) luminary'},
+        {'strong_number': 'H7136', 'slug': 'h7136', 'lemma': 'קרה', 'xlit': 'qârâh', 'strongs_def': 'to light upon (chiefly by accident)'},
+        {'strong_number': 'H7965', 'slug': 'h7965', 'lemma': 'שלום', 'xlit': 'shâlôwm', 'strongs_def': 'safe, i.e. well, happy; welfare, peace'},
+    ]
+    FOUND = {'H216': {'buhl': {'label': '18', 'anchor': 'n0041-002', 'gloss': 'light'}, 'klein': True},
+             'H7965': {'buhl': {'label': '830', 'anchor': 'n0853-012', 'gloss': 'being whole, well-being'}}}
+
+    def setUp(self):
+        from lexicon import views as lex_views
+        self.v = lex_views
+        for name, value in (('_all_dictionary_words', self.WORDS), ('lexicon_library_map', self.FOUND)):
+            p = mock.patch.object(lex_views, name, return_value=value)
+            p.start()
+            self.addCleanup(p.stop)
+
+    def test_search_numbers_hebrew_transliteration_english(self):
+        with mock.patch('search.word_occurrences.strongs_counts', return_value={'216': 120, '7136': 27}):
+            self.assertEqual([w['strong_number'] for w in self.v._search_words('H7965')], ['H7965'])
+            self.assertEqual([w['strong_number'] for w in self.v._search_words('7965')], ['H7965'])
+            self.assertEqual(self.v._search_words('שָׁלוֹם')[0]['strong_number'], 'H7965')
+            self.assertEqual(self.v._search_words('shalom')[0]['strong_number'], 'H7965')
+            # Buhl's gloss "light" beats a definition that only uses the word later
+            self.assertEqual(self.v._search_words('light')[0]['strong_number'], 'H216')
+
+    def test_search_json_carries_the_library(self):
+        with mock.patch('search.word_occurrences.strongs_counts', return_value={}):
+            r = self.client.get('/lexicon/hebrew/search/', {'term': 'H216'}).json()['results'][0]
+        self.assertEqual(r['buhl']['label'], '18')
+        self.assertTrue(r['klein'])
+
+    def test_index_rows_link_to_gesenius_buhl(self):
+        with mock.patch.object(self.v, 'buhl_stats', return_value={'entries': 10238}):
+            html = self.client.get('/lexicon/hebrew/').content.decode()
+            self.assertIn('href="/library/gesenius-buhl/18/#n0041-002"', html)
+            self.assertIn('Buhl: light', html)
+            self.assertIn('<h1>Hebrew Lexicon</h1>', html)
+            html = self.client.get('/lexicon/hebrew/', {'letter': 'ש'}).content.decode()
+            self.assertIn('Words beginning with Shin', html)
+            self.assertIn('<link rel="canonical" href="http://testserver/lexicon/hebrew/?letter=%D7%A9">', html)
+            self.assertNotIn('href="/lexicon/hebrew/h216/"', html)
+
+    def test_word_page_neighbours_links_and_https_scans(self):
+        word = {'strong_number': 'H216', 'slug': 'h216', 'lemma': 'אור', 'xlit': 'ʼôwr', 'pron': 'ore',
+                'strongs_def': 'illumination', 'kjv_def': '', 'derivation': 'from H215;', 'description_html': '',
+                'occurrence_count': 2, 'bdb_html': '', 'gesenius_entries': [], 'related_words': [],
+                'biblehub_url': 'https://example.org', 'verse_occurrences': [
+                    {'ref': 'Gen.1.3-08', 'eng': 'light'}, {'ref': 'Gen.1.4-05', 'eng': 'light'}],
+                'fuerst_entries': [{'hebrew_word': 'אוֹר', 'hebrew_consonantal': 'אור', 'part_of_speech': '', 'root': '',
+                                    'definition_html': 'light', 'scan_label': 'Page 40',
+                                    'scan_url': '/lexicon/fuerst/x.jpg', 'scan_img_url': 'http://www.realbible.tech/x.jpg'}]}
+        with mock.patch.object(self.v, 'get_lexicon_word_data', return_value=word), \
+                mock.patch.object(self.v, 'safe_cache_get', return_value=None), \
+                mock.patch.object(self.v, 'safe_cache_set'), \
+                mock.patch.object(self.v, 'lexicon_etymology', return_value=None), \
+                mock.patch.object(self.v, 'lexicon_buhl', return_value=None), \
+                mock.patch.object(self.v, 'rbt_entry', return_value=None):
+            html = self.client.get('/lexicon/hebrew/h216/').content.decode()
+        self.assertIn('rel="prev" href="/lexicon/hebrew/h215/"', html)
+        self.assertIn('rel="next" href="/lexicon/hebrew/h7136/"', html)
+        self.assertIn('from <a href="/lexicon/hebrew/h215/">H215</a>;', html)
+        self.assertIn('src="https://www.realbible.tech/x.jpg"', html)
+        self.assertIn('href="/word/hebrew/216/"', html)
+        self.assertIn('<b>Genesis</b>', html)
+        self.assertIn('light <b>2</b>', html)
+        self.assertEqual(html.count('<h1'), 1)

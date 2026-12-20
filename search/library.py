@@ -857,3 +857,39 @@ def _buhl_search(q, limit):
         return []
     return [{'headword': r[0], 'homonym': ROMAN_TEXT.get(r[1]) if r[1] else None, 'gloss': r[2] or '',
              'label': r[3], 'anchor': r[4], 'section': BUHL_SECTIONS.get(r[5], '')} for r in rows or [] if r[3]]
+
+
+# ---- the lexicon index: what the library holds for each Strong's number ----------------------------
+LEXICON_MAP_CACHE_KEY = 'library_lexicon_map_v1'
+
+
+def lexicon_library_map():
+    """{'H430': {'buhl': {'label', 'anchor', 'gloss'}, 'klein': True}} for every Strong's number the library
+    links: the best-matched Gesenius-Buhl entry (as lexicon_buhl ranks them) and whether Klein has the word.
+    Cached a day; {} before the import."""
+    from search.db_utils import safe_cache_get, safe_cache_set
+    data = safe_cache_get(LEXICON_MAP_CACHE_KEY)
+    if data is not None:
+        return data
+    try:
+        rows = execute_query(
+            """SELECT s.strongs, e.work, s.method, e.page, e.source_id, e.gloss FROM library.entry_strongs s
+                 JOIN library.entry e ON e.id = s.entry_id WHERE e.work IN (%s, %s)""",
+            (BUHL, KLEIN), fetch='all') or []
+    except Exception:
+        return {}
+    data, rank = {}, {}
+    for strongs, work, method, page, source_id, gloss in rows:
+        d = data.setdefault(strongs, {})
+        if work == KLEIN:
+            d['klein'] = True
+            continue
+        gloss = re.sub(r'\s+', ' ', gloss or '').strip(' ,;')
+        if re.match(r'(hence|see|cf\.)\b', gloss, re.I) or not re.search(r'[a-z]{3}', gloss):
+            gloss = ''                                     # "Hence: 2", "see אֱלוֹהַּ": not a meaning
+        r = (BUHL_RANK.get(method, 9), not gloss, source_id)
+        if page and (strongs not in rank or r < rank[strongs]):
+            rank[strongs] = r
+            d['buhl'] = {'label': page, 'anchor': source_id, 'gloss': gloss[:90]}
+    safe_cache_set(LEXICON_MAP_CACHE_KEY, data, 60 * 60 * 24)
+    return data
