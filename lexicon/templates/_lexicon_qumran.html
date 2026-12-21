@@ -1,0 +1,38 @@
+{# The word in the non-biblical Dead Sea Scrolls (search/qumran.py word_uses), on the lexicon word page. #}
+<style>
+.lex-qum h2 small { font-family: 'Inter', sans-serif; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.02em; color: var(--sanctum-stone); margin-left: 0.5rem; }
+.lex-qum-sum { margin: 0 0 0.7rem; line-height: 1.6; }
+.lex-qum-chips { display: flex; flex-wrap: wrap; gap: 0.35rem 0.45rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.lex-qum-chips li { margin: 0; }
+.lex-qum-chips li::before { content: none; }
+.lex-qum-chips a { display: inline-block; padding: 0.1rem 0.65rem; border: 1px solid var(--sanctum-rule); border-radius: 999px; font-family: 'Inter', sans-serif; font-size: 0.78rem; color: inherit; text-decoration: none; }
+.lex-qum-chips a:hover { border-color: var(--sanctum-gold); }
+.lex-qum-chips b { font-weight: 600; margin-right: 0.3rem; }
+.lex-qum-chips span { color: var(--sanctum-stone); }
+.lex-qum-lines { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--sanctum-rule); }
+.lex-qum-lines li { margin: 0; padding: 0.55rem 0; border-bottom: 1px solid var(--sanctum-rule); display: grid; grid-template-columns: minmax(8rem, 11rem) 1fr; gap: 0.2rem 1rem; align-items: baseline; }
+.lex-qum-lines li::before { content: none; }
+.lex-qum-cite { font-family: 'Inter', sans-serif; font-size: 0.8rem; line-height: 1.35; }
+.lex-qum-cite a { color: var(--sanctum-gold); text-decoration: none; font-weight: 600; }
+.lex-qum-cite small { display: block; color: var(--sanctum-stone); font-weight: 400; }
+.lex-qum-tx { direction: rtl; text-align: right; font-family: var(--lex-heb-font); font-size: 1.3rem; line-height: 1.7; }
+.lex-qum-tx .q-w { color: inherit; text-decoration: none; }
+.lex-qum-tx a.q-w:hover { color: var(--sanctum-gold); }
+.lex-qum-tx .q-r, .lex-qum-tx .q-x, .lex-qum-tx .q-gap { color: var(--sanctum-stone); }
+.lex-qum-tx .q-u { text-decoration: underline dotted; text-underline-offset: 5px; }
+.lex-qum-tx .q-hit { color: var(--sanctum-gold); font-weight: 700; }
+.lex-qum-credit { margin-top: 0.6rem; font-size: 0.78rem; line-height: 1.5; color: var(--sanctum-stone); }
+.lex-qum-credit a { color: var(--sanctum-stone); text-decoration: underline; }
+@media (max-width: 640px) { .lex-qum-lines li { grid-template-columns: 1fr; } .lex-qum-tx { text-align: right; } }
+</style>
+<div class="lex-section lex-qum" id="qumran">
+    <h2>In the Dead Sea Scrolls <small>the writings beyond the Bible, from Qumran and the Judaean Desert</small></h2>
+    <p class="lex-qum-sum">Used <b>{{ qumran.count }}</b> time{{ qumran.count|pluralize }} in <b>{{ qumran.scroll_count }}</b> of the non-biblical scrolls{% if qumran.restored %} (editors restore it in {{ qumran.restored }} more place{{ qumran.restored|pluralize }}, not counted){% endif %}{% if qumran.scrolls|length > 1 %}, most in:{% else %}:{% endif %}</p>
+    <ul class="lex-qum-chips">
+        {% for s in qumran.scrolls %}<li><a href="{{ s.href }}"><b>{{ s.scroll }}</b>{% if s.name_html %}<span>{{ s.name_html|safe }}</span>{% endif %} · {{ s.count }}</a></li>{% endfor %}
+    </ul>
+    <ul class="lex-qum-lines">
+        {% for x in qumran.samples %}<li><span class="lex-qum-cite"><a href="{{ x.href }}">{{ x.cite }}</a>{% if x.name_html %}<small>{{ x.name_html|safe }}</small>{% endif %}</span><span class="lex-qum-tx" lang="he" dir="rtl">{{ x.html|safe }}</span></li>{% endfor %}
+    </ul>
+    <p class="lex-qum-credit">Brackets mark letters restored by the editor, ◦ a damaged letter. Every scroll: <a href="/library/scrolls/">the Dead Sea Scrolls</a>. {{ qumran.credit|safe }}</p>
+</div>

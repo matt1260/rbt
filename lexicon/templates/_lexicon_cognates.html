@@ -1,0 +1,25 @@
+{# The word's cognates, gathered from BDB and Gesenius-Buhl, Arabic checked against Lane (search/cognates.py). #}
+<style>
+.lex-cog h2 small { font-family: 'Inter', sans-serif; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.02em; color: var(--sanctum-stone); margin-left: 0.5rem; }
+.lex-cog-table { width: 100%; border-collapse: collapse; }
+.lex-cog-table th { width: 9rem; padding: 0.55rem 1rem 0.55rem 0; text-align: left; vertical-align: baseline; font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 600; color: var(--sanctum-stone); border-bottom: 1px solid var(--sanctum-rule); }
+.lex-cog-table td { padding: 0.45rem 0; vertical-align: baseline; border-bottom: 1px solid var(--sanctum-rule); line-height: 1.9; }
+.lex-cog-f { display: inline-block; margin: 0 1.2rem 0 0; }
+.lex-cog-f [dir="rtl"] { font-size: 1.25rem; unicode-bidi: isolate; }
+.lex-cog-f [lang="he"] { font-family: var(--lex-heb-font); }
+.lex-cog-f [lang="ar"] { font-family: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Geeza Pro', serif; font-size: 1.35rem; }
+.lex-cog-f [lang="syc"] { font-family: 'Estrangelo Edessa', 'Noto Sans Syriac', serif; }
+.lex-cog-f i { color: var(--sanctum-stone); }
+.lex-cog-f .src { margin-left: 0.3rem; font-family: 'Inter', sans-serif; font-size: 0.66rem; color: var(--sanctum-stone); border: 1px solid var(--sanctum-rule); border-radius: 999px; padding: 0 0.4rem; vertical-align: 0.15em; }
+.lex-cog-f a.lane { margin-left: 0.3rem; font-family: 'Inter', sans-serif; font-size: 0.72rem; color: var(--sanctum-gold); text-decoration: none; }
+.lex-cog-f a.lane:hover { text-decoration: underline; }
+.lex-cog-f .nolane { margin-left: 0.3rem; font-family: 'Inter', sans-serif; font-size: 0.7rem; color: var(--sanctum-stone); font-style: italic; }
+.lex-cog-credit { margin-top: 0.6rem; font-size: 0.78rem; line-height: 1.5; color: var(--sanctum-stone); }
+</style>
+<div class="lex-section lex-cog" id="cognates">
+    <h2>Cognates <small>the word in the sister languages, as BDB and Gesenius–Buhl give it</small></h2>
+    <table class="lex-cog-table">
+        {% for r in cognates.rows %}<tr><th scope="row">{{ r.lang }}</th><td>{% for f in r.forms %}<span class="lex-cog-f">{% if f.script == 'latn' %}<i>{{ f.form }}</i>{% else %}<span lang="{{ f.script }}" dir="{% if f.script == 'gez' %}ltr{% else %}rtl{% endif %}">{{ f.form }}</span>{% endif %}{% if f.gloss %} “{{ f.gloss }}”{% endif %}{% for s in f.sources %}<span class="src">{{ s }}</span>{% endfor %}{% if f.lane %}<a class="lane" href="{{ f.lane.href }}" title="Lane’s Arabic-English Lexicon, root {{ f.lane.root }}">Lane p. {{ f.lane.page }} →</a>{% elif f.lane is False %}<span class="nolane" title="This form was not found in Lane’s lexicon">not in Lane</span>{% endif %}</span>{% endfor %}</td></tr>{% endfor %}
+    </table>
+    <p class="lex-cog-credit">Gathered from the Brown–Driver–Briggs lexicon (1906) and Gesenius–Buhl (1915); every Arabic form is looked up in <a href="/library/lane/">Lane’s Arabic-English Lexicon</a>. A form cited by both is marked with both.</p>
+</div>

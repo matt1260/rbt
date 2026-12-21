@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# The non-biblical Dead Sea Scrolls: every scroll by cave (search/views/library_views.py scrolls_index). #}
+{% include 'components/library_scrolls_style.html' %}
+{% endblock %}
+{% block content %}
+<div class="gb">
+<nav class="gb-crumbs" aria-label="Breadcrumb"><a href="/lexicon/hebrew/">Hebrew lexicon</a><span aria-hidden="true">›</span><span aria-current="page">Dead Sea Scrolls</span></nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">The RBT library · Qumran and the Judaean Desert</p>
+    <h1>The Dead Sea Scrolls</h1>
+    <p class="qs-lede">The writings found with the biblical scrolls: rules, hymns, prayers, commentaries, calendars, retold Scripture. Each one is here as Hebrew or Aramaic text, line by line, and about four words in five open a lexicon entry, which also shows the other scrolls that use the word.</p>
+    <div class="qs-stats"><span><b>{{ stats.scrolls }}</b>manuscripts</span><span><b>{{ stats.words }}</b>words, counting those restored by the editors</span></div>
+</header>
+
+<ul class="qs-feat">
+    {% for s in featured %}<li><a href="{{ s.href }}"><b>{% if s.name %}{{ s.name_html|safe }}{% else %}{{ s.scroll }}{% endif %}</b><small>{{ s.scroll }} · {{ s.words_shown }} words{% if s.aramaic %} · Aramaic{% endif %}</small></a></li>{% endfor %}
+</ul>
+
+<div class="qs-find"><input id="qsFind" type="search" placeholder="Find a scroll: 4Q174, Hodayot, Enoch …" aria-label="Find a scroll"></div>
+
+{% for g in groups %}
+<section class="qs-group">
+<h2 class="qs-site">{{ g.site }} <small>{{ g.scrolls|length }} manuscript{{ g.scrolls|length|pluralize }}</small></h2>
+<ul class="qs-list">
+    {% for s in g.scrolls %}<li data-k="{{ s.scroll|lower }} {{ s.name|lower }}"><a class="s" href="{{ s.href }}">{{ s.scroll }}</a><a class="n" href="{{ s.href }}">{% if s.name %}{{ s.name_html|safe }}{% else %}&nbsp;{% endif %}</a><span class="c">{{ s.words_shown }}{% if s.aramaic %} · ar{% endif %}</span></li>{% endfor %}
+</ul>
+</section>
+{% endfor %}
+
+<footer class="gb-foot">
+    <p>{{ credit|safe }}</p>
+    <p>The biblical scrolls are on the verse pages of the reader, word by word against the Masoretic text. The numbers beside each scroll count its words, including those restored by the editors; “ar” marks a scroll in Aramaic.</p>
+</footer>
+</div>
+<script>
+(function () {
+    var input = document.getElementById('qsFind');
+    if (!input) return;
+    input.addEventListener('input', function () {
+        var q = input.value.trim().toLowerCase();
+        document.querySelectorAll('.qs-group').forEach(function (g) {
+            var shown = 0;
+            g.querySelectorAll('li[data-k]').forEach(function (li) {
+                var ok = !q || li.getAttribute('data-k').indexOf(q) !== -1;
+                li.hidden = !ok;
+                if (ok) shown++;
+            });
+            g.hidden = !shown;
+        });
+    });
+})();
+</script>
+{% endblock %}

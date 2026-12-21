@@ -235,3 +235,25 @@ class LibraryGkcSitemap(Sitemap):
 
     def location(self, item):
         return item
+
+
+class LibraryScrollsSitemap(Sitemap):
+    """The non-biblical Dead Sea Scrolls: the list and every scroll's text (search/qumran.py)."""
+    changefreq = "monthly"
+    priority = 0.5
+    protocol = "https"
+
+    def items(self):
+        from search.qumran import layout, scroll_href, scroll_slug, scrolls
+        groups = scrolls()
+        if not groups:
+            return []
+        out = ['/library/scrolls/']
+        for g in groups:
+            for s in g['scrolls']:
+                pages = (layout(scroll_slug(s['scroll'])) or {}).get('pages', 1)
+                out += [scroll_href(s['scroll'], page=n) for n in range(1, pages + 1)]
+        return out
+
+    def location(self, item):
+        return item

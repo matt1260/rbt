@@ -235,6 +235,21 @@ def word_scrolls(request, language):
     return response
 
 
+def word_qumran(request, language):
+    """Where each of a verse's words is used in the non-biblical Dead Sea Scrolls: GET ?n=5315,...
+    -> {"credit": html, "words": {"5315": {count, scroll_count, scrolls, samples}}} (search/qumran.py)."""
+    from django.http import JsonResponse
+    from search.qumran import uses_for_words
+
+    if language != 'hebrew':
+        raise Http404
+    numbers = [n for n in (request.GET.get('n') or '').split(',') if n.strip()]
+    response = JsonResponse(uses_for_words(numbers))
+    response['Cache-Control'] = 'public, max-age=86400'
+    response['X-Robots-Tag'] = 'noindex'
+    return response
+
+
 def word_grammar(request, language):
     """Where Gesenius' Hebrew Grammar cites a verse, for the verse page: GET ?slug=genesis&c=27&v=7 (the
     reader's numbering) -> search/grammar.py verse_cites()."""

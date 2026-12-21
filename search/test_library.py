@@ -275,6 +275,8 @@ class LexiconPageEtymologyTests(SimpleTestCase):
                     mock.patch.object(lex_views, 'lexicon_etymology', return_value=klein), \
                     mock.patch.object(lex_views, 'lexicon_buhl', return_value=None), \
                     mock.patch.object(lex_views, 'rbt_entry', return_value=None), \
+                    mock.patch('search.qumran.word_uses', return_value=None), \
+                    mock.patch('search.cognates.cognates', return_value=None), \
                     mock.patch.object(lex_views, 'render', return_value='ok') as r:
                 lex_views.lexicon_word_detail(req, 'h1254')
             ctx = r.call_args.args[2]

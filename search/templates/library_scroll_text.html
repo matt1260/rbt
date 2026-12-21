@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# One non-biblical Dead Sea Scroll, line by line (search/views/library_views.py scroll_text). #}
+{% if page.prev_page %}<link rel="prev" href="{{ page.prev_page }}">{% elif page.prev %}<link rel="prev" href="{{ page.prev.href }}">{% endif %}
+{% if page.next_page %}<link rel="next" href="{{ page.next_page }}">{% elif page.next %}<link rel="next" href="{{ page.next.href }}">{% endif %}
+{% include 'components/library_scrolls_style.html' %}
+{% endblock %}
+{% block content %}
+<div class="gb">
+<nav class="gb-crumbs" aria-label="Breadcrumb"><a href="/library/scrolls/">Dead Sea Scrolls</a><span aria-hidden="true">›</span><span>{{ page.site }}</span><span aria-hidden="true">›</span><span aria-current="page">{{ page.scroll }}</span></nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">The Dead Sea Scrolls · {{ page.site }}</p>
+    <h1>{{ page.scroll }}{% if page.name %} · {{ page.name_html|safe }}{% endif %}</h1>
+    <div class="qs-meta">
+        <span>{{ page.words_shown }} words</span><span>{{ size }}</span>{% if page.aramaic %}<span>Aramaic</span>{% endif %}
+        {% if page.iaa %}<a href="{{ page.iaa }}" target="_blank" rel="noopener">Photographs at the Leon Levy library ↗</a>{% endif %}
+    </div>
+    <p class="qs-key"><span>Point at a word for its Strong’s number; click it for the lexicon entry.</span><span><i lang="he">[א]</i> restored by the editor</span><span><u lang="he">א</u> uncertain</span><span>◦ a damaged letter</span><span>… a gap</span></p>
+</header>
+
+<div class="gb-bar">
+    <div class="gb-pager">
+        {% if page.prev %}<a class="gb-btn" href="{{ page.prev.href }}" title="{{ page.prev.name }}">‹ {{ page.prev.scroll }}</a>{% else %}<span class="gb-btn is-off">‹</span>{% endif %}
+        <a class="gb-btn" href="/library/scrolls/">All scrolls</a>
+        {% if page.next %}<a class="gb-btn" href="{{ page.next.href }}" title="{{ page.next.name }}">{{ page.next.scroll }} ›</a>{% else %}<span class="gb-btn is-off">›</span>{% endif %}
+    </div>
+    {% if page.pages > 1 %}<div class="gb-pager qs-pages" aria-label="Pages">{% for h in page.page_hrefs %}<a class="gb-btn{% if forloop.counter == page.page %} is-on{% endif %}" href="{{ h }}"{% if forloop.counter == page.page %} aria-current="page"{% endif %}>Page {{ forloop.counter }}</a>{% endfor %}</div>{% endif %}
+</div>
+
+{% if page.jump|length > 3 %}
+<nav class="qs-jump" aria-label="{% if page.columns %}Columns{% else %}Fragments{% endif %}">
+    {% for j in page.jump %}<a href="{{ j.href }}">{{ j.label }}</a>{% endfor %}
+</nav>
+{% endif %}
+
+<article class="qs-art">
+{% for p in page.parts %}
+<h2 class="qs-part" lang="en">{% if p.column %}Column {{ p.label }}{% else %}Fragment {{ p.label }}{% endif %}</h2>
+<ol class="qs-text" lang="{% if page.aramaic %}arc{% else %}he{% endif %}">
+    {% for ln in p.lines %}<li id="{{ ln.id }}"><a class="ln" href="#{{ ln.id }}">{{ ln.n }}</a><span class="tx" dir="rtl">{{ ln.html|safe }}</span></li>{% endfor %}
+</ol>
+{% endfor %}
+</article>
+
+{% if page.pages > 1 %}<nav class="gb-pager gb-pager--foot" aria-label="Pages">
+    {% if page.prev_page %}<a class="gb-btn" href="{{ page.prev_page }}">‹ Page {{ page.page|add:"-1" }}</a>{% endif %}
+    {% if page.next_page %}<a class="gb-btn" href="{{ page.next_page }}">Page {{ page.page|add:"1" }} ›</a>{% endif %}
+</nav>{% endif %}
+
+<footer class="gb-foot">
+    <p>{{ credit|safe }}</p>
+    <p>Cite a line as {{ page.scroll }} {% if page.columns %}column:line{% else %}fragment (column) line{% endif %}. Words are linked when their lexeme could be matched to a Strong’s number ({{ page.linked }} here); prefixes are linked through the word they are written with.</p>
+</footer>
+</div>
+<script id="qsGloss" type="application/json">{{ glosses_json|safe }}</script>
+<script>
+(function () {
+    // each linked word's Strong's number and gloss, shown on hover (kept out of the markup: some scrolls are long)
+    var el = document.getElementById('qsGloss'), g = {};
+    try { g = JSON.parse(el.textContent); } catch (e) {}
+    document.querySelector('.qs-art').addEventListener('mouseover', function (e) {
+        var a = e.target.closest('a[href^="/lexicon/hebrew/h"]');
+        if (!a || a.title) return;
+        var n = a.getAttribute('href').replace(/\D+/g, '');
+        a.title = 'H' + n + (g[n] ? ' ' + g[n] : '');
+    });
+})();
+document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var link = document.querySelector(e.key === 'ArrowLeft' ? 'link[rel="prev"]' : 'link[rel="next"]');
+    if (link) { e.preventDefault(); location.href = link.href; }
+});
+</script>
+{% endblock %}

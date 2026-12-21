@@ -21,7 +21,7 @@ class SitemapTests(SimpleTestCase):
         self.assertEqual(root.tag, NS + 'sitemapindex')
         locs = [e.text for e in root.iter(NS + 'loc')]
         self.assertEqual([loc.rsplit('/', 1)[1] for loc in locs],
-                         ['sitemap-pages.xml', 'sitemap-verses-ot.xml', 'sitemap-verses-nt.xml',
+                         ['sitemap-pages.xml', 'sitemap-library.xml', 'sitemap-verses-ot.xml', 'sitemap-verses-nt.xml',
                           'sitemap-words.xml', 'sitemap-verses-es.xml', 'sitemap-verses-fr.xml'])
 
     def test_verse_files(self, *_):

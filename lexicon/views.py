@@ -278,6 +278,10 @@ def lexicon_word_detail(request, strongs):
     klein = lexicon_etymology(word['strong_number'])
     buhl = lexicon_buhl(word['strong_number'])
     jastrow = lexicon_jastrow(word['strong_number'])
+    from search.qumran import word_uses
+    from search.cognates import cognates
+    qumran = word_uses(word['strong_number'])
+    cognate_rows = cognates(word['strong_number'])
 
     # neighbours in Strong's order, and the letter this word files under
     every = _all_dictionary_words()
@@ -330,6 +334,8 @@ def lexicon_word_detail(request, strongs):
         'klein': klein,
         'buhl': buhl,
         'jastrow': jastrow,
+        'qumran': qumran,
+        'cognates': cognate_rows,
         'prev_word': prev_word,
         'next_word': next_word,
         'letter': letter,

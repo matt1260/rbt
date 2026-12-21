@@ -298,3 +298,71 @@ def gkc_section(request, label):
         ]),
     }
     return _cached(render(request, 'library_gkc_section.html', context))
+
+
+# ---- The non-biblical Dead Sea Scrolls (search/qumran.py) ---------------------------------------------------
+# /library/scrolls/           every scroll, by cave
+# /library/scrolls/<scroll>/  one scroll's text, column by column or fragment by fragment
+def scrolls_index(request):
+    from search import qumran
+    groups = qumran.scrolls()
+    if not groups:
+        raise Http404('The scrolls are not loaded')
+    stats = qumran.stats()
+    featured = {s: None for s in ('1QS', 'CD', '1QHa', '1QM', '11Q19', '1QpHab', '1Q20', '11Q13', '4Q174', '4Q521', '4Q169', '3Q15')}
+    for g in groups:
+        for s in g['scrolls']:
+            if s['scroll'] in featured:
+                featured[s['scroll']] = s
+    context = {
+        'groups': groups, 'stats': {'scrolls': f"{stats['scrolls']:,}", 'words': f"{stats['words']:,}"},
+        'featured': [s for s in featured.values() if s], 'credit': qumran.CREDIT_HTML,
+        'meta_title': 'The Dead Sea Scrolls in Hebrew and Aramaic: the Community Rule, Damascus Document, Temple Scroll and more',
+        'meta_description': (f"The non-biblical Dead Sea Scrolls as text: {stats['scrolls']:,} manuscripts, "
+                             f"{stats['words']:,} words, most of them linked to the Hebrew lexicon. The Community Rule (1QS), "
+                             'the Damascus Document, the Thanksgiving Hymns, the War Scroll, the Temple Scroll.'),
+        'jsonld_schemas': _jsonld([{
+            '@context': 'https://schema.org', '@type': 'Collection', 'name': 'The Dead Sea Scrolls (non-biblical)',
+            'url': request.build_absolute_uri('/library/scrolls/'), 'inLanguage': ['he', 'arc'],
+            'creator': {'@type': 'Person', 'name': 'Martin G. Abegg Jr.'}, 'isAccessibleForFree': True,
+            'license': 'https://creativecommons.org/licenses/by-nc/4.0/'}]),
+    }
+    return _cached(render(request, 'library_scrolls_index.html', context))
+
+
+def scroll_text(request, slug, page_no=None):
+    from search import qumran
+    if page_no == '1':
+        return redirect(qumran.scroll_href(slug), permanent=True)
+    page = qumran.scroll_page(slug, int(page_no or 1))
+    if page is None:
+        raise Http404('No such scroll')
+    name = page['name'] or page['scroll']
+    plain = re.sub(r' ([a-z]{1,2})$', r' \1', name)
+    url = request.build_absolute_uri(page['page_href'])
+    of = f" (page {page['page']} of {page['pages']})" if page['pages'] > 1 else ''
+    first = next((ln for p in page['parts'] for ln in p['lines']), None)
+    opening = re.sub(r'<[^>]+>', '', first['html'])[:90] if first else ''
+    size = (f"{page['columns']} column{'s' if page['columns'] != 1 else ''}" if page['columns'] else '') or \
+           f"{page['fragments']} fragment{'s' if page['fragments'] != 1 else ''}"
+    context = {
+        'page': page, 'credit': qumran.CREDIT_HTML, 'size': size,
+        'meta_title': (f"{page['scroll']} {plain}: the text, word by word{of} | Dead Sea Scrolls"
+                       if page['name'] else f"{page['scroll']}: the text, word by word{of} | Dead Sea Scrolls"),
+        'glosses_json': json.dumps(page['glosses'], ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'),
+        'meta_description': (f"{page['scroll']}{' (' + plain + ')' if page['name'] else ''}, a Dead Sea Scroll from "
+                             f"{page['site']}: {page['words']:,} words in {size}, as Martin Abegg transcribed them, "
+                             f"with links to the Hebrew lexicon{of}. " + ('It begins: ' if page['page'] == 1 else '')
+                             + opening)[:300],
+        'jsonld_schemas': _jsonld([
+            {'@context': 'https://schema.org', '@type': 'CreativeWork', 'name': f"{page['scroll']} {plain}".strip(),
+             'url': url, 'inLanguage': 'arc' if page['aramaic'] else 'he', 'isAccessibleForFree': True,
+             'isPartOf': {'@type': 'Collection', 'name': 'The Dead Sea Scrolls',
+                          'url': request.build_absolute_uri('/library/scrolls/')},
+             **({'sameAs': page['iaa']} if page.get('iaa') else {})},
+            {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+                {'@type': 'ListItem', 'position': 1, 'name': 'Dead Sea Scrolls', 'item': request.build_absolute_uri('/library/scrolls/')},
+                {'@type': 'ListItem', 'position': 2, 'name': page['scroll'], 'item': url}]},
+        ]),
+    }
+    return _cached(render(request, 'library_scroll_text.html', context))

@@ -122,6 +122,7 @@
         {% if word.occurrence_count %}<a class="lx-chip" href="/word/hebrew/{{ word.strong_number|slice:'1:' }}/"><b>{{ occurrence_count_shown }}</b> time{{ word.occurrence_count|pluralize }} in the Bible →</a>{% endif %}
         {% if rbt_entry %}<a class="lx-chip" href="#rbt">The RBT: <b>{{ rbt_entry.rendering }}</b></a>{% endif %}
         {% if klein %}<a class="lx-chip" href="#etymology">Etymology <b>Klein</b></a>{% endif %}
+        {% if qumran %}<a class="lx-chip" href="#qumran">Dead Sea Scrolls <b>{{ qumran.count }}×</b></a>{% endif %}
         {% for e in buhl.entries|slice:':1' %}{% for p in e.pages|slice:':1' %}<a class="lx-chip" href="{{ p.href }}" title="Read this page of Gesenius–Buhl">Gesenius–Buhl <b>p. {{ p.printed }}</b> →</a>{% endfor %}{% endfor %}
         <label class="lx-paleo" title="Show the Hebrew in the Paleo-Hebrew script" style="margin-left: 6px">
             <input id="lexToggleHebrewFont" type="checkbox"><span class="slider" aria-hidden="true"></span> Paleo
@@ -133,7 +134,10 @@
     {% if rbt_entry %}<a href="#rbt">RBT</a>{% endif %}
     <a href="#meaning">Meaning</a>
     {% if klein %}<a href="#etymology">Etymology</a>{% endif %}
+    {% if cognates %}<a href="#cognates">Cognates</a>{% endif %}
     {% if buhl %}<a href="#gesenius-buhl">Gesenius–Buhl</a>{% endif %}
+    {% if jastrow %}<a href="#jastrow">Jastrow</a>{% endif %}
+    {% if qumran %}<a href="#qumran">Scrolls</a>{% endif %}
     {% if word.bdb_html %}<a href="#bdb">BDB</a>{% endif %}
     {% if word.fuerst_entries %}<a href="#fuerst">Fürst</a>{% endif %}
     {% if word.gesenius_entries %}<a href="#gesenius">Gesenius</a>{% endif %}
@@ -165,9 +169,11 @@
 </section>
 
 {% if klein %}{% include "_lexicon_klein.html" %}{% endif %}
+{% if cognates %}{% include "_lexicon_cognates.html" %}{% endif %}
 
 {% if buhl %}{% include "_lexicon_buhl.html" %}{% endif %}
 {% if jastrow %}{% include "_lexicon_jastrow.html" %}{% endif %}
+{% if qumran %}{% include "_lexicon_qumran.html" %}{% endif %}
 
 {% if word.bdb_html %}
 <section class="lex-section" id="bdb">

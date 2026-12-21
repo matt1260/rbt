@@ -43,7 +43,7 @@
     var isNT = root.classList.contains('vs--nt');
     var language = root.dataset.lang;
     var NAMES = { STRONGS: "Strong's", 'STRONG\'S': "Strong's", 'FÜRST': 'Fürst', FURST: 'Fürst', GESENIUS: 'Gesenius', BDB: 'BDB' };
-    var state = { sel: -1, tab: null, renderings: null, etym: null, buhl: null, jastrow: null, dss: null };
+    var state = { sel: -1, tab: null, renderings: null, etym: null, buhl: null, jastrow: null, dss: null, qumran: null };
     var etymUrl = isNT ? '' : (root.dataset.etymology || '');
     // Gesenius-Buhl in English (/word/hebrew/gesenius-buhl/?n=..., search/library.py buhl_for_words)
     var buhlUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'gesenius-buhl/') : '';
@@ -52,6 +52,8 @@
     // the Dead Sea Scrolls that have this verse (/word/hebrew/scrolls/?slug=&c=&v=, search/scrolls.py)
     var dssUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'scrolls/') : '';
     var gkcUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'grammar/') : '';
+    // the word in the non-biblical Dead Sea Scrolls (/word/hebrew/qumran/?n=..., search/qumran.py)
+    var qumranUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'qumran/') : '';
     var mobile = window.matchMedia('(max-width: 760px)');
 
     function esc(s) {
@@ -79,6 +81,8 @@
         if (buhl) list.push({ label: 'Buhl', html: buhl });
         var jas = jastrowHTML(w);
         if (jas) list.push({ label: 'Jastrow', html: jas });
+        var qum = qumranHTML(w);
+        if (qum) list.push({ label: 'Qumran', html: qum });
         var links = w.querySelector('template.vs-w__links');
         if (links) list.push({ label: 'Links', html: links.innerHTML });
         return list;
@@ -311,6 +315,29 @@
                 (long ? '<button type="button" class="lib-b__more">Show the whole entry</button>' : '') +
                 '</div>';
         }).join('') + (state.jastrow.credit ? '<p class="lib-credit">' + state.jastrow.credit + '</p>' : '');
+    }
+
+    function strongsKey(n) {
+        var m = String(n || '').match(/\d+/);
+        return m ? String(+m[0]) : '';
+    }
+    function qumranHTML(w) {
+        var u = state.qumran && state.qumran.words && state.qumran.words[strongsKey(w.dataset.number)];
+        if (!u) return '';
+        return '<div class="lib-b__title">The Dead Sea Scrolls \u00b7 the writings beyond the Bible</div>' +
+            '<p class="vs-qum__sum">Used <b>' + u.count + '</b> time' + (u.count > 1 ? 's' : '') + ' in <b>' + u.scroll_count +
+                '</b> scroll' + (u.scroll_count > 1 ? 's' : '') +
+                (u.restored ? ' (' + u.restored + ' more restored by editors, not counted)' : '') + ': ' +
+                u.scrolls.slice(0, 6).map(function (s) {
+                    return '<a href="' + esc(s.href) + '" title="' + esc(s.name_html.replace(/<[^>]+>/g, '')) + '">' + esc(s.scroll) + '</a>\u00a0' + s.count;
+                }).join(', ') + (u.scrolls.length > 6 ? ' \u2026' : '') + '</p>' +
+            u.samples.map(function (x) {
+                return '<div class="vs-qum__line"><a class="vs-qum__cite" href="' + esc(x.href) + '">' + esc(x.cite) +
+                    (x.name_html ? '<small>' + x.name_html + '</small>' : '') + '</a>' +
+                    '<div class="vs-qum__tx" dir="rtl" lang="he">' + x.html + '</div></div>';
+            }).join('') +
+            '<p class="vs-qum__more"><a href="/lexicon/hebrew/h' + strongsKey(w.dataset.number) + '/#qumran">More lines on the lexicon page</a> \u00b7 <a href="/library/scrolls/">All the scrolls</a></p>' +
+            (state.qumran.credit ? '<p class="lib-credit">' + state.qumran.credit + '</p>' : '');
     }
 
     // ---- Dead Sea Scrolls ------------------------------------------------------------
@@ -770,6 +797,21 @@
                 body.parentElement.scrollTop = top;
             });
     }
+    function loadQumran() {
+        var numbers = words.map(function (w) { return strongsKey(w.dataset.number); }).filter(Boolean);
+        if (!qumranUrl || !numbers.length || !window.fetch) return;
+        fetch(qumranUrl + '?n=' + Array.from(new Set(numbers)).join(','), { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .catch(function () { return {}; })
+            .then(function (data) {
+                state.qumran = data && data.words ? data : { words: {} };
+                if (state.sel < 0) return;
+                if (!state.qumran.words[strongsKey(words[state.sel].dataset.number)]) return;
+                var top = body.parentElement.scrollTop;
+                render();
+                body.parentElement.scrollTop = top;
+            });
+    }
     body.addEventListener('click', function (e) {
         var b = e.target.closest('.lib-b__more');
         if (!b) return;
@@ -777,7 +819,7 @@
         box.classList.toggle('is-open', open);
         b.textContent = open ? 'Show less' : 'Show the whole entry';
     });
-    function afterLoad() { setTimeout(loadRenderings, 200); setTimeout(loadEtymology, 250); setTimeout(loadBuhl, 300); setTimeout(loadJastrow, 320); setTimeout(loadScrolls, 350); setTimeout(loadGrammar, 400); }
+    function afterLoad() { setTimeout(loadRenderings, 200); setTimeout(loadEtymology, 250); setTimeout(loadBuhl, 300); setTimeout(loadJastrow, 320); setTimeout(loadQumran, 340); setTimeout(loadScrolls, 350); setTimeout(loadGrammar, 400); }
     if (document.readyState === 'complete') afterLoad();
     else window.addEventListener('load', afterLoad);
 })();

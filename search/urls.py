@@ -4,10 +4,10 @@ from . import views
 from .views.agent_api import agent_api
 from .views.find_views import find_api
 from .views.word_views import (greek_word_occurrences, hebrew_word_occurrences, homonyms_page, word_buhl, word_etymology,
-                               word_grammar, word_jastrow, word_renderings, word_scrolls)
+                               word_grammar, word_jastrow, word_qumran, word_renderings, word_scrolls)
 from .views.signs_views import sign_detail, sign_thumb, signs_page
 from .views.library_views import (buhl_index, buhl_page, gkc_index, gkc_section, lane_index, lane_letter,
-                                  lane_root)
+                                  lane_root, scroll_text, scrolls_index)
 from .views.research_views import research_page
 from translate import views as translate_views
 
@@ -92,6 +92,7 @@ urlpatterns = [
     path('word/<str:language>/jastrow/', word_jastrow, name='word_jastrow'),
     path('word/<str:language>/scrolls/', word_scrolls, name='word_scrolls'),
     path('word/<str:language>/grammar/', word_grammar, name='word_grammar'),
+    path('word/<str:language>/qumran/', word_qumran, name='word_qumran'),
 
     # The signs catalogue: every picture and video in the verses (search/signs.py)
     path('signs/', signs_page, name='signs'),
@@ -104,6 +105,11 @@ urlpatterns = [
     # Gesenius' Hebrew Grammar, section by section (search/grammar.py)
     path('library/gkc/', gkc_index, name='library_gkc'),
     re_path(r'^library/gkc/(?P<label>[0-9]{1,3}[ab]?|[a-z-]{4,40})/$', gkc_section, name='library_gkc_section'),
+    # the non-biblical Dead Sea Scrolls, scroll by scroll (search/qumran.py)
+    path('library/scrolls/', scrolls_index, name='library_scrolls'),
+    re_path(r'^library/scrolls/(?P<slug>[0-9A-Za-z_.-]{2,40})/$', scroll_text, name='library_scroll'),
+    re_path(r'^library/scrolls/(?P<slug>[0-9A-Za-z_.-]{2,40})/(?P<page_no>[1-9][0-9]?)/$', scroll_text,
+            name='library_scroll_page'),
     path('library/lane/', lane_index, name='library_lane'),
     path('library/lane/letter/<str:letter>/', lane_letter, name='library_lane_letter'),
     path('library/lane/<str:root>/', lane_root, name='library_lane_root'),

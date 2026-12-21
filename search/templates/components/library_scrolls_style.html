@@ -1,0 +1,55 @@
+{# The non-biblical Dead Sea Scrolls (library_scroll*.html), on top of the Gesenius-Buhl edition's styles. #}
+{% include 'components/library_buhl_style.html' %}
+<style>
+  .qs-lede { font-family: var(--gb-head); font-size: 21px; line-height: 1.45; color: var(--gb-ink-2); margin: 6px 0 10px; max-width: 46em; }
+  .qs-stats { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 16px 0 0; font-size: 13px; color: var(--gb-ink-3); }
+  .qs-stats b { font-family: var(--gb-head); font-size: 28px; font-weight: 600; color: var(--gb-ink); margin-right: 5px; }
+  .qs-feat { margin: 22px 0 6px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+  .qs-feat li { margin: 0; }
+  .qs-feat li::before { content: none; }
+  .qs-feat a { display: block; height: 100%; padding: 12px 14px; border: 1px solid var(--gb-rule); border-radius: 10px; background: var(--gb-card); color: var(--gb-ink) !important; }
+  .qs-feat a:hover { text-decoration: none; border-color: var(--gb-gold); background: var(--gb-gold-wash); }
+  .qs-feat b { display: block; font-family: var(--gb-head); font-size: 19px; font-weight: 600; line-height: 1.25; }
+  .qs-feat small { display: block; margin-top: 3px; font-size: 12px; color: var(--gb-ink-3); }
+  .qs-find { display: flex; gap: 10px; margin: 26px 0 0; }
+  .qs-find input { flex: 0 1 420px; height: 42px; padding: 0 16px; border: 1px solid var(--gb-rule); border-radius: 999px; background: #fff; font-size: 15px; color: var(--gb-ink); }
+  .qs-site { font-family: var(--gb-head); font-weight: 500; font-size: 28px; margin: 34px 0 8px; color: var(--gb-ink); }
+  .qs-site small { font-family: var(--gb-ui); font-size: 13px; font-weight: 400; color: var(--gb-ink-3); margin-left: 8px; }
+  .qs-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 0 22px; }
+  .qs-list li { margin: 0; padding: 5px 0; border-bottom: 1px solid var(--gb-rule); display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .qs-list li::before { content: none; }
+  .qs-list .s { flex: none; min-width: 5.6em; font-size: 13px; font-weight: 600; color: var(--gb-gold-deep) !important; }
+  .qs-list .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--gb-head); font-size: 17px; color: var(--gb-ink); }
+  .qs-list .c { flex: none; margin-left: auto; font-size: 11.5px; color: var(--gb-ink-3); font-variant-numeric: tabular-nums; }
+  .qs-list li[hidden] { display: none; }
+
+  .qs-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; font-size: 13px; color: var(--gb-ink-3); }
+  .qs-key { margin: 14px 0 0; font-size: 13px; color: var(--gb-ink-3); }
+  .qs-key > span { margin-right: 14px; }
+  .qs-key i { font-style: normal; color: var(--gb-ink-3); opacity: .75; }
+  .qs-key u { text-decoration: underline dotted; text-underline-offset: 4px; }
+  .qs-jump { display: flex; flex-wrap: wrap; gap: 5px; margin: 16px 0 6px; }
+  .qs-jump a { min-width: 2.4em; padding: 2px 8px; border: 1px solid var(--gb-rule); border-radius: 6px; text-align: center; font-size: 12.5px; color: var(--gb-ink-2) !important; background: var(--gb-card); }
+  .qs-jump a:hover { text-decoration: none; border-color: var(--gb-gold); }
+  .qs-part { margin: 26px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--gb-rule); font-family: var(--gb-head); font-weight: 500; font-size: 22px; color: var(--gb-ink); scroll-margin-top: 120px; }
+  .qs-text { margin: 0; padding: 0; list-style: none; direction: rtl; }
+  .qs-text li { margin: 0; padding: 2px 0; display: flex; gap: 14px; align-items: baseline; scroll-margin-top: 130px; border-radius: 6px; }
+  .qs-text li::before { content: none; }
+  .qs-text li:target { background: var(--gb-gold-wash); box-shadow: 0 0 0 6px var(--gb-gold-wash); }
+  .qs-text .ln { flex: none; direction: ltr; width: 2.2em; text-align: left; font-family: var(--gb-ui); font-size: 11.5px; color: var(--gb-ink-3) !important; font-variant-numeric: tabular-nums; }
+  .qs-text .tx { font-family: var(--gb-heb); font-size: 25px; line-height: 1.75; color: var(--gb-ink); }
+  .qs-pages { margin-top: 8px; flex-wrap: wrap; }
+  .qs-pages .is-on { background: var(--gb-ink); color: #fff !important; border-color: var(--gb-ink); }
+  .qs-text .tx i { font-style: normal; color: var(--gb-ink-3); opacity: .75; }
+  .qs-text .tx u { text-decoration: underline dotted; text-underline-offset: 6px; }
+  .qs-text .tx a { color: inherit !important; text-decoration: none; border-radius: 3px; }
+  .qs-text .tx a:hover { background: var(--gb-gold-wash); color: var(--gb-gold-deep) !important; }
+  .q-w { color: inherit !important; text-decoration: none; border-radius: 3px; }
+  a.q-w:hover { background: var(--gb-gold-wash); color: var(--gb-gold-deep) !important; text-decoration: none; }
+  .q-r { color: var(--gb-ink-3); opacity: .75; }
+  .q-u { text-decoration: underline dotted; text-underline-offset: 6px; }
+  .q-x { color: var(--gb-ink-3); }
+  .q-gap { color: var(--gb-ink-3); padding: 0 4px; }
+  .q-hit { color: var(--gb-gold-deep) !important; background: var(--gb-gold-wash); padding: 0 2px; font-weight: 600; }
+  @media (max-width: 640px) { .qs-text .tx { font-size: 22px; } }
+</style>

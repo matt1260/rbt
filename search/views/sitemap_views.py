@@ -1,10 +1,11 @@
+import zlib
 from xml.etree.ElementTree import Element, SubElement, tostring
 
 from django.http import Http404, HttpResponse
 from django.urls import reverse
 
 from search.sitemaps import (BibleChapterSitemap, BibleVerseSitemap, LibraryBuhlSitemap, LibraryGkcSitemap,
-                             LibraryLaneSitemap,
+                             LibraryLaneSitemap, LibraryScrollsSitemap,
                              StaticViewSitemap,
                              TranslatedVerseSitemap, WordOccurrenceSitemap, sitemap_languages)
 from search.db_utils import safe_cache_get, safe_cache_set
@@ -14,8 +15,8 @@ SITEMAP_CACHE_TTL = 60 * 60 * 12  # 12h — a verse file iterates ~23k items
 
 # /sitemap.xml is an index of these files; each stays under Google's 50,000 URLs.
 SITEMAP_FILES = {
-    'pages': lambda: (BibleChapterSitemap(), StaticViewSitemap(), LexiconWordSitemap(), LibraryBuhlSitemap(),
-                        LibraryGkcSitemap(), LibraryLaneSitemap()),
+    'pages': lambda: (BibleChapterSitemap(), StaticViewSitemap(), LexiconWordSitemap()),
+    'library': lambda: (LibraryBuhlSitemap(), LibraryGkcSitemap(), LibraryLaneSitemap(), LibraryScrollsSitemap()),
     'verses-ot': lambda: (BibleVerseSitemap('ot'),),
     'verses-nt': lambda: (BibleVerseSitemap('nt'),),
     'words': lambda: (WordOccurrenceSitemap(),),
@@ -30,15 +31,21 @@ def _sitemap_files():
     return files
 
 # Bump whenever a URL set changes, so a deploy doesn't keep serving the old one for the TTL.
-_VERSION = 'v7'
+_VERSION = 'v9'
 
 
 def _cached_xml(request, name, build):
+    # stored zlib-compressed: a file of 20,000 URLs is ~2.5 MB of XML, over the cache's 1 MB limit, but ~150 KB packed
     cache_key = f'sitemap_xml_{_VERSION}_{name}_{request.scheme}_{request.get_host()}'
-    xml = safe_cache_get(cache_key)
-    if xml is None:
-        xml = build()
-        safe_cache_set(cache_key, xml, SITEMAP_CACHE_TTL)
+    packed = safe_cache_get(cache_key)
+    if packed is not None:
+        try:
+            return HttpResponse(zlib.decompress(packed), content_type='application/xml')
+        except (zlib.error, TypeError):
+            pass
+    xml = build()
+    safe_cache_set(cache_key, zlib.compress(xml if isinstance(xml, bytes) else xml.encode('utf-8'), 6),
+                   SITEMAP_CACHE_TTL)
     return HttpResponse(xml, content_type='application/xml')
 
 
