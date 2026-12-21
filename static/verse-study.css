@@ -576,3 +576,44 @@
 .lib-b__more { margin-top: 6px; padding: 0; border: 0; background: none; font-family: var(--vs-ui); font-size: 12px; color: var(--vs-gold); cursor: pointer; }
 .vs-lex .lib-credit { font-size: 11px; }
 .lib-b__title { margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--vs-rule); font-family: var(--vs-ui); font-size: 11px; letter-spacing: .04em; color: var(--vs-ink-3); }
+
+/* ---- Dead Sea Scrolls (search/scrolls.py; static/verse-study.js dssBlock) --------------------- */
+.vs-dss .vs-label small { margin-left: 8px; font-family: var(--vs-ui); font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--vs-ink-3); }
+.dss-intro { margin: 0 0 8px; font-size: 13.5px; line-height: 1.5; color: var(--vs-ink-2); }
+.dss-legend { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0 0 10px; }
+.dss-key { font-family: var(--vs-ui); font-size: 10.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--vs-rule-2); cursor: help; }
+.dss-w { padding: 10px 0 12px; border-top: 1px dashed var(--vs-rule); }
+.dss-w__h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-family: var(--vs-ui); font-size: 12px; color: var(--vs-ink-2); }
+.dss-w__h b { font-size: 13px; color: var(--vs-ink); }
+.dss-w__h small { color: var(--vs-ink-3); font-size: 11px; }
+.dss-w__h a { margin-left: auto; color: var(--vs-gold); text-decoration: none; font-size: 11.5px; }
+.dss-w__h a:hover { text-decoration: underline; }
+.dss-w__t { margin: 6px 0 4px; font-family: var(--vs-heb); font-size: 21px; line-height: 1.75; color: var(--vs-ink); text-align: right; }
+.dss-w__s { font-family: var(--vs-ui); font-size: 11.5px; color: var(--vs-ink-3); }
+.dss-more { margin-top: 2px; }
+.dss-more > summary { cursor: pointer; padding: 6px 0; font-family: var(--vs-ui); font-size: 12px; color: var(--vs-gold); }
+.vs-dss .lib-credit { margin-top: 10px; }
+
+/* one word of a scroll: how it compares with the Masoretic word */
+.dss-t { border-radius: 3px; padding: 0 1px; cursor: pointer; }
+.dss-t--spelling { box-shadow: inset 0 -2px 0 var(--vs-gold-2, #c9a26b); }
+.dss-t--different { background: #fbe3dc; color: #8f2a14; }
+.dss-t--plus { background: #e1f0dc; color: #2f6a24; }
+.dss-t--minus { color: #b14a33; font-size: .72em; }
+.dss-t--minus s { text-decoration-thickness: 1.5px; }
+.dss-t--division { box-shadow: inset 0 -2px 0 #6b8fc9; }
+.dss-t--lost { color: #b9b0a2; }
+.dss-key.dss-t--same { color: var(--vs-ink-2); }
+.dss-key.dss-t--minus { font-size: 10.5px; }
+.dss-t.is-hl, .dss-t:hover { outline: 1px solid var(--vs-gold); outline-offset: 1px; }
+.dss-r { color: #b9b0a2; }                  /* letters filled in by the modern editor */
+.dss-u { text-decoration: underline dotted #b9b0a2; text-underline-offset: 4px; }   /* uncertain letters */
+.dss-paleo { font-family: 'siloam_hebrew', var(--vs-heb); }
+
+/* the word inspector's Dead Sea Scrolls section */
+.vs-dss-w .dss-row { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 8px; padding: 3px 0; font-family: var(--vs-ui); font-size: 12px; color: var(--vs-ink-2); }
+.vs-dss-w .dss-row b { color: var(--vs-ink); }
+.vs-dss-w .dss-row__t { font-family: var(--vs-heb); font-size: 19px; text-align: right; }
+.vs-dss-w .dss-row__k { color: var(--vs-ink-3); font-size: 11px; }
+.vs-dss-w .dss-row--same { display: block; color: var(--vs-ink-3); }
+.dss-x { color: #b9b0a2; font-size: .8em; }   /* letters that cannot be read */

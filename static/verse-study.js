@@ -43,10 +43,12 @@
     var isNT = root.classList.contains('vs--nt');
     var language = root.dataset.lang;
     var NAMES = { STRONGS: "Strong's", 'STRONG\'S': "Strong's", 'FÜRST': 'Fürst', FURST: 'Fürst', GESENIUS: 'Gesenius', BDB: 'BDB' };
-    var state = { sel: -1, tab: null, renderings: null, etym: null, buhl: null };
+    var state = { sel: -1, tab: null, renderings: null, etym: null, buhl: null, dss: null };
     var etymUrl = isNT ? '' : (root.dataset.etymology || '');
     // Gesenius-Buhl in English (/word/hebrew/gesenius-buhl/?n=..., search/library.py buhl_for_words)
     var buhlUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'gesenius-buhl/') : '';
+    // the Dead Sea Scrolls that have this verse (/word/hebrew/scrolls/?slug=&c=&v=, search/scrolls.py)
+    var dssUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'scrolls/') : '';
     var mobile = window.matchMedia('(max-width: 760px)');
 
     function esc(s) {
@@ -285,6 +287,125 @@
             (state.buhl.credit ? ' \u00b7 ' + state.buhl.credit : '') + '</p>';
     }
 
+    // ---- Dead Sea Scrolls ------------------------------------------------------------
+    // Each scroll's words come lined up with this verse's words (search/scrolls.py): k is how the word
+    // compares, i the interlinear word it stands for, m a letter mask (p kept, u uncertain, r filled in).
+    var DSS_KIND = {
+        same: 'Same letters as the Masoretic text',
+        spelling: 'Spelled differently: vowel letters only',
+        different: 'A different reading',
+        plus: 'Not in the Masoretic text',
+        minus: 'Left out by the scroll',
+        division: 'The same letters, divided into words differently',
+        lost: 'Not preserved: filled in by the modern editor'
+    };
+    var DSS_SHORT = { same: 'same', spelling: 'spelling', different: 'different reading', plus: 'extra word',
+        minus: 'left out', division: 'word division', lost: 'not preserved' };
+    function dssLetters(t) {
+        var out = '', run = '', kind = '';
+        function flush() {
+            if (!run) return;
+            if (kind === 'x') run = run.replace(/\?/g, '\u25CC');      // a letter that cannot be read
+            out += kind === 'p' ? esc(run) : '<span class="dss-' + kind + '">' + esc(run) + '</span>';
+            run = '';
+        }
+        for (var n = 0; n < t.t.length; n++) {
+            var k = (t.m || '')[n] || 'p';
+            if (k !== kind) { flush(); kind = k; }
+            run += t.t[n];
+        }
+        flush();
+        return out;
+    }
+    function dssToken(t) {
+        var title = DSS_KIND[t.k] || '';
+        if (t.mt && (t.k === 'spelling' || t.k === 'different' || t.k === 'division')) title += ' \u00b7 Masoretic: ' + t.mt;
+        if (t.partial) title += ' \u00b7 some letters filled in by the editor';
+        if (t.paleo) title += ' \u00b7 written in Paleo-Hebrew letters';
+        var inner = t.k === 'minus' ? '<s>' + esc(t.mt) + '</s>' : dssLetters(t);
+        return '<span class="dss-t dss-t--' + t.k + (t.paleo ? ' dss-paleo' : '') + '"' +
+            (t.i !== null && t.i !== undefined ? ' data-w="' + t.i + '"' : '') + ' title="' + esc(title) + '">' + inner + '</span>';
+    }
+    function dssSummary(w) {
+        var c = w.counts || {}, bits = [];
+        var n = function (x) { return c[x] || 0; };
+        if (n('same')) bits.push(n('same') + ' identical');
+        if (n('spelling')) bits.push(n('spelling') + ' spelled differently');
+        if (n('different')) bits.push(n('different') + ' different reading' + (n('different') > 1 ? 's' : ''));
+        if (n('division')) bits.push(n('division') + ' divided differently');
+        if (n('plus')) bits.push(n('plus') + ' extra word' + (n('plus') > 1 ? 's' : ''));
+        if (n('minus')) bits.push(n('minus') + ' left out');
+        return w.extant + ' word' + (w.extant > 1 ? 's' : '') + ' survive' + (w.extant > 1 ? '' : 's') + ': ' + bits.join(', ') +
+            (n('lost') ? ' \u00b7 ' + n('lost') + ' not preserved' : '');
+    }
+    function dssWitness(w) {
+        return '<div class="dss-w">' +
+            '<div class="dss-w__h"><b>' + esc(w.scroll) + '</b><span>' + esc(w.name) + '</span>' +
+                '<small>' + esc(w.where) + '</small>' +
+                (w.url ? '<a href="' + esc(w.url) + '" target="_blank" rel="noopener" title="Photographs of this scroll at the Leon Levy Dead Sea Scrolls Digital Library">Images \u2197</a>' : '') +
+            '</div>' +
+            '<div class="dss-w__t" dir="rtl" lang="he">' + w.tokens.map(dssToken).join(' ') + '</div>' +
+            '<div class="dss-w__s">' + esc(dssSummary(w)) + '</div></div>';
+    }
+    function dssBlock(data) {
+        var ws = data.witnesses || [];
+        var used = {};
+        ws.forEach(function (w) { (w.tokens || []).forEach(function (t) { used[t.k] = 1; }); });
+        var legend = ['same', 'spelling', 'different', 'plus', 'minus', 'division', 'lost'].filter(function (k) { return used[k]; })
+            .map(function (k) { return '<span class="dss-key dss-t--' + k + '" title="' + esc(DSS_KIND[k]) + '">' + esc(DSS_SHORT[k]) + '</span>'; }).join('');
+        var first = ws.slice(0, 3), rest = ws.slice(3);
+        return '<h2 class="vs-label">Dead Sea Scrolls<small>' + ws.length + ' manuscript' + (ws.length > 1 ? 's' : '') + '</small></h2>' +
+            '<p class="dss-intro">Copies made between about 250 BC and AD 135, a thousand years before the oldest complete Masoretic manuscripts, set word by word against the Hebrew text above.</p>' +
+            '<div class="dss-legend">' + legend + '</div>' +
+            first.map(dssWitness).join('') +
+            (rest.length ? '<details class="dss-more"><summary>' + rest.length + ' more manuscript' + (rest.length > 1 ? 's' : '') + '</summary>' + rest.map(dssWitness).join('') + '</details>' : '') +
+            (data.credit ? '<p class="lib-credit">' + data.credit + '</p>' : '');
+    }
+    function dssSection(w) {
+        if (!dssUrl || !state.dss || !(state.dss.witnesses || []).length) return '';
+        var idx = +w.dataset.w, rows = [];
+        state.dss.witnesses.forEach(function (wit) {
+            var toks = wit.tokens.filter(function (t) { return t.i === idx && t.k !== 'lost'; });
+            if (toks.length) rows.push({ wit: wit, toks: toks });
+        });
+        if (!rows.length) return '';
+        var same = rows.filter(function (r) { return r.toks.every(function (t) { return t.k === 'same'; }); });
+        var other = rows.filter(function (r) { return same.indexOf(r) < 0; });
+        return '<div class="vs-insp__sec vs-dss-w" data-part="dss"><div class="vs-insp__lbl">Dead Sea Scrolls<small>' +
+                rows.length + ' of ' + state.dss.witnesses.length + ' manuscript' + (state.dss.witnesses.length > 1 ? 's' : '') + ' keep this word</small></div>' +
+            other.map(function (r) {
+                return '<div class="dss-row"><b>' + esc(r.wit.scroll) + '</b><span class="dss-row__t" dir="rtl" lang="he">' +
+                    r.toks.map(dssToken).join(' ') + '</span><span class="dss-row__k">' + esc(r.toks.map(function (t) { return DSS_SHORT[t.k]; }).join(', ')) + '</span></div>';
+            }).join('') +
+            (same.length ? '<div class="dss-row dss-row--same">Same letters in ' + same.map(function (r) { return '<b>' + esc(r.wit.scroll) + '</b>'; }).join(', ') + '</div>' : '') +
+            '</div>';
+    }
+    function loadScrolls() {
+        var m = location.pathname.match(/\/([a-z0-9-]+)\/(\d+)\/(\d+)\/?$/);
+        if (!dssUrl || !m || !window.fetch) return;
+        fetch(dssUrl + '?slug=' + encodeURIComponent(m[1]) + '&c=' + m[2] + '&v=' + m[3], { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .catch(function () { return {}; })
+            .then(function (data) {
+                if (!data || !(data.witnesses || []).length) return;
+                state.dss = data;
+                var host = root.querySelector('.vs-texts__in');
+                if (host) {
+                    var block = document.createElement('div');
+                    block.className = 'vs-block vs-dss';
+                    block.id = 'vsDss';
+                    block.innerHTML = dssBlock(data);
+                    var hidden = host.querySelector('#inputText');
+                    host.insertBefore(block, hidden || null);
+                }
+                if (state.sel >= 0) {
+                    var top = body.parentElement.scrollTop;
+                    render();
+                    body.parentElement.scrollTop = top;
+                }
+            });
+    }
+
     // ---- etymology (Klein) ------------------------------------------------------------
     // Entry HTML was cleaned when it was imported (search/library.py clean_html); glosses are text.
     var MATCH_NOTE = {
@@ -386,6 +507,7 @@
                 }).join('') + '</div>') +
                 '<div class="vs-lex"' + (lex.length < 2 ? '' : ' role="tabpanel"') + '>' + (current ? current.html : '') + '</div></div>' : '') +
             etymSection(w) +
+            dssSection(w) +
             '<div class="vs-insp__sec" data-part="renderings">' + renderingsLabel(w) + renderingsHTML(w) + '</div>' +
             (lxx ? '<div class="vs-insp__sec"><div class="vs-insp__lbl">Septuagint equivalents</div>' + lxx + '</div>' : '') +
             '<div class="vs-kbd"><kbd>←</kbd> <kbd>→</kbd> step through words' + (lex.length > 1 ? ' · <kbd>1</kbd>–<kbd>' + lex.length + '</kbd> lexicon' : '') + (explodeBtn && !explodeBtn.hidden ? ' · <kbd>E</kbd> explode words' : '') + (help ? ' · <kbd>?</kbd> guide' : '') + '</div>';
@@ -580,7 +702,7 @@
         box.classList.toggle('is-open', open);
         b.textContent = open ? 'Show less' : 'Show the whole entry';
     });
-    function afterLoad() { setTimeout(loadRenderings, 200); setTimeout(loadEtymology, 250); setTimeout(loadBuhl, 300); }
+    function afterLoad() { setTimeout(loadRenderings, 200); setTimeout(loadEtymology, 250); setTimeout(loadBuhl, 300); setTimeout(loadScrolls, 350); }
     if (document.readyState === 'complete') afterLoad();
     else window.addEventListener('load', afterLoad);
 })();

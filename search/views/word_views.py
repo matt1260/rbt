@@ -199,6 +199,28 @@ def word_buhl(request, language):
     return response
 
 
+def word_scrolls(request, language):
+    """The Dead Sea Scrolls that have a verse, lined up with the Masoretic text, for the verse page:
+    GET ?slug=deuteronomy&c=5&v=10 (the reader's numbering) -> search/scrolls.py verse_witnesses()."""
+    from django.http import JsonResponse
+    from search.scrolls import verse_witnesses
+    from search.seo_utils import slug_to_book
+
+    if language != 'hebrew':
+        raise Http404
+    book = slug_to_book(request.GET.get('slug') or '')
+    try:
+        chapter, verse = int(request.GET.get('c')), int(request.GET.get('v'))
+    except (TypeError, ValueError):
+        raise Http404
+    if not book:
+        raise Http404
+    response = JsonResponse(verse_witnesses(book, chapter, verse))
+    response['Cache-Control'] = 'public, max-age=86400'
+    response['X-Robots-Tag'] = 'noindex'
+    return response
+
+
 def homonyms_page(request):
     """/homonyms/: every set of Klein homonyms with a word in the Hebrew Bible, each drawn as a map
     from Klein's words to the Strong's numbers (search/library.py homonym_sets; drawn by

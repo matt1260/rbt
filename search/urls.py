@@ -4,7 +4,7 @@ from . import views
 from .views.agent_api import agent_api
 from .views.find_views import find_api
 from .views.word_views import (greek_word_occurrences, hebrew_word_occurrences, homonyms_page, word_buhl, word_etymology,
-                               word_renderings)
+                               word_renderings, word_scrolls)
 from .views.signs_views import sign_detail, sign_thumb, signs_page
 from .views.library_views import buhl_index, buhl_page
 from .views.research_views import research_page
@@ -88,6 +88,7 @@ urlpatterns = [
     # ... and the etymology library's entries for them (search/library.py)
     path('word/<str:language>/etymology/', word_etymology, name='word_etymology'),
     path('word/<str:language>/gesenius-buhl/', word_buhl, name='word_buhl'),
+    path('word/<str:language>/scrolls/', word_scrolls, name='word_scrolls'),
 
     # The signs catalogue: every picture and video in the verses (search/signs.py)
     path('signs/', signs_page, name='signs'),
