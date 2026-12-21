@@ -1,0 +1,33 @@
+{# Radak (David Kimhi) on the lexicon word page: what he says of the word under its root (search/radak.py lexicon_radak). #}
+<style>
+.lex-rad [lang="he"] { font-family: var(--lex-heb-font); unicode-bidi: isolate; font-size: 1.12em; }
+.lex-rad a { color: var(--sanctum-gold); text-decoration: none; }
+.lex-rad a:hover { text-decoration: underline; }
+.lex-rad-entry { border: 1px solid var(--sanctum-rule); padding: 1.1rem 1.3rem 0.9rem; margin-bottom: 1rem; }
+.lex-rad-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.7rem; margin-bottom: 0.4rem; }
+.lex-rad-head .lex-entry-hebrew { margin-right: 0; font-size: 1.9rem; }
+.lex-rad-src { margin-left: auto; font-family: 'Inter', sans-serif; font-size: 0.75rem; }
+.lex-rad p { margin: 0 0 0.6rem; line-height: 1.75; }
+.lex-rad .rk-q b { font-weight: 600; text-decoration: underline; text-decoration-color: var(--sanctum-rule); text-underline-offset: 4px; }
+.lex-rad .rk-q.is-mine b { text-decoration-color: var(--sanctum-gold); }
+.lex-rad .rk-r { font-size: 0.82em; color: var(--sanctum-stone); }
+.lex-rad .rk-r a { white-space: nowrap; }
+.lex-rad .rk-r i { color: var(--sanctum-ink-soft); }
+.lex-rad .mn-note { font-size: 0.82em; color: var(--sanctum-stone); }
+.lex-rad p.lex-rad-also, .lex-rad p.lex-rad-credit { font-size: 0.8rem; line-height: 1.5; color: var(--sanctum-stone); }
+.lex-rad-credit a { color: var(--sanctum-stone); text-decoration: underline; }
+</style>
+<div class="lex-section lex-rad" id="radak">
+    <h2>Radak’s Book of Roots <small>David Kimhi, c. 1210 · in English</small></h2>
+    {% for e in radak.entries %}
+    <div class="lex-rad-entry">
+        <div class="lex-rad-head">
+            <span class="lex-entry-hebrew" lang="he" dir="rtl">{{ e.headword }}</span>
+            <a class="lex-rad-src" href="{{ e.href }}">{% if e.cut %}The whole entry{% else %}With his Hebrew{% endif %} →</a>
+        </div>
+        {% for p in e.html %}<p>{{ p|safe }}</p>{% endfor %}
+    </div>
+    {% endfor %}
+    {% if radak.also %}<p class="lex-rad-also">{% if radak.entries %}He also brings this word in under{% else %}Radak brings this word in under{% endif %} {% for a in radak.also %}<a lang="he" dir="rtl" href="{{ a.href }}">{{ a.headword }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+    <p class="lex-rad-credit">{{ radak.credit|safe }}</p>
+</div>

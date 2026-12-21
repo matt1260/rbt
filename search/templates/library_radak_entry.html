@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# One root of Radak's Sefer HaShorashim (search/views/library_views.py radak_entry). #}
+{% if page.prev %}<link rel="prev" href="{{ page.prev.href }}">{% endif %}
+{% if page.next %}<link rel="next" href="{{ page.next.href }}">{% endif %}
+{% include 'components/library_radak_style.html' %}
+{% endblock %}
+{% block content %}
+<div class="gb" id="rkEntry">
+<nav class="gb-crumbs" aria-label="Breadcrumb"><a href="/library/radak/">Radak’s Book of Roots</a><span aria-hidden="true">›</span><a href="/library/radak/#{{ page.name|lower }}">{{ page.name }}</a><span aria-hidden="true">›</span><span aria-current="page" lang="he">{{ page.headword }}</span></nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">David Kimhi (Radak), Sefer HaShorashim, c. 1210</p>
+    <h1><span lang="he" dir="rtl">{{ page.headword }}</span>{% if page.gloss %} <span class="mn-gl">{{ page.gloss }}</span>{% endif %}</h1>
+</header>
+
+<div class="gb-bar">
+    <div class="gb-pager">
+        {% if page.prev %}<a class="gb-btn" href="{{ page.prev.href }}" rel="prev" title="The root before">‹ <span lang="he">{{ page.prev.headword }}</span></a>{% else %}<span class="gb-btn is-off">‹</span>{% endif %}
+        <form class="gb-go" action="/library/radak/" method="get" role="search">
+            <label class="gb-sr" for="rkGo">Find a root</label>
+            <input id="rkGo" name="q" autocomplete="off" placeholder="Find">
+        </form>
+        {% if page.next %}<a class="gb-btn" href="{{ page.next.href }}" rel="next" title="The root after"><span lang="he">{{ page.next.headword }}</span> ›</a>{% else %}<span class="gb-btn is-off">›</span>{% endif %}
+    </div>
+    <button type="button" class="gb-btn" id="rkHe" aria-pressed="false">Show his Hebrew</button>
+</div>
+
+<article class="rk-text">
+    {% if page.levita %}<p class="mn-near">Radak has no entry for this root; the note is Elijah Levita’s (1469–1549).</p>{% endif %}
+    {% for p in page.paras %}<p>{{ p|safe }}</p>{% endfor %}
+    <div class="rk-he" lang="he" dir="rtl">{{ page.hebrew|safe }}</div>
+    {% for n in page.notes %}<aside class="rk-note"><h2>Elijah Levita’s note (1469–1549)</h2><p>{{ n.html|safe }}</p><div class="rk-he" lang="he" dir="rtl">{{ n.hebrew|safe }}</div></aside>{% endfor %}
+</article>
+{% if page.words %}<p class="rk-words"><span>Words of this root in the lexicon</span>{% for w in page.words %}<a lang="he" dir="rtl" href="{{ w.href }}" title="H{{ w.n }}">{{ w.lemma }}</a>{% endfor %}</p>{% endif %}
+
+<footer class="gb-foot">
+    <p>{{ credit|safe }}</p>
+    <p>The underlined word is the one Radak quotes the verse for. The italic English after a reference is the RBT’s rendering of that word, not his. A question mark means that the quoted words were not found in the verse named. Small notes in parentheses are the translator’s; words in “the vernacular” are his Romance glosses.</p>
+</footer>
+</div>
+<script>
+(function () {
+    var root = document.getElementById('rkEntry'), b = document.getElementById('rkHe');
+    if (!root || !b) return;
+    function set(on) {
+        root.classList.toggle('has-he', on);
+        b.setAttribute('aria-pressed', String(on));
+        b.textContent = on ? 'Hide his Hebrew' : 'Show his Hebrew';
+    }
+    try { set(localStorage.getItem('mnHebrew') === '1'); } catch (e) {}
+    b.addEventListener('click', function () {
+        var on = !root.classList.contains('has-he');
+        set(on);
+        try { localStorage.setItem('mnHebrew', on ? '1' : '0'); } catch (e) {}
+    });
+})();
+</script>
+{% endblock %}

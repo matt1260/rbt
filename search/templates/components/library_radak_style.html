@@ -1,0 +1,21 @@
+{# Radak's Sefer HaShorashim (library_radak_*.html), on top of the Menahem, Lane and Gesenius-Buhl styles. #}
+{% include 'components/library_menahem_style.html' %}
+<style>
+  .rk-text { max-width: 44em; }
+  .rk-text p { margin: 0 0 16px; font-family: var(--gb-text); font-size: 20px; line-height: 1.68; color: var(--gb-ink); }
+  .rk-text [lang="he"] { font-size: 1.12em; unicode-bidi: isolate; }
+  .rk-q b { font-weight: 600; text-decoration: underline; text-decoration-color: var(--gb-gold); text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+  .rk-r { font-family: var(--gb-ui); font-size: .68em; color: var(--gb-ink-3); }
+  .rk-r a { white-space: nowrap; }
+  .rk-r i { font-family: var(--gb-text); font-size: 1.3em; color: var(--gb-ink-2); }
+  .rk-x { cursor: help; }
+  .rk-he { margin: 4px 0 20px; padding-right: 14px; border-right: 2px solid var(--gb-gold-soft); max-width: 44em; text-align: right; font-size: 20px; line-height: 1.75; color: var(--gb-ink-2); }
+  .rk-he b { color: var(--gb-ink); }
+  .rk-he small { font-size: 11px; color: var(--gb-ink-3); }
+  .gb:not(.has-he) .rk-he { display: none; }
+  .rk-note { margin: 22px 0 0; padding: 14px 18px 2px; max-width: 46em; background: var(--gb-gold-wash); border: 1px solid var(--gb-gold-soft); border-radius: 10px; }
+  .rk-note h2 { margin: 0 0 6px; font-family: var(--gb-ui); font-size: 13px; font-weight: 600; color: var(--gb-ink); }
+  .rk-note p { font-size: 18px; }
+  .rk-words { margin: 22px 0 0; font-size: 13px; color: var(--gb-ink-3); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+  .rk-words a { font-size: 22px; }
+</style>

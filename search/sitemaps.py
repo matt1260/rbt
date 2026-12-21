@@ -274,3 +274,18 @@ class LibraryMenahemSitemap(Sitemap):
 
     def location(self, item):
         return item
+
+
+class LibraryRadakSitemap(Sitemap):
+    """Radak's Sefer HaShorashim: its front page and every root translated so far (search/radak.py)."""
+    changefreq = "monthly"
+    priority = 0.5
+    protocol = "https"
+
+    def items(self):
+        from search.radak import letters
+        idx = letters()
+        return ['/library/radak/'] + [e['href'] for l in idx for e in l['entries']] if idx else []
+
+    def location(self, item):
+        return item

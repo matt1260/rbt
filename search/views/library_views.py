@@ -429,3 +429,65 @@ def menahem_letter(request, letter):
         ]),
     }
     return _cached(render(request, 'library_menahem_letter.html', context))
+
+
+# ---- Radak's Sefer HaShorashim (search/radak.py) ------------------------------------------------------------
+# /library/radak/         every root translated so far
+# /library/radak/<root>/  one root, in English beside the Hebrew
+def _radak_book(request):
+    return {
+        '@type': 'Book', 'name': 'Sefer HaShorashim', 'alternateName': ['Book of Roots', 'ספר השרשים'],
+        'author': {'@type': 'Person', 'name': 'David Kimhi', 'alternateName': ['Radak', 'David Kimchi', 'רד"ק']},
+        'inLanguage': 'he', 'url': request.build_absolute_uri('/library/radak/'), 'isAccessibleForFree': True,
+        'sameAs': 'https://www.sefaria.org/Sefer_HaShorashim',
+        'workTranslation': {'@type': 'Book', 'name': 'The Book of Roots of David Kimhi, in English', 'inLanguage': 'en',
+                            'url': request.build_absolute_uri('/library/radak/')},
+    }
+
+
+def radak_index(request):
+    from search import radak
+    idx = radak.letters()
+    if not idx:
+        raise Http404('Radak is not loaded')
+    query = (request.GET.get('q') or '').strip()[:60]
+    results = radak.find(query) if query else None
+    if results and len(results) == 1:
+        return redirect(results[0]['href'])
+    stats = {k: f'{v:,}' for k, v in radak.stats().items()}
+    context = {
+        'letters': idx, 'stats': stats, 'credit': radak.CREDIT_HTML, 'query': query, 'results': results,
+        'meta_title': 'Radak’s Sefer HaShorashim in English: David Kimhi’s Book of Roots',
+        'meta_description': (f'The Sefer HaShorashim (Book of Roots) of David Kimhi, Radak, in English beside the Hebrew: '
+                             f'{stats["entries"]} roots of Biblical Hebrew, with {stats["quotes"]} quotations linked to the verses.'),
+        'jsonld_schemas': _jsonld([{'@context': 'https://schema.org', **_radak_book(request)}]),
+    }
+    if query:
+        context['meta_robots'] = 'noindex, follow'
+    return _cached(render(request, 'library_radak_index.html', context))
+
+
+def radak_entry(request, root):
+    from search import radak
+    slug = re.sub(r'[^\u05D0-\u05EA0-9-]', '', root)[:20]
+    page = radak.entry_page(slug) if slug else None
+    if page is None:
+        raise Http404('No such root')
+    if slug != root:
+        return redirect(page['href'], permanent=True)
+    url = request.build_absolute_uri(page['href'])
+    book = _radak_book(request)
+    context = {
+        'page': page, 'credit': radak.CREDIT_HTML,
+        'meta_title': f"{page['headword']} in Radak’s Book of Roots" + (f": {page['gloss'].split(';')[0]}" if page['gloss'] else '') + ' | RBT',
+        'meta_description': f"David Kimhi (Radak) on the Hebrew root {page['headword']}, in English: {page['plain']}"[:300],
+        'jsonld_schemas': _jsonld([
+            {'@context': 'https://schema.org', '@type': 'DefinedTerm', 'name': page['headword'], 'url': url,
+             'description': page['gloss'] or None, 'inDefinedTermSet': {'@type': 'DefinedTermSet', 'name': 'Sefer HaShorashim',
+                                                                       'url': book['url']}},
+            {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+                {'@type': 'ListItem', 'position': 1, 'name': 'Radak’s Book of Roots', 'item': book['url']},
+                {'@type': 'ListItem', 'position': 2, 'name': page['headword'], 'item': url}]},
+        ]),
+    }
+    return _cached(render(request, 'library_radak_entry.html', context))

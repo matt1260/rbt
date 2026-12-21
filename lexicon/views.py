@@ -86,6 +86,13 @@ def _menahem_count():
     return f'{count:,}' if count else ''
 
 
+def _radak_count():
+    """Roots of Radak's Sefer HaShorashim in English so far, '' when none is loaded."""
+    from search.radak import letters
+    count = sum(len(l['entries']) for l in letters())
+    return f'{count:,}' if count else ''
+
+
 def lexicon_index(request):
     every = _all_dictionary_words()
     letter = (request.GET.get('letter') or '').strip()[:1]
@@ -134,6 +141,7 @@ def lexicon_index(request):
             'buhl': f"{sum(1 for v in found.values() if 'buhl' in v):,}",
             'klein': f"{sum(1 for v in found.values() if v.get('klein')):,}",
             'menahem': _menahem_count(),
+            'radak': _radak_count(),
             'buhl_entries': f"{stats['entries']:,}" if stats.get('entries') else '',
         },
     }
@@ -292,6 +300,8 @@ def lexicon_word_detail(request, strongs):
     cognate_rows = cognates(word['strong_number'])
     from search.menahem import lexicon_menahem
     menahem = lexicon_menahem(word['strong_number'])
+    from search.radak import lexicon_radak
+    radak = lexicon_radak(word['strong_number'])
 
     # neighbours in Strong's order, and the letter this word files under
     every = _all_dictionary_words()
@@ -347,6 +357,7 @@ def lexicon_word_detail(request, strongs):
         'qumran': qumran,
         'cognates': cognate_rows,
         'menahem': menahem,
+        'radak': radak,
         'prev_word': prev_word,
         'next_word': next_word,
         'letter': letter,

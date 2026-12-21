@@ -5,7 +5,8 @@ from django.http import Http404, HttpResponse
 from django.urls import reverse
 
 from search.sitemaps import (BibleChapterSitemap, BibleVerseSitemap, LibraryBuhlSitemap, LibraryGkcSitemap,
-                             LibraryLaneSitemap, LibraryMenahemSitemap, LibraryScrollsSitemap,
+                             LibraryLaneSitemap, LibraryMenahemSitemap, LibraryRadakSitemap,
+                             LibraryScrollsSitemap,
                              StaticViewSitemap,
                              TranslatedVerseSitemap, WordOccurrenceSitemap, sitemap_languages)
 from search.db_utils import safe_cache_get, safe_cache_set
@@ -17,7 +18,7 @@ SITEMAP_CACHE_TTL = 60 * 60 * 12  # 12h — a verse file iterates ~23k items
 SITEMAP_FILES = {
     'pages': lambda: (BibleChapterSitemap(), StaticViewSitemap(), LexiconWordSitemap()),
     'library': lambda: (LibraryBuhlSitemap(), LibraryGkcSitemap(), LibraryLaneSitemap(), LibraryMenahemSitemap(),
-                        LibraryScrollsSitemap()),
+                        LibraryRadakSitemap(), LibraryScrollsSitemap()),
     'verses-ot': lambda: (BibleVerseSitemap('ot'),),
     'verses-nt': lambda: (BibleVerseSitemap('nt'),),
     'words': lambda: (WordOccurrenceSitemap(),),
@@ -32,7 +33,7 @@ def _sitemap_files():
     return files
 
 # Bump whenever a URL set changes, so a deploy doesn't keep serving the old one for the TTL.
-_VERSION = 'v10'
+_VERSION = 'v11'
 
 
 def _cached_xml(request, name, build):

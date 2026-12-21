@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# Radak's Sefer HaShorashim: search and every root (search/views/library_views.py radak_index). #}
+{% include 'components/library_radak_style.html' %}
+{% endblock %}
+{% block content %}
+<div class="gb">
+<nav class="gb-crumbs" aria-label="Breadcrumb"><a href="/lexicon/hebrew/">Hebrew lexicon</a><span aria-hidden="true">›</span><span aria-current="page">Radak’s Book of Roots</span></nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">The RBT library · Provence, c. 1210</p>
+    <h1>Radak’s Book of Roots</h1>
+    <p class="ln-lede">The Sefer HaShorashim of David Kimhi, the Hebrew dictionary that Christian and Jewish students of the Bible learned from for centuries. Under each root he sets the verses, names the form of every word, and weighs what Ibn Janah, Hayyuj, the Targums and his own father made of it.</p>
+    <div class="ln-stats"><span><b>{{ stats.entries }}</b>roots in English</span><span><b>{{ stats.quotes }}</b>quotations</span>{% if letters|length < 22 %}<span><b>{{ letters|length }}</b>of 22 letters so far</span>{% endif %}</div>
+</header>
+
+<form class="ln-find" action="/library/radak/" method="get" role="search">
+    <label class="gb-sr" for="rkQ">Find a root</label>
+    <input id="rkQ" name="q" value="{{ query }}" placeholder="A Hebrew root (אמן) or an English meaning (weakness)" autocomplete="off">
+    <button type="submit">Find</button>
+</form>
+{% if query %}
+    {% if results %}<ul class="mn-list">{% for e in results %}<li><a lang="he" dir="rtl" href="{{ e.href }}">{{ e.headword }}</a><span>{{ e.gloss }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="ln-none">Nothing found for “{{ query }}”.{% if letters|length < 22 %} Only {{ letters|length }} of the 22 letters are translated so far.{% endif %} Try the three letters of the root.</p>{% endif %}
+{% endif %}
+
+{% for l in letters %}<section class="mn-group" id="{{ l.name|lower }}">
+<h2 class="ln-h2">{{ l.name }} <span lang="he">{{ l.letter }}</span><small>{{ l.entries|length }} roots</small></h2>
+<ul class="mn-list">{% for e in l.entries %}<li><a lang="he" dir="rtl" href="{{ e.href }}">{{ e.headword }}</a>{% if e.gloss %}<span title="{{ e.gloss }}">{{ e.gloss }}</span>{% endif %}</li>{% endfor %}</ul>
+</section>{% endfor %}
+
+<footer class="gb-foot"><p>{{ credit|safe }}</p></footer>
+</div>
+{% endblock %}
