@@ -244,16 +244,33 @@ class LibraryScrollsSitemap(Sitemap):
     protocol = "https"
 
     def items(self):
-        from search.qumran import layout, scroll_href, scroll_slug, scrolls
+        from search.qumran import PAGE_WORDS, layout, scroll_href, scroll_slug, scrolls
         groups = scrolls()
         if not groups:
             return []
         out = ['/library/scrolls/']
         for g in groups:
             for s in g['scrolls']:
-                pages = (layout(scroll_slug(s['scroll'])) or {}).get('pages', 1)
+                # only a scroll longer than one page needs its layout read (a query each)
+                pages = ((layout(scroll_slug(s['scroll'])) or {}).get('pages', 1)
+                         if s['words'] > PAGE_WORDS else 1)
                 out += [scroll_href(s['scroll'], page=n) for n in range(1, pages + 1)]
         return out
+
+    def location(self, item):
+        return item
+
+
+class LibraryMenahemSitemap(Sitemap):
+    """Menahem ben Saruq's Mahberet: its front page and the letters (search/menahem.py)."""
+    changefreq = "monthly"
+    priority = 0.5
+    protocol = "https"
+
+    def items(self):
+        from search.menahem import letters
+        idx = letters()
+        return ['/library/menahem/'] + [l['href'] for l in idx] if idx else []
 
     def location(self, item):
         return item

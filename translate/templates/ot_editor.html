@@ -3,6 +3,10 @@
 {% load custom_tags %}
 {% block title %}OT Editor · {{ page_title }}{% endblock %}
 {% block extra_head %}
+{# The reader's Study layout (search/templates/verse.html): the same stylesheet and the same word inspector. #}
+{% static_version 'verse-study.js' 'verse-study.css' as verse_study_version %}
+<link rel="stylesheet" href="{% static 'verse-study.css' %}?v={{ verse_study_version }}">
+<script src="{% static 'verse-study.js' %}?v={{ verse_study_version }}" defer></script>
 {% static_version 'ot-editor.js' 'ot-editor.css' as ot_editor_version %}
 <link rel="stylesheet" href="{% static 'ot-editor.css' %}?v={{ ot_editor_version }}">
 {% endblock %}
@@ -35,16 +39,17 @@
   <header class="ote-bar">
     <nav class="ote-bar__nav" aria-label="Verse navigation">
       <a class="ote-iconbtn" href="{{ prev_ref|default:'#' }}" title="Previous verse" aria-label="Previous verse"><i class="fas fa-chevron-left"></i></a>
-      <h1 class="ote-ref">{{ verse_label|default:page_title }}</h1>
+      <h1 class="ote-ref">{{ verse_label|default:page_title }}{% if other_numbering %} <span class="ote-ref__other" title="{{ other_numbering.note }}">{{ other_numbering.system }} {{ other_numbering.ref }}</span>{% endif %}</h1>
       <a class="ote-iconbtn" href="{{ next_ref|default:'#' }}" title="Next verse" aria-label="Next verse"><i class="fas fa-chevron-right"></i></a>
       <form class="ote-jump" method="get" action="./" role="search">
         <input type="text" name="q" placeholder="Go to… e.g. Exodus 3:2" aria-label="Go to reference" autocomplete="off">
+        <input type="hidden" name="at" value="{{ book }} {{ chapter_num }}:{{ verse_num }}">
         <button type="submit" class="ote-btn">Go</button>
       </form>
     </nav>
     <div class="ote-bar__tools">
       <button type="button" class="ote-btn" data-toggle-panel="chapter"><i class="fas fa-book-open"></i> Chapter</button>
-      <button type="button" class="ote-btn" data-toggle-panel="lexicon"><i class="fas fa-scroll"></i> Lexicon</button>
+      <button type="button" class="ote-btn" data-toggle-panel="search" title="Search the Hebrew text"><i class="fas fa-search"></i> Hebrew</button>
       <label class="ote-switch" title="Show vowel points on the Hebrew line and the word cards"><input type="checkbox" id="oteNiqqud"> Niqqud</label>
       <label class="ote-switch" title="Paleo Hebrew font"><input type="checkbox" id="toggleHebrewFont"> Paleo</label>
       {% if reader_url %}<a class="ote-link" href="{{ reader_url }}" target="_blank" rel="noopener">Reader <i class="fas fa-arrow-up-right-from-square"></i></a>{% endif %}
@@ -69,210 +74,226 @@
   {% endif %}
 
   {% if tokens %}
-  <!-- ===================================================== hebrew line -->
-  <section class="ote-hebrew" dir="rtl" aria-label="Hebrew text">
-    {% for t in tokens %}<span class="ote-hebrew__word" data-token="{{ t.id }}" data-gender="{{ t.gender }}" title="{{ t.english|striptags }}"><span class="ote-heb-line--niqqud">{{ t.hebrew_niqqud }}</span><span class="ote-heb-line--plain">{{ t.hebrew_plain }}</span></span> {% endfor %}
-  </section>
+  <div class="editor-toolbar ote-toolbar" role="toolbar" aria-label="Verse text tools">
+    <div class="toolbar-group">
+      <button type="button" id="oteSave" class="tb-btn tb-btn--save" title="Save (⌘S)">Save</button>
+      <span class="ote-toolbar__target" title="The toolbar acts on the text you clicked into last">{% if texts|length > 1 %}<strong id="oteActiveText">{{ active_text_label }}</strong>{% endif %}</span>
+    </div>
+    <div class="toolbar-group" aria-label="Formatting">
+      <span class="toolbar-group__label">Format</span>
+      <button type="button" class="tb-btn" data-cmd="bold" title="Bold (⌘B)"><b>B</b></button>
+      <button type="button" class="tb-btn" data-cmd="italic" title="Italic (⌘I)"><i>I</i></button>
+      <button type="button" class="tb-btn" data-cmd="hayah" title="Hayah">היה</button>
+      <button type="button" class="tb-btn" data-cmd="h5" title="Heading 5">h5</button>
+      <button type="button" class="tb-btn" data-cmd="hebrew-header" title="Hebrew header"><span class="hdr-icon hebrew">א</span></button>
+      <button type="button" class="tb-btn tb-btn--swatch tb-btn--pink" data-cmd="color" data-color="#ff00aa" title="Pink text"><i class="fas fa-circle"></i></button>
+      <button type="button" class="tb-btn tb-btn--swatch tb-btn--blue" data-cmd="color" data-color="blue" title="Blue text"><i class="fas fa-circle"></i></button>
+      <button type="button" class="tb-btn tb-btn--swatch tb-btn--red" data-cmd="color" data-color="#dc3545" title="Red text"><i class="fas fa-circle"></i></button>
+      <button type="button" class="tb-btn" data-cmd="center" title="Center"><i class="fas fa-align-center"></i></button>
+      <button type="button" class="tb-btn" data-cmd="center-last" title="Center last line"><i class="fas fa-align-center"></i><span class="tb-btn__text">Last</span></button>
+      <button type="button" class="tb-btn" data-cmd="indent" title="Poetry indent"><i class="fas fa-indent"></i></button>
+      <button type="button" class="tb-btn" data-cmd="sun" title="Sun block">☀️</button>
+      <button type="button" class="tb-btn" data-cmd="clear" title="Remove the formatting around the selection">Tx</button>
+    </div>
+    <div class="toolbar-group" aria-label="Insert">
+      <span class="toolbar-group__label">Insert</span>
+      <button type="button" class="tb-btn" data-insert="image" title="Insert an image"><i class="fas fa-image"></i> Image</button>
+      <button type="button" class="tb-btn" data-insert="video" title="Insert a video"><i class="fas fa-video"></i> Video</button>
+      <button type="button" class="tb-btn" data-insert="marker" title="Insert a footnote marker for one of this verse's words"><i class="fas fa-superscript"></i> Note</button>
+      <button type="button" class="tb-btn" data-insert="literal" title="Insert the word-for-word literal at the caret">Literal</button>
+    </div>
+    <div class="toolbar-group" aria-label="AI suggestions">
+      <span class="toolbar-group__label">AI</span>
+      <button type="button" class="tb-btn tb-btn--ai tb-btn--gemini" id="oteGeminiOpen">Gemini</button>
+      <span class="tb-split">
+        <button type="button" class="tb-btn tb-btn--ai tb-btn--chatgpt tb-btn--split-main" id="oteChatgptRun">ChatGPT</button>
+        <button type="button" class="tb-btn tb-btn--ai tb-btn--chatgpt tb-btn--split-cfg" id="oteChatgptConfig" title="ChatGPT model &amp; prompt" aria-label="ChatGPT settings"><i class="fas fa-cog"></i></button>
+      </span>
+      <button type="button" class="tb-btn tb-btn--ghost" data-copy-request="gemini" title="Copy the full Gemini request">Copy Gemini request</button>
+      <button type="button" class="tb-btn tb-btn--ghost" data-copy-request="chatgpt" title="Copy the full ChatGPT request">Copy ChatGPT request</button>
+    </div>
+    <div class="toolbar-group" aria-label="View">
+      <span class="toolbar-group__label">View</span>
+      <button type="button" class="tb-btn" data-cmd="undo" title="Undo (⌘Z)"><i class="fas fa-rotate-left"></i></button>
+      <button type="button" class="tb-btn" data-cmd="redo" title="Redo (⇧⌘Z)"><i class="fas fa-rotate-right"></i></button>
+    </div>
+  </div>
 
-  <!-- ===================================================== word cards -->
-  <section class="ote-words" aria-label="Words">
-    <div class="ote-section-head">
-      <h2 class="ote-h2">Words</h2>
-      <label class="ote-scope">Gloss edits apply to
-        <select id="oteScope">
-          <option value="consonantal" selected>every word with these consonants</option>
-          <option value="niqqud">every word with this pointing</option>
-          <option value="word">this word only</option>
-        </select>
-      </label>
-      <span class="ote-hint">Click a gloss or morphology to edit · Enter saves · Esc cancels</span>
+  <!-- ===================================================== the reader's Study layout: texts | words | word inspector -->
+  <div class="vs vs--ot vs--edit" id="verseStudy" data-editor data-lang="hebrew"
+       data-slug="{{ book_slug }}" data-chapter="{{ chapter_num }}" data-verse="{{ verse_num }}"
+       data-renderings="{% url 'word_renderings' 'hebrew' %}" data-etymology="{% url 'word_etymology' 'hebrew' %}">
+  <div class="vs-grid">
+
+  {# ---- Texts: Hebrew, the RBT texts (edited in place), Compare; verse-study.js adds the scrolls and the grammar #}
+  <section class="vs-texts" aria-label="Verse texts"><div class="vs-texts__in">
+    <div class="vs-block">
+      <h2 class="vs-label">Hebrew</h2>
+      <div class="vs-orig" dir="rtl" lang="he">{% for t in tokens %}<span class="vs-ow" data-w="{{ forloop.counter0 }}" data-token="{{ t.id }}"><span class="hebrew-no-niqqud">{{ t.hebrew_plain|safe }}</span><span class="hebrew-with-niqqud">{{ t.hebrew_marked|safe }}</span></span>{% if not forloop.last %} {% endif %}{% endfor %}</div>
     </div>
 
-    <div class="ote-cards" dir="rtl">
+    {% if texts|length == 1 %}
+    <div class="vs-block">
+      <h2 class="vs-label">RBT Hebrew Literal <span class="vs-label__note">made from the word glosses</span></h2>
+      <div class="vs-read" id="oteLiteral" title="Edit a word's gloss in the interlinear to change it">{{ literal|safe }}</div>
+    </div>
+    {% endif %}
+
+    {% for text in texts %}
+    <div class="vs-block ote-text{% if text.key == 'paraphrase' %} is-active{% endif %}" data-field="{{ text.key }}" data-label="{{ text.label }}" data-hash="{{ text.hash }}">
+      <div class="ote-text__head">
+        <h2 class="vs-label">{{ text.label }}</h2>
+        <span class="ote-status ote-status--saved" aria-live="polite">Saved</span>
+        <span class="ote-text__tools">
+          <button type="button" class="tb-btn tb-btn--sm" data-act="source" aria-pressed="false" title="Edit the HTML directly">&lt;/&gt;</button>
+          <button type="button" class="tb-btn tb-btn--sm tb-btn--ghost" data-act="reset" title="Reset to how it was when you opened the page">Reset</button>
+        </span>
+      </div>
+      <div class="ote-conflict" hidden>
+        This text was changed elsewhere since the page loaded.
+        <button type="button" class="tb-btn" data-act="conflict-load">Load the stored version</button>
+        <button type="button" class="tb-btn tb-btn--ghost" data-act="conflict-keep">Keep mine and overwrite</button>
+      </div>
+      <div class="vs-read ote-verse ote-editable tex2jax_ignore" contenteditable="true" spellcheck="false" aria-label="{{ text.label }}"></div>{# filled from the textarea by ot-editor.js, videos as stills #}
+      <textarea class="ote-source" hidden spellcheck="false" aria-label="{{ text.label }} HTML">{{ text.html }}</textarea>
+    </div>
+    {% endfor %}
+
+    {% if verse_paraphrase %}
+    <div class="vs-block">
+      <h2 class="vs-label">RBT Paraphrase{% if verse_paraphrase.verses %} <span class="vs-label__note" title="This paragraph of the paraphrase covers more than one verse">vv. {{ verse_paraphrase.verses }}</span>{% endif %}
+        <a class="ote-label-link" href="/{{ book_slug }}/{{ chapter_num }}/?view=paraphrase#v{{ verse_num }}" target="_blank" rel="noopener" title="The paraphrase is written by the chapter: edit it on the chapter page">edit in the chapter ↗</a></h2>
+      <div class="vs-read vs-pp" id="readerParaphrase">{{ verse_paraphrase.html|safe }}</div>
+    </div>
+    {% endif %}
+
+    {% if texts|length > 1 %}
+    <div class="vs-block">
+      <h2 class="vs-label">Word glosses <span class="vs-label__note">in order, from the interlinear</span></h2>
+      <div class="vs-read ote-glossline" id="oteLiteral" title="Edit a word's gloss in the interlinear to change it">{{ literal|safe }}</div>
+    </div>
+    {% endif %}
+
+    {% if compare %}
+    <div class="vs-block">
+      <h2 class="vs-label">Compare</h2>
+      <div class="vs-compare">{% for column in compare %}{{ column|safe }}{% endfor %}</div>
+    </div>
+    {% endif %}
+  </div></section>
+
+  {# ---- Words: the reader's cards; the gloss is edited on the card, the rest of the word in the inspector #}
+  <section class="vs-words" aria-label="Words of the verse">
+    <div class="vs-sec-h"><h2>Interlinear</h2><span>{{ tokens|length }} words · click a gloss to edit it</span>
+      <button type="button" class="vh-btn" id="vsHelpBtn" aria-haspopup="dialog" aria-controls="vsHelp" title="How to read the interlinear (?)">?</button>
+      <button type="button" class="vx-toggle" id="vxToggle" aria-pressed="false" hidden title="Split every word into its prefixes, stem and suffixes (E)"><span class="vx-toggle__icon" aria-hidden="true"><i></i><i></i><i></i></span>Explode words</button></div>
+    <label class="ote-scope">Gloss edits apply to
+      <select id="oteScope">
+        <option value="consonantal" selected>every word with these consonants</option>
+        <option value="niqqud">every word with this pointing</option>
+        <option value="word">this word only</option>
+      </select>
+      <span class="ote-hint">Enter saves · Esc cancels</span>
+    </label>
+
+    <div class="vs-il" dir="rtl">
       {% for t in tokens %}
-      <article class="ote-card" id="token-{{ t.id }}" dir="ltr"
-               data-token="{{ t.id }}" data-ref="{{ t.ref }}"
-               data-consonantal="{{ t.consonantal }}" data-niqqud="{{ t.hebrew_niqqud }}"
-               data-gender="{{ t.gender }}" data-strongs="{{ t.strongs }}"
-               data-count-consonantal="{{ t.count_consonantal }}" data-count-niqqud="{{ t.count_niqqud }}"
-               data-marker="{{ t.footnote_marker }}">
-        <header class="ote-card__head">
-          <span class="ote-card__num" title="{{ t.ref }}">{{ t.number }}</span>
-          <span class="ote-count" title="{{ t.count_consonantal }} occurrences with these consonants · {{ t.count_niqqud }} with this pointing">×{{ t.count_consonantal }}</span>
-          {% if t.unique %}<span class="ote-tag" title="Uniquely glossed word: gloss edits stay on this row">uniq</span>{% endif %}
-          <span class="ote-card__tools">
-            <select class="ote-gender" data-act="gender" aria-label="Gender color" title="Gender color (applies to every word with these consonants)">
-              <option value="0" {% if t.gender == '0' %}selected{% endif %} title="No gender color">–</option>
-              <option value="m" {% if t.gender == 'm' %}selected{% endif %} title="Masculine (blue)">m</option>
-              <option value="f" {% if t.gender == 'f' %}selected{% endif %} title="Feminine (pink)">f</option>
-            </select>
-            <button type="button" class="ote-mini ote-note-btn{% if t.footnote %} has-note{% endif %}" data-act="footnote"
-                    title="{% if t.footnote %}Edit this word's footnote{% else %}Add a footnote to this word{% endif %}" aria-label="Footnote"><i class="fas fa-note-sticky"></i></button>
-            <button type="button" class="ote-mini" data-act="map" title="Map this word to a Fürst or Gesenius entry" aria-label="Map to lexicon"><i class="fas fa-link"></i></button>
-          </span>
-        </header>
+      <div class="vs-w ote-card" id="token-{{ t.id }}" tabindex="0" data-w="{{ forloop.counter0 }}"
+           data-number="{{ t.info.number }}" data-count="{{ t.info.count }}" data-lemma="{{ t.info.lemma }}"
+           data-xlit="{{ t.info.xlit }}" data-morph="{{ t.info.morph_text }}" data-short="{{ t.info.short_morph }}"
+           data-gender="{{ t.info.gender }}"
+           data-token="{{ t.id }}" data-ref="{{ t.ref }}" data-consonantal="{{ t.consonantal }}" data-niqqud="{{ t.hebrew_niqqud }}"
+           data-tint="{{ t.gender }}" data-strongs="{{ t.strongs }}" data-marker="{{ t.footnote_marker }}">
+        <span class="ote-card__tools"><button type="button" class="ote-mini ote-note-btn{% if t.footnote %} has-note{% endif %}" data-act="card-footnote" title="{% if t.footnote %}Edit this word's footnote{% else %}Add a footnote to this word{% endif %}" aria-label="Footnote"><i class="fas fa-note-sticky"></i></button></span>
+        <span class="ote-card__num" hidden>{{ t.number }}</span>
+        <span class="vs-w__o" lang="he"><span class="hebrew-no-niqqud">{{ t.hebrew_plain|safe }}</span><span class="hebrew-with-niqqud">{{ t.hebrew_marked|safe }}</span></span>
+        <span class="vs-w__gl ote-gloss{% if t.info.gender %} g-{{ t.info.gender }}{% endif %}{% if t.is_hayah %} hayah{% endif %}" data-field="gloss" data-raw="{{ t.english }}" data-placeholder="{{ t.lex_gloss|default:'gloss…' }}" tabindex="0" role="textbox" aria-label="English gloss" title="Gloss · click to edit">{{ t.english|safe }}</span>
+        <span class="vs-w__mo">{{ t.info.short_morph }}</span>
+        {% if t.info.number %}<span class="vs-w__meta"><span>H{{ t.info.number }}</span>{% if t.info.count %}<span class="vs-freq" title="{{ t.info.count }} occurrences"><b><i style="width: {{ t.info.bar|default:'5' }}%"></i></b>{{ t.info.count }}</span>{% endif %}</span>{% endif %}
+        {% if t.lexicon_html %}<template class="vs-w__lex">{{ t.lexicon_html|safe }}</template>{% endif %}
+        {% if t.lxx_data or t.lxx_words %}<template class="vs-w__lxx">
+          {% for item in t.lxx_data %}{% for stat in item.stats %}<div class="lxx-stats-row"><span class="stat-label"><a href="https://logeion.uchicago.edu/{{ stat.0 }}" target="_blank">{{ stat.0 }}</a></span> <span class="stat-info">{{ stat.1 }}× ({{ stat.2 }}%)</span></div>{% endfor %}{% empty %}{{ t.lxx_words|join:' ' }}{% endfor %}
+        </template>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {{ word_explosions|json_script:"vsParts" }}
+    {% include 'components/interlinear_help.html' %}
 
-        <div class="ote-card__hebrew" dir="rtl">
-          <span class="ote-heb ote-heb--niqqud">{{ t.hebrew_marked|safe }}</span>
-          <span class="ote-heb ote-heb--plain">{{ t.hebrew_plain }}</span>
-        </div>
-
-        <div class="ote-gloss{% if t.is_hayah %} hayah{% endif %}" data-field="gloss" data-raw="{{ t.english }}" tabindex="0" role="textbox" aria-label="English gloss" title="Gloss · click to edit">{{ t.english|safe }}</div>
-        <div class="ote-morph-line">
-          <span class="ote-morph" data-field="morphology" tabindex="0" role="textbox" aria-label="Morphology" title="Morphology · click to edit">{{ t.morphology }}</span>
-          {% if t.morph %}<code class="ote-morph-code" title="Morphology code">{{ t.morph }}</code>{% endif %}
-        </div>
-        {% if t.lxx_words %}
-        <div class="ote-lxx" dir="ltr" title="Septuagint: {{ t.lxx_words|join:' · ' }}"><span class="ote-lxx__label">LXX</span>
-          {% for w in t.lxx_words %}<a href="https://logeion.uchicago.edu/{{ w }}" target="_blank" rel="noopener">{{ w }}</a> {% endfor %}
-        </div>
-        {% endif %}
-
-        <div class="ote-card__lex">
-          {{ t.lexicon_html|safe }}
-          {% if t.lxx_data %}<span class="popup-container lxx-popup"><span class="lxx-trigger">LXX</span>
-            <div class="popup-content lxx-popup-content">
-              <div class="ote-lexicon-title">Septuagint renderings</div>
-              <p class="ote-fineprint">Greek translations of this Hebrew word in the Septuagint (c. 250 BCE).</p>
-              {% for item in t.lxx_data %}
-              <div class="lxx-stats-section"><div class="lxx-strongs">{{ item.strongs }}</div>
-                {% for stat in item.stats %}
-                <div class="lxx-stats-row">
-                  <a class="lxx-word" href="https://logeion.uchicago.edu/{{ stat.0 }}" target="_blank" rel="noopener">{{ stat.0 }}</a>
-                  <span class="lxx-bar"><span style="width: {{ stat.2 }}%"></span></span>
-                  <span class="lxx-info">{{ stat.1 }}× ({{ stat.2 }}%)</span>
-                </div>
-                {% empty %}<div class="lxx-stats-row">No statistics</div>{% endfor %}
-              </div>
-              {% endfor %}
-            </div></span>{% endif %}
-        </div>
-
-        <div class="ote-footnote" hidden>
-          <div class="ote-footnote__head">
-            <span class="ote-field__label">Footnote on {{ t.ref }}</span>
-            <span class="ote-footnote__status" aria-live="polite"></span>
+    {# The footnotes linked from this verse's texts, edited in place (static/ot-editor.js "verse footnotes"). #}
+    <section class="ote-notes" id="oteNotes" aria-labelledby="oteNotesTitle">
+      <div class="vs-sec-h"><h2 id="oteNotesTitle">Notes on this verse</h2><span>edits autosave</span></div>
+      <div id="oteNoteCards">
+        {% for n in verse_notes %}
+        <article class="ote-fn" data-note="{{ n.id }}" data-kind="{{ n.kind }}">
+          <div class="ote-fn__head">
+            <span class="ote-fn__num">{{ n.number }}</span>
+            <code class="ote-fn__id">{{ n.id }}</code>
+            {% if n.kind == 'word' %}<span class="ote-fn__kind" title="This word's footnote (the same as its card's note)">word note</span>{% endif %}
+            <span class="ote-fn__status" aria-live="polite"></span>
+            <button type="button" class="tb-btn tb-btn--sm tb-btn--ghost" data-act="fn-reset" title="Put back the note as it was when the page loaded" disabled>Reset</button>
+            <button type="button" class="tb-btn tb-btn--sm tb-btn--ghost ote-fn__delete" data-act="fn-delete" title="Delete this footnote and its marker in the verse">Delete</button>
           </div>
           <div class="ote-minibar" role="toolbar" aria-label="Footnote formatting" data-format-toolbar="footnote"></div>
-          <div class="ote-footnote__editor ote-editable tex2jax_ignore" contenteditable="true" data-base-hash="{{ t.footnote_hash }}" aria-label="Footnote text">{{ t.footnote|safe }}</div>
-          <div class="ote-footnote__tools">
-            <button type="button" class="tb-btn tb-btn--save" data-act="fn-save">Save note</button>
-            <button type="button" class="tb-btn" data-act="fn-marker" title="Insert the footnote marker into the paraphrase at the caret">Insert marker</button>
-            <button type="button" class="tb-btn" data-act="fn-copy" title="Copy the marker HTML">Copy marker</button>
-            <code class="ote-marker">{{ t.footnote_marker }}</code>
-            <button type="button" class="tb-btn tb-btn--ghost" data-act="fn-close">Close</button>
-          </div>
-        </div>
-      </article>
-      {% endfor %}
-    </div>
+          <div class="ote-fn__text ote-editable rbt-notes tex2jax_ignore" contenteditable="true" spellcheck="true" data-base-hash="{{ n.hash }}" aria-label="Footnote {{ n.number }}">{{ n.html|safe }}</div>
+        </article>
+        {% endfor %}
+      </div>
+      <p class="ote-fineprint" id="oteNotesEmpty"{% if verse_notes %} hidden{% endif %}>No footnotes are linked from this verse yet.</p>
+    </section>
+
+    {# The verse's pictures and videos, from the texts (static/ot-editor.js "signs"); opening one edits it. #}
+    <section class="ote-signs" id="oteSigns" aria-labelledby="oteSignsTitle" hidden>
+      <div class="vs-sec-h"><h2 id="oteSignsTitle">Signs</h2><span id="oteSignsCount"></span></div>
+      <div class="ote-signs__row" id="oteSignsRow"></div>
+    </section>
+
+    <p class="ote-foot"><a href="/find_and_replace_ot">Rewrite a word across the Old Testament with AI</a></p>
   </section>
 
-  <!-- ===================================================== verse texts -->
-  <section class="ote-para" aria-label="Verse text">
-    <div class="ote-section-head">
-      <h2 class="ote-h2">{% if texts|length > 1 %}Literal &amp; paraphrase{% else %}Paraphrase{% endif %}</h2>
-      <span class="ote-hint">Toolbar applies to <strong id="oteActiveText">{{ active_text_label }}</strong> · edits autosave · ⌘S saves now</span>
-    </div>
+  {# ---- Word inspector (static/verse-study.js) ---- #}
+  <aside class="vs-insp" id="vsInspector" aria-label="Word details"><div class="vs-insp__in"><div id="vsInspectorBody" aria-live="polite"></div></div></aside>
+  </div>
 
-    <div class="editor-toolbar ote-toolbar" role="toolbar" aria-label="Verse text tools">
-      <div class="toolbar-group">
-        <button type="button" id="oteSave" class="tb-btn tb-btn--save" title="Save (⌘S)">Save</button>
+  {# Each word's own editing fields: ot-editor.js puts the open word's into the inspector, under the word. #}
+  <div id="oteWordEdits" hidden>
+    {% for t in tokens %}
+    <div class="ote-wordedit" data-token="{{ t.id }}">
+      <div class="vs-insp__lbl">Edit<small>{{ t.ref }}{% if t.unique %} · <span class="ote-tag" title="Uniquely glossed word: gloss edits stay on this row">uniq</span>{% endif %}</small></div>
+      <div class="ote-wordedit__morph">
+        <span class="ote-morph" data-field="morphology" tabindex="0" role="textbox" aria-label="Morphology" title="Morphology · click to edit">{{ t.morphology }}</span>
+        {% if t.morph %}<code class="ote-morph-code" title="Morphology code">{{ t.morph }}</code>{% endif %}
       </div>
-      <div class="toolbar-group" aria-label="Formatting">
-        <span class="toolbar-group__label">Format</span>
-        <button type="button" class="tb-btn" data-cmd="bold" title="Bold (⌘B)"><b>B</b></button>
-        <button type="button" class="tb-btn" data-cmd="italic" title="Italic (⌘I)"><i>I</i></button>
-        <button type="button" class="tb-btn" data-cmd="hayah" title="Hayah">היה</button>
-        <button type="button" class="tb-btn" data-cmd="h5" title="Heading 5">h5</button>
-        <button type="button" class="tb-btn" data-cmd="hebrew-header" title="Hebrew header"><span class="hdr-icon hebrew">א</span></button>
-        <button type="button" class="tb-btn tb-btn--swatch tb-btn--pink" data-cmd="color" data-color="#ff00aa" title="Pink text"><i class="fas fa-circle"></i></button>
-        <button type="button" class="tb-btn tb-btn--swatch tb-btn--blue" data-cmd="color" data-color="blue" title="Blue text"><i class="fas fa-circle"></i></button>
-        <button type="button" class="tb-btn tb-btn--swatch tb-btn--red" data-cmd="color" data-color="#dc3545" title="Red text"><i class="fas fa-circle"></i></button>
-        <button type="button" class="tb-btn" data-cmd="center" title="Center"><i class="fas fa-align-center"></i></button>
-        <button type="button" class="tb-btn" data-cmd="center-last" title="Center last line"><i class="fas fa-align-center"></i><span class="tb-btn__text">Last</span></button>
-        <button type="button" class="tb-btn" data-cmd="indent" title="Poetry indent"><i class="fas fa-indent"></i></button>
-        <button type="button" class="tb-btn" data-cmd="sun" title="Sun block">☀️</button>
-        <button type="button" class="tb-btn" data-cmd="clear" title="Remove the formatting around the selection">Tx</button>
+      <div class="ote-wordedit__row">
+        <label class="ote-wordedit__gender" title="Gender color (applies to every word with these consonants)">Gender color
+          <select class="ote-gender" data-act="gender">
+            <option value="0"{% if t.gender == '0' %} selected{% endif %}>none</option>
+            <option value="m"{% if t.gender == 'm' %} selected{% endif %}>masculine</option>
+            <option value="f"{% if t.gender == 'f' %} selected{% endif %}>feminine</option>
+          </select></label>
+        <button type="button" class="tb-btn tb-btn--sm ote-note-btn{% if t.footnote %} has-note{% endif %}" data-act="footnote" aria-expanded="false"><i class="fas fa-note-sticky"></i> Footnote</button>
+        <button type="button" class="tb-btn tb-btn--sm" data-act="map" title="Map this word to a Fürst or Gesenius entry"><i class="fas fa-link"></i> Map to lexicon</button>
       </div>
-      <div class="toolbar-group" aria-label="Insert">
-        <span class="toolbar-group__label">Insert</span>
-        <button type="button" class="tb-btn" data-insert="image" title="Insert an image"><i class="fas fa-image"></i> Image</button>
-        <button type="button" class="tb-btn" data-insert="video" title="Insert a video"><i class="fas fa-video"></i> Video</button>
-        <button type="button" class="tb-btn" data-insert="marker" title="Insert a footnote marker for one of this verse's words"><i class="fas fa-superscript"></i> Note</button>
-        <button type="button" class="tb-btn" data-insert="literal" title="Insert the word-for-word literal at the caret">Literal</button>
-      </div>
-      <div class="toolbar-group" aria-label="AI suggestions">
-        <span class="toolbar-group__label">AI</span>
-        <button type="button" class="tb-btn tb-btn--ai tb-btn--gemini" id="oteGeminiOpen">Gemini</button>
-        <span class="tb-split">
-          <button type="button" class="tb-btn tb-btn--ai tb-btn--chatgpt tb-btn--split-main" id="oteChatgptRun">ChatGPT</button>
-          <button type="button" class="tb-btn tb-btn--ai tb-btn--chatgpt tb-btn--split-cfg" id="oteChatgptConfig" title="ChatGPT model &amp; prompt" aria-label="ChatGPT settings"><i class="fas fa-cog"></i></button>
-        </span>
-        <button type="button" class="tb-btn tb-btn--ghost" data-copy-request="gemini" title="Copy the full Gemini request">Copy Gemini request</button>
-        <button type="button" class="tb-btn tb-btn--ghost" data-copy-request="chatgpt" title="Copy the full ChatGPT request">Copy ChatGPT request</button>
-      </div>
-      <div class="toolbar-group" aria-label="View">
-        <span class="toolbar-group__label">View</span>
-        <button type="button" class="tb-btn" data-cmd="undo" title="Undo (⌘Z)"><i class="fas fa-rotate-left"></i></button>
-        <button type="button" class="tb-btn" data-cmd="redo" title="Redo (⇧⌘Z)"><i class="fas fa-rotate-right"></i></button>
-      </div>
-    </div>
-
-    <div class="ote-texts{% if texts|length > 1 %} ote-texts--two{% endif %}">
-      {% for text in texts %}
-      <div class="ote-text{% if text.key == 'paraphrase' %} is-active{% endif %}" data-field="{{ text.key }}" data-label="{{ text.label }}" data-hash="{{ text.hash }}">
-        <div class="ote-text__head">
-          <span class="ote-text__label">{{ text.label }}</span>
-          <span class="ote-status ote-status--saved" aria-live="polite">Saved</span>
-          <span class="ote-text__tools">
-            <button type="button" class="tb-btn tb-btn--sm" data-act="source" aria-pressed="false" title="Edit the HTML directly">&lt;/&gt;</button>
-            <button type="button" class="tb-btn tb-btn--sm tb-btn--ghost" data-act="reset" title="Reset to how it was when you opened the page">Reset</button>
-          </span>
-        </div>
-        <div class="ote-conflict" hidden>
-          This text was changed elsewhere since the page loaded.
-          <button type="button" class="tb-btn" data-act="conflict-load">Load the stored version</button>
-          <button type="button" class="tb-btn tb-btn--ghost" data-act="conflict-keep">Keep mine and overwrite</button>
-        </div>
-        <div class="ote-verse ote-editable tex2jax_ignore" contenteditable="true" spellcheck="false" aria-label="{{ text.label }}"></div>{# filled from the textarea by ot-editor.js, videos as stills #}
-        <textarea class="ote-source" hidden spellcheck="false" aria-label="{{ text.label }} HTML">{{ text.html }}</textarea>
-      </div>
-      {% endfor %}
-    </div>
-
-    <dl class="ote-aux">
-      <dt>{% if texts|length > 1 %}Glosses{% else %}Literal{% endif %}</dt><dd id="oteLiteral" title="Built from the word glosses above; edit a gloss to change it">{{ literal|safe }}</dd>
-      {% if smith %}<dt>Smith</dt><dd>{{ smith|safe }}</dd>{% endif %}
-    </dl>
-  </section>
-
-  {# The footnotes linked from this verse's texts, edited in place (static/ot-editor.js "verse footnotes"). #}
-  <section class="ote-notes" id="oteNotes" aria-labelledby="oteNotesTitle">
-    <div class="ote-notes__head">
-      <h2 class="ote-notes__title" id="oteNotesTitle">Footnotes</h2>
-      <span class="ote-fineprint">Click a footnote number in the text to jump to its note · edits autosave</span>
-    </div>
-    <div id="oteNoteCards">
-      {% for n in verse_notes %}
-      <article class="ote-fn" data-note="{{ n.id }}" data-kind="{{ n.kind }}">
-        <div class="ote-fn__head">
-          <span class="ote-fn__num">{{ n.number }}</span>
-          <code class="ote-fn__id">{{ n.id }}</code>
-          {% if n.kind == 'word' %}<span class="ote-fn__kind" title="This word's footnote (the same as its card's note)">word note</span>{% endif %}
-          <span class="ote-fn__status" aria-live="polite"></span>
-          <button type="button" class="tb-btn tb-btn--sm tb-btn--ghost" data-act="fn-reset" title="Put back the note as it was when the page loaded" disabled>Reset</button>
-          <button type="button" class="tb-btn tb-btn--sm tb-btn--ghost ote-fn__delete" data-act="fn-delete" title="Delete this footnote and its marker in the verse">Delete</button>
+      <div class="ote-wordedit__counts"><b>{{ t.count_consonantal }}</b> with these consonants · <b>{{ t.count_niqqud }}</b> with this pointing</div>
+      <div class="ote-footnote" hidden>
+        <div class="ote-footnote__head">
+          <span class="ote-field__label">Footnote on {{ t.ref }}</span>
+          <span class="ote-footnote__status" aria-live="polite"></span>
         </div>
         <div class="ote-minibar" role="toolbar" aria-label="Footnote formatting" data-format-toolbar="footnote"></div>
-        <div class="ote-fn__text ote-editable rbt-notes tex2jax_ignore" contenteditable="true" spellcheck="true" data-base-hash="{{ n.hash }}" aria-label="Footnote {{ n.number }}">{{ n.html|safe }}</div>
-      </article>
-      {% endfor %}
+        <div class="ote-footnote__editor ote-editable tex2jax_ignore" contenteditable="true" data-base-hash="{{ t.footnote_hash }}" aria-label="Footnote text">{{ t.footnote|safe }}</div>
+        <div class="ote-footnote__tools">
+          <button type="button" class="tb-btn tb-btn--save" data-act="fn-save">Save note</button>
+          <button type="button" class="tb-btn" data-act="fn-marker" title="Insert the footnote marker into the paraphrase at the caret">Insert marker</button>
+          <button type="button" class="tb-btn" data-act="fn-copy" title="Copy the marker HTML">Copy marker</button>
+          <code class="ote-marker">{{ t.footnote_marker }}</code>
+          <button type="button" class="tb-btn tb-btn--ghost" data-act="fn-close">Close</button>
+        </div>
+      </div>
     </div>
-    <p class="ote-fineprint" id="oteNotesEmpty"{% if verse_notes %} hidden{% endif %}>No footnotes are linked from this verse yet.</p>
-  </section>
-
-  <p class="ote-foot"><a href="/find_and_replace_ot">Rewrite a word across the Old Testament with AI</a></p>
+    {% endfor %}
+  </div>
+  </div>
   {% endif %}
 
   <!-- ===================================================== chapter panel (left) -->
@@ -296,25 +317,18 @@
     </div>
   </aside>
 
-  <!-- ===================================================== lexicon panel (right) -->
-  <aside id="otePanelLexicon" class="ote-panel ote-panel--right" aria-label="Lexicon" aria-hidden="true">
+  <!-- ===================================================== Hebrew search and lexicon mapping (right) -->
+  <aside id="otePanelSearch" class="ote-panel ote-panel--right" aria-label="Hebrew search and lexicon mapping" aria-hidden="true">
     <div class="ote-panel__head">
-      <span class="ote-panel__title" id="oteLexTitle">Lexicon</span>
+      <span class="ote-panel__title" id="oteToolTitle">Search the Hebrew</span>
       <button type="button" class="ote-panel__close" data-close-panel aria-label="Close">×</button>
     </div>
     <div class="ote-tabs" role="tablist">
-      <button type="button" class="ote-tab is-active" role="tab" data-tab="lexicon">Lexicon</button>
-      <button type="button" class="ote-tab" role="tab" data-tab="search">Search</button>
+      <button type="button" class="ote-tab is-active" role="tab" data-tab="search">Search</button>
       <button type="button" class="ote-tab" role="tab" data-tab="map">Map</button>
     </div>
 
-    <div class="ote-panel__body ote-tabpane is-active" data-pane="lexicon">
-      <div id="oteLexWord" class="ote-lex-word" dir="rtl"></div>
-      <div id="oteLexChips" class="ote-lex-chips"></div>
-      <div id="oteLexContent" class="ote-lex-content"><p class="ote-muted">Click a Strong's, Fürst, Gesenius, BDB or LXX chip on a word card.</p></div>
-    </div>
-
-    <div class="ote-panel__body ote-tabpane" data-pane="search">
+    <div class="ote-panel__body ote-tabpane is-active" data-pane="search">
       <p class="ote-fineprint">Search the consonantal Hebrew text. A second term is highlighted in red.</p>
       <div class="ote-form-row"><input type="text" id="oteSearchTerm" class="ote-input ote-input--heb" placeholder="Hebrew (consonantal)" dir="rtl"></div>
       <div class="ote-form-row"><input type="text" id="oteSearchTerm2" class="ote-input ote-input--heb" placeholder="Optional second term" dir="rtl"></div>

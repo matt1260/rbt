@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# Menahem's Mahberet: the letters, search and every headword (search/views/library_views.py menahem_index). #}
+{% include 'components/library_menahem_style.html' %}
+{% endblock %}
+{% block content %}
+<div class="gb">
+<nav class="gb-crumbs" aria-label="Breadcrumb"><a href="/lexicon/hebrew/">Hebrew lexicon</a><span aria-hidden="true">›</span><span aria-current="page">Menahem’s Mahberet</span></nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">The RBT library · Córdoba, c. 950</p>
+    <h1>Menahem’s Mahberet</h1>
+    <p class="ln-lede">The first dictionary of Biblical Hebrew written in Hebrew. Menahem ben Saruq sorts each root into its senses and proves them by verses set side by side, and where a word has no like in the Bible he says so. His remarks are in English here, with his Hebrew beside them.</p>
+    <div class="ln-stats"><span><b>{{ stats.entries }}</b>roots</span><span><b>{{ stats.quotes }}</b>quotations</span><span><b>{{ stats.remarks }}</b>remarks translated</span></div>
+</header>
+
+<form class="ln-find" action="/library/menahem/" method="get" role="search">
+    <label class="gb-sr" for="mnQ">Find a root</label>
+    <input id="mnQ" name="q" value="{{ query }}" placeholder="A Hebrew root (אזרח) or an English meaning (thorns)" autocomplete="off">
+    <button type="submit">Find</button>
+</form>
+{% if query %}
+    {% if results %}<ul class="mn-list">{% for e in results %}<li><a lang="he" dir="rtl" href="{{ e.href }}">{{ e.headword }}</a><span>{{ e.gloss }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="ln-none">Nothing found for “{{ query }}”. Menahem’s roots are short, so try two or three letters without prefixes.</p>{% endif %}
+{% endif %}
+
+<h2 class="ln-h2">The letters</h2>
+<div class="ln-letters">{% for l in letters %}<a href="{{ l.href }}" title="{{ l.name }}"><b lang="he">{{ l.letter }}</b><small>{{ l.entries|length }}</small></a>{% endfor %}</div>
+
+<h2 class="ln-h2">Every root<small>with the meanings he states in so many words</small></h2>
+{% for l in letters %}<section class="mn-group">
+<h3 class="ln-h2"><a href="{{ l.href }}">{{ l.name }} <span lang="he">{{ l.letter }}</span></a></h3>
+<ul class="mn-list">{% for e in l.entries %}<li><a lang="he" dir="rtl" href="{{ e.href }}">{{ e.headword }}</a>{% if e.gloss %}<span title="{{ e.gloss }}">{{ e.gloss }}</span>{% endif %}</li>{% endfor %}</ul>
+</section>{% endfor %}
+
+<footer class="gb-foot">
+    <p>{{ credit|safe }}</p>
+    <p>Menahem allowed roots of one and two letters, so words that later grammarians put under three letters stand here under fewer. His introduction on the letters of the alphabet is not translated yet.</p>
+</footer>
+</div>
+{% endblock %}

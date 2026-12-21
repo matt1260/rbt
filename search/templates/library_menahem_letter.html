@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# One letter of Menahem's Mahberet (search/views/library_views.py menahem_letter). #}
+{% if page.prev %}<link rel="prev" href="{{ page.prev.href }}">{% endif %}
+{% if page.next %}<link rel="next" href="{{ page.next.href }}">{% endif %}
+{% include 'components/library_menahem_style.html' %}
+{% endblock %}
+{% block content %}
+<div class="gb" id="mnLetter">
+<nav class="gb-crumbs" aria-label="Breadcrumb"><a href="/library/menahem/">Menahem’s Mahberet</a><span aria-hidden="true">›</span><span aria-current="page">{{ page.name }}</span></nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">Menahem ben Saruq · {{ page.entries|length }} roots</p>
+    <h1>The letter {{ page.name }} <span lang="he">{{ page.letter }}</span></h1>
+</header>
+
+<div class="gb-bar">
+    <div class="gb-pager">
+        {% if page.prev %}<a class="gb-btn" href="{{ page.prev.href }}" rel="prev" title="{{ page.prev.name }}">‹ <span lang="he">{{ page.prev.letter }}</span></a>{% else %}<span class="gb-btn is-off">‹</span>{% endif %}
+        <form class="gb-go" action="/library/menahem/" method="get" role="search">
+            <label class="gb-sr" for="mnGo">Find a root</label>
+            <input id="mnGo" name="q" autocomplete="off" placeholder="Find">
+        </form>
+        {% if page.next %}<a class="gb-btn" href="{{ page.next.href }}" rel="next" title="{{ page.next.name }}"><span lang="he">{{ page.next.letter }}</span> ›</a>{% else %}<span class="gb-btn is-off">›</span>{% endif %}
+    </div>
+    <button type="button" class="gb-btn" id="mnHe" aria-pressed="false">Show his Hebrew</button>
+</div>
+
+<ul class="mn-list">{% for e in page.entries %}<li><a lang="he" dir="rtl" href="#e{{ e.n }}">{{ e.headword }}</a>{% if e.gloss %}<span title="{{ e.gloss }}">{{ e.gloss }}</span>{% endif %}</li>{% endfor %}</ul>
+
+{% for e in page.entries %}
+<article class="gb-entry mn-entry" id="e{{ e.n }}">
+    <header class="gb-entry__h"><h2 class="gb-hw" lang="he" dir="rtl">{{ e.headword }}</h2>{% if e.gloss %}<span class="mn-gl">{{ e.gloss }}</span>{% endif %}</header>
+    {% include 'components/menahem_senses.html' with senses=e.senses %}
+</article>
+{% endfor %}
+
+<footer class="gb-foot">
+    <p>{{ credit|safe }}</p>
+    <p>The underlined word is the one Menahem quotes the verse for. The italic English beside a reference is the RBT’s rendering of that word, not Menahem’s; H-numbers open the word in the lexicon. A question mark means that the quoted words were not found in the verse the 1854 edition cites. Notes in square brackets are the 1854 editor’s; small notes in parentheses are the translator’s. “The Torah” in Menahem is the whole Hebrew Bible.</p>
+</footer>
+</div>
+<script>
+(function () {
+    var root = document.getElementById('mnLetter'), b = document.getElementById('mnHe');
+    if (!root || !b) return;
+    function set(on) {
+        root.classList.toggle('has-he', on);
+        b.setAttribute('aria-pressed', String(on));
+        b.textContent = on ? 'Hide his Hebrew' : 'Show his Hebrew';
+    }
+    try { set(localStorage.getItem('mnHebrew') === '1'); } catch (e) {}
+    b.addEventListener('click', function () {
+        var on = !root.classList.contains('has-he');
+        set(on);
+        try { localStorage.setItem('mnHebrew', on ? '1' : '0'); } catch (e) {}
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,8 @@
+{# An entry's senses (search/menahem.py build): `senses`; used by the letter pages and the lexicon word page. #}
+{% for s in senses %}<div class="mn-sense{% if not s.n %} is-one{% endif %}">
+{% if s.near %}<p class="mn-near">Close to these:</p>{% elif s.n %}<span class="mn-num">{{ s.n }}</span>{% endif %}
+<div>{% for b in s.blocks %}{% if b.kind == 'quotes' %}
+<ul class="mn-qs">{% for q in b.quotes %}<li><span class="mn-q" lang="he" dir="rtl">{{ q.html|safe }}</span><span class="mn-ref">{% if q.href %}<a href="{{ q.href }}">{{ q.label }}</a>{% else %}<span{% if q.heb_label %} lang="he" dir="rtl"{% endif %}>{{ q.label }}</span>{% endif %}{% if q.unmatched %}<span class="mn-off" title="These words were not found in the verse the 1854 edition cites">?</span>{% endif %}{% if q.rbt %}<span class="mn-rbt">{{ q.rbt }}</span>{% endif %}{% for n in q.strongs %}<a class="sn" href="{{ n.href }}">H{{ n.n }}</a>{% endfor %}</span></li>{% endfor %}</ul>
+{% else %}{% if b.html %}<p class="mn-say">{{ b.html|safe }}{% if b.href %} <a class="lib-verse" href="{{ b.href }}">{{ b.label }}</a>{% endif %}</p>
+<p class="mn-he" lang="he" dir="rtl">{{ b.hebrew }}</p>{% else %}<p class="mn-say" lang="he" dir="rtl">{{ b.hebrew }}</p>{% endif %}{% endif %}{% endfor %}</div>
+</div>{% endfor %}

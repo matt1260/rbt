@@ -79,6 +79,13 @@ def _with_library(words):
     return [{**w, **found.get(w['strong_number'], {})} for w in words]
 
 
+def _menahem_count():
+    """Roots in Menahem's Mahberet for its card on the index, '' when it is not loaded."""
+    from search.menahem import letters
+    count = sum(len(l['entries']) for l in letters())
+    return f'{count:,}' if count else ''
+
+
 def lexicon_index(request):
     every = _all_dictionary_words()
     letter = (request.GET.get('letter') or '').strip()[:1]
@@ -126,6 +133,7 @@ def lexicon_index(request):
         'stats': {
             'buhl': f"{sum(1 for v in found.values() if 'buhl' in v):,}",
             'klein': f"{sum(1 for v in found.values() if v.get('klein')):,}",
+            'menahem': _menahem_count(),
             'buhl_entries': f"{stats['entries']:,}" if stats.get('entries') else '',
         },
     }
@@ -282,6 +290,8 @@ def lexicon_word_detail(request, strongs):
     from search.cognates import cognates
     qumran = word_uses(word['strong_number'])
     cognate_rows = cognates(word['strong_number'])
+    from search.menahem import lexicon_menahem
+    menahem = lexicon_menahem(word['strong_number'])
 
     # neighbours in Strong's order, and the letter this word files under
     every = _all_dictionary_words()
@@ -336,6 +346,7 @@ def lexicon_word_detail(request, strongs):
         'jastrow': jastrow,
         'qumran': qumran,
         'cognates': cognate_rows,
+        'menahem': menahem,
         'prev_word': prev_word,
         'next_word': next_word,
         'letter': letter,

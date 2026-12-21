@@ -92,7 +92,7 @@
     .gb.has-scan .gb-layout { display: flex; flex-direction: column-reverse; gap: 18px; }
     .gb-scan { position: static; }
     .gb-scan-toggle { margin-left: 0; }
-    .gb-bar { position: static; gap: 8px 10px; }
+    .gb-bar { position: relative; top: auto; gap: 8px 10px; }   /* relative, not static: its ::before must stay behind the bar only */
     .gb-entry { scroll-margin-top: 56px; }
     .gb-pager .gb-btn { padding: 0 11px; }
     .gb-en { font-size: 18px; }

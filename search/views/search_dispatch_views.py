@@ -368,15 +368,7 @@ def handle_single_verse(request, book, chapter_num, verse_num, language):
         # The 'RBT Translation' heading is in the template, styled like the page's other headings.
 
         # Short headings for the parallel translation columns on the verse page.
-        column_labels = {
-            'Julia Smith Literal 1876 Translation:': 'Julia Smith Literal 1876',
-            'LITV Translation:': 'LITV',
-            'Brenton Septuagint Translation:': 'Brenton Septuagint',
-        }
-        for long_label, short_label in column_labels.items():
-            slt = slt.replace(f'<strong>{long_label}</strong>', f'<strong>{short_label}</strong>') if slt else slt
-            litv = litv.replace(f'<strong>{long_label}</strong>', f'<strong>{short_label}</strong>') if litv else litv
-            eng_lxx = eng_lxx.replace(f'<strong>{long_label}</strong>', f'<strong>{short_label}</strong>') if eng_lxx else eng_lxx
+        slt, litv, eng_lxx = verse_study.short_column_labels(slt, litv, eng_lxx)
 
         from django.utils.html import strip_tags
         is_nt = bool(has_nt_data)

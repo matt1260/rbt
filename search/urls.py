@@ -7,7 +7,7 @@ from .views.word_views import (greek_word_occurrences, hebrew_word_occurrences, 
                                word_grammar, word_jastrow, word_qumran, word_renderings, word_scrolls)
 from .views.signs_views import sign_detail, sign_thumb, signs_page
 from .views.library_views import (buhl_index, buhl_page, gkc_index, gkc_section, lane_index, lane_letter,
-                                  lane_root, scroll_text, scrolls_index)
+                                  lane_root, menahem_index, menahem_letter, scroll_text, scrolls_index)
 from .views.research_views import research_page
 from translate import views as translate_views
 
@@ -110,6 +110,9 @@ urlpatterns = [
     re_path(r'^library/scrolls/(?P<slug>[0-9A-Za-z_.-]{2,40})/$', scroll_text, name='library_scroll'),
     re_path(r'^library/scrolls/(?P<slug>[0-9A-Za-z_.-]{2,40})/(?P<page_no>[1-9][0-9]?)/$', scroll_text,
             name='library_scroll_page'),
+    # Menahem ben Saruq's Mahberet, letter by letter (search/menahem.py)
+    path('library/menahem/', menahem_index, name='library_menahem'),
+    re_path(r'^library/menahem/(?P<letter>[a-z]{2,6})/$', menahem_letter, name='library_menahem_letter'),
     path('library/lane/', lane_index, name='library_lane'),
     path('library/lane/letter/<str:letter>/', lane_letter, name='library_lane_letter'),
     path('library/lane/<str:root>/', lane_root, name='library_lane_root'),

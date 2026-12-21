@@ -121,6 +121,25 @@ def paraphrase_passage(book, chapter, verse, language='en'):
     return {'html': '\n'.join(parts), 'verses': label, 'language': used}
 
 
+# ---- Compare ---------------------------------------------------------------------------------
+
+_COLUMN_LABELS = {
+    'Julia Smith Literal 1876 Translation:': 'Julia Smith Literal 1876',
+    'LITV Translation:': 'LITV',
+    'Brenton Septuagint Translation:': 'Brenton Septuagint',
+}
+
+
+def short_column_labels(*columns):
+    """The Compare blocks with their short headings, in the order given."""
+    result = []
+    for html in columns:
+        for long_label, short_label in _COLUMN_LABELS.items():
+            html = html.replace(f'<strong>{long_label}</strong>', f'<strong>{short_label}</strong>') if html else html
+        result.append(html)
+    return result
+
+
 # ---- Words ----------------------------------------------------------------------------------
 
 _MORPH_ABBR = {
@@ -184,6 +203,15 @@ _XLIT = re.compile(r'class="strong-xlit">([^<]*)<')
 _TAG = re.compile(r'<[^>]+>')
 
 
+def morph_info(morph):
+    """{'morph_text', 'short_morph', 'gender'} for one OT word's stored parse."""
+    # the stored parse carries colour spans for gender (<span style="color:#FF1493;">Verb ...</span>)
+    morph = ' '.join(html_lib.unescape(_TAG.sub(' ', morph or '')).split())
+    morph = re.sub(r'\s+,', ',', morph)
+    last = morph.split(',')[-1] if morph else ''
+    return {'morph_text': morph, 'short_morph': short_morph(morph), 'gender': _gender(last)}
+
+
 def hebrew_word_info(card, main=None):
     """
     Strong's number, occurrence count, lemma, transliteration and gender for one OT card.
@@ -207,13 +235,9 @@ def hebrew_word_info(card, main=None):
     pick = main if main is not None and main < len(heads) and len(heads) == len(xlits) else -1
     lemma = html_lib.unescape(heads[pick]).strip() if heads else ''
     xlit = html_lib.unescape(xlits[pick]).strip() if xlits else ''
-    # the stored parse carries colour spans for gender (<span style="color:#FF1493;">Verb ...</span>)
-    morph = ' '.join(html_lib.unescape(_TAG.sub(' ', card.get('morph') or '')).split())
-    morph = re.sub(r'\s+,', ',', morph)
-    last = morph.split(',')[-1] if morph else ''
     return {
         'number': number, 'count': count, 'bar': width, 'lemma': lemma, 'xlit': xlit,
-        'morph_text': morph, 'short_morph': short_morph(morph), 'gender': _gender(last),
+        **morph_info(card.get('morph')),
     }
 
 

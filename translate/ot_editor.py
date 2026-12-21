@@ -14,7 +14,6 @@ import re
 from datetime import datetime
 from functools import wraps
 
-import pythonbible as bible
 from django.contrib.auth.decorators import login_required
 from django.db import connection, transaction
 from django.http import JsonResponse
@@ -22,6 +21,8 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
+from search import verse_study
+from search.english_versification import other_numbering
 from search.models import Genesis, GenesisFootnotes, TranslationUpdates
 from search.seo_utils import book_to_slug
 from translate.db_utils import execute_query, table_has_column
@@ -29,11 +30,11 @@ from translate.translator import (
     book_abbreviations,
     build_heb_interlinear,
     convert_book_name,
-    new_testament_books,
     old_testament_books,
     ot_prev_next_references,
     split_strong_refs,
 )
+from translate.verse_refs import editor_url, find_verse, is_new_testament, resolve_book
 from translate.views import (
     _apply_gemini_preferences,
     _clear_reader_cache,
@@ -161,6 +162,10 @@ def _verse_token_ids(prefix, column, value):
     return [row[0] for row in rows]
 
 
+def _literal_of(glosses):
+    return ' '.join(filter(None, glosses)).replace("אֵת- ", "אֵת-")
+
+
 def _rebuild_literal(verse_ref):
     """ot.literal is the verse's glosses in word order; keep it in step with gloss edits."""
     prefix = _verse_prefix(verse_ref)
@@ -168,7 +173,7 @@ def _rebuild_literal(verse_ref):
         "SELECT Eng FROM old_testament.hebrewdata WHERE Ref LIKE %s ORDER BY Ref ASC;",
         (f'{prefix}%',), fetch='all',
     ) or []
-    literal = ' '.join(filter(None, (row[0] for row in rows))).replace("אֵת- ", "אֵת-")
+    literal = _literal_of(row[0] for row in rows)
     execute_query("UPDATE old_testament.ot SET literal = %s WHERE Ref = %s;", (literal, prefix[:-1]))
     return literal
 
@@ -190,7 +195,8 @@ def _genesis_record(verse_ref):
 # paraphrase. Other books build their literal from the word glosses, edited on the cards.
 TEXT_FIELDS = ('literal', 'paraphrase')
 GENESIS_COLUMNS = {'literal': 'html', 'paraphrase': 'rbt_reader'}
-TEXT_LABELS = {'literal': 'RBT Hebrew literal', 'paraphrase': 'Paraphrase'}
+# The reader's names for them (search/templates/verse.html).
+TEXT_LABELS = {'literal': 'RBT Hebrew Literal', 'paraphrase': 'RBT Translation'}
 # TranslationUpdates.version values, matching what the older editors logged.
 TEXT_LOG_VERSIONS = {('Gen', 'literal'): 'Hebrew Literal', ('Gen', 'paraphrase'): 'Hebrew Translation'}
 
@@ -306,21 +312,18 @@ def _resolve_location(request):
             code, chapter, verse = parts
             book = _book_name(code)
     elif not book and query:
-        found = bible.get_references(query)
-        if found:
-            ref = found[0]
-            book = ref.book.name.title()
-            chapter = str(ref.start_chapter)
-            verse = str(ref.start_verse)
-        else:
-            invalid = f'No verse matches "{query}".'
+        book, chapter, verse, invalid = find_verse(query)
+        if invalid:      # stay on the verse the reference was typed on
+            book, chapter, verse, _ = find_verse(request.GET.get('at'))
+    elif book:
+        book = resolve_book(book) or book
 
     if not book:
         book, chapter, verse = 'Genesis', '1', '1'
     chapter = str(chapter or '1')
     verse = str(verse or '1')
-    if book in new_testament_books:
-        return book, chapter, verse, None, 'This editor is for Old Testament books; use /edit/ for the New Testament.'
+    if is_new_testament(book):
+        return book, chapter, verse, None, invalid      # ot_editor() sends it to the NT editor
 
     if code is None:
         code = book_abbreviations.get(book, book)
@@ -392,6 +395,18 @@ def _chapter_rows(prefix):
     return result
 
 
+def _compare_columns(book, chapter, verse):
+    """The other translations of the verse, as the reader's Compare section shows them."""
+    from search.views.chapter_views_part1 import parallel_translations
+    try:
+        slt, eng_lxx, litv = parallel_translations(book, chapter, verse)
+    except Exception:
+        logger.exception('Compare translations failed for %s %s:%s', book, chapter, verse)
+        return []
+    columns = verse_study.short_column_labels(slt, litv, eng_lxx)
+    return [html for html in columns if html and not re.search(r'<br>\s*None\s*</div>$', html)]
+
+
 def _chapter_numbers(code):
     rows = execute_query(
         "SELECT DISTINCT chapter FROM old_testament.ot WHERE book = %s;", (code,), fetch='all',
@@ -431,10 +446,10 @@ def legacy_translate_redirect(request):
     """
     The old translator (/translate/, /translate/translate/, /RBT/translate/) is replaced by
     this editor. Its links keep working: the query string (?book=&chapter=&verse=, ?ref=,
-    ?q=) carries over unchanged. NT books go to the NT verse editor instead.
+    ?q=) carries over unchanged. The OT editor sends NT books on to the NT verse editor.
     """
     query = request.META.get('QUERY_STRING', '')
-    target = '/edit/' if request.GET.get('book') in new_testament_books else reverse('ot_editor')
+    target = reverse('ot_editor')
     return redirect(f'{target}?{query}' if query else target)
 
 
@@ -442,6 +457,8 @@ def legacy_translate_redirect(request):
 @login_required
 def ot_editor(request):
     book, chapter, verse, prefix, invalid = _resolve_location(request)
+    if prefix is None:
+        return redirect(editor_url(book, chapter, verse))
     context = {
         'page_title': f'{book} {chapter}:{verse}',
         'book': book,
@@ -450,8 +467,6 @@ def ot_editor(request):
         'invalid_message': invalid,
         'tokens': [],
     }
-    if prefix is None:
-        return render(request, 'ot_editor.html', context)
 
     code = prefix.split('.')[0]
     has_lxx = table_has_column('old_testament', 'hebrewdata', 'lxx')
@@ -480,17 +495,7 @@ def ot_editor(request):
         html = _stored_text(verse_ref, field) or ''
         texts.append({'key': field, 'label': TEXT_LABELS[field], 'html': html, 'hash': _hash(html)})
     ot_row = execute_query("SELECT literal FROM old_testament.ot WHERE Ref = %s;", (verse_ref,), fetch='one')
-    literal = (ot_row[0] if ot_row else '') or ''
-
-    try:
-        smith_row = execute_query(
-            "SELECT content FROM smith_translation.verses WHERE book = %s AND chapter = %s AND verse = %s;",
-            (book, chapter, verse), fetch='one',
-        )
-        smith = smith_row[0] if smith_row else ''
-    except Exception:
-        smith = ''
-
+    literal = (ot_row[0] if ot_row else '') or _literal_of(row[2] for row in rows)
 
     _, _, _, _, hebrew_clean, cards = build_heb_interlinear(rows, show_edit_buttons=True)
     cards_by_id = {card['id']: card for card in cards}
@@ -500,7 +505,12 @@ def ot_editor(request):
     counts_consonantal = _word_counts('combined_heb', consonantal)
     counts_pointed = _word_counts('combined_heb_niqqud', pointed)
 
+    # The same word data the reader's Study layout uses (search/verse_study.py), so the
+    # interlinear and the word inspector (static/verse-study.js) are the public page's own.
+    part_rows = verse_study.part_rows(row[0] for row in rows)
+
     tokens = []
+    explosions = []
     for row in rows:
         token_id, ref, eng = row[0], row[1], row[2]
         morph = row[9] or ''
@@ -508,13 +518,17 @@ def ot_editor(request):
         strong_refs = split_strong_refs(strongs)
         card = cards_by_id.get(token_id, {})
         hebrew_marked = card.get('hebrew') or (row[21] or '')
+        parts = verse_study.word_parts(part_rows.get(token_id) or {})
+        explosions.append(parts)
         tokens.append({
             'id': token_id,
             'ref': ref,
             'number': ref.split('-')[-1],
             'english': eng or '',
             'hebrew_marked': hebrew_marked,
-            'hebrew_plain': _strip_niqqud(re.sub(r'<[^>]+>', '', hebrew_marked)),
+            'hebrew_plain': _strip_niqqud(hebrew_marked).strip(),
+            'info': verse_study.hebrew_word_info(card, verse_study.stem_entry(parts)),
+            'lex_gloss': verse_study.lexical_gloss(parts),
             'hebrew_niqqud': row[21] or '',
             'consonantal': row[20] or '',
             'morph': morph,
@@ -541,7 +555,11 @@ def ot_editor(request):
         'texts': texts,
         'active_text_label': TEXT_LABELS['paraphrase'],
         'literal': literal,
-        'smith': smith,
+        'compare': _compare_columns(book, chapter, verse),
+        'word_explosions': explosions,
+        'verse_paraphrase': verse_study.paraphrase_passage(book, chapter, verse),
+        'other_numbering': other_numbering(book, chapter, verse),
+        'book_slug': book_to_slug(book) or '',
         'verse_notes': _verse_notes([t['html'] for t in texts]),
         'prev_ref': prev_ref or '#',
         'next_ref': next_ref or '#',
@@ -608,7 +626,8 @@ def save_gloss(request):
 @require_POST
 @login_json
 def save_morphology(request):
-    """POST {id, morphology} → {morphology}. Morphology is per row."""
+    """POST {id, morphology} → {morphology, info, parts}. Morphology is per row; info and parts
+    are what the word's card and the word inspector show of it (search/verse_study.py)."""
     payload = _json_body(request)
     if payload is None:
         return JsonResponse({'error': 'Invalid JSON.'}, status=400)
@@ -625,7 +644,8 @@ def save_morphology(request):
     morphology = morphology.strip()
     execute_query("UPDATE old_testament.hebrewdata SET morphology = %s WHERE id = %s;", (morphology, token_id))
     _invalidate(row[1])
-    return JsonResponse({'morphology': morphology})
+    parts = verse_study.word_parts(verse_study.part_rows([token_id]).get(token_id) or {})
+    return JsonResponse({'morphology': morphology, 'info': verse_study.morph_info(morphology), 'parts': parts})
 
 
 @require_POST

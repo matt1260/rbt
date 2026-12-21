@@ -493,6 +493,60 @@ def greek_word_cell(word):
     return html
 
 
+def parallel_translations(book, chapter_num, verse_num):
+    """(slt, eng_lxx, litv): the verse in Julia Smith 1876, Brenton's Septuagint and the LITV as
+    the reader's "Compare" blocks. Used by the verse page and the OT verse editor."""
+    ##### Fetch Smith Literal Translation Verse ##############
+    # Smith and LITV number verses the English way; the reader follows the Hebrew
+    # (Psalm titles are verses), so look the verse up by its English number.
+    eng_chapter, eng_verse = english_reference(book, chapter_num, verse_num)
+    eng_note = english_note(book, chapter_num, verse_num)
+    try:
+        slt_reference = bible.get_references(f'{book} {eng_chapter}:{eng_verse}')
+        slt_ref = slt_reference[0]
+        slt_book = slt_ref.book.name
+        slt_book = slt_book.title()
+
+        sql_query = """
+            SELECT content
+            FROM smith_translation.verses
+            WHERE book = %s AND chapter = %s AND verse = %s
+        """
+        result = execute_query(sql_query, (slt_book, eng_chapter, eng_verse), fetch='one')
+
+        slt = result[0] if result else None
+        slt = f'<div class="single_verse"><strong>Julia Smith Literal 1876 Translation:</strong><br> {slt}{eng_note if slt else ""}</div>'
+    except:
+        slt = '<div class="single_verse"><strong>Julia Smith Literal 1876 Translation:</strong><br>None</div>'
+
+    # BRENTON SEPTUAGINT in English Updated
+    englxx_dict = {'Genesis': 'GEN', 'Exodus': 'EXO', 'Leviticus': 'LEV', 'Numbers': 'NUM', 'Deuteronomy': 'DEU', 'Joshua': 'JOS', 'Judges': 'JDG', 'Ruth': 'RUT', '1 Samuel': '1SA', '2 Samuel': '2SA', '1 Kings': '1KI', '2 Kings': '2KI', '1 Chronicles': '1CH', '2 Chronicles': '2CH', 'Ezra': 'EZR', 'Job': 'JOB', 'Psalms': 'PSA', 'Proverbs': 'PRO', 'Ecclesiastes': 'ECC', 'Song of Solomon': 'SNG', 'Isaiah': 'ISA', 'Jeremiah': 'JER', 'Lamentations': 'LAM', 'Ezekiel': 'EZK', 'Hosea': 'HOS', 'Joel': 'JOL',
+        'Amos': 'AMO', 'Obadiah': 'OBA', 'Jonah': 'JON', 'Micah': 'MIC', 'Nahum': 'NAM', 'Habakkuk': 'HAB', 'Zephaniah': 'ZEP', 'Haggai': 'HAG', 'Zechariah': 'ZEC', 'Malachi': 'MAL', 'Tobit': 'TOB', 'Judith': 'JDT', 'Esther': 'ESG', 'Wisdom': 'WIS', 'Sirach': 'SIR', 'Baruch': 'BAR', 'Letter of Jeremiah': 'LJE', 'Susanna': 'SUS', 'Bel and the Dragon': 'BEL', '1 Maccabees': '1MA', '2 Maccabees': '2MA', '1 Esdras': '1ES', 'Prayer of Manasseh': 'MAN', '3 Maccabees': '3MA', '4 Maccabees': '4MA', 'Daniel': 'DAG'}
+    englxx_book = englxx_dict.get(book)
+    # Brenton follows the Septuagint's numbering (Psalm 82 is its Psalm 81), so the verse
+    # is looked up by its Septuagint reference, and left out where the Greek lacks it.
+    eng_lxx = ''
+    brenton_ref = brenton_reference(book, chapter_num, verse_num, englxx_book)
+    if brenton_ref:
+        lxx_book, lxx_chapter, lxx_verse = brenton_ref
+        brenton_text = EngLXX.objects.filter(
+            book=lxx_book, chapter=lxx_chapter, startVerse=lxx_verse,
+        ).values_list('verseText', flat=True).first()
+        if brenton_text:
+            lxx_label = brenton_label(book, brenton_ref, englxx_book, chapter_num, verse_num)
+            lxx_note = f' <span class="lxx-ref">(LXX {lxx_label})</span>' if lxx_label else ''
+            eng_lxx = (f'<div class="single_verse"><strong>Brenton Septuagint Translation:</strong>'
+                       f'<br> {brenton_text}{lxx_note}</div>')
+
+    # LITV Translation
+    litv = LITV.objects.filter(book=book)
+    litv = litv.filter(chapter=eng_chapter)
+    litv = litv.filter(verse=eng_verse)
+    litv = litv.values_list('text', flat=True).first()
+    litv = f'<div class="single_verse"><strong>LITV Translation:</strong><br> {litv}{eng_note if litv else ""}</div>'
+    return slt, eng_lxx, litv
+
+
 def get_results(book, chapter_num, verse_num=None, language='en'):
     """
     Central function for fetching verse/chapter data from all Bible sources.
@@ -1136,54 +1190,7 @@ def get_results(book, chapter_num, verse_num=None, language='en'):
                         footnote_content = get_footnote(footnote_id, book_abbrev, chapter_num, verse_num)
                         footnote_contents.append(footnote_content)
 
-            ##### Fetch Smith Literal Translation Verse ##############
-            # Smith and LITV number verses the English way; the reader follows the Hebrew
-            # (Psalm titles are verses), so look the verse up by its English number.
-            eng_chapter, eng_verse = english_reference(book, chapter_num, verse_num)
-            eng_note = english_note(book, chapter_num, verse_num)
-            try:
-                slt_reference = bible.get_references(f'{book} {eng_chapter}:{eng_verse}')
-                slt_ref = slt_reference[0]
-                slt_book = slt_ref.book.name
-                slt_book = slt_book.title()
-
-                sql_query = """
-                    SELECT content
-                    FROM smith_translation.verses
-                    WHERE book = %s AND chapter = %s AND verse = %s
-                """
-                result = execute_query(sql_query, (slt_book, eng_chapter, eng_verse), fetch='one')
-
-                slt = result[0] if result else None
-                slt = f'<div class="single_verse"><strong>Julia Smith Literal 1876 Translation:</strong><br> {slt}{eng_note if slt else ""}</div>'
-            except:
-                slt = '<div class="single_verse"><strong>Julia Smith Literal 1876 Translation:</strong><br>None</div>'
-            
-            # BRENTON SEPTUAGINT in English Updated
-            englxx_dict = {'Genesis': 'GEN', 'Exodus': 'EXO', 'Leviticus': 'LEV', 'Numbers': 'NUM', 'Deuteronomy': 'DEU', 'Joshua': 'JOS', 'Judges': 'JDG', 'Ruth': 'RUT', '1 Samuel': '1SA', '2 Samuel': '2SA', '1 Kings': '1KI', '2 Kings': '2KI', '1 Chronicles': '1CH', '2 Chronicles': '2CH', 'Ezra': 'EZR', 'Job': 'JOB', 'Psalms': 'PSA', 'Proverbs': 'PRO', 'Ecclesiastes': 'ECC', 'Song of Solomon': 'SNG', 'Isaiah': 'ISA', 'Jeremiah': 'JER', 'Lamentations': 'LAM', 'Ezekiel': 'EZK', 'Hosea': 'HOS', 'Joel': 'JOL',
-                'Amos': 'AMO', 'Obadiah': 'OBA', 'Jonah': 'JON', 'Micah': 'MIC', 'Nahum': 'NAM', 'Habakkuk': 'HAB', 'Zephaniah': 'ZEP', 'Haggai': 'HAG', 'Zechariah': 'ZEC', 'Malachi': 'MAL', 'Tobit': 'TOB', 'Judith': 'JDT', 'Esther': 'ESG', 'Wisdom': 'WIS', 'Sirach': 'SIR', 'Baruch': 'BAR', 'Letter of Jeremiah': 'LJE', 'Susanna': 'SUS', 'Bel and the Dragon': 'BEL', '1 Maccabees': '1MA', '2 Maccabees': '2MA', '1 Esdras': '1ES', 'Prayer of Manasseh': 'MAN', '3 Maccabees': '3MA', '4 Maccabees': '4MA', 'Daniel': 'DAG'}
-            englxx_book = englxx_dict.get(book)
-            # Brenton follows the Septuagint's numbering (Psalm 82 is its Psalm 81), so the verse
-            # is looked up by its Septuagint reference, and left out where the Greek lacks it.
-            eng_lxx = ''
-            brenton_ref = brenton_reference(book, chapter_num, verse_num, englxx_book)
-            if brenton_ref:
-                lxx_book, lxx_chapter, lxx_verse = brenton_ref
-                brenton_text = EngLXX.objects.filter(
-                    book=lxx_book, chapter=lxx_chapter, startVerse=lxx_verse,
-                ).values_list('verseText', flat=True).first()
-                if brenton_text:
-                    lxx_label = brenton_label(book, brenton_ref, englxx_book, chapter_num, verse_num)
-                    lxx_note = f' <span class="lxx-ref">(LXX {lxx_label})</span>' if lxx_label else ''
-                    eng_lxx = (f'<div class="single_verse"><strong>Brenton Septuagint Translation:</strong>'
-                               f'<br> {brenton_text}{lxx_note}</div>')
-
-            # LITV Translation
-            litv = LITV.objects.filter(book=book)
-            litv = litv.filter(chapter=eng_chapter)
-            litv = litv.filter(verse=eng_verse)
-            litv = litv.values_list('text', flat=True).first()
-            litv = f'<div class="single_verse"><strong>LITV Translation:</strong><br> {litv}{eng_note if litv else ""}</div>'
+            slt, eng_lxx, litv = parallel_translations(book, chapter_num, verse_num)
 
             try:
                 from search.models import InterlinearConfig

@@ -21,6 +21,7 @@ from search.views.chapter_views_part1 import INTERLINEAR_CACHE_VERSION
 from search.seo_utils import book_to_slug
 from search.greek_variants import supplied_word_keys
 from translate.translator import *
+from translate.verse_refs import editor_url, find_verse, is_new_testament, resolve_book
 import pythonbible as bible
 from datetime import datetime, timedelta
 from bs4 import BeautifulSoup, NavigableString
@@ -1591,6 +1592,24 @@ def edit_footnote(request):
     return render(request, 'edit_footnote.html', context)
 
 
+def _go_to_typed_verse(request):
+    """
+    The NT editor's "Go" box: open the typed verse in the editor it belongs to. The book can be
+    typed any way ("1 peter", "ps"); a verse that doesn't exist leaves the current one open and says so.
+    """
+    typed = {key: (request.POST.get(name) or '').strip()
+             for key, name in (('book', 'book'), ('chapter', 'chapter'), ('verse', 'verse_input'))}
+    book, chapter, verse, problem = find_verse(typed['book'], typed['chapter'], typed['verse'])
+    if not problem:
+        return redirect(editor_url(book, chapter, verse, nt_path=request.path))
+    here = find_verse(request.POST.get('from_book'), request.POST.get('from_chapter'), request.POST.get('from_verse'))
+    if here[3] or not is_new_testament(here[0]):
+        return render(request, 'edit_input.html', {'nav_error': problem})
+    context = _apply_gemini_preferences(request, get_context(*here[:3]))
+    context.update({'nav_error': problem, 'typed': typed})
+    return render(request, 'edit_nt_verse.html', context)
+
+
 # /edit/
 # for editing the RBT translation in the model
 @login_required
@@ -1676,7 +1695,6 @@ def edit(request):
                     display_ref = row_ref or f'Row {row_id_int}'
                     updated_rows.append(f'{display_ref}: ' + ', '.join(row_updates))
 
-            cache_string = 'No cache keys cleared'
             if updated_rows:
                 reference_book = _safe_book_name(book)
                 update_instance = TranslationUpdates(
@@ -1687,21 +1705,9 @@ def edit(request):
                 )
                 _safe_save_update(update_instance)
 
-                cleared_keys = _clear_reader_cache(book, chapter_num, verse_num)
-                cache_string = f'Cache cleared ({len(cleared_keys)} keys).' if cleared_keys else ''
+                _clear_reader_cache(book, chapter_num, verse_num)
 
-            context = _apply_gemini_preferences(request, get_context(book, chapter_num, verse_num))
-            if updated_rows:
-                context['edit_result'] = (
-                    '<div class="notice-bar"><p><span class="icon"><i class="fas fa-check-circle"></i></span>'
-                    f'Updated {len(updated_rows)} Hebrewdata entries. {cache_string}</p></div>'
-                )
-            else:
-                context['edit_result'] = (
-                    '<div class="notice-bar"><p><span class="icon"><i class="fas fa-info-circle"></i></span>'
-                    'No Hebrewdata changes detected.</p></div>'
-                )
-            return render(request, 'edit_verse.html', context)
+            return redirect(editor_url(book, chapter_num, verse_num))
 
         if replacements:
             
@@ -1809,13 +1815,8 @@ def edit(request):
             update_instance = TranslationUpdates(date=update_date, version=update_version, reference=f"{book} {record.chapter}:{record.verse}", update_text=update_text)
             _safe_save_update(update_instance)
 
-            cleared_keys = _invalidate_reader_cache(book, chapter_num, verse_num)
-            cache_string = f'Cache cleared ({len(cleared_keys)} keys).' if cleared_keys else ''
-
-            context = _apply_gemini_preferences(request, get_context(book, chapter_num, verse_num))
-            context['edit_result'] = f'<div class="notice-bar"><p><span class="icon"><i class="fas fa-check-circle"></i></span>Updated verse successfully! {cache_string}</p></div>'
-
-            return render(request, 'edit_verse.html', context)
+            _invalidate_reader_cache(book, chapter_num, verse_num)
+            return redirect(editor_url(book, chapter_num, verse_num))
         
         # Add Genesis footnote only
         elif footnote_html is not None:
@@ -1831,12 +1832,8 @@ def edit(request):
             update_instance = TranslationUpdates(date=update_date, version=update_version, reference=f"{book} {chapter_num}:{verse_num} - {footnote_id}", update_text=update_text)
             _safe_save_update(update_instance)
 
-            cleared_keys = _clear_reader_cache(book, chapter_num, verse_num)
-            cache_string = f'Cache cleared ({len(cleared_keys)} keys).' if cleared_keys else ''
-
-            context = _apply_gemini_preferences(request, get_context(book, chapter_num, verse_num))
-            context['edit_result'] = f'<div class="notice-bar"><p><span class="icon"><i class="fas fa-check-circle"></i></span>Added new footnote successfully! {cache_string}</p></div>'
-            return render(request, 'edit_verse.html', context)
+            _clear_reader_cache(book, chapter_num, verse_num)
+            return redirect(editor_url(book, chapter_num, verse_num))
         
         elif verse_id is not None:
 
@@ -1848,19 +1845,15 @@ def edit(request):
 
             return render(request, 'edit_nt_verse.html', context)
 
-        elif verse_input:
-            context = _apply_gemini_preferences(request, get_context(book, chapter_num, verse_input))
-            if book in new_testament_books:
-                return render(request, 'edit_nt_verse.html', context)
-            else:
-                return render(request, 'edit_verse.html', context)
+        elif verse_input is not None:
+            return _go_to_typed_verse(request)
 
         # Fallback: ensure POST always returns an HttpResponse
         if book and chapter_num:
-            fallback_context = _apply_gemini_preferences(request, get_context(book, chapter_num, verse_num or '1'))
             if book in new_testament_books:
+                fallback_context = _apply_gemini_preferences(request, get_context(book, chapter_num, verse_num or '1'))
                 return render(request, 'edit_nt_verse.html', fallback_context)
-            return render(request, 'edit_verse.html', fallback_context)
+            return redirect(editor_url(book, chapter_num, verse_num or '1'))
 
         return render(request, 'edit_input.html')
     
@@ -1889,12 +1882,15 @@ def edit(request):
     
     elif book and chapter_num and verse_num:
         
+        known = resolve_book(book)
+        if not known:
+            return render(request, 'edit_input.html', {'nav_error': f'No book matches “{book}”.'})
+        if not is_new_testament(known):
+            return redirect(editor_url(known, chapter_num, verse_num))
+        if book not in new_testament_books:
+            book = known
         context = _apply_gemini_preferences(request, get_context(book, chapter_num, verse_num))
-
-        if book in new_testament_books:
-            return render(request, 'edit_nt_verse.html', context)
-        else:
-            return render(request, 'edit_verse.html', context)
+        return render(request, 'edit_nt_verse.html', context)
     
 
     # displays whole chapter

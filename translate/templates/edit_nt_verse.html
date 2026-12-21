@@ -667,10 +667,11 @@
         </nav>
         <form class="nve-nav__jump" method="post" action="./" id="verse-navigation-form" aria-label="Go to verse">
             {% csrf_token %}
-            <input name="book" id="book" value="{{ book }}" aria-label="Book" class="nve-nav__in nve-nav__in--book">
-            <input name="chapter" id="chapter" maxlength="3" value="{{ chapter_num }}" aria-label="Chapter" class="nve-nav__in nve-nav__in--num" inputmode="numeric">
+            <input type="hidden" name="from_book" value="{{ book }}"><input type="hidden" name="from_chapter" value="{{ chapter_num }}"><input type="hidden" name="from_verse" value="{{ verse_num }}">
+            <input name="book" id="book" value="{% if typed %}{{ typed.book }}{% else %}{{ book }}{% endif %}" aria-label="Book" class="nve-nav__in nve-nav__in--book">
+            <input name="chapter" id="chapter" maxlength="3" value="{% if typed %}{{ typed.chapter }}{% else %}{{ chapter_num }}{% endif %}" aria-label="Chapter" class="nve-nav__in nve-nav__in--num" inputmode="numeric">
             <span class="nve-nav__colon">:</span>
-            <input id="verse_input" name="verse_input" maxlength="3" aria-label="Verse" placeholder="v" class="nve-nav__in nve-nav__in--num" inputmode="numeric">
+            <input id="verse_input" name="verse_input" maxlength="3" value="{{ typed.verse }}" aria-label="Verse" placeholder="v" class="nve-nav__in nve-nav__in--num" inputmode="numeric">
             <button type="submit" id="go-button" class="nve-nav__go">Go</button>
         </form>
         <div class="nve-nav__links">
@@ -679,6 +680,7 @@
             <span class="nve-nav__cache" title="Verse data came from the cache: {{ cached_hit }}">{% if cached_hit %}cached{% else %}fresh{% endif %}</span>
         </div>
     </div>
+    {% if nav_error %}<p class="nve-nav__error" role="alert">{{ nav_error }}</p>{% endif %}
     {% if chapter_nav|length > 1 %}
     <nav class="nve-nav__row" aria-label="Chapters of {{ book }}">
         <span class="nve-nav__label">Ch.</span>
@@ -721,6 +723,7 @@
     .nve-nav button.nve-nav__go { height: 30px; margin: 0 0 0 2px; padding: 0 14px; font: 600 13px/1 Inter, system-ui, sans-serif; color: #fff;
         background: var(--nn-gold); border: 0; border-radius: 6px; cursor: pointer; }
     .nve-nav button.nve-nav__go:hover { background: #7a5a2f; }
+    .nve-nav p.nve-nav__error { margin: 8px 0 0; font: 600 13px/1.4 Inter, system-ui, sans-serif; color: #a3271f; }
     .nve-nav__links { margin-left: auto; display: flex; align-items: center; gap: 14px; font-size: 13px; }
     .nve-nav__links a { color: var(--nn-gold); font-weight: 600; text-decoration: none; white-space: nowrap; }
     .nve-nav__links a:hover { text-decoration: underline; }

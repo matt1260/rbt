@@ -3,6 +3,7 @@
 {% block content %}
 
 <h1>Edit RBT</h1>
+{% if nav_error %}<p role="alert" style="color:#a3271f;font-weight:600">{{ nav_error }}</p>{% endif %}
 
 <p>
     <form method="get" action="../edit_search/" style="text-align: left;">

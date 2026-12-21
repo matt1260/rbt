@@ -6,6 +6,11 @@
 // same word in the Hebrew line. How the RBT renders each word elsewhere comes from one
 // request per page (/word/<language>/renderings/?n=...), made after the page has loaded; so does
 // the OT Etymology section (/word/hebrew/etymology/?n=..., Klein's dictionary, search/library.py).
+//
+// The OT verse editor (translate/templates/ot_editor.html) uses this script as it is, so what is
+// added here appears there too. Its root has data-editor: the inspector then leaves an empty
+// [data-slot="edit"] under the word, announces 'vs:before-render' and 'vs:render' on the root, and
+// listens there for 'vs:select' {index} and 'vs:refresh' {index, parts} (static/ot-editor.js).
 (function () {
     'use strict';
 
@@ -37,7 +42,7 @@
     window.addEventListener('resize', queueFit);
     window.addEventListener('load', queueFit);
     fit();
-    var words = Array.prototype.slice.call(root.querySelectorAll('.vs-w'));
+    var words = Array.prototype.slice.call(root.querySelectorAll('.vs-w[data-w]'));   // not the guide's sample card
     if (!words.length) { if (aside) aside.hidden = true; return; }
 
     var isNT = root.classList.contains('vs--nt');
@@ -54,6 +59,11 @@
     var gkcUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'grammar/') : '';
     // the word in the non-biblical Dead Sea Scrolls (/word/hebrew/qumran/?n=..., search/qumran.py)
     var qumranUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'qumran/') : '';
+    var editor = root.hasAttribute('data-editor');
+    // slug, chapter and verse: from the root's data-* (the editor), otherwise from the address
+    var verseAt = root.dataset.slug ? [root.dataset.slug, root.dataset.chapter, root.dataset.verse]
+        : (location.pathname.match(/\/([a-z0-9-]+)\/(\d+)\/(\d+)\/?$/) || []).slice(1);
+    var verseQuery = verseAt.length ? '?slug=' + encodeURIComponent(verseAt[0]) + '&c=' + verseAt[1] + '&v=' + verseAt[2] : '';
     var mobile = window.matchMedia('(max-width: 760px)');
 
     function esc(s) {
@@ -434,9 +444,8 @@
             '</div>';
     }
     function loadScrolls() {
-        var m = location.pathname.match(/\/([a-z0-9-]+)\/(\d+)\/(\d+)\/?$/);
-        if (!dssUrl || !m || !window.fetch) return;
-        fetch(dssUrl + '?slug=' + encodeURIComponent(m[1]) + '&c=' + m[2] + '&v=' + m[3], { credentials: 'same-origin' })
+        if (!dssUrl || !verseQuery || !window.fetch) return;
+        fetch(dssUrl + verseQuery, { credentials: 'same-origin' })
             .then(function (r) { return r.ok ? r.json() : {}; })
             .catch(function () { return {}; })
             .then(function (data) {
@@ -451,11 +460,7 @@
                     var hidden = host.querySelector('#inputText');
                     host.insertBefore(block, hidden || null);
                 }
-                if (state.sel >= 0) {
-                    var top = body.parentElement.scrollTop;
-                    render();
-                    body.parentElement.scrollTop = top;
-                }
+                rerender();
             });
     }
 
@@ -474,9 +479,8 @@
             (data.credit ? '<p class="lib-credit">' + data.credit + '</p>' : '');
     }
     function loadGrammar() {
-        var m = location.pathname.match(/\/([a-z0-9-]+)\/(\d+)\/(\d+)\/?$/);
-        if (!gkcUrl || !m || !window.fetch) return;
-        fetch(gkcUrl + '?slug=' + encodeURIComponent(m[1]) + '&c=' + m[2] + '&v=' + m[3], { credentials: 'same-origin' })
+        if (!gkcUrl || !verseQuery || !window.fetch) return;
+        fetch(gkcUrl + verseQuery, { credentials: 'same-origin' })
             .then(function (r) { return r.ok ? r.json() : {}; })
             .catch(function () { return {}; })
             .then(function (data) {
@@ -561,6 +565,9 @@
         var pointed = w.querySelector('.hebrew-with-niqqud');
         var shown = isNT ? w.querySelector('.vs-w__o').textContent.trim() : (pointed ? pointed.textContent.trim() : w.querySelector('.vs-w__o').textContent.trim());
         var gloss = w.querySelector('.vs-w__gl');
+        // a word not glossed yet shows its Strong's meaning: on the reader's card, or as the editor field's placeholder
+        var unglossed = !!gloss && (gloss.classList.contains('vs-w__gl--lex') || (editor && !gloss.textContent.trim()));
+        var glossHTML = !gloss ? '' : (editor && unglossed ? esc(gloss.dataset.placeholder || '') : gloss.innerHTML);
         var lxx = isNT ? '' : lxxBars(w);
         var note = w.dataset.note || '';
         var fresh = state.burstFor !== i;     // a newly chosen word bursts apart; re-renders don't replay it
@@ -578,8 +585,9 @@
                     (w.dataset.lemma ? '<div class="vs-insp__lemma">' + esc(w.dataset.lemma) + '</div>' : '') +
                     (w.dataset.xlit ? '<div class="vs-insp__xlit">' + esc(w.dataset.xlit) + '</div>' : '') +
                 '</div><div class="vs-insp__o" lang="' + (isNT ? 'grc' : 'he') + '">' + esc(shown) + '</div></div>' +
-                '<div class="vs-insp__gloss ' + (w.dataset.gender ? 'g-' + w.dataset.gender : '') + (gloss && gloss.classList.contains('vs-w__gl--lex') ? ' vs-insp__gloss--lex' : '') + '"' + (gloss && gloss.title ? ' title="' + esc(gloss.title) + '"' : '') + '>' + (gloss ? gloss.innerHTML : '') + '</div>' +
+                '<div class="vs-insp__gloss ' + (w.dataset.gender ? 'g-' + w.dataset.gender : '') + (unglossed ? ' vs-insp__gloss--lex' : '') + '"' + (gloss && gloss.title ? ' title="' + esc(gloss.title) + '"' : '') + '>' + glossHTML + '</div>' +
             '</div>' +
+            (editor ? '<div class="vs-insp__sec vs-insp__edit" data-slot="edit"></div>' : '') +
             (isNT ? '' : explodeHTML(i, fresh)) +
             (!isNT && explodedParse(i) ? '' : '<div class="vs-insp__sec"><div class="vs-insp__lbl">Parse<small>' + esc(w.dataset.short || '') + '</small></div><div class="vs-chips">' + chips(w) + '</div></div>') +
             (num ? '<div class="vs-insp__sec"><div class="vs-stats">' +
@@ -597,11 +605,46 @@
             '<div class="vs-insp__sec" data-part="renderings">' + renderingsLabel(w) + renderingsHTML(w) + '</div>' +
             (lxx ? '<div class="vs-insp__sec"><div class="vs-insp__lbl">Septuagint equivalents</div>' + lxx + '</div>' : '') +
             '<div class="vs-kbd"><kbd>←</kbd> <kbd>→</kbd> step through words' + (lex.length > 1 ? ' · <kbd>1</kbd>–<kbd>' + lex.length + '</kbd> lexicon' : '') + (explodeBtn && !explodeBtn.hidden ? ' · <kbd>E</kbd> explode words' : '') + (help ? ' · <kbd>?</kbd> guide' : '') + '</div>';
+        if (editor) root.dispatchEvent(new CustomEvent('vs:before-render'));
         body.innerHTML = html;
+        if (editor) root.dispatchEvent(new CustomEvent('vs:render', { detail: { index: i, word: w, slot: body.querySelector('[data-slot="edit"]') } }));
         if (fresh) {
             var row = body.querySelector('.vx .vx-row');
             if (row) window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { row.classList.add('is-burst'); }); });
         }
+    }
+
+    // Draw the open word again where it is scrolled to. While a field in the inspector is being
+    // edited this waits until the caret has left it.
+    function editing() {
+        var a = document.activeElement;
+        return editor && a && body.contains(a) && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+    }
+    function rerender() {
+        if (state.sel < 0) return;
+        if (editing()) { state.stale = true; return; }
+        state.stale = false;
+        var top = body.parentElement.scrollTop;
+        render();
+        body.parentElement.scrollTop = top;
+    }
+    if (editor) {
+        body.addEventListener('focusout', function () {
+            setTimeout(function () { if (state.stale) rerender(); }, 0);
+        });
+        root.addEventListener('vs:select', function (e) { select(e.detail.index, e.detail); });
+        root.addEventListener('vs:refresh', function (e) {
+            var d = e.detail || {};
+            if (d.parts && d.index >= 0) {
+                partsData[d.index] = d.parts;
+                var row = words[d.index] && words[d.index].querySelector('.vx-row--card');
+                if (row) {
+                    row.insertAdjacentHTML('afterend', pieceRow(d.parts, 'vx-row--card' + (row.classList.contains('is-burst') ? ' is-burst' : '')));
+                    row.remove();
+                }
+            }
+            rerender();
+        });
     }
 
     function mark() {
@@ -649,20 +692,19 @@
         if (e.target.closest('[data-close]')) { aside.classList.remove('is-open'); return; }
         if ((b = e.target.closest('.vs-tab'))) {
             state.tab = b.dataset.tab;
-            var top = body.parentElement.scrollTop;
-            render();
-            body.parentElement.scrollTop = top;
+            rerender();
             var tab = body.querySelector('.vs-tab[aria-selected="true"]');
             if (tab) tab.focus({ preventScroll: true });
             return;
         }
         var w = e.target.closest('[data-w]');
-        if (w && !e.target.closest('a')) select(+w.dataset.w, { open: true, top: true });
+        // in the editor a card's own fields and buttons don't slide the inspector over a phone's screen
+        if (w && !e.target.closest('a')) select(+w.dataset.w, { open: !(editor && e.target.closest('[data-field], button')), top: true });
     });
 
     root.addEventListener('keydown', function (e) {
         var w = e.target.closest && e.target.closest('.vs-w');
-        if (w && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(+w.dataset.w, { open: true, top: true }); }
+        if (w && w === e.target && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(+w.dataset.w, { open: true, top: true }); }
     });
 
     document.addEventListener('keydown', function (e) {
@@ -776,9 +818,7 @@
                 if (state.sel < 0) return;
                 var n = words[state.sel].dataset.number;
                 if (!n || !state.buhl.words[n]) return;
-                var top = body.parentElement.scrollTop;      // the open word gains a tab
-                render();
-                body.parentElement.scrollTop = top;
+                rerender();      // the open word gains a tab
             });
     }
     function loadJastrow() {
@@ -792,9 +832,7 @@
                 if (state.sel < 0) return;
                 var n = words[state.sel].dataset.number;
                 if (!n || !state.jastrow.words[n]) return;
-                var top = body.parentElement.scrollTop;
-                render();
-                body.parentElement.scrollTop = top;
+                rerender();
             });
     }
     function loadQumran() {
@@ -807,9 +845,7 @@
                 state.qumran = data && data.words ? data : { words: {} };
                 if (state.sel < 0) return;
                 if (!state.qumran.words[strongsKey(words[state.sel].dataset.number)]) return;
-                var top = body.parentElement.scrollTop;
-                render();
-                body.parentElement.scrollTop = top;
+                rerender();
             });
     }
     body.addEventListener('click', function (e) {

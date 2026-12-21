@@ -366,3 +366,66 @@ def scroll_text(request, slug, page_no=None):
         ]),
     }
     return _cached(render(request, 'library_scroll_text.html', context))
+
+
+# ---- Menahem ben Saruq's Mahberet (search/menahem.py) -------------------------------------------------------
+# /library/menahem/           the letters and every headword
+# /library/menahem/<letter>/  one letter's entries, in English beside the Hebrew
+MENAHEM = {'title': 'Menahem’s Mahberet', 'full_title': 'Mahberet Menahem', 'edition': 'Filipowski’s edition, London 1854'}
+
+
+def _menahem_book(request):
+    return {
+        '@type': 'Book', 'name': MENAHEM['full_title'], 'alternateName': ['Machberet Menachem', 'מחברת מנחם'],
+        'author': {'@type': 'Person', 'name': 'Menahem ben Saruq', 'alternateName': ['Menahem ibn Saruq', 'מנחם בן סרוק']},
+        'editor': {'@type': 'Person', 'name': 'Herschell Filipowski'}, 'datePublished': '1854', 'inLanguage': 'he',
+        'url': request.build_absolute_uri('/library/menahem/'), 'isAccessibleForFree': True,
+        'sameAs': 'https://www.sefaria.org/Machberet_Menachem',
+        'workTranslation': {'@type': 'Book', 'name': 'The Mahberet of Menahem ben Saruq, in English', 'inLanguage': 'en',
+                            'url': request.build_absolute_uri('/library/menahem/')},
+    }
+
+
+def menahem_index(request):
+    from search import menahem
+    idx = menahem.letters()
+    if not idx:
+        raise Http404('Menahem is not loaded')
+    query = (request.GET.get('q') or '').strip()[:60]
+    stats = {k: f'{v:,}' for k, v in menahem.stats().items()}
+    context = {
+        'book': MENAHEM, 'letters': idx, 'stats': stats, 'credit': menahem.CREDIT_HTML,
+        'query': query, 'results': menahem.find(query) if query else None,
+        'meta_title': 'Menahem ben Saruq’s Mahberet in English: the first Hebrew dictionary of the Bible',
+        'meta_description': (f'The Mahberet of Menahem ben Saruq (Córdoba, c. 950), the first dictionary of Biblical Hebrew '
+                             f'written in Hebrew: all {stats["entries"]} entries in English beside the Hebrew, with '
+                             f'{stats["quotes"]} quotations linked to the verses.'),
+        'jsonld_schemas': _jsonld([{'@context': 'https://schema.org', **_menahem_book(request)}]),
+    }
+    if query:
+        context['meta_robots'] = 'noindex, follow'
+    return _cached(render(request, 'library_menahem_index.html', context))
+
+
+def menahem_letter(request, letter):
+    from search import menahem
+    page = menahem.letter_page(letter)
+    if page is None:
+        raise Http404('No such letter')
+    url = request.build_absolute_uri(page['href'])
+    book = _menahem_book(request)
+    some = ', '.join(e['headword'] + (f" ({e['gloss'].split(';')[0]})" if e['gloss'] else '') for e in page['entries'] if e['gloss'])[:170]
+    context = {
+        'book': MENAHEM, 'page': page, 'letters': menahem.letters(), 'credit': menahem.CREDIT_HTML,
+        'meta_title': f"Menahem’s Mahberet in English: the letter {page['name']} ({page['letter']}), {len(page['entries'])} roots",
+        'meta_description': (f"Menahem ben Saruq’s dictionary of Biblical Hebrew (c. 950) on the {len(page['entries'])} roots "
+                             f"under {page['name']}, in English beside the Hebrew: {some}")[:300],
+        'jsonld_schemas': _jsonld([
+            {'@context': 'https://schema.org', '@type': 'DefinedTermSet', 'name': f"Mahberet Menahem: {page['name']}",
+             'url': url, 'inLanguage': ['en', 'he'], 'isPartOf': book, 'isAccessibleForFree': True},
+            {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+                {'@type': 'ListItem', 'position': 1, 'name': MENAHEM['title'], 'item': request.build_absolute_uri('/library/menahem/')},
+                {'@type': 'ListItem', 'position': 2, 'name': page['name'], 'item': url}]},
+        ]),
+    }
+    return _cached(render(request, 'library_menahem_letter.html', context))

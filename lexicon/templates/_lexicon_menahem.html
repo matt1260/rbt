@@ -1,0 +1,45 @@
+{# Menahem ben Saruq on the lexicon word page: the senses the word stands in (search/menahem.py lexicon_menahem). #}
+<style>
+.lex-men [lang="he"] { font-family: var(--lex-heb-font); unicode-bidi: isolate; }
+.lex-men a { color: var(--sanctum-gold); text-decoration: none; }
+.lex-men a:hover { text-decoration: underline; }
+.lex-men-entry { border: 1px solid var(--sanctum-rule); padding: 1.1rem 1.3rem 0.9rem; margin-bottom: 1rem; }
+.lex-men-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.7rem; margin-bottom: 0.4rem; }
+.lex-men-head .lex-entry-hebrew { margin-right: 0; }
+.lex-men-src { margin-left: auto; font-family: 'Inter', sans-serif; font-size: 0.75rem; }
+.lex-men-of { font-family: 'Inter', sans-serif; font-size: 0.75rem; color: var(--sanctum-stone); }
+.lex-men .mn-sense { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); margin-top: 0.5rem; }
+.lex-men .mn-sense.is-one { grid-template-columns: minmax(0, 1fr); }
+.lex-men .mn-num { font-weight: 600; color: var(--sanctum-gold); }
+.lex-men .mn-near { margin: 0; font-size: 0.8rem; }
+.lex-men .mn-qs { margin: 0.2rem 0 0.5rem; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0.4rem 0.9rem; }
+.lex-men .mn-qs li { margin: 0; padding: 0.3rem 0; border-bottom: 1px solid var(--sanctum-rule); min-width: 0; }
+.lex-men .mn-qs li::before { content: none; }
+.lex-men .mn-q { display: block; text-align: right; font-size: 1.25rem; line-height: 1.45; }
+.lex-men .mn-q b { text-decoration: underline; text-decoration-color: var(--sanctum-gold); text-underline-offset: 4px; }
+.lex-men .mn-ref { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.6rem; font-size: 0.8rem; }
+.lex-men .mn-rbt { font-style: italic; color: var(--sanctum-ink-soft); }
+.lex-men .mn-ref .sn { display: none; }
+.lex-men .mn-say { margin: 0.2rem 0 0.5rem; line-height: 1.65; }
+.lex-men .mn-note { font-size: 0.8em; color: var(--sanctum-stone); }
+.lex-men .mn-he { display: none; }
+.lex-men-with { margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--sanctum-stone); }
+.lex-men-with [lang="he"] { font-size: 1.3em; margin: 0 0.25rem; }
+.lex-men-credit { margin-top: 0.4rem; font-size: 0.78rem; line-height: 1.5; color: var(--sanctum-stone); }
+.lex-men-credit a { color: var(--sanctum-stone); text-decoration: underline; }
+</style>
+<div class="lex-section lex-men" id="menahem">
+    <h2>Menahem ben Saruq <small>the first Hebrew dictionary, c. 950 · in English</small></h2>
+    {% for e in menahem.entries %}
+    <div class="lex-men-entry">
+        <div class="lex-men-head">
+            <span class="lex-entry-hebrew" lang="he" dir="rtl">{{ e.headword }}</span>
+            {% if e.of > 1 %}<span class="lex-men-of">{{ e.of }} senses in all</span>{% endif %}
+            <a class="lex-men-src" href="{{ e.href }}">Whole entry{% if e.more %}, {{ e.more }} more quotation{{ e.more|pluralize }}{% endif %} →</a>
+        </div>
+        {% include 'components/menahem_senses.html' with senses=e.senses %}
+        {% if e.beside %}<p class="lex-men-with">In the same sense he puts{% for b in e.beside %}<a lang="he" dir="rtl" href="{{ b.href }}">{{ b.lemma }}</a>{% endfor %}</p>{% endif %}
+    </div>
+    {% endfor %}
+    <p class="lex-men-credit">{{ menahem.credit|safe }}</p>
+</div>

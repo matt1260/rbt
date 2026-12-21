@@ -1,11 +1,14 @@
 /**
  * Old Testament verse editor (/translate/ot/).
  *
- * - Word cards: gloss and morphology are edited in place and saved on Enter/blur; gender
- *   colour saves on change; a footnote drawer per word.
- * - Paraphrase: contenteditable with a toolbar, autosave with optimistic concurrency
+ * The page is the reader's Study layout (search/templates/verse.html) with the editing added. The
+ * word inspector, its dictionaries, the scrolls and the grammar are static/verse-study.js's own.
+ *
+ * - Words: the gloss is edited on the word's card; its morphology, gender colour, footnote and
+ *   lexicon mapping in the inspector, under the word (.ote-wordedit). Saved on Enter/blur.
+ * - Texts: contenteditable with a toolbar, autosave with optimistic concurrency
  *   (a 409 from the server means the verse changed elsewhere; nothing is overwritten).
- * - Slide-out panels: chapter (left), lexicon / consonantal search / lexicon mapping (right).
+ * - Slide-out panels: chapter (left), consonantal search / lexicon mapping (right).
  */
 (function () {
   'use strict';
@@ -71,7 +74,8 @@
 
   // ------------------------------------------------------------------ niqqud toggle
   const niqqud = $('#oteNiqqud');
-  function applyNiqqud(on) { root.classList.toggle('show-niqqud', on); }
+  const study = $('#verseStudy');
+  function applyNiqqud(on) { root.classList.toggle('show-niqqud', on); if (study) study.classList.toggle('show-niqqud', on); }
   try {
     // Off unless chosen. New key: an 'on' saved while on was the default shouldn't carry over.
     const stored = localStorage.getItem('oteNiqqudChoice');
@@ -83,44 +87,31 @@
     try { localStorage.setItem('oteNiqqudChoice', niqqud.checked ? '1' : '0'); } catch (e) { /* ignore */ }
   });
 
-  // ------------------------------------------------------------------ hebrew line ↔ cards
+  // ------------------------------------------------------------------ words: card, inspector, editing fields
+  // A word is its card (#token-<id>) in the interlinear and its fields (.ote-wordedit), which live
+  // in #oteWordEdits and are moved into the inspector while the word is open, so an unsaved
+  // footnote stays as it was typed when another word is opened.
   const cardOf = (id) => document.getElementById('token-' + id);
-  function activateCard(id, scroll) {
-    $$('.ote-card.is-active, .ote-hebrew__word.is-active').forEach((el) => el.classList.remove('is-active'));
+  const wordEdits = $('#oteWordEdits');
+  const editOf = (id) => $(`.ote-wordedit[data-token="${id}"]`);
+  const wordOf = (el) => el.closest('.ote-card, .ote-wordedit');
+  const refreshInspector = (detail) => study && study.dispatchEvent(new CustomEvent('vs:refresh', { detail }));
+  function openWord(id) {
     const card = cardOf(id);
-    const word = $(`.ote-hebrew__word[data-token="${id}"]`);
-    if (card) card.classList.add('is-active');
-    if (word) word.classList.add('is-active');
-    if (card && scroll) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (card && !card.classList.contains('is-sel')) study.dispatchEvent(new CustomEvent('vs:select', { detail: { index: Number(card.dataset.w), open: true } }));
+    return card;
   }
-  $$('.ote-hebrew__word').forEach((word) => {
-    word.addEventListener('click', () => {
-      activateCard(word.dataset.token, true);
-      const gloss = $('.ote-gloss', cardOf(word.dataset.token));
-      if (gloss) setTimeout(() => gloss.focus(), 350);
+  if (study && wordEdits) {
+    study.addEventListener('vs:before-render', () => $$('.vs-insp .ote-wordedit', study).forEach((el) => wordEdits.appendChild(el)));
+    study.addEventListener('vs:render', (e) => {
+      const fields = editOf(e.detail.word.dataset.token);
+      if (fields && e.detail.slot) e.detail.slot.appendChild(fields);
     });
-    word.addEventListener('mouseenter', () => cardOf(word.dataset.token)?.classList.add('is-active'));
-    word.addEventListener('mouseleave', () => { if (!word.classList.contains('is-active')) cardOf(word.dataset.token)?.classList.remove('is-active'); });
-  });
-  $$('.ote-card').forEach((card) => {
-    card.addEventListener('focusin', () => activateCard(card.dataset.token, false));
-  });
-
-  // ------------------------------------------------------------------ balanced card rows
-  // As many columns as fit, then evened out so the last row isn't a lone card
-  // (7 words in room for 6 → 4 + 3).
-  const cardGrid = $('.ote-cards');
-  function balanceCards() {
-    if (!cardGrid) return;
-    const count = $$('.ote-card', cardGrid).length;
-    const gap = 8, minWidth = 200;
-    const fit = Math.max(1, Math.floor((cardGrid.clientWidth + gap) / (minWidth + gap)));
-    const rows = Math.ceil(count / fit);
-    cardGrid.style.setProperty('--ote-cols', String(Math.max(1, Math.ceil(count / rows))));
-  }
-  if (cardGrid) {
-    balanceCards();
-    if (window.ResizeObserver) new ResizeObserver(balanceCards).observe(cardGrid);
+    refreshInspector();   // the inspector drew its first word before this script ran
+    // The gloss in the inspector, or a double click on a word in the Hebrew line: edit it on its card.
+    const editGloss = (card) => { const g = card && $('.ote-gloss', card); if (g) { g.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); beginEdit(g); } };
+    study.addEventListener('click', (e) => { if (e.target.closest('.vs-insp__gloss')) editGloss($('.ote-card.is-sel')); });
+    study.addEventListener('dblclick', (e) => { const w = e.target.closest('.vs-ow'); if (w) editGloss(cardOf(w.dataset.token)); });
   }
 
   // ------------------------------------------------------------------ inline fields (gloss, morphology)
@@ -177,8 +168,8 @@
     const original = field.dataset.original || '';
     const value = field.textContent.replace(/\s+/g, ' ').trim();
     if (value === original) { endEdit(field, original); return; }
-    const card = field.closest('.ote-card');
-    const id = Number(card.dataset.token);
+    const id = Number(wordOf(field).dataset.token);
+    const card = cardOf(id);
     endEdit(field, value);
     field.classList.add('is-saving');
     try {
@@ -192,11 +183,20 @@
             if (g && !g.isContentEditable) showGloss(g, data.english);
           }
         });
-        $$(`.ote-hebrew__word[data-token="${id}"]`).forEach((w) => { w.title = data.english.replace(/<[^>]+>/g, ''); });
         $('#oteLiteral').innerHTML = data.literal || '';
+        refreshInspector();
         toast(data.updated === 1 ? 'Gloss saved' : `Gloss saved · ${data.updated.toLocaleString()} words updated`);
       } else {
-        await call(api.apiMorphology, { method: 'POST', body: { id, morphology: value } });
+        const data = await call(api.apiMorphology, { method: 'POST', body: { id, morphology: value } });
+        card.dataset.morph = data.info.morph_text;
+        card.dataset.short = data.info.short_morph;
+        card.dataset.gender = data.info.gender;
+        $('.vs-w__mo', card).textContent = data.info.short_morph;
+        const gloss = $('.ote-gloss', card);
+        gloss.classList.toggle('g-m', data.info.gender === 'm');
+        gloss.classList.toggle('g-f', data.info.gender === 'f');
+        refreshInspector({ index: Number(card.dataset.w), parts: data.parts });
+        toast('Morphology saved');
       }
       field.classList.remove('is-saving');
       flashState(field, 'is-saved');
@@ -228,19 +228,16 @@
   // ------------------------------------------------------------------ gender
   $$('.ote-gender').forEach((select) => {
     select.addEventListener('change', async () => {
-      const card = select.closest('.ote-card');
-      const id = Number(card.dataset.token);
-      const previous = card.dataset.gender;
+      const id = Number(wordOf(select).dataset.token);
+      const previous = cardOf(id).dataset.tint;
       try {
         const data = await call(api.apiGender, { method: 'POST', body: { id, gender: select.value } });
         (data.verse_ids || []).forEach((otherId) => {
           const other = cardOf(otherId);
           if (!other) return;
-          other.dataset.gender = data.gender;
-          const sel = $('.ote-gender', other);
+          other.dataset.tint = data.gender;
+          const sel = $('.ote-gender', editOf(otherId));
           if (sel) sel.value = data.gender;
-          const word = $(`.ote-hebrew__word[data-token="${otherId}"]`);
-          if (word) word.dataset.gender = data.gender;
         });
         toast(`Gender saved · ${data.updated.toLocaleString()} words`);
       } catch (err) {
@@ -915,7 +912,7 @@
     mediaCtx = ctx;
     const kind = ctx.block ? (isVideo(mediaOf(ctx.block)) ? 'video' : 'image') : ctx.kind;
     ctx.kind = kind;
-    $('#oteMediaTitle').textContent = `${ctx.block ? 'Edit' : 'Add'} ${kind} · ${ctx.t.label.toLowerCase()}`;
+    $('#oteMediaTitle').textContent = `${ctx.block ? 'Edit' : 'Add'} ${kind} · ${ctx.t.label}`;
     $('#oteMediaUrlLabel').firstChild.textContent = kind === 'video' ? 'Video URL ' : 'Image URL ';
     mediaUrl.value = ctx.block ? mediaSrc(ctx.block) : '';
     const notes = ctx.block && notesOf(ctx.block);
@@ -996,7 +993,7 @@
 
   function removeMedia() {
     if (!mediaCtx || !mediaCtx.block) return;
-    if (!window.confirm(`Remove this ${mediaCtx.kind} and its notes from the ${mediaCtx.t.label.toLowerCase()}?`)) return;
+    if (!window.confirm(`Remove this ${mediaCtx.kind} and its notes from the ${mediaCtx.t.label}?`)) return;
     const { t, block } = mediaCtx;
     closeMedia();
     block.remove();
@@ -1113,6 +1110,7 @@
     setRendered(t.el, html);
     prepareMedia(t.el);
     t.source.value = html;
+    renderSigns();
   }
 
   function makeText(section) {
@@ -1176,7 +1174,7 @@
       t.conflictBar.hidden = true;
       t.suppressAutosave = false;
       refreshDirty(t);
-      toast(`Loaded the stored ${t.label.toLowerCase()}.`);
+      toast(`Loaded the stored ${t.label}.`);
     });
     $('[data-act="conflict-keep"]', section).addEventListener('click', () => {
       if (!t.pendingConflict) return;
@@ -1208,9 +1206,9 @@
     });
 
     t.resetBtn.addEventListener('click', () => {
-      if (!changedSinceLoad(t)) { toast(`No changes to the ${t.label.toLowerCase()} since you opened the page.`); return; }
+      if (!changedSinceLoad(t)) { toast(`No changes to the ${t.label} since you opened the page.`); return; }
       const saved = t.lastSavedHtml !== t.loadedRendered;
-      if (!window.confirm(`Reset the ${t.label.toLowerCase()} to how it was when you opened this page?` +
+      if (!window.confirm(`Reset the ${t.label} to how it was when you opened this page?` +
         (saved ? '\n\nYour edits were already saved, so the original is saved back.' : ''))) return;
       t.autosave.cancel();
       t.suppressAutosave = false;
@@ -1239,6 +1237,50 @@
   window.addEventListener('beforeunload', (e) => {
     if (texts.some(isDirty) || $$('.ote-footnote__status.is-dirty').length) { e.preventDefault(); e.returnValue = ''; }
   });
+
+  // ------------------------------------------------------------------ signs
+  // The verse's pictures and videos as the reader lists them under the words, each once. They are
+  // the blocks in the texts themselves: opening one edits it, and edits to the texts redraw them.
+  const signs = $('#oteSigns');
+  function renderSigns() {
+    if (!signs) return;
+    const row = $('#oteSignsRow');
+    const seen = new Set();
+    row.innerHTML = '';
+    texts.forEach((t) => mediaBlocks(t.el).forEach((block) => {
+      const src = mediaSrc(block);
+      if (!src || seen.has(src)) return;
+      seen.add(src);
+      const video = isVideo(mediaOf(block));
+      const notes = (notesOf(block) ? notesOf(block).textContent : '').replace(/\s+/g, ' ').trim();
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'ote-sign';
+      tile.title = `Edit this ${video ? 'video' : 'image'} and its notes`;
+      tile.innerHTML = `<span class="ote-sign__pic">${video ? '<i class="fas fa-play" aria-hidden="true"></i>' : ''}<img alt="" loading="lazy"></span><span class="ote-sign__cap">${escapeHtml(notes || 'No notes yet')}</span>`;
+      const img = $('img', tile);
+      if (video) thumbFor(src).then((thumb) => { if (thumb) img.src = thumb; }); else img.src = src;
+      tile.addEventListener('click', () => { setActiveText(t); openMedia({ t, block }); });
+      row.appendChild(tile);
+    }));
+    signs.hidden = !seen.size;
+    $('#oteSignsCount').textContent = `${seen.size} · open one to edit it`;
+  }
+  renderSigns();
+  texts.forEach((t) => [t.el, t.source].forEach((el) => el.addEventListener('input', debounce(renderSigns, 500))));
+
+  // The side columns stick below the toolbar, which wraps to more rows on narrow windows.
+  const toolbar = $('.ote-toolbar');
+  if (toolbar && study) {
+    const siteHeader = document.getElementById('site-header');   // sticky too
+    const place = () => {
+      const top = siteHeader && /sticky|fixed/.test(getComputedStyle(siteHeader).position) ? Math.floor(siteHeader.offsetHeight) : 0;
+      root.style.setProperty('--ote-top', top + 'px');
+      study.style.setProperty('--vs-stick', top + (getComputedStyle(toolbar).position === 'sticky' ? toolbar.offsetHeight : 0) + 'px');
+    };
+    place();
+    if (window.ResizeObserver) new ResizeObserver(() => { place(); window.dispatchEvent(new Event('resize')); }).observe(toolbar);
+  }
 
   // ------------------------------------------------------------------ insert popover
   const pop = $('#oteInsertPop');
@@ -1294,11 +1336,17 @@
   document.addEventListener('mousedown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('[data-insert]')) closePop(); });
 
   // ------------------------------------------------------------------ footnote drawers
-  $$('.ote-card').forEach((card) => {
-    const drawer = $('.ote-footnote', card);
-    const editor = $('.ote-footnote__editor', card);
-    const fnStatus = $('.ote-footnote__status', card);
-    const noteBtn = $('[data-act="footnote"]', card);
+  $$('.ote-wordedit').forEach((fields) => {
+    const card = cardOf(fields.dataset.token);
+    const drawer = $('.ote-footnote', fields);
+    const editor = $('.ote-footnote__editor', fields);
+    const fnStatus = $('.ote-footnote__status', fields);
+    const noteBtn = $('[data-act="footnote"]', fields);
+    const cardBtn = $('[data-act="card-footnote"]', card);
+    function markNote(html) {
+      [noteBtn, cardBtn].forEach((b) => b.classList.toggle('has-note', !!html));
+      cardBtn.title = html ? "Edit this word's footnote" : 'Add a footnote to this word';
+    }
     let lastSaved = editor.innerHTML.trim();
 
     function setFnStatus(text, cls) {
@@ -1312,12 +1360,14 @@
     }
     function toggleDrawer(open) {
       drawer.hidden = !open;
-      card.classList.toggle('has-note-open', open);
-      if (open) { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); editor.focus(); }
+      noteBtn.setAttribute('aria-expanded', String(open));
+      if (open) { drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); editor.focus({ preventScroll: true }); }
     }
 
     noteBtn.addEventListener('click', () => toggleDrawer(drawer.hidden));
-    $('[data-act="fn-close"]', card).addEventListener('click', () => {
+    // The note button on the card opens the word with its footnote ready to edit.
+    cardBtn.addEventListener('click', (e) => { e.stopPropagation(); openWord(fields.dataset.token); toggleDrawer(true); });
+    $('[data-act="fn-close"]', fields).addEventListener('click', () => {
       if (fnSerialize() !== lastSaved && !window.confirm('Close without saving this footnote?')) return;
       editor.innerHTML = lastSaved;
       setFnStatus('', '');
@@ -1334,8 +1384,7 @@
         editor.dataset.baseHash = data.hash;
         lastSaved = data.html;
         if (editor.innerHTML.trim() !== data.html) editor.innerHTML = data.html;
-        noteBtn.classList.toggle('has-note', !!data.html);
-        noteBtn.title = data.html ? "Edit this word's footnote" : 'Add a footnote to this word';
+        markNote(data.html);
         setFnStatus(data.html ? 'Saved' : 'Removed', 'is-ok');
         noteSaved(markerId, data.html, data.hash, card);
       } catch (err) {
@@ -1349,7 +1398,7 @@
         } else setFnStatus(`Not saved: ${err.message}`, 'is-bad');
       }
     }
-    $('[data-act="fn-save"]', card).addEventListener('click', saveFootnote);
+    $('[data-act="fn-save"]', fields).addEventListener('click', saveFootnote);
     // The same note saved from the verse's footnote cards: show it here too, unless edited here.
     const markerId = (card.dataset.marker || '').replace('?footnote=', '');
     document.addEventListener('ote:note-saved', (e) => {
@@ -1357,14 +1406,14 @@
       editor.innerHTML = e.detail.html;
       editor.dataset.baseHash = e.detail.hash;
       lastSaved = e.detail.html;
-      noteBtn.classList.toggle('has-note', !!e.detail.html);
+      markNote(e.detail.html);
     });
-    $('[data-act="fn-marker"]', card).addEventListener('click', () => {
+    $('[data-act="fn-marker"]', fields).addEventListener('click', () => {
       insertHtml(activeText.el, markerHtml(card));
       activeText.el.dispatchEvent(new Event('input', { bubbles: true }));
-      toast(`Footnote marker inserted into the ${activeText.label.toLowerCase()}.`);
+      toast(`Footnote marker inserted into the ${activeText.label}.`);
     });
-    $('[data-act="fn-copy"]', card).addEventListener('click', (e) => {
+    $('[data-act="fn-copy"]', fields).addEventListener('click', (e) => {
       copyText(markerHtml(card)).then(() => { e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy marker'; }, 1500); });
     });
   });
@@ -1473,7 +1522,7 @@
         if (isDirty(t) && !t.pendingConflict) await save(t);
         if (t.pendingConflict || isDirty(t)) {
           del.disabled = false;
-          toast(`Save the ${t.label.toLowerCase()} first (it has a conflict or unsaved changes).`, true);
+          toast(`Save the ${t.label} first (it has a conflict or unsaved changes).`, true);
           return;
         }
       }
@@ -1598,7 +1647,7 @@
   });
 
   // ------------------------------------------------------------------ panels
-  const panels = { chapter: $('#otePanelChapter'), lexicon: $('#otePanelLexicon') };
+  const panels = { chapter: $('#otePanelChapter'), search: $('#otePanelSearch') };
   const scrim = $('.ote-scrim');
   function openPanel(name) {
     Object.entries(panels).forEach(([key, panel]) => {
@@ -1618,12 +1667,14 @@
   }
   $$('[data-toggle-panel]').forEach((b) => b.addEventListener('click', () => {
     const name = b.dataset.togglePanel;
-    panels[name].classList.contains('is-open') ? closePanels() : openPanel(name);
+    if (panels[name].classList.contains('is-open')) { closePanels(); return; }
+    if (name === 'search') showTab('search');
+    openPanel(name);
   }));
   $$('[data-close-panel]').forEach((b) => b.addEventListener('click', closePanels));
 
   // A click outside the open side panel closes it, except on what opens or drives a panel
-  // (lexicon chips, map icons, the top bar's panel buttons) and in pop-ups the panel opens.
+  // (Map to lexicon, the top bar's panel buttons) and in pop-ups the panel opens.
   // Only when the press also began outside, so selecting text in the panel and releasing
   // past its edge doesn't close it.
   let pressedInPanel = false;
@@ -1633,7 +1684,7 @@
   document.addEventListener('click', (e) => {
     const openPanelEl = Object.values(panels).find((p) => p.classList.contains('is-open'));
     if (!openPanelEl || pressedInPanel || !document.contains(e.target) || openPanelEl.contains(e.target)) return;
-    if (e.target.closest('.ote-card__lex .popup-container, .ote-etym-chip, [data-act="map"], [data-toggle-panel], .gemini-modal, .ote-pop, .ote-toast')) return;
+    if (e.target.closest('[data-act="map"], [data-toggle-panel], .gemini-modal, .ote-pop, .ote-toast')) return;
     closePanels();
   });
   document.addEventListener('keydown', (e) => {
@@ -1648,219 +1699,11 @@
 
   // Panel tabs
   function showTab(name) {
-    $$('.ote-tab', panels.lexicon).forEach((t) => t.classList.toggle('is-active', t.dataset.tab === name));
-    $$('.ote-tabpane', panels.lexicon).forEach((p) => p.classList.toggle('is-active', p.dataset.pane === name));
+    $('#oteToolTitle').textContent = name === 'map' && mapState.ref ? `Map · ${mapState.ref}` : name === 'map' ? 'Map to a lexicon entry' : 'Search the Hebrew';
+    $$('.ote-tab', panels.search).forEach((t) => t.classList.toggle('is-active', t.dataset.tab === name));
+    $$('.ote-tabpane', panels.search).forEach((p) => p.classList.toggle('is-active', p.dataset.pane === name));
   }
   $$('.ote-tab').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
-
-  // ------------------------------------------------------------------ lexicon panel
-  const lexTitle = $('#oteLexTitle'), lexWord = $('#oteLexWord'), lexChips = $('#oteLexChips'), lexContent = $('#oteLexContent');
-  let lexCard = null;
-  // the pane's top block is the word inspector's header now (pointed word, gloss, parse, links)
-  lexWord.removeAttribute('dir');
-  lexWord.classList.add('ote-insp');
-  lexContent.innerHTML = '<p class="ote-muted">Click a dictionary chip on a word card (Strong’s, Fürst, Ges., BDB, Buhl, LXX) or its Etym. mark.</p>';
-
-  // Short chip labels keep a card's lexicon row on one line; the full name stays for the
-  // tooltip and the side panel.
-  const CHIP_SHORT = { STRONGS: "Strong's", 'FÜRST': 'Fürst', GESENIUS: 'Ges.', BDB: 'BDB', LXX: 'LXX' };
-  $$('.ote-card__lex .popup-container > :first-child').forEach((trigger) => {
-    const full = trigger.textContent.trim();
-    trigger.dataset.full = full;
-    trigger.title = { STRONGS: "Strong's", 'FÜRST': 'Fürst', GESENIUS: 'Gesenius', BDB: 'Brown-Driver-Briggs', LXX: 'Septuagint' }[full.toUpperCase()] || full;
-    trigger.textContent = CHIP_SHORT[full.toUpperCase()] || full;
-  });
-  function chipLabel(container) {
-    const trigger = container.firstElementChild;
-    return trigger ? (trigger.title || trigger.dataset.full || trigger.textContent).trim() : 'Lexicon';
-  }
-
-  // ------------------------------------------------------------------ the library: Klein + Gesenius-Buhl
-  // Loaded once for the verse's words after the page (search/library.py: etymology, buhl_for_words).
-  // Buhl becomes a dictionary chip on each card; Klein's etymology shows under the dictionaries in
-  // the word inspector, as on the public verse page (static/verse-study.js).
-  const library = { klein: null, buhl: null };
-  const cardNumber = (card) => tokenStrongsNumber(card.dataset.strongs).replace(/^H/, '');
-  const MATCH_NOTE = {
-    'pointed+gloss': 'Linked by spelling, and by meaning where Klein has several words spelled the same way',
-    'consonantal+gloss': 'Linked by consonants and meaning (the pointing differs)',
-    'skeleton+gloss': 'Linked by meaning; Klein spells it with or without vowel letters',
-    'pointed-ambiguous': 'Possible match: same spelling, meanings not compared',
-  };
-
-  // Entry HTML from the library was built on the server from escaped text; names and glosses are text.
-  function buhlHTML(list, credit) {
-    return '<div class="ote-lexicon-title">Gesenius–Buhl · 1915 · in English</div>' + list.map((e) => {
-      const long = e.body.length > 2400;
-      return `<div class="ote-lib-entry">
-        <div class="ote-lib-head"><span class="ote-lib-hw" lang="he" dir="rtl">${escapeHtml(e.headword)}</span>${e.homonym ? `<sup class="ote-lib-hom" title="Buhl’s homonym number">${escapeHtml(e.homonym)}</sup>` : ''}${e.note ? `<span class="ote-lib-match" title="${escapeHtml(e.note)}">${/inside/.test(e.note) ? 'related entry' : 'matched by meaning'}</span>` : ''}
-          <span class="ote-lib-pages">${(e.pages || []).map((pg) => `<a href="${escapeHtml(pg.href)}" target="_blank" rel="noopener" title="Page ${escapeHtml(pg.printed)} of the edition: English beside the German and the printed page">p. ${escapeHtml(pg.printed)}</a>`).join(' ')}</span></div>
-        <div class="ote-lib-body${long ? ' is-long' : ''}">${e.body}</div>${long ? '<button type="button" class="ote-lib-more">Show the whole entry</button>' : ''}
-      </div>`;
-    }).join('') + `<p class="ote-lib-credit"><a href="/library/gesenius-buhl/" target="_blank" rel="noopener">Gesenius–Buhl page by page</a>${credit ? ' · ' + credit : ''}</p>`;
-  }
-
-  function kleinHTML(list, credit) {
-    const key = (e) => (e.homonyms && e.homonyms.length > 1 ? `${e.headword}|${e.homonyms.length}` : '');
-    return list.map((e, k) => {
-      const kk = key(e);
-      const last = kk && !list.slice(k + 1).some((x) => key(x) === kk);
-      const here = list.filter((x) => key(x) === kk).map((x) => x.homonym);
-      const note = MATCH_NOTE[e.method];
-      const map = !last ? '' : `<div class="ote-lib-homs"><div class="ote-lib-homs__t">Klein separates ${e.homonyms.length} words spelled <span lang="he" dir="rtl">${escapeHtml(e.headword)}</span></div><ol>${
-        e.homonyms.map((h) => `<li${here.includes(h.n) ? ' class="is-cur" title="Linked to this word"' : ''}><b>${escapeHtml(h.n)}</b><span>${escapeHtml(h.gloss || '')}</span><span class="ote-lib-homs__n">${
-          (h.strongs || []).map((n) => `<a href="/lexicon/hebrew/h${n}/" target="_blank" rel="noopener">H${n}</a>`).join(' ') || '—'}</span></li>`).join('')
-      }</ol></div>`;
-      return `<div class="ote-lib-entry">
-        <div class="ote-lib-head"><span class="ote-lib-hw" lang="he" dir="rtl">${escapeHtml(e.headword)}</span>${e.homonym ? `<sup class="ote-lib-hom" title="Klein’s homonym number">${escapeHtml(e.homonym)}</sup>` : ''}${e.morph ? `<span class="ote-lib-morph">${escapeHtml(e.morph)}</span>` : ''}${note ? `<span class="ote-lib-match" title="${escapeHtml(note)}">${e.method === 'pointed-ambiguous' ? 'possible match' : 'matched by meaning'}</span>` : ''}</div>
-        ${e.etymology ? `<div class="ote-lib-etym">${e.etymology}</div>` : '<div class="ote-lib-etym ote-muted"><i>Klein gives no derivation for this word.</i></div>'}
-        ${map}
-        ${e.senses || e.derivatives ? `<details class="ote-lib-senses"><summary>Klein’s meanings${e.derivatives ? ' and derivatives' : ''}</summary>${e.senses || ''}${e.derivatives ? `<p>${e.derivatives}</p>` : ''}</details>` : ''}
-      </div>`;
-    }).join('') + (credit && credit.html ? `<p class="ote-lib-credit">${credit.html}</p>` : '');
-  }
-
-  // a Buhl chip on each card that has an entry, after BDB (before the LXX chip and the count bar)
-  function addBuhlChips() {
-    $$('.ote-card').forEach((card) => {
-      const n = cardNumber(card);
-      const list = n && library.buhl.words[n];
-      const row = $('.ote-card__lex', card);
-      if (!list || !list.length || !row || $('.buhl-popup', row)) return;
-      const box = document.createElement('span');
-      box.className = 'popup-container buhl-popup';
-      box.innerHTML = `<span class="buhl-trigger" data-full="Gesenius–Buhl" title="Gesenius–Buhl">Buhl</span><div class="popup-content">${buhlHTML(list, library.buhl.credit)}</div>`;
-      const after = $('.bdb-popup', row) || $('.gesenius-popup', row) || $('.fuerst-popup', row) || $('.strongs-popup', row);
-      if (after) after.after(' ', box); else row.prepend(box, ' ');
-    });
-  }
-  function markKlein() {
-    $$('.ote-card').forEach((card) => {
-      const n = cardNumber(card);
-      const row = $('.ote-card__lex', card);
-      if (!row || !n || !(library.klein.words[n] || []).length || $('.ote-etym-chip', row)) return;
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'ote-etym-chip';
-      chip.title = 'Klein’s etymology';
-      chip.textContent = 'Etym.';
-      row.appendChild(chip);
-    });
-  }
-  async function loadLibrary() {
-    const numbers = [...new Set($$('.ote-card').map(cardNumber).filter(Boolean))];
-    if (!numbers.length) return;
-    const get = (url) => fetch(`${url}?n=${numbers.join(',')}`, { credentials: 'same-origin' })
-      .then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-    const [klein, buhl] = await Promise.all([get('/word/hebrew/etymology/'), get('/word/hebrew/gesenius-buhl/')]);
-    library.klein = klein && klein.words ? klein : { words: {} };
-    library.buhl = buhl && buhl.words ? buhl : { words: {} };
-    addBuhlChips();
-    markKlein();
-    if (lexCard && panels.lexicon.classList.contains('is-open')) {
-      const open = $('.ote-card__lex .popup-container.is-open', lexCard);
-      if (open) showLexicon(lexCard, open, { keepScroll: true });
-    }
-  }
-  setTimeout(loadLibrary, 300);
-
-  // ------------------------------------------------------------------ word inspector (lexicon pane)
-  function inspectorHead(card) {
-    const n = cardNumber(card);
-    const parts = (card.dataset.strongs || '').split(/[\/|]/).map((p) => p.split('='))
-      .filter((p) => /^H\d/.test(p[0]) && parseInt(p[0].slice(1), 10) < 9000);
-    const lemma = parts.length ? parts[0][1] || '' : '';
-    const gloss = $('.ote-gloss', card);
-    const morph = $('.ote-morph', card);
-    const code = $('.ote-morph-code', card);
-    return `<div class="ote-insp__top">
-        <div class="ote-insp__meta">
-          <div class="ote-insp__ref">${escapeHtml(card.dataset.ref || '')}</div>
-          ${lemma ? `<div class="ote-insp__lemma" lang="he" dir="rtl">${escapeHtml(lemma)}</div>` : ''}
-        </div>
-        <div class="ote-insp__word" lang="he" dir="rtl">${escapeHtml(card.dataset.niqqud || '')}</div>
-      </div>
-      ${gloss && gloss.textContent.trim() ? `<div class="ote-insp__gloss g-${escapeHtml(card.dataset.gender || '0')}">${gloss.innerHTML}</div>` : ''}
-      ${morph && morph.textContent.trim() ? `<div class="ote-insp__morph">${escapeHtml(morph.textContent.trim())}${code ? ` <code>${escapeHtml(code.textContent)}</code>` : ''}</div>` : ''}
-      <div class="ote-insp__stats">
-        ${card.dataset.countConsonantal ? `<span><b>${escapeHtml(card.dataset.countConsonantal)}</b> with these consonants</span>` : ''}
-        ${n ? `<span>Strong’s <b>H${n}</b></span><a href="/lexicon/hebrew/h${n}/" target="_blank" rel="noopener">Lexicon page ↗</a><a href="/word/hebrew/${n}/" target="_blank" rel="noopener">Every occurrence ↗</a>` : ''}
-      </div>`;
-  }
-
-  function showLexicon(card, container, opts = {}) {
-    lexCard = card;
-    const body = lexContent.closest('.ote-panel__body');
-    const top = body ? body.scrollTop : 0;
-    const etymOnly = container.classList.contains('ote-etym-chip');
-    const containers = $$('.ote-card__lex .popup-container', card);
-    if (etymOnly) container = $('.ote-card__lex .popup-container.is-open', card) || containers[0];
-    $$('.ote-card__lex .popup-container.is-open').forEach((c) => c.classList.remove('is-open'));
-    if (container) container.classList.add('is-open');
-    lexWord.innerHTML = inspectorHead(card);
-    lexTitle.textContent = `Word ${card.querySelector('.ote-card__num')?.textContent.trim() || ''} · ${card.dataset.ref}`;
-    lexChips.innerHTML = '';
-    containers.forEach((c, k) => {
-      const tab = document.createElement('button');
-      tab.type = 'button';
-      tab.className = 'ote-dtab' + (c === container ? ' is-active' : '');
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-selected', String(c === container));
-      tab.textContent = chipLabel(c).replace('Brown-Driver-Briggs', 'BDB').replace('Septuagint', 'LXX').replace('Gesenius–Buhl', 'Buhl');
-      tab.title = chipLabel(c);
-      tab.addEventListener('click', () => showLexicon(card, c, { keepScroll: true }));
-      lexChips.appendChild(tab);
-    });
-    const content = container && $('.popup-content', container);
-    lexContent.innerHTML = content ? content.innerHTML : '<p class="ote-muted">No dictionary entry for this word.</p>';
-
-    let etym = $('#oteLexEtym');
-    if (!etym) {
-      etym = document.createElement('section');
-      etym.id = 'oteLexEtym';
-      etym.className = 'ote-insp__etym';
-      lexContent.after(etym);
-    }
-    const n = cardNumber(card);
-    const kl = library.klein && n && library.klein.words[n];
-    etym.innerHTML = !library.klein ? '<div class="ote-insp__lbl">Etymology <small>Klein 1987</small></div><p class="ote-muted">Loading…</p>'
-      : kl && kl.length ? `<div class="ote-insp__lbl">Etymology <small>Klein 1987</small></div>${kleinHTML(kl, library.klein.credit)}` : '';
-    etym.hidden = !etym.innerHTML;
-
-    showTab('lexicon');
-    openPanel('lexicon');
-    activateCard(card.dataset.token, false);
-    if (body) {
-      if (etymOnly) setTimeout(() => etym.scrollIntoView({ block: 'start', behavior: 'smooth' }), 320);
-      else body.scrollTop = opts.keepScroll ? top : 0;
-    }
-  }
-
-  lexContent.closest('.ote-panel__body')?.addEventListener('click', (e) => {
-    const b = e.target.closest('.ote-lib-more');
-    if (!b) return;
-    const box = b.previousElementSibling;
-    const open = !box.classList.contains('is-open');
-    box.classList.toggle('is-open', open);
-    b.textContent = open ? 'Show less' : 'Show the whole entry';
-  });
-
-  document.addEventListener('click', (e) => {
-    const etymChip = e.target.closest('.ote-card__lex .ote-etym-chip');
-    if (etymChip) {
-      e.preventDefault();
-      showLexicon(etymChip.closest('.ote-card'), etymChip);
-      return;
-    }
-    const container = e.target.closest('.ote-card__lex .popup-container');
-    if (container) {
-      e.preventDefault();
-      showLexicon(container.closest('.ote-card'), container);
-      return;
-    }
-    const map = e.target.closest('[data-act="map"]');
-    if (map) openMap(map.closest('.ote-card'));
-  });
 
   // ------------------------------------------------------------------ consonantal search
   const searchResults = $('#oteSearchResults');
@@ -1891,7 +1734,11 @@
   ['#oteSearchTerm', '#oteSearchTerm2'].forEach((sel) => $(sel).addEventListener('keydown', (e) => { if (e.key === 'Enter') searchConsonantal(); }));
 
   // ------------------------------------------------------------------ lexicon mapping
-  const mapState = { niqqud: '', consonantal: '' };
+  const mapState = { niqqud: '', consonantal: '', ref: '' };
+  document.addEventListener('click', (e) => {
+    const button = e.target.closest('.ote-wordedit [data-act="map"]');
+    if (button) openMap(cardOf(wordOf(button).dataset.token));
+  });
 
   // The strongs field packs morphemes ("H9005=ל=to/H3651c=כֵּן=so"); the mapping is keyed on
   // the first lexical number as H<int>. H9xxx are grammatical markers, used only as a fallback.
@@ -1915,6 +1762,7 @@
   function openMap(card) {
     mapState.niqqud = card.dataset.niqqud;
     mapState.consonantal = card.dataset.consonantal;
+    mapState.ref = card.dataset.ref;
     $('#oteMapNiqqud').textContent = mapState.niqqud;
     $('#oteMapConsonantal').textContent = mapState.consonantal;
     $('#oteMapStrongs').value = tokenStrongsNumber(card.dataset.strongs);
@@ -1922,10 +1770,8 @@
     $('#oteMapTerm').value = prefill;
     if (/[֐-׿]/.test(prefill)) $('#oteMapMatch').value = 'root';
     $('#oteMapResults').innerHTML = '';
-    lexTitle.textContent = `Map · ${card.dataset.ref}`;
     showTab('map');
-    openPanel('lexicon');
-    activateCard(card.dataset.token, false);
+    openPanel('search');
   }
 
   function renderLexEntry(entry, type) {
@@ -1989,7 +1835,7 @@
       const data = await call(api.apiAddMapping, { method: 'POST', body: payload });
       if (!data.success) throw new Error(data.error || 'Failed to add mapping');
       btn.innerHTML = '<i class="fas fa-check"></i> Mapped';
-      toast('Mapping added. Reload the page to see it on the word card.');
+      toast('Mapping added. Reload the page to see it in the word inspector.');
     } catch (err) {
       btn.disabled = false;
       toast(`Mapping not added: ${err.message}`, true);
