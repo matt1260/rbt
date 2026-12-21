@@ -12,7 +12,7 @@ from translate.translator import (
     convert_book_name,
 )
 from search.db_utils import safe_cache_get, safe_cache_set
-from search.library import buhl_stats, lexicon_buhl, lexicon_etymology, lexicon_library_map
+from search.library import buhl_stats, lexicon_buhl, lexicon_etymology, lexicon_jastrow, lexicon_library_map
 from search.seo_utils import generate_lexicon_schema, _get_verse_url
 from search.views.utils import strip_hebrew_vowels
 
@@ -277,6 +277,7 @@ def lexicon_word_detail(request, strongs):
 
     klein = lexicon_etymology(word['strong_number'])
     buhl = lexicon_buhl(word['strong_number'])
+    jastrow = lexicon_jastrow(word['strong_number'])
 
     # neighbours in Strong's order, and the letter this word files under
     every = _all_dictionary_words()
@@ -328,6 +329,7 @@ def lexicon_word_detail(request, strongs):
         'rbt_entry': rbt_entry(word['strong_number']),
         'klein': klein,
         'buhl': buhl,
+        'jastrow': jastrow,
         'prev_word': prev_word,
         'next_word': next_word,
         'letter': letter,

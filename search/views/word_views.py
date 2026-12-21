@@ -199,6 +199,20 @@ def word_buhl(request, language):
     return response
 
 
+def word_jastrow(request, language):
+    """Jastrow (the word in the Targums, Talmud and Midrash) for each of a verse's words: GET ?n=5315,...
+    -> {"credit": html, "words": {"5315": [entry, ...]}} (search/library.py jastrow_for_words). Hebrew only."""
+    from django.http import JsonResponse
+    from search.library import jastrow_for_words
+
+    if language != 'hebrew':
+        raise Http404
+    numbers = [n for n in (request.GET.get('n') or '').split(',') if n.strip()]
+    response = JsonResponse(jastrow_for_words(numbers))
+    response['Cache-Control'] = 'public, max-age=86400'
+    return response
+
+
 def word_scrolls(request, language):
     """The Dead Sea Scrolls that have a verse, lined up with the Masoretic text, for the verse page:
     GET ?slug=deuteronomy&c=5&v=10 (the reader's numbering) -> search/scrolls.py verse_witnesses()."""
@@ -216,6 +230,28 @@ def word_scrolls(request, language):
     if not book:
         raise Http404
     response = JsonResponse(verse_witnesses(book, chapter, verse))
+    response['Cache-Control'] = 'public, max-age=86400'
+    response['X-Robots-Tag'] = 'noindex'
+    return response
+
+
+def word_grammar(request, language):
+    """Where Gesenius' Hebrew Grammar cites a verse, for the verse page: GET ?slug=genesis&c=27&v=7 (the
+    reader's numbering) -> search/grammar.py verse_cites()."""
+    from django.http import JsonResponse
+    from search.grammar import verse_cites
+    from search.seo_utils import slug_to_book
+
+    if language != 'hebrew':
+        raise Http404
+    book = slug_to_book(request.GET.get('slug') or '')
+    try:
+        chapter, verse = int(request.GET.get('c')), int(request.GET.get('v'))
+    except (TypeError, ValueError):
+        raise Http404
+    if not book:
+        raise Http404
+    response = JsonResponse(verse_cites(book, chapter, verse))
     response['Cache-Control'] = 'public, max-age=86400'
     response['X-Robots-Tag'] = 'noindex'
     return response

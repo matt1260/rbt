@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# Lane's Arabic-English Lexicon: the letters and search (search/views/library_views.py lane_index). #}
+{% include 'components/library_lane_style.html' %}
+{% endblock %}
+{% block content %}
+<div class="gb">
+<nav class="gb-crumbs" aria-label="Breadcrumb"><a href="/lexicon/hebrew/">Hebrew lexicon</a><span aria-hidden="true">›</span><span aria-current="page">Lane’s Lexicon</span></nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">The RBT library · {{ book.years }}</p>
+    <h1>{{ book.title }}</h1>
+    <p class="ln-lede">Edward William Lane’s great dictionary of classical Arabic, root by root and in Arabic script. The Hebrew lexicons cite Arabic to explain Hebrew words; here each cited Arabic word opens Lane’s own entry, and each root lists the Hebrew words of the Bible compared to it.</p>
+    <div class="ln-stats"><span><b>{{ stats.roots }}</b>roots</span><span><b>{{ stats.entries }}</b>entries</span></div>
+</header>
+
+<form class="ln-find" action="/library/lane/" method="get" role="search">
+    <label class="gb-sr" for="lnQ">Find a word</label>
+    <input id="lnQ" name="q" value="{{ query }}" placeholder="An Arabic word (كتب) or an English meaning (to write)" autocomplete="off">
+    <button type="submit">Find</button>
+</form>
+
+{% if query %}
+    {% if results %}
+    <ul class="ln-list">
+        {% for r in results %}<li><a class="w" lang="ar" dir="rtl" href="{{ r.href }}">{{ r.headword }}</a><span class="g">{{ r.gloss }}</span><span class="p">root <span lang="ar" dir="rtl">{{ r.root }}</span>{% if r.page %} · p. {{ r.page }}{% endif %}</span></li>{% endfor %}
+    </ul>
+    {% else %}
+    <p class="ln-none">Nothing found for “{{ query }}”. Try the root’s letters alone, or a shorter English word.</p>
+    {% endif %}
+{% endif %}
+
+<h2 class="ln-h2">The letters<small>Lane’s order, alif to yā’</small></h2>
+<div class="ln-letters">{% for l in letters %}<a href="{{ l.href }}"><b lang="ar">{{ l.letter }}</b><small>{{ l.roots|length }} roots</small></a>{% endfor %}</div>
+
+<footer class="gb-foot">
+    <p>{{ credit|safe }}</p>
+    <p>Lane died in 1876 while working on the letter <span lang="ar">ق</span>; the rest was completed from his notes by his great-nephew Stanley Lane-Poole, and is much shorter. The English renderings shown in lists are the first italic phrase of each entry.</p>
+</footer>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# One root of Lane's Arabic-English Lexicon (search/views/library_views.py lane_root). #}
+{% if page.prev %}<link rel="prev" href="{{ page.prev.href }}">{% endif %}
+{% if page.next %}<link rel="next" href="{{ page.next.href }}">{% endif %}
+{% include 'components/library_lane_style.html' %}
+{% endblock %}
+{% block content %}
+<div class="gb" id="lnRoot">
+<nav class="gb-crumbs" aria-label="Breadcrumb"><a href="/library/lane/">Lane’s Lexicon</a><span aria-hidden="true">›</span><a href="{{ page.letter_href }}" lang="ar">{{ page.letter }}</a><span aria-hidden="true">›</span><span aria-current="page" lang="ar">{{ page.root }}</span></nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">{{ book.title }}{% if where %} · {{ where }}{% endif %}</p>
+    <h1>The root <span lang="ar" dir="rtl">{{ page.root }}</span></h1>
+    <p class="gb-sub">{{ page.entries|length }} entr{{ page.entries|length|pluralize:"y,ies" }} in Lane</p>
+</header>
+
+<div class="gb-bar">
+    <div class="gb-pager">
+        {% if page.prev %}<a class="gb-btn" href="{{ page.prev.href }}" rel="prev" title="Previous root (←)">‹ <span lang="ar">{{ page.prev.root }}</span></a>{% else %}<span class="gb-btn is-off">‹</span>{% endif %}
+        <form class="gb-go" action="/library/lane/" method="get" role="search">
+            <label class="gb-sr" for="lnGo">Find a word</label>
+            <input id="lnGo" name="q" autocomplete="off" placeholder="Find" aria-label="Find a word" size="6">
+        </form>
+        {% if page.next %}<a class="gb-btn" href="{{ page.next.href }}" rel="next" title="Next root (→)"><span lang="ar">{{ page.next.root }}</span> ›</a>{% else %}<span class="gb-btn is-off">›</span>{% endif %}
+    </div>
+</div>
+
+{% if page.hebrew %}
+<aside class="ln-heb">
+    <h2>Hebrew words compared to this root</h2>
+    <p>Gesenius–Buhl (1915) cites an Arabic word of this root in its entry for:</p>
+    <ul>{% for h in page.hebrew %}<li><a lang="he" dir="rtl" href="{{ h.href }}">{{ h.headword }}</a>{% if h.homonym %}<sup>{{ h.homonym }}</sup>{% endif %}{% if h.strongs %}<a href="/lexicon/hebrew/{{ h.strongs|lower }}/"><small>{{ h.strongs }}</small></a>{% endif %}<small lang="ar" dir="rtl">{{ h.form }}</small></li>{% endfor %}</ul>
+</aside>
+{% endif %}
+
+{% for e in page.entries %}
+<article class="gb-entry ln-entry" id="{{ e.id }}">
+    <header class="gb-entry__h">
+        <h2 class="gb-hw" lang="ar" dir="rtl">{{ e.headword }}</h2>
+        {% if e.itype %}<span class="ln-itype" title="Lane’s numbering of the verb forms">{% if e.itype|length < 3 %}form {% endif %}{{ e.itype }}</span>{% endif %}
+        {% if e.gloss %}<span class="ln-gl">{{ e.gloss }}</span>{% endif %}
+        {% if e.page %}<span class="ln-pg">p. {{ e.page }}</span>{% endif %}
+    </header>
+    <div class="ln-body">{{ e.html|safe }}</div>
+</article>
+{% endfor %}
+
+<nav class="gb-pager gb-pager--foot" aria-label="Roots">
+    {% if page.prev %}<a class="gb-btn" href="{{ page.prev.href }}">‹ <span lang="ar">{{ page.prev.root }}</span></a>{% endif %}
+    <a class="gb-btn" href="{{ page.letter_href }}">All roots in <span lang="ar">{{ page.letter }}</span></a>
+    {% if page.next %}<a class="gb-btn" href="{{ page.next.href }}"><span lang="ar">{{ page.next.root }}</span> ›</a>{% endif %}
+</nav>
+
+<footer class="gb-foot">
+    <p>{{ credit|safe }}</p>
+    <p>Lane’s signs: ↓ marks a word explained elsewhere in the same root; ‖ begins a new group of meanings. The sources in parentheses (S, K, TA, Msb …) are the Arabic dictionaries he drew from; page numbers are those of the printed volumes.</p>
+</footer>
+</div>
+<script>
+(function () {
+    var root = document.getElementById('lnRoot');
+    if (!root) return;
+    root.querySelectorAll('.ln-entry').forEach(function (art) {
+        var body = art.querySelector('.ln-body');
+        if (!body || body.textContent.length < 1400 || art.id === decodeURIComponent(location.hash.slice(1))) return;
+        art.classList.add('is-long');
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'ln-more'; b.textContent = 'Read the whole entry';
+        b.setAttribute('aria-expanded', 'false');
+        b.addEventListener('click', function () {
+            var open = !art.classList.contains('is-open');
+            art.classList.toggle('is-open', open);
+            b.setAttribute('aria-expanded', String(open));
+            b.textContent = open ? 'Shorten' : 'Read the whole entry';
+        });
+        body.after(b);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        var t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        var link = document.querySelector(e.key === 'ArrowLeft' ? 'link[rel="prev"]' : 'link[rel="next"]');
+        if (link) { e.preventDefault(); location.href = link.href; }
+    });
+})();
+</script>
+{% endblock %}

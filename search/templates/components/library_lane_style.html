@@ -1,0 +1,47 @@
+{# Lane's Lexicon pages (library_lane_*.html), on top of the Gesenius-Buhl edition's styles. #}
+{% include 'components/library_buhl_style.html' %}
+<style>
+  .gb { --ln-ar: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Geeza Pro', 'Traditional Arabic', 'Times New Roman', serif; }
+  .gb [lang="ar"] { font-family: var(--ln-ar); font-size: 1.12em; line-height: 1.5; }
+  .gb .gb-hw[lang="ar"], .gb h1 [lang="ar"] { font-family: var(--ln-ar) !important; }
+  .ln-lede { font-family: var(--gb-head); font-size: 21px; line-height: 1.45; color: var(--gb-ink-2); margin: 6px 0 10px; max-width: 46em; }
+  .ln-stats { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 16px 0 0; font-size: 13px; color: var(--gb-ink-3); }
+  .ln-stats b { font-family: var(--gb-head); font-size: 28px; font-weight: 600; color: var(--gb-ink); margin-right: 5px; }
+  .ln-find { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 22px 0 8px; }
+  .ln-find input { flex: 1 1 280px; max-width: 460px; height: 42px; padding: 0 16px; border: 1px solid var(--gb-rule); border-radius: 999px; background: #fff; font-size: 15px; color: var(--gb-ink); }
+  .ln-find button { height: 42px; padding: 0 20px; border-radius: 999px; background: var(--gb-ink); color: #fff; font-size: 14px; }
+  .ln-letters { display: flex; flex-wrap: wrap; gap: 6px; direction: rtl; margin: 10px 0 0; max-width: 960px; }
+  .ln-letters a { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 54px; height: 58px; border: 1px solid var(--gb-rule); border-radius: 10px; background: var(--gb-card); color: var(--gb-ink) !important; }
+  .ln-letters a:hover, .ln-letters a[aria-current] { text-decoration: none; border-color: var(--gb-gold); background: var(--gb-gold-wash); }
+  .ln-letters b { font-family: var(--ln-ar); font-size: 26px; font-weight: 400; line-height: 1.1; }
+  .ln-letters small { direction: ltr; margin-top: 2px; font-size: 10.5px; color: var(--gb-ink-3); }
+  .ln-h2 { font-family: var(--gb-head); font-weight: 500; font-size: 30px; margin: 36px 0 10px; color: var(--gb-ink); }
+  .ln-h2 small { font-family: var(--gb-ui); font-size: 13px; font-weight: 400; color: var(--gb-ink-3); margin-left: 8px; }
+  .ln-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 2px 20px; }
+  .ln-list li { margin: 0; padding: 6px 0; border-bottom: 1px solid var(--gb-rule); display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .ln-list li::before { content: none; }
+  .ln-list .w { flex: none; font-size: 22px; }
+  .ln-list .g { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--gb-ink-2); }
+  .ln-list .p { flex: none; margin-left: auto; font-size: 12px; color: var(--gb-ink-3); }
+  .ln-none { margin: 12px 0 0; font-size: 14px; color: var(--gb-ink-3); }
+  .ln-heb { margin: 6px 0 22px; padding: 12px 16px; background: var(--gb-gold-wash); border: 1px solid var(--gb-gold-soft); border-radius: 10px; }
+  .ln-heb h2 { margin: 0 0 6px; font-family: var(--gb-ui); font-size: 13px; font-weight: 600; color: var(--gb-ink); }
+  .ln-heb p { margin: 0 0 8px; font-size: 13px; color: var(--gb-ink-3); }
+  .ln-heb ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 10px; }
+  .ln-heb li { margin: 0; display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--gb-gold-soft); font-size: 13px; }
+  .ln-heb li::before { content: none; }
+  .ln-heb li a[lang="he"] { font-size: 20px; color: var(--gb-ink) !important; }
+  .ln-heb li small { color: var(--gb-ink-3); }
+  .ln-entry .gb-entry__h { gap: 4px 12px; }
+  .ln-itype { font-size: 12px; font-weight: 600; color: var(--gb-gold-deep); padding: 1px 9px; border-radius: 999px; background: var(--gb-gold-wash); border: 1px solid var(--gb-gold-soft); }
+  .ln-gl { font-family: var(--gb-head); font-size: 18px; font-style: italic; color: var(--gb-ink-2); }
+  .ln-pg { margin-left: auto; font-size: 12px; color: var(--gb-ink-3); }
+  .ln-body { font-family: var(--gb-text); font-size: 18.5px; line-height: 1.6; color: var(--gb-ink); }
+  .ln-body .lane-itype { display: none; }
+  .ln-body .lane-pb { font-family: var(--gb-ui); font-size: 11px; color: var(--gb-ink-3); padding: 0 3px; }
+  .ln-body .lane-sep { color: var(--gb-gold); padding: 0 2px; }
+  .ln-body .lane-xref { color: var(--gb-gold-deep); }
+  .ln-entry.is-long .ln-body { max-height: 15.5em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+  .ln-entry.is-long.is-open .ln-body { max-height: none; -webkit-mask-image: none; mask-image: none; }
+  .gb .ln-more { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--gb-gold-deep); cursor: pointer; }
+</style>

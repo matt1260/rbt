@@ -139,3 +139,162 @@ def buhl_page(request, label):
         ]),
     }
     return _cached(render(request, 'library_buhl_page.html', context))
+
+
+# ---- Lane's Arabic-English Lexicon (search/lane.py) ------------------------------------------------------
+# /library/lane/                  the letters, search
+# /library/lane/letter/<letter>/  the roots under one letter
+# /library/lane/<root>/           one root: all of Lane's entries for it, and the Hebrew words Buhl compares
+LANE = {
+    'title': 'Lane’s Arabic-English Lexicon',
+    'full_title': 'An Arabic-English Lexicon, derived from the best and the most copious Eastern sources',
+    'author': 'Edward William Lane', 'years': '1863–1893',
+}
+
+
+def _lane_book(request):
+    return {
+        '@type': 'Book', 'name': LANE['full_title'], 'alternateName': ['Lane’s Lexicon', LANE['title']],
+        'author': {'@type': 'Person', 'name': 'Edward William Lane'}, 'datePublished': '1863',
+        'inLanguage': ['en', 'ar'], 'publisher': {'@type': 'Organization', 'name': 'Williams and Norgate'},
+        'url': request.build_absolute_uri('/library/lane/'), 'isAccessibleForFree': True,
+        'license': 'https://creativecommons.org/licenses/by-sa/3.0/us/',
+    }
+
+
+def lane_index(request):
+    from search import lane
+    idx = lane.letters()
+    if not idx:
+        raise Http404('Lane is not loaded')
+    query = (request.GET.get('q') or '').strip()[:60]
+    book = _lane_book(request)
+    context = {
+        'book': LANE, 'letters': idx, 'stats': {k: f'{v:,}' for k, v in lane.stats().items()},
+        'query': query, 'results': lane.search(query) if query else None, 'credit': lane.CREDIT_HTML,
+        'meta_title': "Lane's Arabic-English Lexicon, root by root, with the Hebrew cognates",
+        'meta_description': ('Edward William Lane’s Arabic-English Lexicon (1863–93) as searchable text in Arabic script: '
+                             'every root and entry, with the Hebrew words of the Bible that Gesenius-Buhl compares to it.'),
+        'jsonld_schemas': _jsonld([{'@context': 'https://schema.org', **book}]),
+    }
+    if query:
+        context['meta_robots'] = 'noindex, follow'
+    return _cached(render(request, 'library_lane_index.html', context))
+
+
+def lane_letter(request, letter):
+    from search import lane
+    idx = lane.letters()
+    group = next((l for l in idx if l['letter'] == letter), None)
+    if group is None:
+        raise Http404('No such letter')
+    book = _lane_book(request)
+    context = {
+        'book': LANE, 'letters': idx, 'group': group, 'credit': lane.CREDIT_HTML,
+        'meta_title': f"Lane's Lexicon: the letter {letter}, {len(group['roots'])} roots",
+        'meta_description': (f'The roots of Lane’s Arabic-English Lexicon under {letter}, each with its first meaning: '
+                             + '، '.join(r['root'] for r in group['roots'][:12]) + ' …')[:300],
+        'jsonld_schemas': _jsonld([{'@context': 'https://schema.org', '@type': 'CollectionPage',
+                                    'name': f'Lane’s Lexicon: {letter}', 'isPartOf': book,
+                                    'url': request.build_absolute_uri(lane.letter_href(letter))}]),
+    }
+    return _cached(render(request, 'library_lane_letter.html', context))
+
+
+def lane_root(request, root):
+    from search import lane
+    page = lane.root_page(root)
+    if page is None:
+        raise Http404('No such root')
+    if root != lane.root_slug(root):
+        return redirect(lane.root_href(page['root']), permanent=True)
+    glosses = [e['gloss'] for e in page['entries'] if e['gloss'] and not e['gloss'].startswith('see ')][:4]
+    pages = page['pages']
+    where = (f"pages {pages[0]}–{pages[1]}" if pages and pages[0] != pages[1] else (f'page {pages[0]}' if pages else ''))
+    heb = '، '.join(h['headword'] for h in page['hebrew'][:3])
+    book = _lane_book(request)
+    url = request.build_absolute_uri(lane.root_href(page['root']))
+    context = {
+        'book': LANE, 'page': page, 'credit': lane.CREDIT_HTML, 'where': where,
+        'meta_title': f"{page['root']}: Lane's Arabic-English Lexicon" + (f" ({glosses[0]})" if glosses else ''),
+        'meta_description': (f"Lane’s Arabic-English Lexicon on the root {page['root']}"
+                             + (f" ({where})" if where else '') + ': ' + '; '.join(glosses)
+                             + (f'. Hebrew cognates in Gesenius-Buhl: {heb}' if heb else '') + '.')[:300],
+        'jsonld_schemas': _jsonld([
+            {'@context': 'https://schema.org', '@type': 'DefinedTermSet', 'name': f"Lane’s Lexicon: {page['root']}",
+             'url': url, 'inLanguage': ['en', 'ar'], 'isPartOf': book,
+             'hasDefinedTerm': [{'@type': 'DefinedTerm', 'name': e['headword'], 'description': e['gloss']}
+                                for e in page['entries'][:40] if e['gloss']]},
+            {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+                {'@type': 'ListItem', 'position': 1, 'name': 'Lane’s Lexicon', 'item': request.build_absolute_uri('/library/lane/')},
+                {'@type': 'ListItem', 'position': 2, 'name': page['letter'], 'item': request.build_absolute_uri(page['letter_href'])},
+                {'@type': 'ListItem', 'position': 3, 'name': page['root'], 'item': url}]},
+        ]),
+    }
+    return _cached(render(request, 'library_lane_root.html', context))
+
+
+# ---- Gesenius' Hebrew Grammar (search/grammar.py) ---------------------------------------------------------
+# /library/gkc/            contents
+# /library/gkc/<section>/  one section (58, 84a, translators-preface ...)
+GKC = {
+    'title': 'Gesenius’ Hebrew Grammar',
+    'full_title': 'Gesenius’ Hebrew Grammar, as edited and enlarged by the late E. Kautzsch',
+    'edition': 'second English edition by A. E. Cowley, 1910',
+}
+
+
+def _gkc_book(request):
+    return {
+        '@type': 'Book', 'name': GKC['full_title'], 'alternateName': ['GKC', 'Gesenius-Kautzsch-Cowley'],
+        'author': [{'@type': 'Person', 'name': 'Wilhelm Gesenius'}, {'@type': 'Person', 'name': 'Emil Kautzsch'}],
+        'translator': {'@type': 'Person', 'name': 'Arthur Ernest Cowley'}, 'datePublished': '1910',
+        'publisher': {'@type': 'Organization', 'name': 'Clarendon Press'}, 'inLanguage': 'en',
+        'url': request.build_absolute_uri('/library/gkc/'), 'isAccessibleForFree': True,
+    }
+
+
+def gkc_index(request):
+    from search import grammar
+    parts = grammar.contents()
+    if not parts:
+        raise Http404('The grammar is not loaded')
+    numbered = sum(1 for p in parts for s in p['sections'] if s['numbered'])
+    cites = sum(s['cites'] for p in parts for s in p['sections'])
+    book = _gkc_book(request)
+    context = {
+        'book': GKC, 'parts': parts, 'stats': {'sections': numbered, 'cites': f'{cites:,}'},
+        'credit': grammar.CREDIT_HTML,
+        'meta_title': "Gesenius' Hebrew Grammar (Kautzsch-Cowley), every section, linked to the verses",
+        'meta_description': (f'Gesenius’ Hebrew Grammar, ed. Kautzsch, tr. Cowley (1910): all {numbered} sections as text, '
+                             f'with its {cites:,} Bible references opening the verse in the RBT reader, and each verse '
+                             'page listing the sections that discuss it.'),
+        'jsonld_schemas': _jsonld([{'@context': 'https://schema.org', **book}]),
+    }
+    return _cached(render(request, 'library_gkc_index.html', context))
+
+
+def gkc_section(request, label):
+    from search import grammar
+    sec = grammar.section(label)
+    if sec is None:
+        raise Http404('No such section')
+    name = f"§{sec['label']}. {sec['title']}" if sec['numbered'] else sec['title']
+    plain = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', sec['html'])).strip()
+    first = re.sub(r'^\S{1,2}\s', '', plain[:400])
+    book = _gkc_book(request)
+    url = request.build_absolute_uri(grammar.section_href(label))
+    context = {
+        'book': GKC, 'sec': sec, 'name': name, 'credit': grammar.CREDIT_HTML,
+        'meta_title': f"Gesenius' Hebrew Grammar {name}" if sec['numbered'] else f"Gesenius' Hebrew Grammar: {name}",
+        'meta_description': (f"{name}, Gesenius’ Hebrew Grammar (Kautzsch-Cowley 1910)"
+                             + (f", pages {sec['pages']}" if sec['pages'] else '') + f": {first}")[:300],
+        'jsonld_schemas': _jsonld([
+            {'@context': 'https://schema.org', '@type': 'Chapter', 'name': name, 'url': url, 'isPartOf': book,
+             'inLanguage': 'en', 'pagination': sec['pages'] or None, 'isAccessibleForFree': True},
+            {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+                {'@type': 'ListItem', 'position': 1, 'name': 'Gesenius’ Hebrew Grammar', 'item': request.build_absolute_uri('/library/gkc/')},
+                {'@type': 'ListItem', 'position': 2, 'name': name, 'item': url}]},
+        ]),
+    }
+    return _cached(render(request, 'library_gkc_section.html', context))

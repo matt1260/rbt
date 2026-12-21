@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# Gesenius' Hebrew Grammar: contents (search/views/library_views.py gkc_index). #}
+{% include 'components/library_gkc_style.html' %}
+{% endblock %}
+{% block content %}
+<div class="gb">
+<nav class="gb-crumbs" aria-label="Breadcrumb"><a href="/lexicon/hebrew/">Hebrew lexicon</a><span aria-hidden="true">›</span><span aria-current="page">Gesenius’ Hebrew Grammar</span></nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">The RBT library · {{ book.edition }}</p>
+    <h1>{{ book.title }}</h1>
+    <p class="gkc-lede">The standard reference grammar of biblical Hebrew, in Kautzsch’s edition as Cowley translated it. Every section is here as text; every verse it cites opens in the RBT reader, and every verse page lists the sections that discuss it.</p>
+    <div class="gkc-stats"><span><b>{{ stats.sections }}</b>sections</span><span><b>{{ stats.cites }}</b>verse references</span></div>
+</header>
+
+{% for p in parts %}
+<h2 class="gkc-part" id="{{ p.key }}">{{ p.name }}</h2>
+<ul class="gkc-toc">
+    {% for s in p.sections %}<li>{% if s.numbered %}<b>§ {{ s.label }}</b>{% endif %}<a href="{{ s.href }}">{{ s.title }}</a>{% if s.pages %}<small>p. {{ s.pages }}</small>{% endif %}</li>{% endfor %}
+</ul>
+{% endfor %}
+
+<footer class="gb-foot"><p>{{ credit|safe }}</p><p>GKC numbers verses as the Hebrew Bible does; where the reader follows the English numbering (Exodus 22, Isaiah 9, Joel, Malachi 4) the links open the matching verse.</p></footer>
+</div>
+{% endblock %}

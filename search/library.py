@@ -15,6 +15,7 @@ from search.db_utils import execute_query
 
 KLEIN = 'klein'
 BUHL = 'gesenius-buhl'
+JASTROW = 'jastrow'
 MAX_NUMBERS = 60
 
 SCHEMA_SQL = """
@@ -56,6 +57,8 @@ CREATE TABLE IF NOT EXISTS library.entry_strongs (
     method    text,
     PRIMARY KEY (strongs, entry_id)
 );
+-- deleting a work's entries checks this table by entry_id
+CREATE INDEX IF NOT EXISTS library_entry_strongs_entry_idx ON library.entry_strongs (entry_id);
 -- added for Gesenius-Buhl (a scanned book: section, printed page, English and original text)
 ALTER TABLE library.entry ADD COLUMN IF NOT EXISTS section text;
 ALTER TABLE library.entry ADD COLUMN IF NOT EXISTS page text;
@@ -145,12 +148,14 @@ def verse_href(data_ref):
     return f'/{slug}/{m.group(2)}/{m.group(3)}/' if slug else None
 
 
-def clean_html(html, word_href=None):
-    """Klein's HTML made safe for the reader.
+def clean_html(html, word_href=None, xref='Klein Dictionary, ', sefaria_others=False):
+    """Klein's (or Jastrow's) HTML made safe for the reader.
 
-    Sefaria's verse links point at the RBT reader's verse pages; links to other Klein entries
-    become Hebrew spans, or links to that word's page when word_href(headword) knows its Strong's
-    number; every other link is dropped but its text kept. Then only a few inline tags survive.
+    Sefaria's verse links point at the RBT reader's verse pages; links to other entries of the same
+    dictionary (data-ref starting with `xref`) become Hebrew spans, or links to that word's page when
+    word_href(headword) knows its Strong's number; with sefaria_others, citations of the Talmud and
+    Midrash stay links to Sefaria; every other link is dropped but its text kept. Then only a few inline
+    tags survive.
     """
     if not html:
         return ''
@@ -160,8 +165,8 @@ def clean_html(html, word_href=None):
     for a in soup.find_all('a'):
         ref = a.get('data-ref') or ''
         href = None
-        if ref.startswith('Klein Dictionary, '):
-            target = re.sub(r' \d+$', '', ref[len('Klein Dictionary, '):])
+        if ref.startswith(xref):
+            target = re.sub(r' \d+$', '', ref[len(xref):])
             href = word_href(target) if word_href else None
             if not href:
                 span = soup.new_tag('span', lang='he', dir='rtl')
@@ -174,6 +179,9 @@ def clean_html(html, word_href=None):
         href = verse_href(ref)
         if href:
             a.attrs = {'href': href, 'class': 'lib-verse'}
+        elif sefaria_others and (a.get('href') or '').startswith('/') and ref:
+            a.attrs = {'href': 'https://www.sefaria.org' + quote(a['href'], safe='/.,_:'), 'class': 'lib-cite',
+                       'title': ref + ' on Sefaria'}
         else:
             a.replace_with(a.get_text())
     for span in soup.find_all('span'):
@@ -198,8 +206,9 @@ def _lang_tag(code):
     return f'<span class="lib-lang" title="{LANG_CODES[code]}">{code}</span> '
 
 
-def senses_html(senses, word_href=None, depth=0):
-    """Klein's nested senses as a list; a verb's stems as labelled groups (Qal, Niph., ...)."""
+def senses_html(senses, word_href=None, depth=0, **clean):
+    """Klein's (or Jastrow's) nested senses as a list; a verb's stems as labelled groups (Qal, Niph., ...).
+    `clean` goes to clean_html (xref, sefaria_others)."""
     items = []
     for s in senses or []:
         if not isinstance(s, dict) or not (s.get('definition') or s.get('senses')):
@@ -210,14 +219,14 @@ def senses_html(senses, word_href=None, depth=0):
             forms = ', '.join(g.get('binyan_form') or [])
             head = (f'<span class="lib-stem">{stem}</span> ' if stem else '') + \
                    (f'<span lang="he" dir="rtl">{forms}</span> ' if forms else '') + _lang_tag(g.get('language_code'))
-            inner = senses_html(s.get('senses'), word_href, depth + 1)
+            inner = senses_html(s.get('senses'), word_href, depth + 1, **clean)
             items.append(f'<li class="lib-stemrow">{head}{inner}</li>')
             continue
         num = f'<b class="lib-n">{s["number"]}</b> ' if s.get('number') else ''
-        plural = clean_html(s['plural_form'], word_href) + ' ' if s.get('plural_form') else ''
-        text = clean_html(s.get('definition') or '', word_href)
+        plural = clean_html(s['plural_form'], word_href, **clean) + ' ' if s.get('plural_form') else ''
+        text = clean_html(s.get('definition') or '', word_href, **clean)
         later = (s.get('language_code') or '').strip(' ,.()') in LANG_CODES
-        inner = senses_html(s.get('senses'), word_href, depth + 1) if s.get('senses') else ''
+        inner = senses_html(s.get('senses'), word_href, depth + 1, **clean) if s.get('senses') else ''
         cls = ' class="is-later"' if later else ''
         items.append(f'<li{cls}>{num}{_lang_tag(s.get("language_code"))}{text}{" " + plural if plural else ""}{inner}</li>')
     return f'<ul class="lib-senses">{"".join(items)}</ul>' if items else ''
@@ -592,7 +601,7 @@ def buhl_gloss(en):
 
 
 # ---- Gesenius-Buhl on the lexicon word pages --------------------------------------------------------
-BUHL_CACHE_PREFIX = 'library_lexicon_buhl_v2_'
+BUHL_CACHE_PREFIX = 'library_lexicon_buhl_v3_'
 BUHL_RANK = {'pointed': 0, 'root': 0, 'manual': 0, 'pointed+gloss': 1, 'root+gloss': 1, 'pointed-name': 2,
              'consonantal+gloss': 2, 'plene+gloss': 2, 'skeleton+gloss': 2, 'inside': 3, 'pointed-ambiguous': 4}
 BUHL_NOTES = {
@@ -622,7 +631,19 @@ def _buhl_entries(rows):
                       for k, p in enumerate(pages) if p.get('scan')],
             'note': BUHL_NOTES.get(method),
         })
+    _link_lane([e for entries in out.values() for e in entries], ('body', 'original'))
     return out
+
+
+def _link_lane(items, fields):
+    """Link the Arabic words in these dicts' HTML fields to Lane's entries (search/lane.py) and "Ges. § 52ᵉ"
+    to Gesenius' Hebrew Grammar (search/grammar.py), in place, with one Lane lookup for all of them."""
+    from search import grammar, lane
+    htmls = [grammar.link_sections(item.get(f) or '') for item in items for f in fields]
+    linked = iter(lane.link_arabic(htmls) if any('lang="ar"' in h for h in htmls) else htmls)
+    for item in items:
+        for f in fields:
+            item[f] = next(linked)
 
 
 _BUHL_SQL = """SELECT es.strongs, e.headword, e.homonym, e.body_html, e.original_html, e.raw->'pages', es.method, e.source_id
@@ -679,6 +700,72 @@ def buhl_for_words(numbers, limit=400):
     for entries in found.values():
         for e in entries:
             e.pop('original', None)
+    return {'credit': credit, 'words': {k[1:]: v for k, v in found.items()}}
+
+
+# ---- Jastrow (Talmud and Midrash) on the word pages and in the inspectors ------------------------------
+JASTROW_CACHE_PREFIX = 'library_lexicon_jastrow_v1_'
+JASTROW_NOTES = {
+    'pointed+gloss': 'Linked by spelling and meaning',
+    'consonantal+gloss': 'Linked by consonants and meaning (the pointing differs)',
+}
+_JASTROW_SQL = """SELECT es.strongs, e.headword, e.morph, e.senses_html, e.source_link, es.method, e.lang_code, e.source_id
+                    FROM library.entry_strongs es JOIN library.entry e ON e.id = es.entry_id
+                   WHERE es.strongs = ANY(%s) AND e.work = %s ORDER BY es.strongs, e.source_id"""
+
+
+def _jastrow_entries(rows):
+    out = {}
+    for strongs, headword, morph, senses, link, method, code, _sid in rows or []:
+        code = re.sub(r'<[^>]+>', '', code or '')
+        out.setdefault(strongs, []).append({
+            'headword': headword, 'morph': morph or '', 'body': senses or '', 'link': link or '',
+            'aramaic': bool(re.search(r'\bch\.', code)), 'note': JASTROW_NOTES.get(method),
+        })
+    return out
+
+
+def _work_credit(work):
+    rows = execute_query('SELECT credit_html FROM library.work WHERE key = %s', (work,), fetch='all')
+    return rows[0][0] if rows else ''
+
+
+def lexicon_jastrow(strong_number):
+    """Jastrow's entries for one Strong's number, for the lexicon word page, or None:
+    {'entries': [{headword, morph, body, link, aramaic, note}], 'credit'}."""
+    m = re.search(r'\d+', str(strong_number or ''))
+    if not m:
+        return None
+    from search.db_utils import safe_cache_get, safe_cache_set
+    key = 'H' + str(int(m.group(0)))
+    cached = safe_cache_get(JASTROW_CACHE_PREFIX + key)
+    if cached is not None:
+        return cached or None
+    try:
+        entries = _jastrow_entries(execute_query(_JASTROW_SQL, ([key], JASTROW), fetch='all')).get(key) or []
+        credit = _work_credit(JASTROW) if entries else ''
+    except Exception:
+        return None
+    result = {'entries': entries, 'credit': credit} if entries else {}
+    safe_cache_set(JASTROW_CACHE_PREFIX + key, result, 60 * 60 * 24 if result else 60 * 60)
+    return result or None
+
+
+def jastrow_for_words(numbers, limit=400):
+    """Jastrow for the words of a verse or chapter: {'credit', 'words': {'430': [entry, ...]}}, one query."""
+    keys = []
+    for raw in numbers:
+        m = re.search(r'\d+', str(raw))
+        if m and ('H' + str(int(m.group(0)))) not in keys:
+            keys.append('H' + str(int(m.group(0))))
+    keys = keys[:limit]
+    if not keys:
+        return {'credit': '', 'words': {}}
+    try:
+        found = _jastrow_entries(execute_query(_JASTROW_SQL, (keys, JASTROW), fetch='all'))
+        credit = _work_credit(JASTROW) if found else ''
+    except Exception:
+        return {'credit': '', 'words': {}}
     return {'credit': credit, 'words': {k[1:]: v for k, v in found.items()}}
 
 
@@ -745,6 +832,7 @@ def buhl_page(label):
     if isinstance(uncertain, str):
         import json
         uncertain = json.loads(uncertain)
+    _link_lane(chunks or [], ('en', 'de'))
     return {
         **pages[pos], 'image': image, 'scan': scan, 'scan_image': buhl_scan_image(image) if image else '',
         'section_name': BUHL_SECTIONS.get(section, ''), 'chunks': chunks or [], 'uncertain': uncertain or [],

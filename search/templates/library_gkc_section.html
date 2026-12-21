@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# One section of Gesenius' Hebrew Grammar (search/views/library_views.py gkc_section). #}
+{% if sec.prev %}<link rel="prev" href="{{ sec.prev.href }}">{% endif %}
+{% if sec.next %}<link rel="next" href="{{ sec.next.href }}">{% endif %}
+{% include 'components/library_gkc_style.html' %}
+{% endblock %}
+{% block content %}
+<div class="gb" id="gkcPage">
+<nav class="gb-crumbs" aria-label="Breadcrumb"><a href="/library/gkc/">Gesenius’ Hebrew Grammar</a><span aria-hidden="true">›</span><a href="/library/gkc/#{{ sec.part }}">{{ sec.part_name }}</a><span aria-hidden="true">›</span><span aria-current="page">{% if sec.numbered %}§ {{ sec.label }}{% else %}{{ sec.title }}{% endif %}</span></nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">{{ book.title }} · {{ sec.part_name }}{% if sec.pages %} · page{% if '–' in sec.pages %}s{% endif %} {{ sec.pages }}{% endif %}</p>
+    <h1>{% if sec.numbered %}§ {{ sec.label }}. {% endif %}{{ sec.title }}</h1>
+</header>
+
+<div class="gb-bar">
+    <div class="gb-pager">
+        {% if sec.prev %}<a class="gb-btn" href="{{ sec.prev.href }}" rel="prev" title="{{ sec.prev.title }} (←)">‹ {% if sec.prev.numbered %}§ {{ sec.prev.label }}{% else %}Back{% endif %}</a>{% else %}<span class="gb-btn is-off">‹</span>{% endif %}
+        <a class="gb-btn" href="/library/gkc/">Contents</a>
+        {% if sec.next %}<a class="gb-btn" href="{{ sec.next.href }}" rel="next" title="{{ sec.next.title }} (→)">{% if sec.next.numbered %}§ {{ sec.next.label }}{% else %}Next{% endif %} ›</a>{% else %}<span class="gb-btn is-off">›</span>{% endif %}
+    </div>
+</div>
+
+<article class="gkc-body" lang="en">{{ sec.html|safe }}</article>
+
+<nav class="gb-pager gb-pager--foot" aria-label="Sections">
+    {% if sec.prev %}<a class="gb-btn" href="{{ sec.prev.href }}">‹ {% if sec.prev.numbered %}§ {{ sec.prev.label }} {% endif %}<span>{{ sec.prev.title }}</span></a>{% endif %}
+    {% if sec.next %}<a class="gb-btn" href="{{ sec.next.href }}">{% if sec.next.numbered %}§ {{ sec.next.label }} {% endif %}<span>{{ sec.next.title }}</span> ›</a>{% endif %}
+</nav>
+
+<footer class="gb-foot">
+    <p>{{ credit|safe }} <a href="{{ sec.source }}" target="_blank" rel="noopener">This section on Wikisource ↗</a></p>
+    <p>The small letters beside the paragraphs are GKC’s own (cited as “§ {{ sec.label }}a”); the boxed numbers mark the pages of the 1910 printing.</p>
+</footer>
+</div>
+<script>
+document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var link = document.querySelector(e.key === 'ArrowLeft' ? 'link[rel="prev"]' : 'link[rel="next"]');
+    if (link) { e.preventDefault(); location.href = link.href; }
+});
+</script>
+{% endblock %}

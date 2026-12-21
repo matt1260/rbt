@@ -1,0 +1,35 @@
+{# Jastrow on the lexicon word page (search/library.py lexicon_jastrow); styles from _lexicon_buhl.html's look. #}
+<style>
+.lex-jas h2 small { font-family: 'Inter', sans-serif; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.02em; color: var(--sanctum-stone); margin-left: 0.5rem; }
+.lex-jas [lang="he"] { font-family: var(--lex-heb-font); font-size: 1.12em; unicode-bidi: isolate; }
+.lex-jas a { color: var(--sanctum-gold); text-decoration: none; }
+.lex-jas a:hover { text-decoration: underline; }
+.lex-jas a.lib-cite { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+.lex-jas-entry { border: 1px solid var(--sanctum-rule); padding: 1.1rem 1.3rem 0.9rem; margin-bottom: 1rem; }
+.lex-jas-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.7rem; margin-bottom: 0.5rem; }
+.lex-jas-head .lex-entry-hebrew { margin-right: 0; }
+.lex-jas-pos { font-family: 'Inter', sans-serif; font-size: 0.78rem; font-style: italic; color: var(--sanctum-stone); }
+.lex-jas-tag { font-family: 'Inter', sans-serif; font-size: 0.68rem; color: var(--sanctum-stone); border: 1px solid var(--sanctum-rule); border-radius: 999px; padding: 0 0.55rem; cursor: help; }
+.lex-jas-src { margin-left: auto; font-family: 'Inter', sans-serif; font-size: 0.75rem; }
+.lex-jas-body { line-height: 1.7; }
+.lex-jas-body .lib-senses { margin: 0; padding-left: 1.2rem; }
+.lex-jas-body .lib-senses li { margin: 0.2rem 0; }
+.lex-jas-credit { margin-top: 0.4rem; font-size: 0.78rem; line-height: 1.5; color: var(--sanctum-stone); }
+.lex-jas-credit a { color: var(--sanctum-stone); text-decoration: underline; }
+</style>
+<div class="lex-section lex-jas" id="jastrow">
+    <h2>Jastrow <small>the word in the Targums, Talmud and Midrash, 1903</small></h2>
+    {% for e in jastrow.entries %}
+    <div class="lex-jas-entry">
+        <div class="lex-jas-head">
+            <span class="lex-entry-hebrew" lang="he" dir="rtl">{{ e.headword }}</span>
+            {% if e.morph %}<span class="lex-jas-pos">{{ e.morph }}</span>{% endif %}
+            {% if e.aramaic %}<span class="lex-jas-tag" title="Jastrow marks this word as Aramaic (ch.)">Aramaic</span>{% endif %}
+            {% if e.note %}<span class="lex-jas-tag" title="{{ e.note }}">matched by meaning</span>{% endif %}
+            {% if e.link %}<a class="lex-jas-src" href="{{ e.link }}" target="_blank" rel="noopener">Sefaria ↗</a>{% endif %}
+        </div>
+        <div class="lex-jas-body">{{ e.body|safe }}</div>
+    </div>
+    {% endfor %}
+    <p class="lex-jas-credit">{{ jastrow.credit|safe }}</p>
+</div>

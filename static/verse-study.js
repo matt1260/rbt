@@ -43,12 +43,15 @@
     var isNT = root.classList.contains('vs--nt');
     var language = root.dataset.lang;
     var NAMES = { STRONGS: "Strong's", 'STRONG\'S': "Strong's", 'FÜRST': 'Fürst', FURST: 'Fürst', GESENIUS: 'Gesenius', BDB: 'BDB' };
-    var state = { sel: -1, tab: null, renderings: null, etym: null, buhl: null, dss: null };
+    var state = { sel: -1, tab: null, renderings: null, etym: null, buhl: null, jastrow: null, dss: null };
     var etymUrl = isNT ? '' : (root.dataset.etymology || '');
     // Gesenius-Buhl in English (/word/hebrew/gesenius-buhl/?n=..., search/library.py buhl_for_words)
     var buhlUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'gesenius-buhl/') : '';
+    // Jastrow on the Talmud and Midrash (/word/hebrew/jastrow/?n=..., search/library.py jastrow_for_words)
+    var jastrowUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'jastrow/') : '';
     // the Dead Sea Scrolls that have this verse (/word/hebrew/scrolls/?slug=&c=&v=, search/scrolls.py)
     var dssUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'scrolls/') : '';
+    var gkcUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'grammar/') : '';
     var mobile = window.matchMedia('(max-width: 760px)');
 
     function esc(s) {
@@ -74,6 +77,8 @@
         }
         var buhl = buhlHTML(w);
         if (buhl) list.push({ label: 'Buhl', html: buhl });
+        var jas = jastrowHTML(w);
+        if (jas) list.push({ label: 'Jastrow', html: jas });
         var links = w.querySelector('template.vs-w__links');
         if (links) list.push({ label: 'Links', html: links.innerHTML });
         return list;
@@ -287,6 +292,27 @@
             (state.buhl.credit ? ' \u00b7 ' + state.buhl.credit : '') + '</p>';
     }
 
+    // ---- Jastrow ------------------------------------------------------------------------
+    // Entry HTML was cleaned when it was imported (search/library.py clean_html).
+    function jastrowHTML(w) {
+        var n = w.dataset.number;
+        var list = n && state.jastrow && state.jastrow.words && state.jastrow.words[n];
+        if (!list || !list.length) return '';
+        return '<div class="lib-b__title">Jastrow \u00b7 the word in the Targums, Talmud and Midrash, 1903</div>' + list.map(function (e) {
+            var long = e.body.length > 2200;
+            return '<div class="lib-b">' +
+                '<div class="lib-b__head"><span class="lib-e__hw" lang="he" dir="rtl">' + esc(e.headword) + '</span>' +
+                    (e.morph ? '<span class="lib-e__pos">' + esc(e.morph) + '</span>' : '') +
+                    (e.aramaic ? '<span class="lib-e__match" title="Jastrow marks this word as Aramaic (ch.)">Aramaic</span>' : '') +
+                    (e.note ? '<span class="lib-e__match" title="' + esc(e.note) + '">matched by meaning</span>' : '') +
+                    (e.link ? '<span class="lib-b__pages"><a href="' + esc(e.link) + '" target="_blank" rel="noopener" title="This entry on Sefaria">Sefaria \u2197</a></span>' : '') +
+                '</div>' +
+                '<div class="lib-b__body' + (long ? ' is-long' : '') + '">' + e.body + '</div>' +
+                (long ? '<button type="button" class="lib-b__more">Show the whole entry</button>' : '') +
+                '</div>';
+        }).join('') + (state.jastrow.credit ? '<p class="lib-credit">' + state.jastrow.credit + '</p>' : '');
+    }
+
     // ---- Dead Sea Scrolls ------------------------------------------------------------
     // Each scroll's words come lined up with this verse's words (search/scrolls.py): k is how the word
     // compares, i the interlinear word it stands for, m a letter mask (p kept, u uncertain, r filled in).
@@ -403,6 +429,39 @@
                     render();
                     body.parentElement.scrollTop = top;
                 }
+            });
+    }
+
+    // ---- Gesenius' Hebrew Grammar on this verse (search/grammar.py) ---------------------
+    function gkcBlock(data) {
+        var cs = data.cites || [];
+        var item = function (c) {
+            return '<li><a class="gkc-v__s" href="' + esc(c.href) + '">\u00a7\u2009' + esc(c.label) + (c.letter ? '<i>' + esc(c.letter) + '</i>' : '') + '</a>' +
+                '<span class="gkc-v__t">' + esc(c.title) + '</span>' +
+                (c.snippet ? '<span class="gkc-v__q">\u2026' + esc(c.snippet) + '</span>' : '') + '</li>';
+        };
+        var first = cs.slice(0, 4), rest = cs.slice(4);
+        return '<h2 class="vs-label">Gesenius\u2019 Hebrew Grammar<small>cites this verse in ' + cs.length + ' place' + (cs.length > 1 ? 's' : '') + '</small></h2>' +
+            '<ul class="gkc-v">' + first.map(item).join('') + '</ul>' +
+            (rest.length ? '<details class="dss-more"><summary>' + rest.length + ' more</summary><ul class="gkc-v">' + rest.map(item).join('') + '</ul></details>' : '') +
+            (data.credit ? '<p class="lib-credit">' + data.credit + '</p>' : '');
+    }
+    function loadGrammar() {
+        var m = location.pathname.match(/\/([a-z0-9-]+)\/(\d+)\/(\d+)\/?$/);
+        if (!gkcUrl || !m || !window.fetch) return;
+        fetch(gkcUrl + '?slug=' + encodeURIComponent(m[1]) + '&c=' + m[2] + '&v=' + m[3], { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .catch(function () { return {}; })
+            .then(function (data) {
+                if (!data || !(data.cites || []).length) return;
+                var host = root.querySelector('.vs-texts__in');
+                if (!host) return;
+                var block = document.createElement('div');
+                block.className = 'vs-block vs-gkc';
+                block.id = 'vsGkc';
+                block.innerHTML = gkcBlock(data);
+                var hidden = host.querySelector('#inputText');
+                host.insertBefore(block, hidden || null);
             });
     }
 
@@ -695,6 +754,22 @@
                 body.parentElement.scrollTop = top;
             });
     }
+    function loadJastrow() {
+        var numbers = words.map(function (w) { return w.dataset.number; }).filter(Boolean);
+        if (!jastrowUrl || !numbers.length || !window.fetch) return;
+        fetch(jastrowUrl + '?n=' + Array.from(new Set(numbers)).join(','), { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .catch(function () { return {}; })
+            .then(function (data) {
+                state.jastrow = data && data.words ? data : { words: {} };
+                if (state.sel < 0) return;
+                var n = words[state.sel].dataset.number;
+                if (!n || !state.jastrow.words[n]) return;
+                var top = body.parentElement.scrollTop;
+                render();
+                body.parentElement.scrollTop = top;
+            });
+    }
     body.addEventListener('click', function (e) {
         var b = e.target.closest('.lib-b__more');
         if (!b) return;
@@ -702,7 +777,7 @@
         box.classList.toggle('is-open', open);
         b.textContent = open ? 'Show less' : 'Show the whole entry';
     });
-    function afterLoad() { setTimeout(loadRenderings, 200); setTimeout(loadEtymology, 250); setTimeout(loadBuhl, 300); setTimeout(loadScrolls, 350); }
+    function afterLoad() { setTimeout(loadRenderings, 200); setTimeout(loadEtymology, 250); setTimeout(loadBuhl, 300); setTimeout(loadJastrow, 320); setTimeout(loadScrolls, 350); setTimeout(loadGrammar, 400); }
     if (document.readyState === 'complete') afterLoad();
     else window.addEventListener('load', afterLoad);
 })();

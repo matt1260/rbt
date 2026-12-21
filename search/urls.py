@@ -4,9 +4,10 @@ from . import views
 from .views.agent_api import agent_api
 from .views.find_views import find_api
 from .views.word_views import (greek_word_occurrences, hebrew_word_occurrences, homonyms_page, word_buhl, word_etymology,
-                               word_renderings, word_scrolls)
+                               word_grammar, word_jastrow, word_renderings, word_scrolls)
 from .views.signs_views import sign_detail, sign_thumb, signs_page
-from .views.library_views import buhl_index, buhl_page
+from .views.library_views import (buhl_index, buhl_page, gkc_index, gkc_section, lane_index, lane_letter,
+                                  lane_root)
 from .views.research_views import research_page
 from translate import views as translate_views
 
@@ -88,7 +89,9 @@ urlpatterns = [
     # ... and the etymology library's entries for them (search/library.py)
     path('word/<str:language>/etymology/', word_etymology, name='word_etymology'),
     path('word/<str:language>/gesenius-buhl/', word_buhl, name='word_buhl'),
+    path('word/<str:language>/jastrow/', word_jastrow, name='word_jastrow'),
     path('word/<str:language>/scrolls/', word_scrolls, name='word_scrolls'),
+    path('word/<str:language>/grammar/', word_grammar, name='word_grammar'),
 
     # The signs catalogue: every picture and video in the verses (search/signs.py)
     path('signs/', signs_page, name='signs'),
@@ -97,6 +100,13 @@ urlpatterns = [
     # The Gesenius-Buhl reading edition, page by page (search/views/library_views.py)
     path('library/gesenius-buhl/', buhl_index, name='library_buhl'),
     re_path(r'^library/gesenius-buhl/(?P<label>[0-9]{1,4}|[ivxlcIVXLC]{1,7})/$', buhl_page, name='library_buhl_page'),
+    # Lane's Arabic-English Lexicon, root by root (search/lane.py)
+    # Gesenius' Hebrew Grammar, section by section (search/grammar.py)
+    path('library/gkc/', gkc_index, name='library_gkc'),
+    re_path(r'^library/gkc/(?P<label>[0-9]{1,3}[ab]?|[a-z-]{4,40})/$', gkc_section, name='library_gkc_section'),
+    path('library/lane/', lane_index, name='library_lane'),
+    path('library/lane/letter/<str:letter>/', lane_letter, name='library_lane_letter'),
+    path('library/lane/<str:root>/', lane_root, name='library_lane_root'),
     path('research/', research_page, name='research'),
     path('signs/api/<str:sign_id>/', sign_detail, name='sign_detail'),
     path('signs/thumb/<str:sign_id>.jpg', sign_thumb, name='sign_thumb'),

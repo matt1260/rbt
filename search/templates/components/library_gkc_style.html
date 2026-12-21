@@ -1,0 +1,35 @@
+{# Gesenius' Hebrew Grammar pages (library_gkc_*.html), on top of the Gesenius-Buhl edition's styles. #}
+{% include 'components/library_buhl_style.html' %}
+<style>
+  .gkc-lede { font-family: var(--gb-head); font-size: 21px; line-height: 1.45; color: var(--gb-ink-2); margin: 6px 0 10px; max-width: 46em; }
+  .gkc-stats { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 16px 0 0; font-size: 13px; color: var(--gb-ink-3); }
+  .gkc-stats b { font-family: var(--gb-head); font-size: 28px; font-weight: 600; color: var(--gb-ink); margin-right: 5px; }
+  .gkc-part { margin: 34px 0 10px; font-family: var(--gb-head); font-weight: 500; font-size: 28px; color: var(--gb-ink); }
+  .gkc-toc { margin: 0; padding: 0; list-style: none; columns: 2 380px; column-gap: 32px; }
+  .gkc-toc li { margin: 0; padding: 4px 0; break-inside: avoid; display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid var(--gb-rule); }
+  .gkc-toc li::before { content: none; }
+  .gkc-toc b { flex: none; min-width: 3.2em; font-size: 13px; color: var(--gb-gold-deep); font-variant-numeric: tabular-nums; }
+  .gkc-toc a { color: var(--gb-ink) !important; font-family: var(--gb-head); font-size: 18px; }
+  .gkc-toc small { margin-left: auto; flex: none; font-size: 11.5px; color: var(--gb-ink-3); }
+
+  .gkc-body { max-width: 50em; font-family: var(--gb-text); font-size: 19px; line-height: 1.6; color: var(--gb-ink); }
+  .gkc-body p { margin: 0 0 12px; position: relative; }
+  .gkc-body [lang="he"] { font-size: 1.12em; }
+  .gkc-body .c { text-align: center; }
+  .gkc-body a.gkc-m { display: inline-block; min-width: 1.4em; margin-right: 6px; padding: 0 5px; border-radius: 6px; background: var(--gb-gold-wash); border: 1px solid var(--gb-gold-soft); font-family: var(--gb-head); font-style: italic; font-weight: 600; font-size: 15px; line-height: 1.4; text-align: center; color: var(--gb-gold-deep) !important; scroll-margin-top: 130px; }
+  .gkc-body a.gkc-m:target { background: var(--gb-gold); color: #fff !important; }
+  @media (min-width: 1100px) { .gkc-body a.gkc-m { position: absolute; left: -3.2em; top: .15em; margin: 0; } }
+  .gkc-body .gkc-ref { white-space: nowrap; }
+  .gkc-body .gkc-sec { white-space: nowrap; }
+  .gkc-body .gkc-pg { display: inline-block; margin: 0 4px; padding: 0 5px; border-radius: 4px; font-family: var(--gb-ui); font-size: 10.5px; line-height: 1.5; color: var(--gb-ink-3); border: 1px solid var(--gb-rule); vertical-align: 2px; }
+  .gkc-body .gkc-fn { font-family: var(--gb-ui); font-size: 11px; }
+  .gkc-body table { margin: 10px auto 16px; border-collapse: collapse; font-size: 17px; }
+  .gkc-body td, .gkc-body th { padding: 3px 10px; vertical-align: top; border-bottom: 1px solid var(--gb-rule); }
+  .gkc-body td.c { text-align: center; }
+  .gkc-body .gkc-reflist { margin-top: 26px; padding-top: 12px; border-top: 1px solid var(--gb-rule); font-size: 16px; color: var(--gb-ink-2); }
+  .gkc-body .gkc-notes { padding-left: 22px; }
+  .gkc-body .gkc-notes li { margin: 0 0 8px; }
+  .gkc-body .gkc-notes li:target { background: var(--gb-gold-wash); }
+  .gkc-body .gkc-back { margin-right: 6px; font-family: var(--gb-ui); font-size: 12px; }
+  .gkc-body abbr { text-decoration: none; border-bottom: 1px dotted var(--gb-ink-3); }
+</style>

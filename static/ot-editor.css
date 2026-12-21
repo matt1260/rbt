@@ -558,6 +558,7 @@ img.ote-video-still, .ote-verse .tooltip-container img.ote-video-still { backgro
 .ote-lib-body, .ote-lib-etym { position: relative; font-family: Georgia, 'Times New Roman', serif; font-size: 14.5px; line-height: 1.65; color: var(--ote-ink); overflow-wrap: anywhere; }
 .ote-lib-entry [lang="he"], .ote-lib-homs [lang="he"] { font-family: var(--ote-heb); font-size: 1.12em; unicode-bidi: isolate; }
 .ote-lib-entry [lang="ar"], .ote-lib-entry [lang="syc"] { unicode-bidi: isolate; }
+.ote-lib-entry a.lib-lane { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
 .ote-lib-body.is-long:not(.is-open) { max-height: 19rem; overflow: hidden; }
 .ote-lib-body.is-long:not(.is-open)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3.5rem; background: linear-gradient(rgba(255,255,255,0), #fff); }
 .ote-lib-more { margin-top: 6px; padding: 0; border: 0; background: none; font-size: 12px; font-weight: 600; color: var(--ote-gold); cursor: pointer; }

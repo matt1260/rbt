@@ -203,3 +203,35 @@ class LibraryBuhlSitemap(Sitemap):
 
     def location(self, item):
         return reverse('library_buhl_page', kwargs={'label': item}) if item else reverse('library_buhl')
+
+
+class LibraryLaneSitemap(Sitemap):
+    """Lane's Arabic-English Lexicon: its front page, the letters and every root (search/lane.py)."""
+    changefreq = "monthly"
+    priority = 0.4
+    protocol = "https"
+
+    def items(self):
+        from search.lane import letters
+        idx = letters()
+        if not idx:
+            return []
+        return ['/library/lane/'] + [l['href'] for l in idx] + [r['href'] for l in idx for r in l['roots']]
+
+    def location(self, item):
+        return item
+
+
+class LibraryGkcSitemap(Sitemap):
+    """Gesenius' Hebrew Grammar: the contents and every section (search/grammar.py)."""
+    changefreq = "monthly"
+    priority = 0.5
+    protocol = "https"
+
+    def items(self):
+        from search.grammar import contents
+        parts = contents()
+        return ['/library/gkc/'] + [s['href'] for p in parts for s in p['sections']] if parts else []
+
+    def location(self, item):
+        return item

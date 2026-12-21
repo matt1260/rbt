@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# Lane's Arabic-English Lexicon: the roots under one letter (search/views/library_views.py lane_letter). #}
+{% include 'components/library_lane_style.html' %}
+{% endblock %}
+{% block content %}
+<div class="gb">
+<nav class="gb-crumbs" aria-label="Breadcrumb"><a href="/library/lane/">Lane’s Lexicon</a><span aria-hidden="true">›</span><span aria-current="page" lang="ar">{{ group.letter }}</span></nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">{{ book.title }} · {{ group.roots|length }} roots</p>
+    <h1>The letter <span lang="ar" dir="rtl">{{ group.letter }}</span></h1>
+</header>
+<div class="ln-letters">{% for l in letters %}<a href="{{ l.href }}"{% if l.letter == group.letter %} aria-current="page"{% endif %}><b lang="ar">{{ l.letter }}</b><small>{{ l.roots|length }}</small></a>{% endfor %}</div>
+
+<h2 class="ln-h2">Roots<small>with Lane’s first rendering</small></h2>
+<ul class="ln-list">
+    {% for r in group.roots %}<li><a class="w" lang="ar" dir="rtl" href="{{ r.href }}">{{ r.root }}</a><span class="g">{{ r.gloss }}</span><span class="p">{{ r.entries }} entr{{ r.entries|pluralize:"y,ies" }}</span></li>{% endfor %}
+</ul>
+
+<footer class="gb-foot"><p>{{ credit|safe }}</p></footer>
+</div>
+{% endblock %}
