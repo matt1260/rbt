@@ -29,7 +29,7 @@ from search.db_utils import execute_query, get_db_connection
 from search.translation_utils import TRANSLATION_ERROR_PREFIXES
 from hebrewtool.debug_utils import set_debug_context, should_emit_debug
 
-from search.seo_utils import book_to_slug, localized_book_name, _get_verse_url
+from search.seo_utils import _book_names_i18n, book_to_slug, localized_book_name, _get_verse_url
 from search.paraphrase import html_hash as paraphrase_html_hash, published_for as published_paraphrase
 from search import paraphrase_translation
 
@@ -123,6 +123,18 @@ def _chapter_links(book, chapter_list, chapter_num, language):
         else:
             links.append(f'<a href="{href}" class="sanctum-chapter-link">{number}</a>')
     return ''.join(links)
+
+
+def _jump_context(book, chapter_num, language, label):
+    """The "go to" picker (components/bible_jump.html) that the reader toolbar puts on the chapter's title."""
+    return {
+        'jump_label': label,
+        'jump_slug': book_to_slug(book) or '',
+        'jump_chapter': chapter_num,
+        'jump_verse': 0,
+        'jump_prefix': f'/{language}' if language and language != 'en' else '',
+        'jump_names': _book_names_i18n().get(language, {}) if language and language != 'en' else {},
+    }
 
 
 def _chapter_neighbours(book, chapter_num, chapter_list, language):
@@ -364,6 +376,7 @@ def handle_genesis_chapter(request, book, chapter_num, results, language, source
     context = {
         'chapters': chapters,
         **_chapter_neighbours(original_book, chapter_num, chapter_list, language),
+        **_jump_context(original_book, chapter_num, language, f'{seo_book} {chapter_num}'),
         'html': hebrew_literal,
         'paraphrase': paraphrase,
         'commentary': commentary,
@@ -641,6 +654,7 @@ def handle_nt_chapter(request, book, chapter_num, results, language, source_book
         'cache_hit': cached_hit,
         'chapters': chapters,
         **_chapter_neighbours(original_book, chapter_num, chapter_list, language),
+        **_jump_context(original_book, chapter_num, language, f'{seo_book} {chapter_num}'),
         'html': "",  # NT literal
         'paraphrase': paraphrase,
         'book': display_book,
@@ -909,6 +923,7 @@ def handle_ot_chapter(request, book, chapter_num, results, language, source_book
     context = {
         'chapters': chapters,
         **_chapter_neighbours(original_book, chapter_num, chapter_list, language),
+        **_jump_context(original_book, chapter_num, language, f'{seo_book} {chapter_num}'),
         'html': hebrew_literal,
         'paraphrase': paraphrase,
         'commentary': commentary,

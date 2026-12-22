@@ -2,6 +2,8 @@
 {% comment %}
 "Go to" picker: the verse reference in the page header opens a panel to type a reference
 ("John 3:16", "ps 23", "1 cor 13") or pick a book, then a chapter, then a verse.
+On chapter pages (chapter.html, nt_chapter.html) it waits hidden until the reader toolbar's ribbon
+makes it the chapter's title (static/reader-toolbar.js).
 Context: jump_label (the reference shown), jump_slug, jump_chapter, jump_verse, jump_prefix
 ('' or '/es'), jump_names (localized book names by slug, or {}).
 The book list and verse counts (static/data/bible-index.json, from manage.py build_bible_index)
@@ -642,8 +644,9 @@ references the English way (Hosea 12:10, Psalm 51:1); the links still open the r
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && !panel.hidden) close(true);
     });
+    // (the reader toolbar may move the panel out of root: see static/reader-toolbar.js)
     document.addEventListener('pointerdown', function (e) {
-        if (!panel.hidden && !root.contains(e.target)) close(false);
+        if (!panel.hidden && !root.contains(e.target) && !panel.contains(e.target)) close(false);
     });
 })();
 </script>

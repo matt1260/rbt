@@ -57,6 +57,8 @@ moving between chapters crossfades, holding the new page until its content is pa
 {% endblock %}
 {% block content %}
 <div class="rbt-chapter-page">
+{# the "go to" picker; reader-toolbar.js puts it on the toolbar's chapter title #}
+<div class="rbt-jump-holder" hidden>{% include 'components/bible_jump.html' %}</div>
 {% static_version 'chapter-viewer.css' 'chapter-viewer.js' as chapter_viewer_version %}
 <script src="{% static 'translation-manager.js' %}"></script>
 <script src="{% static 'chapter-viewer.js' %}?v={{ chapter_viewer_version }}" defer></script>

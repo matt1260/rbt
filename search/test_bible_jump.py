@@ -46,3 +46,20 @@ class PickerTemplateTests(SimpleTestCase):
         self.assertIn('bible-index.json', html)
         self.assertIn('"luke": "Lucas"', html)
         self.assertIn('data-num="english" aria-pressed="false"', html)     # Hebrew/English verse numbers
+
+
+class ChapterPickerTests(SimpleTestCase):
+    """Chapter pages carry the picker for the reader toolbar's title (static/reader-toolbar.js)."""
+    def test_chapter_context(self):
+        from search.views.chapter_handlers import _jump_context
+        self.assertEqual(_jump_context('2 Peter', '2', 'en', '2 Peter 2'), {
+            'jump_label': '2 Peter 2', 'jump_slug': '2-peter', 'jump_chapter': '2', 'jump_verse': 0,
+            'jump_prefix': '', 'jump_names': {}})
+        spanish = _jump_context('John', '3', 'es', 'Juan 3')
+        self.assertEqual((spanish['jump_slug'], spanish['jump_prefix']), ('john', '/es'))
+        self.assertEqual(spanish['jump_names'].get('john'), 'Juan')
+
+    def test_templates_include_it_hidden(self):
+        for name in ('chapter.html', 'nt_chapter.html'):
+            with open(os.path.join(settings.BASE_DIR, 'search', 'templates', name), encoding='utf-8') as handle:
+                self.assertIn("<div class=\"rbt-jump-holder\" hidden>{% include 'components/bible_jump.html' %}</div>", handle.read())

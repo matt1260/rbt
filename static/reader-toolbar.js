@@ -469,10 +469,28 @@
         moreButton.addEventListener('click', function () { togglePanel(morePanel, moreButton); });
         var SEARCH_HINT = 'Go to… John 3:16';
         var search = searchForm(page, SEARCH_HINT);
+        // The chapter's title opens the verse page's "go to" picker (components/bible_jump.html,
+        // waiting hidden in the page): a book, then a chapter, then a verse, or a typed reference.
+        // Its panel can't stay inside the ribbon (the ribbon scrolls sideways and its backdrop
+        // blur would clip it), so it hangs under the ribbon instead.
+        var jump = document.getElementById('bibleJump');
+        var jumpHome = jump && jump.parentNode;
+        var jumpPanel = jump && jump.querySelector('.bj-panel');
+        var jumpDrop = jumpPanel ? el('div', { class: 'bj bj--drop' }, [jumpPanel]) : null;
+        var title = jump ? jump : el('span', { class: 'rtb-ribbon__title', text: page.title });
+        if (jump) {
+            jump.classList.add('rtb-ribbon__title', 'rtb-ribbon__jump');
+            var jumpToggle = jump.querySelector('.bj-toggle');
+            jumpToggle.addEventListener('click', function () {
+                closeAll();
+                var top = jumpDrop.getBoundingClientRect().top;
+                jumpPanel.style.maxHeight = Math.max(240, window.innerHeight - top - 24) + 'px';
+            });
+        }
         var ribbon = el('div', { class: 'rtb-ribbon', role: 'toolbar', 'aria-label': 'Reader' }, [
             el('div', { class: 'rtb-ribbon__group rtb-ribbon__nav' }, [
                 navLink(page.prev, 'fa-chevron-left', 'rtb-chip'),
-                el('span', { class: 'rtb-ribbon__title', text: page.title }),
+                title,
                 navLink(page.next, 'fa-chevron-right', 'rtb-chip'),
             ]),
             el('div', { class: 'rtb-ribbon__group rtb-ribbon__search' }, [search]),
@@ -482,7 +500,7 @@
             page.paraphrase ? el('div', { class: 'rtb-ribbon__group' }, [viewControl(page)]) : null,
             el('div', { class: 'rtb-ribbon__group' }, [languageButton(page, true), moreButton]),
         ]);
-        var inner = el('div', { class: 'rtb-ribbon-inner' }, [ribbon, morePanel]);
+        var inner = el('div', { class: 'rtb-ribbon-inner' }, [ribbon, morePanel, jumpDrop]);
         var wrap = el('div', { class: 'rtb-ribbon-wrap' }, [inner]);
         var host = document.querySelector('.rbt-chapter-page');
         if (host) host.insertBefore(wrap, host.firstChild); else root.appendChild(wrap);
@@ -541,11 +559,18 @@
         place();
         return {
             search: function () {
-                // On phones the row's search is tucked into "More".
+                // On phones the row's search is tucked into "More"; the title's picker stands in.
                 if (search.offsetParent) search.querySelector('.rtb-search__input').focus();
+                else if (jump) jump.querySelector('.bj-toggle').click();
                 else togglePanel(morePanel, moreButton, '.rtb-search__input');
             },
             destroy: function () {
+                if (jump) {     // back to its hiding place, for another toolbar style
+                    if (jumpPanel.hidden === false) jump.querySelector('.bj-toggle').click();
+                    jump.classList.remove('rtb-ribbon__title', 'rtb-ribbon__jump');
+                    jump.appendChild(jumpPanel);
+                    jumpHome.appendChild(jump);
+                }
                 if (resizeObserver) resizeObserver.disconnect();
                 window.removeEventListener('resize', fit);
                 window.removeEventListener('scroll', onScroll);

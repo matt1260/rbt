@@ -513,6 +513,17 @@ html.rtb-panel-open { overflow: hidden; }
     white-space: nowrap;
 }
 .rtb-ribbon__search { flex: 1 1 200px; min-width: 172px; }
+/* The chapter's title opens the "go to" picker (components/bible_jump.html), whose panel hangs
+   under the ribbon (.bj--drop). */
+.rtb-ribbon .rtb-ribbon__jump { padding: 0; }
+.rtb-ribbon .rtb-ribbon__jump .bj-toggle { gap: 5px; padding: 5px 6px; color: var(--rtb-ink) !important; font: inherit; line-height: 1; }
+.rtb-ribbon .rtb-ribbon__jump .bj-caret { width: 7px; height: 7px; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+.rtb-ribbon .rtb-ribbon__jump .bj-toggle[aria-expanded="true"] .bj-caret { transform: translateY(1px) rotate(-135deg); }
+.rtb-ribbon-inner .bj--drop { position: absolute; top: 100%; left: 0; right: 0; height: 0; }
+.rtb-ribbon-inner .bj--drop .bj-panel { position: absolute; top: 8px; left: 50%; right: auto; transform: translateX(-50%); }
+@media (max-width: 599px) {
+    .rtb-ribbon-inner .bj--drop .bj-panel { left: 0; right: 0; width: auto; transform: none; }
+}
 /* The ribbon's reading-view switch shows icons only; the full words are in its tooltip. */
 .rtb-ribbon .rtb-view .rtb-segment__option span { display: none; }
 .rtb-ribbon .rtb-view .rtb-segment__option { min-width: 34px; padding: 0 8px; }
