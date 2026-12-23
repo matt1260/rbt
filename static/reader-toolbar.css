@@ -655,6 +655,18 @@ html.rtb-panel-open .rtb-scrim { opacity: 1; pointer-events: auto; }
     transform: translateX(100%);
 }
 .rtb-drawer.is-open { transform: none; }
+/* The drawer's title is the "go to" picker; its panel opens in the drawer, under the title. */
+.rtb-drawer .rtb-sheet__head h2 { min-width: 0; }
+.rtb-drawer .rtb-drawer__jump .bj-toggle { margin-left: -8px; }
+.rtb-drawer .bj--inline { display: block; }
+.rtb-drawer .bj--inline .bj-panel {
+    position: static;
+    width: auto;
+    max-height: none;
+    margin: 0 0 18px;
+    transform: none;
+    box-shadow: none;
+}
 
 /* ==== 4. Margin rail ================================================================ */
 

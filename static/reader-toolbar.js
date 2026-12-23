@@ -16,7 +16,8 @@
  * side panes with data-rtb-pane on a dock button, as the Gospel of Judas does), the keyboard
  * shortcuts keep working, and the toolbars stay in step with them.
  *
- * The reader picks a style under "Toolbar style"; ?toolbar=<name> also sets it.
+ * The reader picks a style under "Toolbar style"; ?toolbar=<name> also sets it. Phones get
+ * the side drawer only, with no style to pick; a wider screen goes back to the chosen style.
  */
 (function () {
     'use strict';
@@ -29,14 +30,15 @@
     ];
     var DEFAULT_STYLE = 'ribbon';
     var STORE_KEY = 'rbtToolbarStyle';
+    var PHONE = window.matchMedia('(max-width: 600px)');
+    var PHONE_STYLE = 'drawer';
 
     function readStyle() {
         var param = new URLSearchParams(location.search).get('toolbar');
         var ids = STYLES.map(function (s) { return s.id; });
-        if (param && ids.indexOf(param) >= 0) {
-            save(param);
-            return param;
-        }
+        if (param && ids.indexOf(param) >= 0) save(param);
+        if (PHONE.matches) return PHONE_STYLE;
+        if (param && ids.indexOf(param) >= 0) return param;
         var stored = null;
         try { stored = localStorage.getItem(STORE_KEY); } catch (e) { /* private mode */ }
         return ids.indexOf(stored) >= 0 ? stored : DEFAULT_STYLE;
@@ -341,7 +343,7 @@
             panes.length ? section('Beside the text', panes.map(switchRow)) : null,
             section('Highlighting', colours.map(switchRow)),
             page.language ? section('Language', languageButton(page)) : null,
-            section('Toolbar style', stylePicker(style)),
+            PHONE.matches ? null : section('Toolbar style', stylePicker(style)),
             opts.shortcuts ? section('Keyboard', shortcutList(page)) : null,
         ]);
     }
@@ -382,7 +384,10 @@
     }
     document.addEventListener('click', function (event) {
         if (!openPanel) return;
-        if (openPanel.panel.contains(event.target)) return;
+        // The path as it was when tapped: a control that redraws itself (the "go to" picker's
+        // grid) has left the page by now, but it was still inside the panel.
+        var path = event.composedPath ? event.composedPath() : [event.target];
+        if (path.indexOf(openPanel.panel) >= 0) return;
         if (openPanel.trigger && openPanel.trigger.contains(event.target)) return;
         // The language modal opens from inside a panel; leave it be.
         if (event.target.closest && event.target.closest('#languageModal')) return;
@@ -583,9 +588,20 @@
     // Side drawer: one "Aa" button bottom-right opens a full, labelled panel; chapter
     // arrows sit at the edges of the screen.
     BUILDERS.drawer = function (page, root) {
+        // The title opens the verse page's "go to" picker (components/bible_jump.html, waiting
+        // hidden in the page), its panel laid out in the drawer under the title.
+        var jump = document.getElementById('bibleJump');
+        var jumpHome = jump && jump.parentNode;
+        var jumpPanel = jump && jump.querySelector('.bj-panel');
+        var heading = el('h2', jump ? {} : { text: page.title }, jump ? [jump] : []);
+        if (jump) {
+            jump.classList.add('rtb-drawer__jump');
+            jumpPanel.style.maxHeight = '';     // the ribbon sizes it to the window; here the drawer scrolls
+        }
         var drawer = panel('rtb-drawer rtb-modal', 'Reading options', [
-            el('div', { class: 'rtb-sheet__head' }, [el('h2', { text: page.title }), closeButton()]),
-            settingsBody(page, 'drawer', { search: true, chapters: true, shortcuts: true }),
+            el('div', { class: 'rtb-sheet__head' }, [heading, closeButton()]),
+            jumpPanel ? el('div', { class: 'bj bj--inline' }, [jumpPanel]) : null,
+            settingsBody(page, 'drawer', { search: true, chapters: true, shortcuts: !PHONE.matches }),
         ]);
         var scrim = el('div', { class: 'rtb-scrim', 'aria-hidden': 'true' });
         var openButton = el('button', { type: 'button', class: 'rtb-fab', 'aria-expanded': 'false', 'aria-haspopup': 'dialog', title: 'Reading options' }, [
@@ -600,7 +616,14 @@
         );
         return {
             search: function () { if (!openPanel) togglePanel(drawer, openButton, '.rtb-search__input'); else drawer.querySelector('.rtb-search__input').focus(); },
-            destroy: function () {},
+            destroy: function () {
+                if (jump) {     // back to its hiding place, for another toolbar style
+                    if (jumpPanel.hidden === false) jump.querySelector('.bj-toggle').click();
+                    jump.classList.remove('rtb-drawer__jump');
+                    jump.appendChild(jumpPanel);
+                    jumpHome.appendChild(jump);
+                }
+            },
         };
     };
 
@@ -748,6 +771,10 @@
         viewTabs(page);
         watch(page);
         mount(readStyle());
+        // Turning a tablet or resizing across the phone width: the phone's drawer, or back.
+        var onWidth = function () { var s = readStyle(); if (!active || s !== active.style || s === PHONE_STYLE) mount(s); };
+        if (PHONE.addEventListener) PHONE.addEventListener('change', onWidth);
+        else if (PHONE.addListener) PHONE.addListener(onWidth);
 
         // Keys: '/' opens this toolbar's search (instead of the hidden rail's), Esc closes.
         // Capture phase on window, so reader-dock.js's document listener never sees '/'.
