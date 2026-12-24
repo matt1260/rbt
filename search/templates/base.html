@@ -2572,7 +2572,8 @@ html { scroll-behavior: smooth; }
 </style>
 
 <footer class="sanctum-footer" id="site-footer">
-  {# Matches the WordPress inner-page footer (rbt-sanctum/footer.php); labels translate via ui. #}
+  {# KEEP THE FOOTERS IN STEP: a change here also goes in rbt-sanctum/footer.php (WordPress pages) and #}
+  {# react-frontpage/src/main/Sanctum.jsx (front page). Labels: search/data/ui_strings_i18n.json. #}
   <div class="sanctum-footer-logo">Real Bible Translation</div>
   <div class="sanctum-footer-grid">
     <div class="sanctum-footer-section">
@@ -2596,6 +2597,7 @@ html { scroll-behavior: smooth; }
         <li><a href="https://read.realbible.tech/statistics/">{{ ui.footer_stats|default:"Statistics" }}</a></li>
         <li><a href="https://www.realbible.tech/notes/">{{ ui.footer_notes|default:"Word Commentary" }}</a></li>
         <li><a href="https://read.realbible.tech/research/">{{ ui.footer_research|default:"Open Questions" }}</a></li>
+        <li><a href="https://www.realbible.tech/datasets/">{{ ui.footer_datasets|default:"Datasets & Tools" }}</a></li>
       </ul>
     </div>
     <div class="sanctum-footer-section">
