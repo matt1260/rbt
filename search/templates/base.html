@@ -1407,8 +1407,8 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
 </style>
 
 <style>
-    /* The eternal "now": a sunburst turning behind gold letters; every 5 s a sheen
-       crosses the word and the burst flares as it passes the middle. */
+    /* The eternal "now": a sunburst turning behind gold letters; a gleam sways across the
+       word and back, 4 s each way, and the burst swells each time it passes the middle. */
     .sun-icon {
         display: inline-block;
         position: relative;
@@ -1420,7 +1420,7 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
         background-clip: text;
         color: transparent;
         -webkit-text-fill-color: transparent;
-        animation: sun-sheen 5s ease-in-out infinite;
+        animation: sun-sheen 4s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
     }
 
     .sun-icon::before,
@@ -1442,7 +1442,7 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
         background: repeating-conic-gradient(rgba(255, 196, 40, 0.55) 0 5deg, transparent 5deg 22.5deg);
         -webkit-mask: radial-gradient(closest-side, #000 30%, transparent);
         mask: radial-gradient(closest-side, #000 30%, transparent);
-        animation: sun-spin 60s linear infinite, sun-flash 5s ease-in-out infinite;
+        animation: sun-spin 60s linear infinite, sun-flash 4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
     }
 
     /* the core light behind the letters */
@@ -1450,12 +1450,13 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
         width: calc(100% + 0.7em);
         z-index: -1;
         background: radial-gradient(closest-side, rgba(255, 246, 200, 0.95), rgba(255, 220, 110, 0.475) 60%, rgba(255, 220, 110, 0));
-        animation: sun-core 5s ease-in-out infinite;
+        animation: sun-core 4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
     }
 
     @keyframes sun-sheen {
-        0% { background-position: 100% 0; }
-        60%, 100% { background-position: 0 0; }
+        /* the bright band turns just past each edge of the word, never far out of sight */
+        from { background-position: 84% 0; }
+        to { background-position: 9.5% 0; }
     }
 
     @keyframes sun-spin {
@@ -1463,13 +1464,13 @@ body{--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: 
     }
 
     @keyframes sun-flash {
-        0%, 12%, 55%, 100% { opacity: 0.55; }
-        30% { opacity: 1; }
+        0%, 100% { opacity: 0.55; }
+        50% { opacity: 1; }
     }
 
     @keyframes sun-core {
-        0%, 12%, 55%, 100% { opacity: 0.7; transform: translate(-50%, -50%) scale(0.95); }
-        30% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+        0%, 100% { opacity: 0.7; transform: translate(-50%, -50%) scale(0.95); }
+        50% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
     }
 
     @media (prefers-reduced-motion: reduce) {
