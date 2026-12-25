@@ -1647,6 +1647,81 @@
             chatMsgs.scrollTop = chatMsgs.scrollHeight;
         }
 
+        // Logeion is asked from the browser, not through our server: it drops connections
+        // that come from the hosting network, but its API answers any website's visitors.
+        const LOGEION_API = 'https://anastrophe.uchicago.edu/logeion-api/';
+        const LEXICON_ORDER = ['Abbott-Smith NT', 'LSJ', 'Middle Liddell', 'Brill-Montanari'];
+
+        function escapeHtml(text) {
+            return String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+        }
+
+        async function logeionJson(path) {
+            const abort = new AbortController();
+            const timer = setTimeout(() => abort.abort(), 12000);
+            try {
+                const resp = await fetch(LOGEION_API + path, { signal: abort.signal, credentials: 'omit' });
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                return await resp.json();
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        // The entries are another site's HTML: drop anything that could run, open links in a new tab
+        function cleanEntry(html) {
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            doc.querySelectorAll('script, style, link, meta, base, iframe, object, embed, form, svg, math').forEach((el) => el.remove());
+            doc.querySelectorAll('*').forEach((el) => {
+                for (const attr of [...el.attributes]) {
+                    if (!['class', 'style', 'lang', 'title', 'href'].includes(attr.name)) el.removeAttribute(attr.name);
+                }
+                if (!el.hasAttribute('href')) return;
+                let link = null;
+                try { link = new URL(el.getAttribute('href'), 'https://logeion.uchicago.edu/'); } catch (e) { /* not a link */ }
+                if (link && /^https?:$/.test(link.protocol)) {
+                    el.setAttribute('href', link.href);
+                    el.setAttribute('target', '_blank');
+                    el.setAttribute('rel', 'noopener');
+                } else {
+                    el.removeAttribute('href');
+                }
+            });
+            return doc.body.innerHTML;
+        }
+
+        async function fetchLogeion(url) {
+            const word  = decodeURIComponent(new URL(url).pathname.replace(/^\//, ''));
+            const found = await logeionJson('find?w=' + encodeURIComponent(word));   // inflected form → headword
+            const lemma = found.word || word;
+            const detail = (await logeionJson('detail?type=normal&w=' + encodeURIComponent(lemma))).detail || {};
+
+            const same  = word.toLowerCase() === lemma.toLowerCase();
+            const parts = [`<h2 style="margin:0 0 4px;font-size:1.2em;">${escapeHtml(word)}`
+                + (same ? '' : ` <span style="font-size:0.75em;color:#888;">→ ${escapeHtml(lemma)}</span>`) + '</h2>'];
+            const parse = found.parses && found.parses[0] ? String(found.parses[0].parse || '').replace(/^[\s-]+|[\s-]+$/g, '') : '';
+            if (parse) parts.push(`<p style="font-size:0.8em;color:#666;margin:0 0 10px;font-style:italic;">${escapeHtml(parse)}</p>`);
+            const shortDef = [].concat(detail.shortdef || []).join('; ');
+            if (shortDef) {
+                parts.push('<p style="background:#fffbe6;border-left:3px solid #e6a800;padding:8px 10px;margin:0 0 12px;font-style:italic;">'
+                    + escapeHtml(shortDef) + '</p>');
+            }
+
+            const rank  = (d) => { const i = LEXICON_ORDER.indexOf(d.dname); return i < 0 ? LEXICON_ORDER.length : i; };
+            const dicos = (detail.dicos || []).filter((d) => d.es && d.es.length).sort((x, y) => rank(x) - rank(y));
+            for (const d of dicos) {
+                parts.push(`<details${d.dname === 'LSJ' ? ' open' : ''} style="margin-bottom:10px;">`
+                    + `<summary style="font-weight:bold;cursor:pointer;padding:4px 0;">${escapeHtml(d.dname)}</summary>`
+                    + `<div style="padding:8px 4px;font-size:0.9em;line-height:1.5;">${d.es.map(cleanEntry).join('')}</div></details>`);
+            }
+            if (!dicos.length && !shortDef) {
+                parts.push(`<p style="color:#888;">No lexicon entries found for <strong>${escapeHtml(lemma)}</strong>.</p>`);
+            }
+            parts.push(`<p style="margin-top:12px;text-align:center;"><a href="${escapeHtml(url)}" target="_blank" rel="noopener" `
+                + 'style="font-size:0.85em;color:#0056b3;">Open full Logeion entry ↗</a></p>');
+            return parts.join('\n');
+        }
+
         async function loadLexicon(url, wordLabel) {
             // Save current lexicon state before switching
             saveCurrentState();
@@ -1671,21 +1746,27 @@
             lexiconContext       = '';
 
             try {
-                const resp = await fetch('{% url "scrape_lexicon" %}?url=' + encodeURIComponent(url));
-                const data = await resp.json();
-                if (data.error) throw new Error(data.error);
-                lexContent.innerHTML = data.content;
-                lexiconLoadedOk = true;
-                // Extract clean plain text for LLM context
+                const html = await fetchLogeion(url);
                 const tmp = document.createElement('div');
-                tmp.innerHTML = data.content;
-                lexiconContext = tmp.innerText.replace(/\s+/g, ' ').trim();
-                wordCache.set(url, { lexiconHtml: lexContent.innerHTML, lexiconContext });
+                tmp.innerHTML = html;
+                const context = tmp.innerText.replace(/\s+/g, ' ').trim();   // plain text for the chat
+                wordCache.set(url, { lexiconHtml: html, lexiconContext: context });
+                if (currentUrl !== url) return;   // another word was clicked meanwhile
+                lexContent.innerHTML = html;
+                lexiconContext  = context;
+                lexiconLoadedOk = true;
             } catch (err) {
+                if (currentUrl !== url) return;
                 lexiconLoadedOk = false;
-                const retryBtn = `<button onclick="loadLexicon(${JSON.stringify(url)}, ${JSON.stringify(wordLabel || '')})" `
-                    + `style="margin-top:8px;padding:5px 12px;background:#17324f;color:#fff;border:none;border-radius:5px;cursor:pointer;">Retry</button>`;
-                lexContent.innerHTML = `<p style="color:red;">Failed to load lexicon. ${err.message}</p>${retryBtn}`;
+                const why = err.name === 'AbortError' ? 'Logeion took too long to answer.' : 'Logeion could not be reached.';
+                lexContent.innerHTML = `<p style="color:#b00020;">${why} `
+                    + `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">Open it on Logeion ↗</a></p>`;
+                const retry = document.createElement('button');
+                retry.type = 'button';
+                retry.textContent = 'Retry';
+                retry.style.cssText = 'margin-top:8px;padding:5px 12px;background:#17324f;color:#fff;border:none;border-radius:5px;cursor:pointer;';
+                retry.addEventListener('click', () => loadLexicon(url, wordLabel));
+                lexContent.appendChild(retry);
             }
         }
 

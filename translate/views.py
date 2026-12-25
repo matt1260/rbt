@@ -6482,7 +6482,6 @@ def update_interlinear_word(request):
 
 LEXICON_SCRAPE_HOSTS = {
     'biblehub.com', 'www.biblehub.com',
-    'logeion.uchicago.edu',
     'perseus.tufts.edu', 'www.perseus.tufts.edu',
 }
 
@@ -6490,7 +6489,8 @@ LEXICON_SCRAPE_HOSTS = {
 @login_required
 def scrape_lexicon(request):
     """
-    Scrapes content from Biblehub, Logeion, or Perseus URLs.
+    Scrapes content from Biblehub or Perseus URLs. (Logeion refuses our server's connections;
+    the NT verse editor asks its API from the browser instead.)
     Caches the result for 24 hours to avoid repeated external requests.
     """
     url = request.GET.get('url')
@@ -6512,158 +6512,6 @@ def scrape_lexicon(request):
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
         }
 
-        # --- Logeion: use its JSON API directly (it's an AngularJS SPA, static scraping returns nothing) ---
-        if 'logeion.uchicago.edu' in url:
-            import time
-            from urllib.parse import urlparse, unquote
-            from django.conf import settings as django_settings
-            LOGEION_KEY = django_settings.LOGEION_KEY
-            BASE = 'https://anastrophe.uchicago.edu/logeion-api'
-
-            logeion_headers = {
-                'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-                'Accept': 'application/json, text/plain, */*',
-                'Accept-Language': 'en-US,en;q=0.9',
-                'Origin': 'https://logeion.uchicago.edu',
-                'Referer': 'https://logeion.uchicago.edu/',
-                'Connection': 'keep-alive',
-            }
-
-            import ssl
-            from requests.adapters import HTTPAdapter
-
-            class _LogeionSSLAdapter(HTTPAdapter):
-                """
-                Handles two SSL-EOF variants from api.logeion.org:
-                  - SSLEOFError (code 8): suppressed via OP_IGNORE_UNEXPECTED_EOF
-                  - SSLZeroReturnError (code 6): server sends close_notify mid-response;
-                    handled by creating a fresh session per retry attempt.
-                """
-                def init_poolmanager(self, *args, **kwargs):
-                    ctx = ssl.create_default_context()
-                    ctx.options |= getattr(ssl, 'OP_IGNORE_UNEXPECTED_EOF', 0)
-                    kwargs['ssl_context'] = ctx
-                    super().init_poolmanager(*args, **kwargs)
-
-            def _new_logeion_session():
-                sess = requests.Session()
-                sess.mount('https://', _LogeionSSLAdapter())
-                return sess
-
-            def logeion_get(endpoint_url, retries=3, backoff=1.5):
-                last_exc = None
-                for attempt in range(retries):
-                    # Fresh session each attempt: clears stale SSL pool connections
-                    # that cause SSLZeroReturnError on reuse.
-                    sess = _new_logeion_session()
-                    try:
-                        r = sess.get(endpoint_url, headers=logeion_headers, timeout=15)
-                        r.raise_for_status()
-                        return r
-                    except Exception as exc:
-                        last_exc = exc
-                        if attempt < retries - 1:
-                            time.sleep(backoff * (attempt + 1))
-                    finally:
-                        sess.close()
-                raise last_exc
-
-            # Step 1: resolve inflected form → lemma + morphological parse
-            raw_word = unquote(urlparse(url).path.lstrip('/'))
-            try:
-                find_resp = logeion_get(
-                    f"{BASE}/find?key={LOGEION_KEY}&w={requests.utils.quote(raw_word)}"
-                )
-            except Exception as _logeion_exc:
-                logger.warning(f"Logeion API unreachable for '{raw_word}': {_logeion_exc}")
-                unavail_html = (
-                    f'<p style="color:#888;font-style:italic;">'
-                    f'Logeion is temporarily unavailable. '
-                    f'<a href="{url}" target="_blank" style="color:#0056b3;">Open directly ↗</a></p>'
-                )
-                return JsonResponse({'content': unavail_html})
-            find_data = find_resp.json()
-
-            lemma = find_data.get('word', raw_word)          # normalised lemma
-            parses = find_data.get('parses', [])
-
-            # Step 2: fetch full lexicon detail for the lemma
-            try:
-                detail_resp = logeion_get(
-                    f"{BASE}/detail?key={LOGEION_KEY}&type=normal&w={requests.utils.quote(lemma)}"
-                )
-                detail = detail_resp.json().get('detail', {})
-            except Exception as _logeion_exc:
-                logger.warning(f"Logeion detail API unreachable for '{lemma}': {_logeion_exc}")
-                detail = {}
-
-            # Priority order of dictionaries to display
-            priority = ['Abbott-Smith NT', 'LSJ', 'Middle Liddell', 'Brill-Montanari']
-            dicos = {d['dname']: d for d in detail.get('dicos', [])}
-            shortdef = detail.get('shortdef', '')
-
-            html_parts = []
-
-            # Word heading + morph info
-            if raw_word.lower() != lemma.lower():
-                html_parts.append(
-                    f'<h2 style="margin:0 0 4px;font-size:1.2em;">{raw_word}'
-                    f' <span style="font-size:0.75em;color:#888;">→ {lemma}</span></h2>'
-                )
-            else:
-                html_parts.append(f'<h2 style="margin:0 0 4px;font-size:1.2em;">{lemma}</h2>')
-
-            if parses:
-                morph = parses[0].get('parse', '').strip(' -')
-                html_parts.append(
-                    f'<p style="font-size:0.8em;color:#666;margin:0 0 10px;font-style:italic;">{morph}</p>'
-                )
-
-            if shortdef:
-                html_parts.append(
-                    f'<p style="background:#fffbe6;border-left:3px solid #e6a800;padding:8px 10px;margin:0 0 12px;font-style:italic;">'
-                    f'{shortdef}</p>'
-                )
-
-            shown = False
-            for name in priority:
-                if name in dicos:
-                    entries = dicos[name].get('es', [])
-                    if entries:
-                        open_attr = ' open' if name == 'LSJ' else ''
-                        html_parts.append(
-                            f'<details{open_attr} style="margin-bottom:10px;">'
-                            f'<summary style="font-weight:bold;cursor:pointer;padding:4px 0;">{name}</summary>'
-                            f'<div style="padding:8px 4px;font-size:0.9em;line-height:1.5;">'
-                            + ''.join(entries) +
-                            f'</div></details>'
-                        )
-                        shown = True
-
-            # Add any remaining lexicons collapsed
-            for dico in detail.get('dicos', []):
-                if dico['dname'] not in priority and dico.get('es'):
-                    html_parts.append(
-                        f'<details style="margin-bottom:10px;">'
-                        f'<summary style="font-weight:bold;cursor:pointer;padding:4px 0;">{dico["dname"]}</summary>'
-                        f'<div style="padding:8px 4px;font-size:0.9em;line-height:1.5;">'
-                        + ''.join(dico['es']) +
-                        f'</div></details>'
-                    )
-
-            if not shown and not shortdef:
-                html_parts.append(f'<p style="color:#888;">No lexicon entries found for <strong>{lemma}</strong>.</p>')
-
-            html_parts.append(
-                f'<p style="margin-top:12px;text-align:center;">'
-                f'<a href="{url}" target="_blank" style="font-size:0.85em;color:#0056b3;">Open full Logeion entry ↗</a></p>'
-            )
-
-            content = '\n'.join(html_parts)
-            cache.set(cache_key, content, 60 * 60 * 24)
-            return JsonResponse({'content': content})
-
-        # --- All other URLs: fetch and parse HTML ---
         response = requests.get(url, headers=headers, timeout=10)
         response.raise_for_status()
         
