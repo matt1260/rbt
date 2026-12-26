@@ -86,6 +86,13 @@ def _menahem_count():
     return f'{count:,}' if count else ''
 
 
+def _commentators_count():
+    """How many notes by Rashi, Ibn Ezra and Radak are loaded, as text; '' without any."""
+    from search.commentators import stats
+    n = stats().get('notes')
+    return f'{n:,}' if n else ''
+
+
 def _radak_count():
     """Roots of Radak's Sefer HaShorashim in English so far, '' when none is loaded."""
     from search.radak import letters
@@ -111,6 +118,8 @@ def lexicon_index(request):
 
     found = lexicon_library_map()
     stats = buhl_stats() or {}
+    from search import fuerst
+    fuerst_stats = fuerst.stats()
     letter_name = LETTER_NAMES.get(letter)
     if letter_name:
         meta_title = f"Hebrew words beginning with {letter_name} ({letter}) — Hebrew Lexicon | RBT"
@@ -142,6 +151,8 @@ def lexicon_index(request):
             'klein': f"{sum(1 for v in found.values() if v.get('klein')):,}",
             'menahem': _menahem_count(),
             'radak': _radak_count(),
+            'commentators': _commentators_count(),
+            'fuerst': f"{fuerst_stats['entries']:,}" if fuerst_stats.get('entries') else '',
             'buhl_entries': f"{stats['entries']:,}" if stats.get('entries') else '',
         },
     }
@@ -302,6 +313,10 @@ def lexicon_word_detail(request, strongs):
     menahem = lexicon_menahem(word['strong_number'])
     from search.radak import lexicon_radak
     radak = lexicon_radak(word['strong_number'])
+    from search.commentators import lexicon_commentators
+    commentators = lexicon_commentators(word['strong_number'])
+    from search.fuerst import lexicon_fuerst
+    fuerst = lexicon_fuerst(word['strong_number'])
 
     # neighbours in Strong's order, and the letter this word files under
     every = _all_dictionary_words()
@@ -358,6 +373,8 @@ def lexicon_word_detail(request, strongs):
         'cognates': cognate_rows,
         'menahem': menahem,
         'radak': radak,
+        'commentators': commentators,
+        'fuerst': fuerst,
         'prev_word': prev_word,
         'next_word': next_word,
         'letter': letter,

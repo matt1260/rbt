@@ -199,6 +199,20 @@ def word_buhl(request, language):
     return response
 
 
+def word_fuerst(request, language):
+    """Fürst's articles for each of a verse's words: GET ?n=5315,... -> {"credit": html, "words": {"5315":
+    [entry, ...]}} (search/fuerst.py for_words). Hebrew only."""
+    from django.http import JsonResponse
+    from search.fuerst import CREDIT_HTML, for_words
+
+    if language != 'hebrew':
+        raise Http404
+    words = for_words([n for n in (request.GET.get('n') or '').split(',') if n.strip()])
+    response = JsonResponse({'credit': CREDIT_HTML if words else '', 'words': {k[1:]: v for k, v in words.items()}})
+    response['Cache-Control'] = 'public, max-age=86400'
+    return response
+
+
 def word_jastrow(request, language):
     """Jastrow (the word in the Targums, Talmud and Midrash) for each of a verse's words: GET ?n=5315,...
     -> {"credit": html, "words": {"5315": [entry, ...]}} (search/library.py jastrow_for_words). Hebrew only."""
@@ -230,6 +244,28 @@ def word_scrolls(request, language):
     if not book:
         raise Http404
     response = JsonResponse(verse_witnesses(book, chapter, verse))
+    response['Cache-Control'] = 'public, max-age=86400'
+    response['X-Robots-Tag'] = 'noindex'
+    return response
+
+
+def word_notes(request, language):
+    """Rashi's, Ibn Ezra's and Radak's notes on a verse's words, for the verse page: GET ?slug=genesis&c=1&v=2 (the
+    reader's numbering) -> search/commentators.py verse_notes()."""
+    from django.http import JsonResponse
+    from search.commentators import verse_notes
+    from search.seo_utils import slug_to_book
+
+    if language != 'hebrew':
+        raise Http404
+    book = slug_to_book(request.GET.get('slug') or '')
+    try:
+        chapter, verse = int(request.GET.get('c')), int(request.GET.get('v'))
+    except (TypeError, ValueError):
+        raise Http404
+    if not book:
+        raise Http404
+    response = JsonResponse(verse_notes(book, chapter, verse))
     response['Cache-Control'] = 'public, max-age=86400'
     response['X-Robots-Tag'] = 'noindex'
     return response

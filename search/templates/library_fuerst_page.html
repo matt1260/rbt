@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# One printed page of Fürst's Hebrew & Chaldee Lexicon (1867) beside its scan (search/fuerst.py). #}
+{% if page.prev %}<link rel="prev" href="/library/fuerst/{{ page.prev.label }}/">{% endif %}
+{% if page.next %}<link rel="next" href="/library/fuerst/{{ page.next.label }}/">{% endif %}
+<meta property="og:image" content="{{ og_image }}">
+<meta name="twitter:image" content="{{ og_image }}">
+{% include 'components/library_buhl_style.html' %}
+<style>
+  .gb { --gb-scan-ratio: 1681 / 2724; }
+  .gb .gb-en i { font-style: italic; }
+  .gb a.fu-x, .gb a.fu-x [lang="he"] { color: inherit; }
+  .gb a.fu-x { text-decoration: underline dotted; text-decoration-color: var(--gb-gold); text-underline-offset: 4px; }
+  .fu-sign { font-size: .85em; color: var(--gb-ink-3); }
+  .fu-letter { margin: 26px 0 6px; text-align: center; font-family: var(--gb-heb); font-size: 30px; line-height: 1.2; color: var(--gb-gold-deep); }
+  .fu-intro { margin: 0 0 18px; }
+  .fu-intro h2 { margin: 0 0 8px; font-family: var(--gb-head); font-size: 26px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--gb-ink); }
+  .fu-body { max-width: 46em; }
+  .gb.has-scan .fu-body { max-width: none; }
+  .gb.has-scan .gb-layout { grid-template-columns: minmax(0, 1fr) minmax(320px, 520px); }
+  .gb-scan { max-height: calc(100vh - 150px); overflow: auto; }
+  @media (max-width: 760px) { .gb-scan { max-height: none; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="gb" id="gbPage" data-mode="en">
+
+<nav class="gb-crumbs" aria-label="Breadcrumb">
+    <a href="/lexicon/hebrew/">Hebrew lexicon</a><span aria-hidden="true">›</span><a href="/library/fuerst/">Fürst’s Lexicon</a><span aria-hidden="true">›</span><span aria-current="page">Page {{ page.label }}</span>
+</nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">Hebrew &amp; Chaldee Lexicon · 1867{% if page.appendix %} · Appendix{% endif %}</p>
+    <h1>Fürst, page {{ page.label }}{% if span %} <span class="gb-span" lang="he" dir="rtl">{{ span }}</span>{% endif %}</h1>
+</header>
+
+<div class="gb-bar">
+    <div class="gb-pager">
+        {% if page.prev %}<a class="gb-btn" href="/library/fuerst/{{ page.prev.label }}/" rel="prev" title="Previous page (←)">‹ p. {{ page.prev.label }}</a>{% else %}<span class="gb-btn is-off">‹</span>{% endif %}
+        <form class="gb-go" action="/library/fuerst/" method="get" role="search">
+            <label class="gb-sr" for="gbGo">Go to page</label>
+            <input id="gbGo" name="p" inputmode="numeric" autocomplete="off" placeholder="{{ page.label }}" size="4">
+        </form>
+        {% if page.next %}<a class="gb-btn" href="/library/fuerst/{{ page.next.label }}/" rel="next" title="Next page (→)">p. {{ page.next.label }} ›</a>{% else %}<span class="gb-btn is-off">›</span>{% endif %}
+    </div>
+    <button type="button" class="gb-btn gb-scan-toggle" id="gbScanToggle" aria-controls="gbScan" aria-expanded="false">Printed page</button>
+</div>
+
+<div class="gb-layout">
+    <div class="gb-text fu-body">
+        {% for c in page.chunks %}
+        {% if c.letter %}<p class="fu-letter" lang="he" dir="rtl">{{ c.letter }}</p>
+        {% elif c.title %}<section class="fu-intro"><h2>{{ c.title }}</h2><div class="gb-p"><div class="gb-en" lang="en">{{ c.html|safe }}</div></div></section>
+        {% else %}
+        <article class="gb-entry{% if c.continued %} is-cont{% endif %}" id="{{ c.id }}">
+            <header class="gb-entry__h">
+                {% if c.continued %}<a class="gb-from" href="{{ c.from }}" title="Where this article begins">continued from p. {{ c.from_label }}</a>{% endif %}
+                <h2 class="gb-hw" lang="he" dir="rtl">{{ c.headword }}</h2>{% if c.homonym %}<sup class="gb-hom" title="Fürst’s number for words spelled alike">{{ c.homonym }}</sup>{% endif %}
+                {% if c.strongs %}<span class="gb-sns">{% for s in c.strongs %}<a class="gb-sn" href="/lexicon/hebrew/h{{ s.n }}/" title="Strong’s H{{ s.n }} in the RBT lexicon">H{{ s.n }}{% if s.g %}<span>{{ s.g }}</span>{% endif %}</a>{% endfor %}</span>{% endif %}
+            </header>
+            <div class="gb-p"><div class="gb-en" lang="en">{{ c.html|safe }}</div></div>
+        </article>
+        {% endif %}
+        {% endfor %}
+        <nav class="gb-pager gb-pager--foot" aria-label="Pages">
+            {% if page.prev %}<a class="gb-btn" href="/library/fuerst/{{ page.prev.label }}/">‹ Page {{ page.prev.label }}{% if page.prev.first %} <span lang="he" dir="rtl">{{ page.prev.first }}</span>{% endif %}</a>{% endif %}
+            <a class="gb-btn" href="/library/fuerst/">All pages</a>
+            {% if page.next %}<a class="gb-btn" href="/library/fuerst/{{ page.next.label }}/">Page {{ page.next.label }}{% if page.next.first %} <span lang="he" dir="rtl">{{ page.next.first }}</span>{% endif %} ›</a>{% endif %}
+        </nav>
+    </div>
+    <aside class="gb-scan" id="gbScan" hidden>
+        <a href="/lexicon/fuerst/fuerst_lex_{{ page.scan|slice:'-8:' }}" title="Open the printed page in the scan viewer">
+            <img src="{{ page.scan }}" alt="Page {{ page.label }} of Fürst’s Hebrew &amp; Chaldee Lexicon, 1867, as printed" loading="lazy" decoding="async" width="1681" height="2724">
+        </a>
+        <p>The 1867 printing · click to zoom</p>
+    </aside>
+</div>
+
+<footer class="gb-foot">
+    <p><b>About this edition.</b> {{ credit|safe }}</p>
+    <p>Fürst gives verses in the Hebrew numbering; each opens the matching verse in the RBT reader. His Arabic, Syriac and Phenician comparisons, and his “organic roots”, are the scholarship of 1867: later lexicons often judge otherwise.</p>
+</footer>
+</div>
+
+<script>
+(function () {
+    var root = document.getElementById('gbPage');
+    if (!root) return;
+    var SCAN_KEY = 'rbtFuerstScan';
+    function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+    var toggle = document.getElementById('gbScanToggle'), scan = document.getElementById('gbScan');
+    function setScan(open) {
+        if (!toggle || !scan) return;
+        scan.hidden = !open;
+        root.classList.toggle('has-scan', open);
+        toggle.setAttribute('aria-expanded', String(open));
+    }
+    if (toggle) {
+        toggle.addEventListener('click', function () {
+            var open = scan.hidden;
+            setScan(open);
+            store(SCAN_KEY, open ? '1' : '0');
+        });
+        if (read(SCAN_KEY) !== '0' && window.matchMedia('(min-width: 1000px)').matches) setScan(true);
+    }
+
+    // the browser jumps to #entry before the web fonts arrive; once they have, the entry has moved
+    var target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target && document.fonts && document.fonts.ready) {
+        var moved = false;
+        ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+            window.addEventListener(t, function () { moved = true; }, { once: true, passive: true });
+        });
+        Promise.all([document.fonts.ready, new Promise(function (ok) {
+            if (document.readyState === 'complete') ok(); else window.addEventListener('load', ok, { once: true });
+        })]).then(function () { if (!moved) target.scrollIntoView(); });
+    }
+
+    // ← and → turn the page, unless typing
+    document.addEventListener('keydown', function (e) {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        var t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        var link = root.querySelector(e.key === 'ArrowLeft' ? 'a[rel="prev"]' : 'a[rel="next"]');
+        if (link) { e.preventDefault(); location.href = link.href; }
+    });
+})();
+</script>
+{% endblock %}

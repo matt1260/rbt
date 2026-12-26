@@ -1,0 +1,20 @@
+{# Rashi, Ibn Ezra and Radak on the lexicon word page (search/commentators.py lexicon_commentators). #}
+<style>
+.lex-com [lang="he"] { font-family: var(--lex-heb-font); unicode-bidi: isolate; font-size: 1.12em; }
+.lex-com a { color: var(--sanctum-gold); text-decoration: none; }
+.lex-com a:hover { text-decoration: underline; }
+.lex-com-note { padding: 0.8rem 0; border-top: 1px solid var(--sanctum-rule); }
+.lex-com-h { font-family: 'Inter', sans-serif; font-size: 0.8rem; color: var(--sanctum-stone); margin-bottom: 0.25rem; }
+.lex-com-h b { color: var(--sanctum-ink); margin-right: 0.5rem; }
+.lex-com p { margin: 0; line-height: 1.75; }
+.lex-com summary { cursor: pointer; padding: 0.7rem 0; font-family: 'Inter', sans-serif; font-size: 0.85rem; color: var(--sanctum-gold); }
+.lex-com p.lex-com-credit { margin-top: 0.8rem; font-size: 0.8rem; line-height: 1.5; color: var(--sanctum-stone); }
+.lex-com-credit a { color: var(--sanctum-stone); text-decoration: underline; }
+</style>
+<div class="lex-section lex-com" id="commentators">
+    <h2>Rashi, Ibn Ezra and Radak <small>on this word in its verses · in English</small></h2>
+    {% for n in commentators.notes %}{% include "_lexicon_commentators_note.html" %}{% endfor %}
+    {% if commentators.more %}<details><summary>{{ commentators.more|length }} more note{{ commentators.more|length|pluralize }}</summary>
+    {% for n in commentators.more %}{% include "_lexicon_commentators_note.html" %}{% endfor %}</details>{% endif %}
+    <p class="lex-com-credit">{{ commentators.credit|safe }} <a href="/library/commentators/">All their notes, chapter by chapter</a></p>
+</div>

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# Rashi, Ibn Ezra and Radak on words: the chapters done so far (search/views/library_views.py commentators_index). #}
+{% include 'components/library_commentators_style.html' %}
+{% endblock %}
+{% block content %}
+<div class="gb">
+<nav class="gb-crumbs" aria-label="Breadcrumb"><a href="/lexicon/hebrew/">Hebrew lexicon</a><span aria-hidden="true">›</span><span aria-current="page">Rashi, Ibn Ezra and Radak</span></nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">The RBT library · France, Spain and Provence, c. 1100–1210</p>
+    <h1>Rashi, Ibn Ezra and Radak on the words</h1>
+    <p class="ln-lede">Three medieval readers stop at a hard word and say what it means, which root it comes from, how it is formed and where else it is used. Their notes on words are gathered here in English, with the Hebrew beside them. Their sermons and expositions are left out.</p>
+    <div class="ln-stats"><span><b>{{ total }}</b>notes</span>{% for w in stats.by %}<span><b>{{ w.count }}</b>{{ w.name }}</span>{% endfor %}</div>
+</header>
+
+{% for b in books %}
+<h2 class="ln-h2">{{ b.book }}</h2>
+<div class="cm-chapters">{% for c in b.chapters %}<a class="gb-btn" href="{{ c.href }}" title="{{ c.count }} notes">{{ c.chapter }}</a>{% endfor %}</div>
+{% endfor %}
+
+<footer class="gb-foot">
+    <p>{{ credit|safe }}</p>
+    <p>The work goes on book by book. The same notes stand on the word cards of each verse and on the lexicon page of each word.</p>
+</footer>
+</div>
+{% endblock %}

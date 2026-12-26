@@ -557,6 +557,8 @@
 .lib-lang { font-family: var(--vs-ui); font-size: 10px; letter-spacing: .04em; color: var(--vs-ink-3); border: 1px solid var(--vs-rule-2); border-radius: 3px; padding: 0 3px; cursor: help; }
 .lib-e__der { margin: 6px 0 0; font-size: 13.5px; color: var(--vs-ink-2); }
 .lib-e__src { display: inline-block; margin-top: 8px; font-family: var(--vs-ui); font-size: 11.5px; }
+.vs-com .lib-e__head b { font-family: var(--vs-ui); font-size: 12.5px; }
+.vs-com__he { margin: 6px 0; font-size: 16px; line-height: 1.6; text-align: right; }
 .lib-credit { margin: 6px 0 0; font-family: var(--vs-ui); font-size: 11px; line-height: 1.5; color: var(--vs-ink-3); }
 .lib-credit a { color: var(--vs-ink-3); text-decoration: underline; }
 

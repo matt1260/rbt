@@ -4,7 +4,7 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 from django.http import Http404, HttpResponse
 from django.urls import reverse
 
-from search.sitemaps import (BibleChapterSitemap, BibleVerseSitemap, LibraryBuhlSitemap, LibraryGkcSitemap,
+from search.sitemaps import (BibleChapterSitemap, BibleVerseSitemap, LibraryBuhlSitemap, LibraryCommentatorsSitemap, LibraryFuerstSitemap, LibraryGkcSitemap,
                              LibraryLaneSitemap, LibraryMenahemSitemap, LibraryRadakSitemap,
                              LibraryScrollsSitemap,
                              StaticViewSitemap,
@@ -17,7 +17,7 @@ SITEMAP_CACHE_TTL = 60 * 60 * 12  # 12h — a verse file iterates ~23k items
 # /sitemap.xml is an index of these files; each stays under Google's 50,000 URLs.
 SITEMAP_FILES = {
     'pages': lambda: (BibleChapterSitemap(), StaticViewSitemap(), LexiconWordSitemap()),
-    'library': lambda: (LibraryBuhlSitemap(), LibraryGkcSitemap(), LibraryLaneSitemap(), LibraryMenahemSitemap(),
+    'library': lambda: (LibraryBuhlSitemap(), LibraryCommentatorsSitemap(), LibraryFuerstSitemap(), LibraryGkcSitemap(), LibraryLaneSitemap(), LibraryMenahemSitemap(),
                         LibraryRadakSitemap(), LibraryScrollsSitemap()),
     'verses-ot': lambda: (BibleVerseSitemap('ot'),),
     'verses-nt': lambda: (BibleVerseSitemap('nt'),),
@@ -33,7 +33,7 @@ def _sitemap_files():
     return files
 
 # Bump whenever a URL set changes, so a deploy doesn't keep serving the old one for the TTL.
-_VERSION = 'v11'
+_VERSION = 'v12'
 
 
 def _cached_xml(request, name, build):

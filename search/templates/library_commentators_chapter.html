@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# One chapter's notes on words by Rashi, Ibn Ezra and Radak (search/views/library_views.py commentators_chapter). #}
+{% if page.prev %}<link rel="prev" href="{{ page.prev.href }}">{% endif %}
+{% if page.next %}<link rel="next" href="{{ page.next.href }}">{% endif %}
+{% include 'components/library_commentators_style.html' %}
+{% endblock %}
+{% block content %}
+<div class="gb" id="cmChapter">
+<nav class="gb-crumbs" aria-label="Breadcrumb"><a href="/library/commentators/">Rashi, Ibn Ezra and Radak</a><span aria-hidden="true">›</span><span aria-current="page">{{ page.book }} {{ page.chapter }}</span></nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">Rashi · Ibn Ezra · Radak</p>
+    <h1>The words of {{ page.book }} {{ page.chapter }}</h1>
+    <p class="ln-lede">{{ page.count }} notes on {{ page.verses|length }} verses: what three medieval readers say a word means, where it comes from and how it is formed.</p>
+</header>
+
+<div class="gb-bar">
+    <div class="gb-pager">
+        {% if page.prev %}<a class="gb-btn" href="{{ page.prev.href }}" rel="prev">‹ {{ page.prev.label }}</a>{% else %}<span class="gb-btn is-off">‹</span>{% endif %}
+        {% if page.next %}<a class="gb-btn" href="{{ page.next.href }}" rel="next">{{ page.next.label }} ›</a>{% else %}<span class="gb-btn is-off">›</span>{% endif %}
+    </div>
+    <button type="button" class="gb-btn" id="cmHe" aria-pressed="false">Show the Hebrew</button>
+</div>
+
+{% for v in page.verses %}
+<section class="cm-verse" id="v{{ v.verse }}">
+    <h2><a href="{{ v.href }}" title="Open the verse">{{ page.book }} {{ page.chapter }}:{{ v.verse }}</a></h2>
+    {% for n in v.notes %}
+    <article class="cm-note">
+        <div class="cm-side"><span class="cm-hw" lang="he" dir="rtl">{{ n.headword }}</span><span class="cm-who">{{ n.who }}</span><span class="cm-kind">{{ n.kinds|join:", " }}</span></div>
+        <div><p class="cm-say">{{ n.html|safe }}</p></div>
+        <p class="mn-he" lang="he" dir="rtl">{{ n.hebrew|safe }} <a class="cm-src" dir="ltr" lang="en" href="{{ n.source }}" rel="noopener" target="_blank">{% if n.part %}the whole comment{% else %}on Sefaria{% endif %} ↗</a></p>
+    </article>
+    {% endfor %}
+</section>
+{% endfor %}
+
+<footer class="gb-foot">
+    <p>{{ credit|safe }}</p>
+    <p>Words in square brackets are the translator’s, and “…” marks a place where exposition was left out. “The Targum” is the ancient Aramaic translation; “French” is the Old French of Rashi’s own glosses.</p>
+</footer>
+</div>
+<script>
+(function () {
+    var root = document.getElementById('cmChapter'), b = document.getElementById('cmHe');
+    if (!root || !b) return;
+    function set(on) {
+        root.classList.toggle('has-he', on);
+        b.setAttribute('aria-pressed', String(on));
+        b.textContent = on ? 'Hide the Hebrew' : 'Show the Hebrew';
+    }
+    try { set(localStorage.getItem('cmHebrew') === '1'); } catch (e) {}
+    b.addEventListener('click', function () {
+        var on = !root.classList.contains('has-he');
+        set(on);
+        try { localStorage.setItem('cmHebrew', on ? '1' : '0'); } catch (e) {}
+    });
+})();
+</script>
+{% endblock %}

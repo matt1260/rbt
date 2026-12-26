@@ -205,6 +205,21 @@ class LibraryBuhlSitemap(Sitemap):
         return reverse('library_buhl_page', kwargs={'label': item}) if item else reverse('library_buhl')
 
 
+class LibraryFuerstSitemap(Sitemap):
+    """Fürst's lexicon: its front page and every printed page (search/fuerst.py)."""
+    changefreq = "monthly"
+    priority = 0.5
+    protocol = "https"
+
+    def items(self):
+        from search.fuerst import page_href, pages
+        every = pages()
+        return ['/library/fuerst/'] + [page_href(p['label']) for p in every] if every else []
+
+    def location(self, item):
+        return item
+
+
 class LibraryLaneSitemap(Sitemap):
     """Lane's Arabic-English Lexicon: its front page, the letters and every root (search/lane.py)."""
     changefreq = "monthly"
@@ -271,6 +286,21 @@ class LibraryMenahemSitemap(Sitemap):
         from search.menahem import letters
         idx = letters()
         return ['/library/menahem/'] + [l['href'] for l in idx] if idx else []
+
+    def location(self, item):
+        return item
+
+
+class LibraryCommentatorsSitemap(Sitemap):
+    """Rashi, Ibn Ezra and Radak on words: the front page and every chapter done so far (search/commentators.py)."""
+    changefreq = "monthly"
+    priority = 0.5
+    protocol = "https"
+
+    def items(self):
+        from search.commentators import chapter_href, chapters
+        done = chapters()
+        return ['/library/commentators/'] + [chapter_href(b, c) for b, cs in done.items() for c in cs] if done else []
 
     def location(self, item):
         return item

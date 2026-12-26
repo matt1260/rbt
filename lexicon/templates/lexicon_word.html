@@ -139,9 +139,10 @@
     {% if jastrow %}<a href="#jastrow">Jastrow</a>{% endif %}
     {% if menahem %}<a href="#menahem">Menahem</a>{% endif %}
     {% if radak %}<a href="#radak">Radak</a>{% endif %}
+    {% if commentators %}<a href="#commentators">Rashi &amp; others</a>{% endif %}
     {% if qumran %}<a href="#qumran">Scrolls</a>{% endif %}
     {% if word.bdb_html %}<a href="#bdb">BDB</a>{% endif %}
-    {% if word.fuerst_entries %}<a href="#fuerst">Fürst</a>{% endif %}
+    {% if fuerst or word.fuerst_entries %}<a href="#fuerst">Fürst</a>{% endif %}
     {% if word.gesenius_entries %}<a href="#gesenius">Gesenius</a>{% endif %}
     {% if word.related_words %}<a href="#related">Related</a>{% endif %}
     {% if word.occurrence_count %}<a href="#verses">Verses</a>{% endif %}
@@ -173,10 +174,12 @@
 {% if klein %}{% include "_lexicon_klein.html" %}{% endif %}
 {% if cognates %}{% include "_lexicon_cognates.html" %}{% endif %}
 
+{% if buhl or fuerst %}{% include "_lexicon_entry_style.html" %}{% endif %}
 {% if buhl %}{% include "_lexicon_buhl.html" %}{% endif %}
 {% if jastrow %}{% include "_lexicon_jastrow.html" %}{% endif %}
 {% if menahem %}{% include "_lexicon_menahem.html" %}{% endif %}
 {% if radak %}{% include "_lexicon_radak.html" %}{% endif %}
+{% if commentators %}{% include "_lexicon_commentators.html" %}{% endif %}
 {% if qumran %}{% include "_lexicon_qumran.html" %}{% endif %}
 
 {% if word.bdb_html %}
@@ -186,7 +189,7 @@
 </section>
 {% endif %}
 
-{% if word.fuerst_entries %}
+{% if fuerst %}{% include "_lexicon_fuerst.html" %}{% elif word.fuerst_entries %}
 <section class="lex-section" id="fuerst">
     <h2>Fürst<small>Hebrew and Chaldee Lexicon, 1867</small></h2>
     {% for entry in word.fuerst_entries %}
