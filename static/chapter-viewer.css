@@ -743,3 +743,14 @@ h1.rbt-chapter-title {
 }
 /* Inline sizes pasted into a few headings (<font style="font-size: 22px">). */
 :is(#container, #mainTextArea) h5 font[style] { font-size: inherit !important; }
+
+/* ---- Names -----------------------------------------------------------------
+   Pairs of a translated name and its original (search/name_tags.py). The page shows the
+   translated one; the Names button (chapter-viewer.js) switches the class on <html>. */
+.name-orig { display: none; }
+.rbt-names-original .name-orig { display: inline; }
+.rbt-names-original .rbt-name > .name-rbt,
+.rbt-names-original .rbt-name .name-q { display: none; }
+/* Notes, and the verse being edited, always show both: Small One ("Paul"). */
+:is(.ProseMirror, .pp-modal, .footnote-popup, .footnote-zoom-container, .tooltip, .tooltip2) :is(.name-rbt, .name-orig, .name-q),
+.rbt-names-original :is(.ProseMirror, .pp-modal, .footnote-popup, .footnote-zoom-container, .tooltip, .tooltip2) .rbt-name :is(.name-rbt, .name-orig, .name-q) { display: inline; }

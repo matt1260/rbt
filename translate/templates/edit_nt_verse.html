@@ -7,6 +7,9 @@
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="{% static 'interlinear-editor.js' %}" defer></script>
 <link rel="stylesheet" href="{% static 'nt-verse-editor.css' %}">
+{% static_version 'name-tool.js' 'name-tool.css' as name_tool_version %}
+<link rel="stylesheet" href="{% static 'name-tool.css' %}?v={{ name_tool_version }}">
+<script src="{% static 'name-tool.js' %}?v={{ name_tool_version }}" defer></script>
 
 <style>
     .highlight {
@@ -793,6 +796,7 @@
                     <button type="button" class="tb-btn" data-cmd="greek-header" title="Greek header"><span class="hdr-icon greek">Ω</span></button>
                     <button type="button" class="tb-btn tb-btn--swatch tb-btn--pink" data-cmd="color" data-color="#ff00aa" title="Pink text"><i class="fas fa-circle"></i></button>
                     <button type="button" class="tb-btn tb-btn--swatch tb-btn--blue" data-cmd="color" data-color="blue" title="Blue text"><i class="fas fa-circle"></i></button>
+                    <button type="button" class="tb-btn" data-cmd="name" title="Name: tag the translated name and its original as one pair">Name</button>
                     <button type="button" class="tb-btn" data-cmd="center" title="Center"><i class="fas fa-align-center"></i></button>
                     <button type="button" class="tb-btn" data-cmd="center-last" title="Center last line"><i class="fas fa-align-center"></i><span class="tb-btn__text">Last</span></button>
                     <button type="button" class="tb-btn" data-cmd="sun" title="Sun">☀️</button>

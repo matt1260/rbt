@@ -2,8 +2,8 @@ import { autoUpdate, flip, FloatingPortal, offset, shift, useFloating } from '@f
 import { undoDepth, redoDepth } from 'prosemirror-history'
 import type { EditorState } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
-import { useLayoutEffect, useState, type MouseEvent } from 'react'
-import { indentMarksAt, isToolActive, TOOLS, type Tool } from '../commands'
+import { useLayoutEffect, useState, type FormEvent, type MouseEvent } from 'react'
+import { indentMarksAt, isToolActive, nameMarkAt, TOOLS, type Gender, type NameTarget, type Tool } from '../commands'
 import { selectedCue, type ChapterEditorController } from '../controller'
 import { verseLabel } from '../verseDom'
 
@@ -43,6 +43,7 @@ export function Toolbar({ controller, kind, verse, view, state }: Props) {
     : kind === 'note' || kind === 'verseNote' || kind === 'footnote' ? TOOLS.filter((tool) => tool.kind !== 'block' && verseOnly(tool))
     : TOOLS.filter((tool) => tool.id !== 'quote' && tool.id !== 'sun-inline')
   const [picking, setPicking] = useState(false)
+  const [naming, setNaming] = useState<NameTarget | null>(null)
   const cueSelected = kind === 'paragraph' && selectedCue(state)
   const { refs, floatingStyles, update } = useFloating({
     placement: 'top',
@@ -116,6 +117,9 @@ export function Toolbar({ controller, kind, verse, view, state }: Props) {
               </button>
             )
           })}
+          <button type="button" className="rbt-ce-tool rbt-ce-tool--name" title="Name: the translated name and its original, as one pair"
+            aria-pressed={!!nameMarkAt(state)} aria-expanded={!!naming} onMouseDown={keepFocus}
+            onClick={() => setNaming(naming ? null : knownName(controller.nameTarget()))}>Name</button>
           {kind === 'paragraph' && (
             <>
               <span className="rbt-ce-divider" />
@@ -141,11 +145,57 @@ export function Toolbar({ controller, kind, verse, view, state }: Props) {
           <button type="button" className="rbt-ce-tool rbt-ce-tool--done" title={`Done (Enter). Esc discards ${kind === 'note' || kind === 'verseNote' ? 'these notes\'' : `this ${kind}'s`} changes.`}
             onMouseDown={keepFocus} onClick={controller.done}>Done</button>
         </div>
+        {naming && <NameForm key={naming.from} controller={controller} target={naming} onClose={() => setNaming(null)} />}
         {picking && kind === 'paragraph' && (
           <MediaPicker controller={controller} onPick={(n) => { setPicking(false); controller.insertCue(n) }} />
         )}
       </div>
     </FloatingPortal>
+  )
+}
+
+/** The same name tagged elsewhere on the page fills in the original and the gender. */
+function knownName(target: NameTarget | null): NameTarget | null {
+  if (!target || target.original) return target
+  const bare = (text: string) => text.trim().replace(/^the\s+/i, '').toLowerCase()
+  const twin = Array.from(document.querySelectorAll<HTMLElement>('.rbt-name'))
+    .find((el) => bare(el.querySelector('.name-rbt')?.textContent ?? '') === bare(target.rendering))
+  const original = twin?.querySelector('.name-orig')?.textContent?.replace(/^[\s(（"“”„«»‹›'‘’]+|[\s)）"“”„«»‹›'‘’]+$/g, '')
+  if (!twin || !original) return target
+  const color = twin.getAttribute('style') ?? ''
+  const gender: Gender = target.gender || (/blue/i.test(color) ? 'm' : /ff00aa|255, ?0, ?170/i.test(color) ? 'f' : '')
+  return { ...target, original, gender }
+}
+
+const GENDERS: [Gender, string][] = [['m', 'Masculine'], ['f', 'Feminine'], ['', 'No color']]
+
+function NameForm({ controller, target, onClose }: { controller: ChapterEditorController; target: NameTarget; onClose: () => void }) {
+  const [rendering, setRendering] = useState(target.rendering)
+  const [original, setOriginal] = useState(target.original)
+  const [gender, setGender] = useState<Gender>(target.gender)
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    if (!rendering.trim() || !original.trim()) return
+    controller.setName({ rendering, original, gender })
+    onClose()
+  }
+  return (
+    <form className="rbt-ce-name" onSubmit={submit} onKeyDown={(event) => {
+      event.stopPropagation()
+      if (event.key === 'Escape') { event.preventDefault(); onClose() }
+    }}>
+      <label>Translated<input value={rendering} onChange={(event) => setRendering(event.target.value)} /></label>
+      <label>Original<input value={original} autoFocus placeholder="Paul" onChange={(event) => setOriginal(event.target.value)} /></label>
+      <div className="rbt-ce-name__genders" role="radiogroup" aria-label="Gender">
+        {GENDERS.map(([value, label]) => (
+          <button key={value} type="button" role="radio" aria-checked={gender === value} data-gender={value} onClick={() => setGender(value)}>{label}</button>
+        ))}
+      </div>
+      <div className="rbt-ce-name__actions">
+        {target.mark && <button type="button" onClick={() => { controller.setName(null); onClose() }}>Untag</button>}
+        <button type="submit" className="is-primary" disabled={!rendering.trim() || !original.trim()}>{target.mark ? 'Update' : 'Tag name'}</button>
+      </div>
+    </form>
   )
 }
 

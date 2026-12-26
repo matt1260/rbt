@@ -51,107 +51,80 @@ document.addEventListener("DOMContentLoaded", function() {
         }).observe(textRoot, { childList: true, subtree: true });
     })();
 
-    // Parentheses toggle logic
-    function wrapParenthesesText(element) {
-        if (!element) return;
-        function wrapTextNodes(node) {
-            if (node.nodeType === Node.TEXT_NODE) {
-                // Skip any text node contained inside an <h5> heading — do not wrap those
-                if (node.parentElement && node.parentElement.closest && node.parentElement.closest('h5')) {
-                    return;
-                }
+    // Names. A translated name and its original are stored as a pair:
+    //   <span class="rbt-name" style="color: blue;"><span class="name-rbt">Small One</span><span class="name-orig"> ("Paul")</span></span>
+    // chapter-viewer.css shows the translated half; the Names button puts rbt-names-original on
+    // <html> and the page shows the other half instead. Two things need the DOM (prepareNames):
+    // the original's brackets and quotes go in .name-q, so it can stand alone as a plain name,
+    // and brackets that were never tagged (some translated texts) go in a loose .name-orig,
+    // which the button shows after the words it follows, as it always did.
+    // chapter-editor/src/schema.ts (restorePageHtml) takes both out again.
+    const NAME_QUOTES = '["“”„«»‹›\'‘’]';
+    const NAME_OPEN = new RegExp('^\\s*[(（]\\s*' + NAME_QUOTES + '+');
+    const NAME_CLOSE = new RegExp(NAME_QUOTES + '+\\s*[)）]\\s*$');
+    const NAME_LOOSE = new RegExp('\\s*[(（]\\s*' + NAME_QUOTES + '[^)）]*?' + NAME_QUOTES + '\\s*[)）]', 'g');
+    const NAME_NOT_LOOSE = '.name-orig, .ProseMirror, h1, h2, h3, h4, h5, h6, .tooltip, .tooltip2, .pp-modal, .footnote-popup, button, script, style';
+    const nameRoots = ['paraphraseContainer', 'paraphrase-area', 'paraphrase', 'literal-pane', 'literal-area', 'literal', 'reader-paraphrase']
+        .map(function (id) { return document.getElementById(id); })
+        .filter(Boolean);
 
-                // Match parentheses containing quoted names in many international quote styles
-                // Examples: ("Name"), („Name”), (“Name”), («Name»), (‘Name’)
-                // Only wrap when the inner content is quoted (requires both opening and closing quote)
-                // Skip wrapping if the inner content is exactly aiōn / aion (any diacritics or case)
-                let replaced = node.textContent.replace(/\(\s*["“”„«»‹›'‘’][^)]*?["“”„«»‹›'‘’]\s*\)/g, function(match) {
-                    // Extract inner text without surrounding parentheses
-                    let inner = match.slice(1, -1).trim();
-                    // Strip surrounding quotes if present
-                    inner = inner.replace(/^["“”„«»‹›'‘’]+|["“”„«»‹›'‘’]+$/g, '').trim();
-
-                    // Normalize: remove diacritics and non-letter characters, lower-case
-                    try {
-                        inner = inner.normalize && inner.normalize('NFD') ? inner.normalize('NFD') : inner;
-                        inner = inner.replace(/\p{M}/gu, ''); // remove diacritic marks
-                    } catch (e) {
-                        // If Unicode property escapes are not supported, fall back to simple removal
-                        inner = inner.replace(/[\u0300-\u036f]/g, '');
-                    }
-                    inner = inner.toLowerCase().replace(/[^a-z]+/g, '');
-
-                    if (inner === 'aion') {
-                        // Leave '(aiōn)' visible — do not wrap it
-                        return match;
-                    }
-
-                    return '<span class="paren-hide">' + match + '</span>';
-                });
-                if (replaced !== node.textContent) {
-                    const temp = document.createElement('span');
-                    temp.innerHTML = replaced;
-                    while (temp.firstChild) {
-                        node.parentNode.insertBefore(temp.firstChild, node);
-                    }
-                    node.parentNode.removeChild(node);
-                }
-            } else if (node.nodeType === Node.ELEMENT_NODE) {
-                Array.from(node.childNodes).forEach(wrapTextNodes);
-            }
-        }
-        wrapTextNodes(element);
+    function nameSpan(className, text) {
+        const span = document.createElement('span');
+        span.className = className;
+        span.textContent = text;
+        return span;
     }
 
-    // Prefer commonly used IDs but fall back to alternate IDs present in other templates
-    const paraphraseEl = document.getElementById('paraphraseContainer') || document.getElementById('paraphrase-area') || document.getElementById('paraphrase');
-    const literalEl = document.getElementById('literal-pane') || document.getElementById('literal-area') || document.getElementById('literal');
-
-    wrapParenthesesText(paraphraseEl);
-    wrapParenthesesText(literalEl);
-
-    function getAdjacentTextNode(node, side) {
-        let n = side === 'prev' ? node.previousSibling : node.nextSibling;
-        if (!n) return null;
-        if (n.nodeType === Node.TEXT_NODE) return n;
-        if (side === 'prev') {
-            let last = n;
-            while (last && last.nodeType !== Node.TEXT_NODE) {
-                if (last.lastChild) last = last.lastChild;
-                else return null;
-            }
-            return last && last.nodeType === Node.TEXT_NODE ? last : null;
-        } else {
-            let first = n;
-            while (first && first.nodeType !== Node.TEXT_NODE) {
-                if (first.firstChild) first = first.firstChild;
-                else return null;
-            }
-            return first && first.nodeType === Node.TEXT_NODE ? first : null;
-        }
+    function markNameQuotes(orig) {
+        if (orig.querySelector('.name-q') || orig.closest('.ProseMirror')) return;
+        const text = orig.textContent;
+        const open = NAME_OPEN.exec(text);
+        const close = NAME_CLOSE.exec(text);
+        if (!open || !close || open[0].length >= close.index) return;
+        orig.replaceChildren(nameSpan('name-q', open[0]), text.slice(open[0].length, close.index), nameSpan('name-q', close[0]));
     }
 
-    function hideParenSpan(span) {
-        const prevText = getAdjacentTextNode(span, 'prev');
-        const nextText = getAdjacentTextNode(span, 'next');
-        if (prevText) {
-            const m = prevText.textContent.match(/(\s+)$/);
-            if (m && nextText && nextText.textContent.match(/^[,\.\;:\!\?\)\%]/)) {
-                span.dataset.prevTrailingSpaces = m[1];
-                prevText.textContent = prevText.textContent.slice(0, -m[1].length);
-            } else if (!m && prevText.textContent && nextText && /^[A-Za-z0-9]/.test(nextText.textContent)) {
-                prevText.textContent = prevText.textContent + ' ';
-                span.dataset.addedSpace = '1';
-            }
-        }
-        span.style.setProperty('display', 'none', 'important');
+    // Commentary that only looks like a name stays in view: ("aiōn").
+    function isAion(text) {
+        return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, '') === 'aion';
     }
 
-    setTimeout(() => {
-        document.querySelectorAll('.paren-hide').forEach(span => {
-            hideParenSpan(span);
+    function wrapLooseNames(root) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const found = [];
+        while (walker.nextNode()) {
+            const node = walker.currentNode;
+            if (/[(（]/.test(node.data) && !node.parentElement.closest(NAME_NOT_LOOSE)) found.push(node);
+        }
+        found.forEach(function (node) {
+            const parts = [];
+            let last = 0;
+            for (const match of node.data.matchAll(NAME_LOOSE)) {
+                if (isAion(match[0])) continue;
+                parts.push(node.data.slice(last, match.index), nameSpan('name-orig name-loose', match[0]));
+                last = match.index + match[0].length;
+            }
+            if (parts.length) node.replaceWith.apply(node, parts.concat(node.data.slice(last)));
         });
-    }, 0);
+    }
+
+    function prepareNames() {
+        nameRoots.forEach(function (root) {
+            root.querySelectorAll('.rbt-name > .name-orig').forEach(markNameQuotes);
+            wrapLooseNames(root);
+        });
+    }
+    prepareNames();
+    // Text put in later: a translated paraphrase arriving, a staff edit, a chapter swap.
+    if (window.MutationObserver) {
+        let namesPending = false;
+        const namesObserver = new MutationObserver(function () {
+            if (namesPending) return;
+            namesPending = true;
+            window.requestAnimationFrame(function () { namesPending = false; prepareNames(); });
+        });
+        nameRoots.forEach(function (root) { namesObserver.observe(root, { childList: true, subtree: true }); });
+    }
 
     const literalToggleButton = document.getElementById("literalToggleButton");
     const imageToggleButton = document.getElementById("imageToggleButton");
@@ -288,7 +261,6 @@ document.addEventListener("DOMContentLoaded", function() {
     let isImageVisible = true;
     let isH5Visible = true;
     let isVerseRefVisible = false;
-    let isParenthesesVisible = false;
     let isNotesVisible = false;
 
     function updateLiteralButtonLabel() {
@@ -376,55 +348,15 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
     
-    function toggleParentheses() {
-        const willShow = !isParenthesesVisible;
-
-
-        document.querySelectorAll('.paren-hide').forEach(span => {
-            const prevText = getAdjacentTextNode(span, 'prev');
-            const nextText = getAdjacentTextNode(span, 'next');
-
-            if (willShow) {
-                // Restore any previously-modified whitespace
-                if (prevText && span.dataset.prevTrailingSpaces) {
-                    prevText.textContent = prevText.textContent + span.dataset.prevTrailingSpaces;
-                    delete span.dataset.prevTrailingSpaces;
-                }
-                if (prevText && span.dataset.addedSpace) {
-                    // remove the single space we added when hiding
-                    prevText.textContent = prevText.textContent.replace(/\s$/,'');
-                    delete span.dataset.addedSpace;
-                }
-                span.style.setProperty('display', 'inline', 'important');
-            } else {
-                // Before hiding, adjust surrounding whitespace to avoid stray spaces before punctuation
-                // If prevText ends with whitespace and nextText starts with punctuation, remove that trailing space
-                if (prevText) {
-                    const m = prevText.textContent.match(/(\s+)$/);
-                    if (m && nextText && nextText.textContent.match(/^[,\.\;:\!\?\)\%]/)) {
-                        // save the exact spaces so we can restore later
-                        span.dataset.prevTrailingSpaces = m[1];
-                        prevText.textContent = prevText.textContent.slice(0, -m[1].length);
-                    } else if (!m && prevText.textContent && nextText && /^[A-Za-z0-9]/.test(nextText.textContent)) {
-                        // no space between prev and next word; ensure a single space remains so words don't join
-                        prevText.textContent = prevText.textContent + ' ';
-                        span.dataset.addedSpace = '1';
-                    }
-                }
-
-                span.style.setProperty('display', 'none', 'important');
-            }
-        });
-
-        isParenthesesVisible = willShow;
+    function toggleNames() {
+        const showOriginal = document.documentElement.classList.toggle('rbt-names-original');
         if (parenthesesToggleButton) {
-            parenthesesToggleButton.innerHTML = toggleLabel(parenthesesToggleButton,
-                isParenthesesVisible, 'Names (P)');
+            parenthesesToggleButton.innerHTML = toggleLabel(parenthesesToggleButton, showOriginal, 'Names (P)');
         }
     }
-    
+
     if (parenthesesToggleButton) {
-        parenthesesToggleButton.addEventListener("click", toggleParentheses);
+        parenthesesToggleButton.addEventListener("click", toggleNames);
     }
 
     // Blue and magenta highlighting toggles.
@@ -470,7 +402,7 @@ document.addEventListener("DOMContentLoaded", function() {
         const nodes = scope.matches && scope.matches('span, font') ? [scope] : [];
         nodes.push.apply(nodes, scope.querySelectorAll ? scope.querySelectorAll('span, font') : []);
         nodes.forEach(function(node) {
-            if (node.dataset[flag] === undefined && highlightKind(node) === kind) {
+            if (node.dataset[flag] === undefined && highlightKind(node) === kind && !node.closest('.ProseMirror')) {
                 node.dataset[flag] = node.style.color;
                 node.style.color = 'inherit';
             }
@@ -495,7 +427,9 @@ document.addEventListener("DOMContentLoaded", function() {
                 if (highlightVisible[kind]) return;
                 records.forEach(function(record) {
                     record.addedNodes.forEach(function(node) {
-                        if (node.nodeType === 1) hideHighlights(kind, node);
+                        // Not in the verse being edited: the editor redraws what is changed
+                        // under it, which would come back here without end.
+                        if (node.nodeType === 1 && !node.closest('.ProseMirror') && !node.querySelector('.ProseMirror')) hideHighlights(kind, node);
                     });
                 });
             });
@@ -566,7 +500,7 @@ document.addEventListener("DOMContentLoaded", function() {
         } else if (event.key === "l") { 
             if (literalToggleButton) literalToggleButton.click();
         } else if (event.key === "p") {
-            toggleParentheses();
+            toggleNames();
         } else if (event.key === "b") {
             toggleBlue();
         } else if (event.key === "m") {

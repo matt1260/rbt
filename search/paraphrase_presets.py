@@ -28,7 +28,7 @@ WHAT TO CHANGE
 
 WHAT TO KEEP EXACTLY
 - Every RBT term and name translation: the Salvation, the learners, the Praised Ones, dead corpses, a miss, the misses, zoe-life, the Logos Ratio, the Queen of the Heavenly Ones, was separated (for "answered"), engendered, and so on. Never substitute the traditional word (Jesus, disciples, Jews, sin, Spirit, kingdom, answered).
-- The traditional name in parentheses where the source gives it, after the RBT name: Comfort-Covering ("Capernaum").
+- The original name in parentheses, with its tags, every time the source gives it after the RBT name: Comfort-Covering ("Capernaum").
 - RBT possessives built with "of himself", "of myself", "of yourself": "the learners of himself", "the mother of himself", "the home of the father of myself". Do not turn them into his, my or your.
 - Emphatic doubled pronouns: "I, myself", "you yourself", "he himself".
 - The source's tenses. Where it says "is saying", "is coming", "is speaking to", write "is saying", "is coming", "is saying to"; never "said", "came" or "says". Where it says "said" or "came", keep the past. "Kept going out" stays "kept going out".

@@ -1,0 +1,34 @@
+/* The Name tool (name-tool.js), and how tagged names look while a text is being edited. */
+.name-tool {
+  position: fixed;
+  z-index: 10050;
+  display: grid;
+  gap: 9px;
+  width: 280px;
+  padding: 12px;
+  border: 1px solid rgba(183, 133, 80, .35);
+  border-radius: 8px;
+  background: #faf7f2;
+  box-shadow: 0 6px 24px rgba(43, 37, 32, .16), 0 1px 3px rgba(43, 37, 32, .12);
+  color: #2b2520;
+  font: 13px/1.35 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.name-tool > label { display: grid; gap: 3px; margin: 0; font-size: 11.5px; color: #6d6256; }
+.name-tool input[name="rendering"], .name-tool input[name="original"] {
+  width: 100%; height: 34px; margin: 0; padding: 0 9px; border: 1px solid rgba(183, 133, 80, .4);
+  border-radius: 5px; background: #fff; color: #2b2520; font: 14.5px Inter, system-ui, sans-serif;
+}
+.name-tool__genders { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.name-tool__genders label { display: inline-flex; align-items: center; gap: 4px; margin: 0; cursor: pointer; }
+.name-tool__genders input { margin: 0; }
+.name-tool .is-m { color: blue; }
+.name-tool .is-f { color: #ff00aa; }
+.name-tool__actions { display: flex; justify-content: flex-end; gap: 6px; }
+.name-tool button {
+  height: 32px; padding: 0 12px; border: 1px solid rgba(183, 133, 80, .4); border-radius: 5px;
+  background: #fff; color: #2b2520; font: inherit; cursor: pointer;
+}
+.name-tool button.is-primary { border-color: #9a6c3c; background: #9a6c3c; color: #fff; }
+
+:is(.nve-editable, .ote-editable) .rbt-name { border-bottom: 1px dotted currentColor; }
+:is(.nve-editable, .ote-editable) .name-orig { opacity: .65; }

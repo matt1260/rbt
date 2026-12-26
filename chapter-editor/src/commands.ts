@@ -216,6 +216,9 @@ export function applyTool(state: EditorState, tool: Tool): Transaction | null {
   const tr = state.tr
 
   if (tool.kind === 'color') {
+    // On a tagged name the color is the pair's own (its gender), not a span inside it.
+    const pair = nameMarkAt(state)
+    if (pair) return recolorName(state, pair, tool.spec)
     for (const mark of marksInRange(state, from, to, isColor)) tr.removeMark(from, to, mark)
     if (tool.spec) tr.addMark(from, to, createMark(tool.spec))
   } else {
@@ -388,6 +391,133 @@ export function toggleParagraphQuote(state: EditorState): Transaction | null {
   return tr.setSelection(TextSelection.create(tr.doc, start + tr.doc.child(middle).nodeSize - 1)).scrollIntoView()
 }
 
+// ---------------------------------------------------------------------------
+// Names: <span class="rbt-name" style="color: blue;"><span class="name-rbt">Small One</span>
+// <span class="name-orig"> ("Paul")</span></span>, as search/name_tags.py writes them. The
+// chapter page's Names button shows one half or the other. static/name-tool.js is the same
+// form for the verse edit pages.
+
+export type Gender = 'm' | 'f' | ''
+export interface NameFields { rendering: string; original: string; gender: Gender }
+export interface NameTarget extends NameFields { from: number; to: number; mark: Mark | null }
+
+const NAME_CLASSES = new Set(['rbt-name', 'name-rbt', 'name-orig'])
+const NAME_COLORS: Record<Gender, string> = { m: 'color: blue;', f: 'color: #ff00aa;', '': '' }
+const BRACKETED = /^\s*[(（]\s*["“”„«»‹›'‘’]+([^()（）]*?)["“”„«»‹›'‘’]+\s*[)）]/
+
+const nameClass = (mark: Mark): string =>
+  mark.type === schema.marks.el && NAME_CLASSES.has(mark.attrs.attrs.class) ? mark.attrs.attrs.class : ''
+
+const genderOf = (style = ''): Gender =>
+  /blue|#00f\b|#0000ff|rgb\(0, ?0, ?255\)/i.test(style) ? 'm' : /#ff00aa|rgb\(255, ?0, ?170\)/i.test(style) ? 'f' : ''
+
+/** The name pair the caret or selection touches. */
+export function nameMarkAt(state: EditorState): Mark | null {
+  const { from, to, empty, $from } = state.selection
+  let found: Mark | null = null
+  const look = (marks: readonly Mark[]) => { found ??= marks.find((mark) => nameClass(mark) === 'rbt-name') ?? null }
+  if (empty) {
+    look($from.nodeAfter?.marks ?? [])
+    look($from.nodeBefore?.marks ?? [])
+  } else {
+    state.doc.nodesBetween(from, to, (node) => { look(node.marks) })
+  }
+  return found
+}
+
+/** The pair at the caret; or the selected words (or the caret's word) with the ("Original") that follows them. */
+export function nameTarget(state: EditorState): NameTarget | null {
+  const mark = nameMarkAt(state)
+  const at = mark && markExtent(state.doc, mark)
+  if (mark && at) {
+    let rendering = ''
+    let original = ''
+    state.doc.nodesBetween(at.from, at.to, (node) => {
+      if (!node.isText) return
+      if (node.marks.some((m) => nameClass(m) === 'name-orig')) original += node.text
+      else rendering += node.text
+    })
+    return { ...at, mark, rendering, original: BRACKETED.exec(original)?.[1] ?? original.trim(), gender: genderOf(mark.attrs.attrs.style) }
+  }
+  const range = targetRange(state)
+  if (!range) return null
+  let { from, to } = range
+  const $from = state.doc.resolve(from)
+  if (!$from.sameParent(state.doc.resolve(to))) return null
+  const text = state.doc.textBetween(from, to, undefined, '\ufffc')
+  from += text.length - text.trimStart().length
+  to -= text.length - text.trimEnd().length
+  if (from >= to) return null
+  let gender: Gender = ''
+  state.doc.nodesBetween(from, to, (node) => {
+    for (const m of node.marks) if (isColor(m)) gender ||= genderOf(m.attrs.attrs.style)
+  })
+  const after = BRACKETED.exec(state.doc.textBetween(to, $from.end(), undefined, '\ufffc'))
+  return { from, to: to + (after?.[0].length ?? 0), mark: null, rendering: text.trim(), original: after?.[1].trim() ?? '', gender }
+}
+
+export function applyName(state: EditorState, { rendering, original, gender }: NameFields): Transaction | null {
+  const target = nameTarget(state)
+  rendering = rendering.trim()
+  original = original.trim()
+  if (!target || !rendering || !original) return null
+  const { from, to } = target
+  // Marks round the whole pair stay round it, except its own color.
+  const nodes: PMNode[] = []
+  const $from = state.doc.resolve(from)
+  $from.parent.content.cut(from - $from.start(), to - $from.start()).forEach((node) => { nodes.push(node) })
+  const wider = (mark: Mark) => { const all = markExtent(state.doc, mark); return !!all && (all.from < from || all.to > to) }
+  const own = (mark: Mark) => !!nameClass(mark) || (isColor(mark) && !wider(mark))
+  const around = nodes[0].marks.filter((mark) => !own(mark) && nodes.every((node) => mark.isInSet(node.marks)))
+  const pair = createMark(span({ class: 'rbt-name', ...(gender ? { style: NAME_COLORS[gender] } : {}) }))
+  const half = createMark(span({ class: 'name-rbt' }))
+  // The translated name keeps its inner formatting unless it was retyped.
+  const parts: PMNode[] = []
+  if (rendering === target.rendering) {
+    let left = rendering.length
+    for (const node of nodes) {
+      if (node.marks.some((mark) => nameClass(mark) === 'name-orig') || left <= 0) continue
+      const kept = node.isText ? node.cut(0, Math.min(left, node.nodeSize)) : node
+      if (node.isText) left -= kept.nodeSize
+      parts.push(kept.mark([...around, pair, half, ...node.marks.filter((mark) => !own(mark) && !around.includes(mark))]))
+    }
+  } else {
+    parts.push(schema.text(rendering, [...around, pair, half]))
+  }
+  parts.push(schema.text(` ("${original}")`, [...around, pair, createMark(span({ class: 'name-orig' }))]))
+  const size = parts.reduce((sum, node) => sum + node.nodeSize, 0)
+  const tr = state.tr.replaceWith(from, to, Fragment.fromArray(parts))
+  return tr.setSelection(TextSelection.create(tr.doc, from + size)).scrollIntoView()
+}
+
+/** Untag the pair: the translated name stays, in its color; the original goes. */
+export function removeName(state: EditorState): Transaction | null {
+  const target = nameTarget(state)
+  if (!target?.mark) return null
+  const color = target.gender ? [createMark(span({ style: NAME_COLORS[target.gender] }))] : []
+  const parts: PMNode[] = []
+  const $from = state.doc.resolve(target.from)
+  $from.parent.content.cut(target.from - $from.start(), target.to - $from.start()).forEach((node) => {
+    if (node.marks.some((mark) => nameClass(mark) === 'name-orig')) return
+    parts.push(node.mark(node.marks.flatMap((mark) => (nameClass(mark) === 'rbt-name' ? color : nameClass(mark) ? [] : [mark]))))
+  })
+  return state.tr.replaceWith(target.from, target.to, Fragment.fromArray(parts)).scrollIntoView()
+}
+
+function recolorName(state: EditorState, mark: Mark, spec: ElSpec | null): Transaction | null {
+  const at = markExtent(state.doc, mark)
+  if (!at) return null
+  const style = spec?.attrs.style
+  const next = createMark(span({ class: 'rbt-name', ...(style && style !== mark.attrs.attrs.style ? { style } : {}) }))
+  const parts: PMNode[] = []
+  const $from = state.doc.resolve(at.from)
+  $from.parent.content.cut(at.from - $from.start(), at.to - $from.start()).forEach((node) => {
+    parts.push(node.mark(node.marks.map((m) => (m.eq(mark) ? next : m))))
+  })
+  const tr = state.tr.replaceWith(at.from, at.to, Fragment.fromArray(parts))
+  return tr.setSelection(TextSelection.create(tr.doc, state.selection.from, state.selection.to))
+}
+
 /**
  * Styling of words (color, bold, italic, hayah), as opposed to spans that lay out a whole
  * line or verse (last_center, centered, poetry-indent), which typed punctuation stays in.
@@ -396,7 +526,7 @@ function isWordStyling(mark: Mark): boolean {
   if (mark.type !== schema.marks.el) return false
   if (['strong', 'b', 'em', 'i'].includes(mark.attrs.tag)) return true
   const attrs = mark.attrs.attrs as ElAttrs
-  return isColor(mark) || (mark.attrs.tag === 'span' && Object.keys(attrs).length === 1 && (attrs.class === 'hayah' || attrs.class === 'sun-icon'))
+  return isColor(mark) || NAME_CLASSES.has(attrs.class) || (mark.attrs.tag === 'span' && Object.keys(attrs).length === 1 && (attrs.class === 'hayah' || attrs.class === 'sun-icon'))
 }
 
 /** Punctuation and spaces: typed at the end of a colored/bold word they belong after it, not in it. */

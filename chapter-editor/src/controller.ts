@@ -23,9 +23,9 @@ import { splitListItem } from 'prosemirror-schema-list'
 import { EditorState, NodeSelection, Plugin, TextSelection, type Command } from 'prosemirror-state'
 import { Decoration, DecorationSet, EditorView } from 'prosemirror-view'
 import { Api, type BlockSaveResult, type EditorConfig, type InterlinearWord } from './api'
-import { applyTool, toggleParagraphHeading, toggleParagraphQuote, TOOLS, typeOutsideEndingMarks, type Tool } from './commands'
-import { inertDocument, parseVerse, restoreColorSpans, roundTrips, sameHtml, schema, serializeDoc } from './schema'
-import { closeText, composeLiteral, composeVerse, isLiteral, keyOf, verseLabel, wrapParentheses } from './verseDom'
+import { applyName, applyTool, nameTarget, removeName, toggleParagraphHeading, toggleParagraphQuote, TOOLS, typeOutsideEndingMarks, type NameFields, type Tool } from './commands'
+import { inertDocument, parseVerse, restorePageHtml, roundTrips, sameHtml, schema, serializeDoc } from './schema'
+import { closeText, composeLiteral, composeVerse, isLiteral, keyOf, verseLabel } from './verseDom'
 
 const AUTOSAVE_DELAY_MS = 1000
 const HOVER_OPEN_DELAY_MS = 150
@@ -554,7 +554,7 @@ export class ChapterEditorController {
     })
     // The page may have added attributes to the heading (font scaling); edit just its text.
     // Read from the page, so undo what its color toggles did to the color spans.
-    return restoreColorSpans((heading ? `<h5>${heading.innerHTML}</h5>` : '') + parts.join(''), document)
+    return restorePageHtml((heading ? `<h5>${heading.innerHTML}</h5>` : '') + parts.join(''), document)
   }
 
   private setUnitHidden(unit: ParagraphUnit, hidden: boolean) {
@@ -1146,6 +1146,18 @@ export class ChapterEditorController {
     view.focus()
   }
 
+  /** The name the caret or selection is on (or could become one), for the Name form. */
+  nameTarget = () => (this.active ? nameTarget(this.active.view.state) : null)
+
+  /** Tag the target as a name pair, or with null take its tags off (the translated name stays). */
+  setName = (fields: NameFields | null) => {
+    const view = this.active?.view
+    if (!view) return
+    const tr = fields ? applyName(view.state, fields) : removeName(view.state)
+    if (tr) view.dispatch(tr)
+    view.focus()
+  }
+
   undo = () => this.runCommand(undo)
   redo = () => this.runCommand(redo)
 
@@ -1281,7 +1293,6 @@ export class ChapterEditorController {
     const ref = refHtml ?? wrapper.querySelector('.verse_ref')?.outerHTML ?? ''
     wrapper.innerHTML = isLiteral(verse) ? composeLiteral(record.target, ref) : composeVerse(record.target, ref)
     wrapper.dataset.rendered = 'editor'
-    wrapParentheses(wrapper)
   }
 
   // --- saving ----------------------------------------------------------------

@@ -435,19 +435,22 @@ export function serializeDoc(pmDoc: PMNode, doc: Document): string {
 }
 
 // ---------------------------------------------------------------------------
-// Page color toggles
+// What the chapter page does to its text (static/chapter-viewer.js)
 
 const COLOR_ONLY = /^\s*color\s*:[^;]*;?\s*$/i
 
 /**
- * Undo the chapter page's Blue/Magenta toggles (chapter-viewer.js) in HTML read from the
- * page: they rewrite color spans to `color: rgb(255, 0, 170)`, or `color: inherit` with the
- * original in data-orig-color-*, and the paraphrase sanitiser keeps only the canonical
- * `color: blue;` / `color: #ff00aa;` spans.
+ * HTML read from the page, as it is stored. Undoes the Blue/Magenta toggles: they rewrite color
+ * spans to `color: rgb(255, 0, 170)`, or `color: inherit` with the original in
+ * data-orig-color-*, and the paraphrase sanitiser keeps only the canonical `color: blue;` /
+ * `color: #ff00aa;` spans. And takes out the spans the Names button works with: .name-q round
+ * an original name's brackets, .name-loose round brackets that aren't tagged as a pair.
  */
-export function restoreColorSpans(html: string, doc: Document): string {
+export function restorePageHtml(html: string, doc: Document): string {
   const tpl = doc.createElement('template')
   tpl.innerHTML = html
+  for (const added of Array.from(tpl.content.querySelectorAll('.name-q, .name-loose'))) added.replaceWith(...Array.from(added.childNodes))
+  tpl.content.normalize()
   for (const span of Array.from(tpl.content.querySelectorAll<HTMLElement>('span[style]'))) {
     const magenta = span.hasAttribute('data-orig-color-magenta')
     const blue = span.hasAttribute('data-orig-color-blue')

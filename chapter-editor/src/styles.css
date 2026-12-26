@@ -1051,3 +1051,69 @@
   background: var(--rbt-ce-gold);
   color: #fff;
 }
+
+/* ---- Name form -------------------------------------------------------------- */
+
+.rbt-ce-name {
+  display: grid;
+  gap: 8px;
+  width: 260px;
+  margin-top: 6px;
+  padding: 10px;
+  background: var(--rbt-ce-parchment);
+  border: 1px solid var(--rbt-ce-rule);
+  border-radius: 8px;
+  box-shadow: var(--rbt-ce-shadow);
+  font-family: var(--rbt-ce-ui-font);
+  font-size: 13px;
+  color: var(--rbt-ce-ink);
+}
+
+.rbt-ce-name label {
+  display: grid;
+  gap: 3px;
+  font-size: 11.5px;
+  color: var(--rbt-ce-stone);
+}
+
+.rbt-ce-name input {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--rbt-ce-rule);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--rbt-ce-ink);
+  font: 14px var(--rbt-ce-ui-font);
+}
+
+.rbt-ce-name__genders,
+.rbt-ce-name__actions {
+  display: flex;
+  gap: 4px;
+}
+
+.rbt-ce-name__actions {
+  justify-content: flex-end;
+}
+
+.rbt-ce-name button {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--rbt-ce-rule);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--rbt-ce-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rbt-ce-name__genders button { flex: 1; padding: 0 4px; }
+.rbt-ce-name button[data-gender='m'] { color: blue; }
+.rbt-ce-name button[data-gender='f'] { color: #ff00aa; }
+.rbt-ce-name button[aria-checked='true'] { border-color: var(--rbt-ce-gold); background: rgba(183, 133, 80, 0.2); }
+.rbt-ce-name button.is-primary { background: var(--rbt-ce-gold); border-color: var(--rbt-ce-gold); color: #fff; }
+.rbt-ce-name button:disabled { opacity: 0.5; cursor: default; }
+
+/* While a verse is edited, a tagged name shows as one: a dotted line under the pair. */
+.rbt-verse-editor .rbt-name { border-bottom: 1px dotted currentColor; }
+.rbt-verse-editor .name-orig { opacity: 0.65; }

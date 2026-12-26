@@ -349,6 +349,16 @@
     return true;
   }
 
+  /** The caret is in a tagged name (name-tool.js): give the whole pair the colour, or take it off. */
+  function colourName(editor, colour) {
+    const range = rangeIn(editor);
+    const pair = range && (range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement).closest('.rbt-name');
+    if (!pair || !editor.contains(pair)) return false;
+    const style = `color: ${colour};`;
+    if (pair.getAttribute('style') === style) pair.removeAttribute('style'); else pair.setAttribute('style', style);
+    return true;
+  }
+
   /** Remove the nearest formatting element around the selection (keeps its text). */
   function clearFormatting(editor) {
     const range = rangeIn(editor);
@@ -681,8 +691,15 @@
     editor = editor || (activeText && activeText.el) || lastEditable;
     if (!editor) return;
     let changed = false;
-    if (cmd === 'color') changed = toggleWrap(editor, { tag: 'span', style: { color: button.dataset.color } });
-    else if (cmd === 'clear') changed = clearFormatting(editor);
+    if (cmd === 'color') changed = colourName(editor, button.dataset.color) || toggleWrap(editor, { tag: 'span', style: { color: button.dataset.color } });
+    else if (cmd === 'name') {
+      window.RBTNames.open({
+        editor, range: rangeIn(editor), anchor: button, toast,
+        onChange: () => editor.dispatchEvent(new Event('input', { bubbles: true })),
+      });
+      return;
+    }
+    else if (cmd === 'clear') changed = window.RBTNames.untagAt(editor, rangeIn(editor)) || clearFormatting(editor);
     else if (cmd === 'link') {
       const range = rangeIn(editor);
       if (!range || range.collapsed) { toast('Select the link text first.', true); return; }

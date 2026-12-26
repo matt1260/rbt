@@ -63,7 +63,7 @@ You are writing the Reader's Paraphrase of one chapter of the RBT (Real Bible Tr
 - Combine verses into natural paragraphs. Never present one verse per line.
 - Smooth awkward literal word order and phrasing into fluent contemporary English.
 - Keep the RBT's distinctive renderings of names and key terms (for example "the Logos Ratio") rather than replacing them with traditional wording.
-- Where the source gives a traditional name in parentheses, e.g. ("Jerusalem"), keep it the first time the name appears in the chapter and drop it afterwards.
+- Where the source gives a name with its original, e.g. Aim of Wholeness ("Jerusalem"), keep the pair every time the name appears: readers see one or the other.
 - Do not add headings. Mark a shift of subject with a new paragraph instead.
 - Level of paraphrase: moderate. Clarify and smooth; do not reinterpret or add ideas.
 """.strip()
@@ -81,6 +81,7 @@ OUTPUT FORMAT (required; the page depends on it):
 - Allowed elements: p, blockquote, ul, ol, li, em, strong, span, br, hr, rbt-media, h5 (only as the HEADINGS rule below allows) and rbt-note after the chapter (below).
 - Put data-v on every paragraph, blockquote or list that carries verse content, giving the verse range it covers: <p data-v="3-5">...</p> or <p data-v="7">...</p>. Together the ranges must cover every verse of the chapter.
 - Keep the RBT color coding where it still fits by reusing the source's spans exactly: <span style="color: blue;"> and <span style="color: #ff00aa;">. Keep <span class="hayah"> as it is.
+- Names come as a pair, the RBT's name and the original: <span class="rbt-name" style="color: blue;"><span class="name-rbt">Small One</span><span class="name-orig"> ("Paul")</span></span>. Copy the whole pair with its tags every time the name appears, whatever else is said about names: the page shows readers one half or the other, so a name without its pair can't be switched. Smooth only the words around it.
 - Optional classes: <p class="pp-indent"> for an indented paragraph, <blockquote class="pp-poetry"> for poetic or quoted lines (use <br> between lines).
 - Mark every media item exactly once with an inline marker inside the paragraph, right after the sentence it best illustrates (after the sentence's closing punctuation): <rbt-media n="N"></rbt-media>. Readers see a small image cue there that opens the image and its notes, so the text itself stays uninterrupted; never put a marker between paragraphs.
 - If the input has a NOTES section: after the chapter, paraphrase the Bible verses quoted in those notes the same way as the chapter, one block per quoted passage: <rbt-note n="N"><rbt-find>the passage exactly as it appears in note N's HTML, copied character for character with its tags</rbt-find><rbt-replace>its paraphrase</rbt-replace></rbt-note>. Only verse text: leave commentary, titles, definitions and references such as (Revelation 21:3 RBT) out of rbt-find. Keep the color spans where they still fit. Skip notes that quote no verses.
@@ -101,6 +102,7 @@ HEADINGS:
 - Give the chapter section headings: put <h5>Heading</h5> directly before a paragraph that opens a new section, usually one every three to six paragraphs. The first paragraph may have one. Never two headings in a row, never one after the last paragraph, nothing inside a heading but its words (and the RBT color spans, if a colored word is in it).
 """.strip()
 
+NAME_CLASSES = ('rbt-name', 'name-rbt', 'name-orig')
 ALLOWED_TAGS = {'p', 'blockquote', 'ul', 'ol', 'li', 'em', 'strong', 'span', 'br', 'hr', 'rbt-media'}
 ALLOWED_ATTRIBUTES = {
     'p': {'data-v', 'class'},
@@ -114,7 +116,8 @@ ALLOWED_ATTRIBUTES = {
 ALLOWED_CLASSES = {
     'p': {'pp-lead', 'pp-indent'},
     'blockquote': {'pp-poetry'},
-    'span': {'hayah', 'sun-icon'},  # sun-icon: the glowing sun behind a word (base.html)
+    # sun-icon: the glowing sun behind a word (base.html); the rest: a name pair (search/name_tags.py)
+    'span': {'hayah', 'sun-icon', *NAME_CLASSES},
 }
 # The only styles kept: the two RBT colors, 'color: blue;' and 'color: #ff00aa;'. Other
 # spellings of them (the page's color toggles leave rgb() behind, models drop spaces) are
@@ -234,7 +237,8 @@ def _keep_source_attr(tag, attr, value):
     if attr == 'style':
         return _color_style(value)
     if attr == 'class':
-        return 'hayah' if 'hayah' in value.split() else None
+        kept = [c for c in value.split() if c == 'hayah' or c in NAME_CLASSES]
+        return ' '.join(kept) or None
     return value
 
 
