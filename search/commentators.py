@@ -80,6 +80,8 @@ def entry_row(note):
     book, c, v = note['ref']
     rc, rv = lib.reader_verse(book, c, v)
     raw = {'n': note['n'], 'i': note['i'], 'at': [book, rc, rv], 'he_ref': f'{c}:{v}'}
+    if note.get('src'):                 # a remark filed under another verse still links to the comment it stands in
+        raw['he_ref'] = note['src'][1:].split('.')[0]
     if note.get('part'):
         raw['part'] = 1
     return (note['who'], note['id'], note['hw'], lib.base_key(note['hw']), lib.consonants(note['hw']), book,

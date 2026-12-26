@@ -14,7 +14,7 @@
 (function () {
     'use strict';
 
-    var RUNNING = 290;
+    var RUNNING = 370;
     var API = 'https://read.realbible.tech/donations/totals/';
     var EVENTS = 'https://read.realbible.tech/funding-notice/event/';  // closes and clicks, counted for staff at /funding-notice/stats/
     var KEY = 'rbtFundingNoticeUntil';

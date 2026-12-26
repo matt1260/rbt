@@ -30,6 +30,12 @@ class RenderingTests(SimpleTestCase):
         self.assertEqual((row[0], row[4], row[5], row[6], row[9]), ('rashi', 'תהו', 'Joel', 'Joe.3.2', 'א&lt;b&gt;'))
         self.assertEqual(json.loads(row[10]), {'n': 1, 'i': [2], 'at': ['Joel', 3, 2], 'he_ref': '4:2', 'part': 1})
 
+    def test_a_moved_remark_links_to_the_comment_it_stands_in(self):
+        row = com.entry_row({'who': 'ibn-ezra', 'id': 'x', 'src': 'E10:14.1', 'hw': 'ילד', 'ref': ['Genesis', 10, 13], 'n': 1,
+                             'i': [1], 'kinds': ['meaning'], 'en': 'x', 'he': 'א'})
+        raw = json.loads(row[10])
+        self.assertEqual((raw['at'], raw['he_ref']), (['Genesis', 10, 13], '10:14'))
+
 
 def note(work, verse, i, n=1, book='Genesis', chapter=1, k=1):
     raw = {'n': n, 'i': i, 'at': [book, chapter, verse], 'he_ref': f'{chapter}:{verse}'}
