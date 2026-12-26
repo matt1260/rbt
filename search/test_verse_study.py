@@ -71,6 +71,22 @@ class WordTests(SimpleTestCase):
         self.assertEqual(vs.short_morph('Noun common masculine plural construct, Suffix pronominal third person masculine plural'),
                          'N mp cst + Sfx 3mp')
 
+    def test_gender_is_the_words_own_not_its_suffixs(self):
+        sfx = 'Suffix pronominal second person masculine singular'
+        fem = 'Suffix pronominal third person feminine singular'
+        for morph, gender in (
+            (f'Noun common feminine plural construct, {sfx}', 'f'),      # the fingers of yourself
+            (f'Noun common masculine singular construct, {fem}', 'm'),
+            (f'Noun common masculine singular construct {fem}', 'm'),    # stored without the comma
+            (f'Noun common both singular construct, {sfx}', ''),
+            (f'Verb Qal perfect first person common singular, {sfx}', ''),
+            (f'Conjunction, Preposition, {fem}', 'f'),                   # and to her
+            (f'Direct object eternal self, {sfx}', 'm'),
+            ('Noun common feminine singular absolute, Suffix directional he', 'f'),
+            ('Conjunction, Noun common masculine singular absolute', 'm'),
+        ):
+            self.assertEqual(vs.morph_info(morph)['gender'], gender, morph)
+
     def test_hebrew_word_info_reads_the_card(self):
         card = {
             'morph': '<span style="color:#FF1493;">Verb Qal perfect third person feminine singular</span>',

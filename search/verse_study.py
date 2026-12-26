@@ -195,6 +195,21 @@ def _gender(text):
     return ''
 
 
+_OWN_GENDER = re.compile(r'^(?:Noun|Verb|Adjective|Pronoun)\b')
+
+
+def word_gender(morph):
+    """
+    The gender of the word itself, not of a pronoun on its end: אצבעתיך 'the fingers of yourself'
+    is feminine though its suffix is 2ms. Nouns and verbs of common gender get none. Only words
+    with no gender to have (prepositions, את, particles) take their pronoun's.
+    """
+    stem, _, suffix = (morph or '').partition('Suffix')
+    stem = [s.strip() for s in stem.split(',') if s.strip()]
+    last = stem[-1] if stem else ''
+    return _gender(last if _OWN_GENDER.match(last) else last + ' ' + suffix)
+
+
 _OCC = re.compile(r'<a[^>]*class="nt-occ"[^>]*href="/word/hebrew/(\d+)/"[^>]*>(.*?)</a>', re.S)
 _OCC_N = re.compile(r'class="nt-occ-n">([^<]*)<')
 _OCC_W = re.compile(r'width:\s*(\d+)%')
@@ -208,8 +223,7 @@ def morph_info(morph):
     # the stored parse carries colour spans for gender (<span style="color:#FF1493;">Verb ...</span>)
     morph = ' '.join(html_lib.unescape(_TAG.sub(' ', morph or '')).split())
     morph = re.sub(r'\s+,', ',', morph)
-    last = morph.split(',')[-1] if morph else ''
-    return {'morph_text': morph, 'short_morph': short_morph(morph), 'gender': _gender(last)}
+    return {'morph_text': morph, 'short_morph': short_morph(morph), 'gender': word_gender(morph)}
 
 
 def hebrew_word_info(card, main=None):
