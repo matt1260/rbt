@@ -4,10 +4,11 @@ from . import views
 from .views.agent_api import agent_api
 from .views.find_views import find_api
 from .views.word_views import (greek_word_occurrences, hebrew_word_occurrences, homonyms_page, word_buhl, word_etymology,
-                               word_grammar, word_jastrow, word_qumran, word_renderings, word_scrolls)
+                               word_fuerst, word_grammar, word_jastrow, word_notes, word_qumran, word_renderings, word_scrolls)
 from .views.signs_views import sign_detail, sign_thumb, signs_page
-from .views.library_views import (buhl_index, buhl_page, gkc_index, gkc_section, lane_index, lane_letter,
-                                  lane_root, menahem_index, menahem_letter, radak_entry, radak_index, scroll_text, scrolls_index)
+from .views.library_views import (buhl_index, buhl_page, commentators_chapter, commentators_index, fuerst_index, fuerst_page,
+                                  gkc_index, gkc_section, lane_index, lane_letter, lane_root, menahem_index, menahem_letter,
+                                  radak_entry, radak_index, scroll_text, scrolls_index)
 from .views.research_views import research_page
 from translate import views as translate_views
 
@@ -89,10 +90,12 @@ urlpatterns = [
     # ... and the etymology library's entries for them (search/library.py)
     path('word/<str:language>/etymology/', word_etymology, name='word_etymology'),
     path('word/<str:language>/gesenius-buhl/', word_buhl, name='word_buhl'),
+    path('word/<str:language>/fuerst/', word_fuerst, name='word_fuerst'),
     path('word/<str:language>/jastrow/', word_jastrow, name='word_jastrow'),
     path('word/<str:language>/scrolls/', word_scrolls, name='word_scrolls'),
     path('word/<str:language>/grammar/', word_grammar, name='word_grammar'),
     path('word/<str:language>/qumran/', word_qumran, name='word_qumran'),
+    path('word/<str:language>/notes/', word_notes, name='word_notes'),
 
     # The signs catalogue: every picture and video in the verses (search/signs.py)
     path('signs/', signs_page, name='signs'),
@@ -101,6 +104,9 @@ urlpatterns = [
     # The Gesenius-Buhl reading edition, page by page (search/views/library_views.py)
     path('library/gesenius-buhl/', buhl_index, name='library_buhl'),
     re_path(r'^library/gesenius-buhl/(?P<label>[0-9]{1,4}|[ivxlcIVXLC]{1,7})/$', buhl_page, name='library_buhl_page'),
+    # Fürst's Hebrew & Chaldee Lexicon, page by page (search/fuerst.py)
+    path('library/fuerst/', fuerst_index, name='library_fuerst'),
+    re_path(r'^library/fuerst/(?P<label>[0-9]{1,4})/$', fuerst_page, name='library_fuerst_page'),
     # Lane's Arabic-English Lexicon, root by root (search/lane.py)
     # Gesenius' Hebrew Grammar, section by section (search/grammar.py)
     path('library/gkc/', gkc_index, name='library_gkc'),
@@ -111,6 +117,8 @@ urlpatterns = [
     re_path(r'^library/scrolls/(?P<slug>[0-9A-Za-z_.-]{2,40})/(?P<page_no>[1-9][0-9]?)/$', scroll_text,
             name='library_scroll_page'),
     # Menahem ben Saruq's Mahberet, letter by letter (search/menahem.py)
+    path('library/commentators/', commentators_index, name='library_commentators'),
+    path('library/commentators/<slug:book>/<int:chapter>/', commentators_chapter, name='library_commentators_chapter'),
     path('library/radak/', radak_index, name='library_radak'),
     path('library/radak/<str:root>/', radak_entry, name='library_radak_entry'),
     path('library/menahem/', menahem_index, name='library_menahem'),

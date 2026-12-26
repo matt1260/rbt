@@ -80,6 +80,11 @@
         <h3>Gesenius–Buhl, 1915</h3>
         <p>The whole Hebrew and Aramaic dictionary in English beside Buhl’s German{% if stats.buhl_entries %}: {{ stats.buhl_entries }} entries{% endif %}, with the printed pages.</p>
     </a>
+    {% if stats.fuerst %}<a class="lx-card" href="/library/fuerst/">
+        <span class="k">Read it page by page</span>
+        <h3>Fürst’s Lexicon, 1867</h3>
+        <p>Julius Fürst’s Hebrew and Chaldee lexicon as text beside the printed page: {{ stats.fuerst }} articles that trace each word to its root.</p>
+    </a>{% endif %}
     <a class="lx-card" href="/library/gkc/">
         <span class="k">Grammar, section by section</span>
         <h3>Gesenius’ Hebrew Grammar</h3>
@@ -94,6 +99,11 @@
         <span class="k">The first Hebrew dictionary</span>
         <h3>Menahem’s Mahberet, c. 950</h3>
         <p>Menahem ben Saruq’s dictionary of the Bible, in English beside his Hebrew: {{ stats.menahem }} roots, each with the verses he groups under it.</p>
+    </a>{% endif %}
+    {% if stats.commentators %}<a class="lx-card" href="/library/commentators/">
+        <span class="k">Verse by verse</span>
+        <h3>Rashi, Ibn Ezra and Radak on the words</h3>
+        <p>What three medieval readers say a word means, where it comes from and how it is formed: {{ stats.commentators }} notes so far, in English beside the Hebrew.</p>
     </a>{% endif %}
     {% if stats.radak %}<a class="lx-card" href="/library/radak/">
         <span class="k">The medieval standard</span>

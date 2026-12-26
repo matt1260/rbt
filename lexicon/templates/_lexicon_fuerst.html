@@ -1,0 +1,23 @@
+{# Fürst's whole articles, transcribed from the print (search/fuerst.py lexicon_fuerst). #}
+<section class="lex-section lex-buhl" id="fuerst">
+    <h2>Fürst<small>Hebrew and Chaldee Lexicon, 1867</small></h2>
+    {% for e in fuerst.entries %}
+    <div class="lex-buhl-entry">
+        <div class="lex-buhl-head">
+            <span class="lex-entry-hebrew" lang="he" dir="rtl">{{ e.headword }}</span>
+            {% if e.homonym %}<sup class="lex-buhl-hom" title="Fürst’s number for words spelled alike">{{ e.homonym }}</sup>{% endif %}
+            {% if e.note %}<span class="lex-buhl-note" title="{{ e.note }}">{% if 'inside' in e.note %}related entry{% else %}matched by meaning{% endif %}</span>{% endif %}
+            <span class="lex-buhl-pages">{% for p in e.pages %}<a href="{{ p.href }}" title="Read page {{ p.label }} of Fürst beside the printed page">p. {{ p.label }}</a>{% endfor %}</span>
+        </div>
+        <div class="lex-buhl-body{% if e.html|length > 2600 %} is-long{% endif %}">{{ e.html|safe }}</div>
+        {% if e.html|length > 2600 %}<button type="button" class="lex-buhl-more" aria-expanded="false">Show the whole entry</button>{% endif %}
+        {% for p in e.pages|slice:':1' %}
+        <details class="lx-scan">
+            <summary>The printed page (p. {{ p.label }})</summary>
+            <img src="{{ p.scan }}" alt="Fürst’s lexicon, page {{ p.label }}" loading="lazy" decoding="async">
+        </details>
+        {% endfor %}
+    </div>
+    {% endfor %}
+    <p class="lex-buhl-credit"><a href="/library/fuerst/">Read Fürst page by page</a> · {{ fuerst.credit|safe }}</p>
+</section>

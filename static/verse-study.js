@@ -48,10 +48,12 @@
     var isNT = root.classList.contains('vs--nt');
     var language = root.dataset.lang;
     var NAMES = { STRONGS: "Strong's", 'STRONG\'S': "Strong's", 'FÜRST': 'Fürst', FURST: 'Fürst', GESENIUS: 'Gesenius', BDB: 'BDB' };
-    var state = { sel: -1, tab: null, renderings: null, etym: null, buhl: null, jastrow: null, dss: null, qumran: null };
+    var state = { sel: -1, tab: null, renderings: null, etym: null, buhl: null, fuerst: null, jastrow: null, dss: null, qumran: null, notes: null };
     var etymUrl = isNT ? '' : (root.dataset.etymology || '');
     // Gesenius-Buhl in English (/word/hebrew/gesenius-buhl/?n=..., search/library.py buhl_for_words)
     var buhlUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'gesenius-buhl/') : '';
+    // Fürst's articles (/word/hebrew/fuerst/?n=..., search/fuerst.py for_words)
+    var fuerstUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'fuerst/') : '';
     // Jastrow on the Talmud and Midrash (/word/hebrew/jastrow/?n=..., search/library.py jastrow_for_words)
     var jastrowUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'jastrow/') : '';
     // the Dead Sea Scrolls that have this verse (/word/hebrew/scrolls/?slug=&c=&v=, search/scrolls.py)
@@ -59,6 +61,8 @@
     var gkcUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'grammar/') : '';
     // the word in the non-biblical Dead Sea Scrolls (/word/hebrew/qumran/?n=..., search/qumran.py)
     var qumranUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'qumran/') : '';
+    // Rashi, Ibn Ezra and Radak on this verse's words (/word/hebrew/notes/?slug=&c=&v=, search/commentators.py)
+    var notesUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'notes/') : '';
     var editor = root.hasAttribute('data-editor');
     // slug, chapter and verse: from the root's data-* (the editor), otherwise from the address
     var verseAt = root.dataset.slug ? [root.dataset.slug, root.dataset.chapter, root.dataset.verse]
@@ -73,6 +77,30 @@
     }
 
     // ---- data from a word column -----------------------------------------------------
+    // Every Strong's number of the word, its main one first. A word read from two roots has two
+    // (Dan 2:10 ענו = H6030 and H6032), and the server renders a Fürst popup for each.
+    function wordNumbers(w) {
+        if (w._numbers) return w._numbers;
+        var found = [strongsKey(w.dataset.number)];
+        var tpl = w.querySelector('template.vs-w__lex');
+        if (tpl) tpl.content.querySelectorAll('.strong-citation a[href^="/lexicon/hebrew/h"]').forEach(function (a) {
+            var n = strongsKey(a.getAttribute('href'));
+            if (+n < 9000) found.push(n);      // not the prefixes and suffixes
+        });
+        return (w._numbers = Array.from(new Set(found.filter(Boolean))));
+    }
+    // A second popup of the same lexicon: its entries go under the first's, without repeats.
+    function mergeEntries(html, content) {
+        var box = document.createElement('template');
+        box.innerHTML = html;
+        var key = function (n) { return n.textContent.replace(/\s+/g, ' ').trim(); };
+        var seen = Array.from(box.content.children).map(key);
+        Array.from(content.children).forEach(function (n) {
+            if (seen.indexOf(key(n)) < 0) box.content.appendChild(n.cloneNode(true));
+        });
+        return box.innerHTML;
+    }
+
     function lexicons(w) {
         var list = [];
         var tpl = w.querySelector('template.vs-w__lex');
@@ -84,11 +112,20 @@
                 var content = box.querySelector('.popup-content');
                 if (!trigger || !content) return;
                 var raw = trigger.textContent.trim();
-                list.push({ label: NAMES[raw.toUpperCase()] || raw, html: content.innerHTML });
+                var label = NAMES[raw.toUpperCase()] || raw;
+                var same = list.find(function (x) { return x.label === label; });
+                if (same) same.html = mergeEntries(same.html, content);     // one tab per lexicon
+                else list.push({ label: label, html: content.innerHTML });
             });
         }
         var buhl = buhlHTML(w);
         if (buhl) list.push({ label: 'Buhl', html: buhl });
+        var fur = fuerstHTML(w);     // the whole article takes the place of the short definitions
+        if (fur) {
+            var at = list.findIndex(function (x) { return x.label === 'Fürst'; });
+            if (at < 0) list.push({ label: 'Fürst', html: fur.html });
+            else list[at].html = fur.complete ? fur.html : fur.html + list[at].html;
+        }
         var jas = jastrowHTML(w);
         if (jas) list.push({ label: 'Jastrow', html: jas });
         var qum = qumranHTML(w);
@@ -304,6 +341,39 @@
         }).join('') +
             '<p class="lib-credit"><a href="/library/gesenius-buhl/">Gesenius\u2013Buhl page by page</a>' +
             (state.buhl.credit ? ' \u00b7 ' + state.buhl.credit : '') + '</p>';
+    }
+
+    // ---- Fürst ------------------------------------------------------------------------
+    // Entry HTML was built when it was imported (search/fuerst.py Renderer).
+    // {html, complete}: complete when every number of the word has its article, so the short
+    // definitions can go. Null without an article.
+    function fuerstHTML(w) {
+        var all = state.fuerst && state.fuerst.words, list = [], seen = {}, complete = true;
+        if (!all) return null;
+        wordNumbers(w).forEach(function (n) {
+            if (!all[n] || !all[n].length) { complete = false; return; }
+            all[n].forEach(function (e) {
+                var key = e.headword + '|' + (e.homonym || '') + '|' + e.html;
+                if (!seen[key]) { seen[key] = true; list.push(e); }
+            });
+        });
+        if (!list.length) return null;
+        var html = '<div class="lib-b__title">F\u00fcrst \u00b7 Hebrew and Chaldee Lexicon, 1867</div>' + list.map(function (e) {
+            var long = e.html.length > 2200;
+            return '<div class="lib-b">' +
+                '<div class="lib-b__head"><span class="lib-e__hw" lang="he" dir="rtl">' + esc(e.headword) + '</span>' +
+                    (e.homonym ? '<sup class="lib-e__hom" title="F\u00fcrst\u2019s number for words spelled alike">' + esc(e.homonym) + '</sup>' : '') +
+                    (e.note ? '<span class="lib-e__match" title="' + esc(e.note) + '">' + (/inside/.test(e.note) ? 'related entry' : 'matched by meaning') + '</span>' : '') +
+                    '<span class="lib-b__pages">' + (e.pages || []).map(function (p) {
+                        return '<a href="' + esc(p.href) + '" title="Page ' + esc(p.label) + ' of F\u00fcrst beside the printed page">p. ' + esc(p.label) + '</a>';
+                    }).join(' ') + '</span></div>' +
+                '<div class="lib-b__body' + (long ? ' is-long' : '') + '">' + e.html + '</div>' +
+                (long ? '<button type="button" class="lib-b__more">Show the whole entry</button>' : '') +
+                '</div>';
+        }).join('') +
+            '<p class="lib-credit"><a href="/library/fuerst/">F\u00fcrst page by page</a>' +
+            (state.fuerst.credit ? ' \u00b7 ' + state.fuerst.credit : '') + '</p>';
+        return { html: html, complete: complete };
     }
 
     // ---- Jastrow ------------------------------------------------------------------------
@@ -554,6 +624,33 @@
         return inner ? '<div class="vs-insp__sec vs-etym" data-part="etymology">' + inner + '</div>' : '';
     }
 
+    // ---- Rashi, Ibn Ezra and Radak ------------------------------------------------------
+    // Note HTML was built when it was imported (search/commentators.py english_html).
+    function notesSection(w) {
+        var all = state.notes && state.notes.notes, idx = +w.dataset.w;
+        var mine = (all || []).filter(function (n) { return n.i.indexOf(idx) >= 0; });
+        if (!mine.length) return '';
+        var at = mine[0], chapter = at.href.replace(/^\/([^\/]+)\/(\d+)\/(\d+)\/$/, '/library/commentators/$1/$2/#v$3');
+        return '<div class="vs-insp__sec vs-etym vs-com" data-part="notes"><div class="vs-insp__lbl">Rashi, Ibn Ezra, Radak<small>on this word</small></div>' +
+            mine.map(function (n) {
+                return '<div class="lib-e"><div class="lib-e__head"><b>' + esc(n.who) + '</b><span class="lib-e__morph">' + esc(n.kinds.join(', ')) + '</span></div>' +
+                    '<div class="lib-e__etym">' + n.html + '</div>' +
+                    '<details class="lib-more"><summary>In Hebrew</summary><p class="vs-com__he" lang="he" dir="rtl">' + n.hebrew + '</p>' +
+                    '<a class="lib-e__src" href="' + esc(n.source) + '" target="_blank" rel="noopener">' + (n.part ? 'The whole comment' : 'This comment') + ' on Sefaria \u2197</a></details></div>';
+            }).join('') +
+            '<p class="lib-credit"><a href="' + esc(chapter) + '">Their notes on the whole chapter</a> \u00b7 ' + (state.notes.credit || '') + '</p></div>';
+    }
+    function loadNotes() {
+        if (!notesUrl || !verseQuery || !window.fetch) return;
+        fetch(notesUrl + verseQuery, { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .catch(function () { return {}; })
+            .then(function (data) {
+                state.notes = data || {};
+                if (state.sel >= 0 && notesSection(words[state.sel])) rerender();
+            });
+    }
+
     // ---- inspector -------------------------------------------------------------------
     function render() {
         var i = state.sel, w = words[i];
@@ -601,6 +698,7 @@
                 }).join('') + '</div>') +
                 '<div class="vs-lex"' + (lex.length < 2 ? '' : ' role="tabpanel"') + '>' + (current ? current.html : '') + '</div></div>' : '') +
             etymSection(w) +
+            notesSection(w) +
             dssSection(w) +
             '<div class="vs-insp__sec" data-part="renderings">' + renderingsLabel(w) + renderingsHTML(w) + '</div>' +
             (lxx ? '<div class="vs-insp__sec"><div class="vs-insp__lbl">Septuagint equivalents</div>' + lxx + '</div>' : '') +
@@ -821,6 +919,19 @@
                 rerender();      // the open word gains a tab
             });
     }
+    function loadFuerst() {
+        var numbers = [].concat.apply([], words.map(wordNumbers));
+        if (!fuerstUrl || !numbers.length || !window.fetch) return;
+        fetch(fuerstUrl + '?n=' + Array.from(new Set(numbers)).join(','), { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .catch(function () { return {}; })
+            .then(function (data) {
+                state.fuerst = data && data.words ? data : { words: {} };
+                if (state.sel < 0) return;
+                if (!fuerstHTML(words[state.sel])) return;
+                rerender();
+            });
+    }
     function loadJastrow() {
         var numbers = words.map(function (w) { return w.dataset.number; }).filter(Boolean);
         if (!jastrowUrl || !numbers.length || !window.fetch) return;
@@ -855,7 +966,7 @@
         box.classList.toggle('is-open', open);
         b.textContent = open ? 'Show less' : 'Show the whole entry';
     });
-    function afterLoad() { setTimeout(loadRenderings, 200); setTimeout(loadEtymology, 250); setTimeout(loadBuhl, 300); setTimeout(loadJastrow, 320); setTimeout(loadQumran, 340); setTimeout(loadScrolls, 350); setTimeout(loadGrammar, 400); }
+    function afterLoad() { setTimeout(loadRenderings, 200); setTimeout(loadEtymology, 250); setTimeout(loadBuhl, 300); setTimeout(loadFuerst, 310); setTimeout(loadJastrow, 320); setTimeout(loadQumran, 340); setTimeout(loadNotes, 345); setTimeout(loadScrolls, 350); setTimeout(loadGrammar, 400); }
     if (document.readyState === 'complete') afterLoad();
     else window.addEventListener('load', afterLoad);
 })();

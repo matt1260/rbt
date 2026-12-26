@@ -431,6 +431,62 @@ def menahem_letter(request, letter):
     return _cached(render(request, 'library_menahem_letter.html', context))
 
 
+# ---- Rashi, Ibn Ezra and Radak on words (search/commentators.py) ---------------------------------------------
+# /library/commentators/                    the chapters done so far
+# /library/commentators/<book>/<chapter>/   one chapter's notes, in English beside the Hebrew
+def commentators_index(request):
+    from search import commentators as com
+    done = com.chapters()
+    if not done:
+        raise Http404('The commentators are not loaded')
+    stats = com.stats()
+    total = f"{stats.get('notes', 0):,}"
+    url = request.build_absolute_uri('/library/commentators/')
+    context = {
+        'stats': stats, 'total': total, 'credit': com.CREDIT_HTML,
+        'books': [{'book': b, 'chapters': [{'chapter': c, 'count': n, 'href': com.chapter_href(b, c)} for c, n in cs.items()]}
+                  for b, cs in done.items()],
+        'meta_title': 'Rashi, Ibn Ezra and Radak on the words of the Hebrew Bible, in English',
+        'meta_description': (f'What Rashi, Ibn Ezra and Radak say about the words of the Hebrew Bible: meaning, root, grammar and '
+                             f'Old French glosses. {total} notes in English beside the Hebrew, linked to every verse.'),
+        'jsonld_schemas': _jsonld([{'@context': 'https://schema.org', '@type': 'CollectionPage',
+                                    'name': 'Rashi, Ibn Ezra and Radak on the words of the Hebrew Bible', 'url': url,
+                                    'inLanguage': ['en', 'he'], 'isAccessibleForFree': True}]),
+    }
+    return _cached(render(request, 'library_commentators_index.html', context))
+
+
+def commentators_chapter(request, book, chapter):
+    from search import commentators as com
+    from search.seo_utils import slug_to_book
+    name = slug_to_book(book)
+    page = com.chapter_page(name, chapter) if name else None
+    if page is None:
+        raise Http404('No notes on this chapter')
+    url = request.build_absolute_uri(page['href'])
+    if request.path != page['href']:
+        from django.shortcuts import redirect
+        return redirect(page['href'], permanent=True)
+    label = f"{page['book']} {page['chapter']}"
+    words = list(dict.fromkeys(n['headword'] for v in page['verses'] for n in v['notes']))[:12]
+    context = {
+        'page': page, 'credit': com.CREDIT_HTML,
+        'meta_title': f'Rashi, Ibn Ezra and Radak on the Hebrew words of {label}, in English',
+        'meta_description': (f"{page['count']} notes by Rashi, Ibn Ezra and Radak on the words of {label}, in English beside the "
+                             f"Hebrew: meaning, root and grammar of {', '.join(words)}.")[:300],
+        'jsonld_schemas': _jsonld([
+            {'@context': 'https://schema.org', '@type': 'Article', 'headline': f'Rashi, Ibn Ezra and Radak on the words of {label}',
+             'url': url, 'inLanguage': ['en', 'he'], 'isAccessibleForFree': True,
+             'about': [{'@type': 'Person', 'name': n} for n in ('Rashi', 'Abraham Ibn Ezra', 'David Kimhi')]},
+            {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+                {'@type': 'ListItem', 'position': 1, 'name': 'Rashi, Ibn Ezra and Radak',
+                 'item': request.build_absolute_uri('/library/commentators/')},
+                {'@type': 'ListItem', 'position': 2, 'name': label, 'item': url}]},
+        ]),
+    }
+    return _cached(render(request, 'library_commentators_chapter.html', context))
+
+
 # ---- Radak's Sefer HaShorashim (search/radak.py) ------------------------------------------------------------
 # /library/radak/         every root translated so far
 # /library/radak/<root>/  one root, in English beside the Hebrew
@@ -491,3 +547,81 @@ def radak_entry(request, root):
         ]),
     }
     return _cached(render(request, 'library_radak_entry.html', context))
+
+
+# ---- Fürst's Hebrew & Chaldee Lexicon (search/fuerst.py) ------------------------------------------------------
+# /library/fuerst/         the book: letters, every page, search
+# /library/fuerst/<page>/  one printed page beside its scan
+def _fuerst_book(request):
+    return {
+        '@type': 'Book', 'name': 'A Hebrew & Chaldee Lexicon to the Old Testament',
+        'author': {'@type': 'Person', 'name': 'Julius Fürst'}, 'translator': {'@type': 'Person', 'name': 'Samuel Davidson'},
+        'datePublished': '1867', 'inLanguage': ['en', 'he', 'arc'], 'isAccessibleForFree': True,
+        'url': request.build_absolute_uri('/library/fuerst/'),
+    }
+
+
+def fuerst_index(request):
+    from search import fuerst
+    pages = fuerst.pages()
+    if not pages:
+        raise Http404('Fürst is not loaded')
+    query = (request.GET.get('q') or '').strip()[:60]
+    go = query if query.isdigit() else (request.GET.get('p') or '').strip()[:6]
+    if go and any(p['label'] == go for p in pages):
+        return redirect(fuerst.page_href(go))
+    letters = fuerst.letters()
+    at = {label: c for c, label, _ in reversed(letters)}
+    sections = []
+    for p in pages:
+        if p['label'] in at or not sections or p['appendix'] != sections[-1]['appendix']:
+            sections.append({'letter': at.get(p['label'], ''), 'pages': [], 'appendix': p['appendix']})
+        sections[-1]['pages'].append(p)
+    context = {
+        'sections': sections, 'letters': letters, 'page_count': f'{len(pages):,}', 'first': pages[0]['label'], 'last': pages[-1]['label'],
+        'stats': {k: f'{v:,}' for k, v in fuerst.stats().items()}, 'credit': fuerst.CREDIT_HTML,
+        'query': query, 'go_missing': go, 'results': fuerst.find(query) if query and not go else None,
+        'meta_title': 'Fürst’s Hebrew & Chaldee Lexicon (1867), searchable, page by page',
+        'meta_description': ('Julius Fürst’s Hebrew and Chaldee Lexicon to the Old Testament, in Samuel Davidson’s English (1867), as '
+                             'searchable text for the first time: every page beside its scan, linked to Strong’s numbers and to '
+                             'every verse cited.'),
+        'og_image': fuerst.scan_url(pages[0]['label']),
+        'jsonld_schemas': _jsonld([{'@context': 'https://schema.org', **_fuerst_book(request)}]),
+    }
+    if query or go:
+        context['meta_robots'] = 'noindex, follow'
+    return _cached(render(request, 'library_fuerst_index.html', context))
+
+
+def fuerst_page(request, label):
+    from search import fuerst
+    if label != str(int(label)):
+        return redirect(fuerst.page_href(int(label)), permanent=True)
+    page = fuerst.page(label)
+    if page is None:
+        raise Http404('No such page')
+    starts = [c for c in page['chunks'] if c.get('headword') and not c['continued']]
+    first, last = _plain(page['first']), _plain(page['last'])
+    span = f'{first} – {last}' if first and last and first != last else first or _plain(page['chunks'][0]['headword'] if page['chunks'] else '')
+    bits = [f"{_plain(c['headword'])} ({c['strongs'][0]['g']})" for c in starts if c['strongs'] and c['strongs'][0]['g']]
+    url = request.build_absolute_uri(fuerst.page_href(label))
+    title = f'Fürst’s Hebrew Lexicon p. {label}: {span}'
+    if page['appendix']:
+        title = f'Fürst’s Hebrew Lexicon p. {label}: hard verb forms, {span}'
+        bits = ['hard Hebrew and Aramaic verb forms explained, ' + ', '.join(_plain(c['headword']) for c in starts[:12])]
+    context = {
+        'page': page, 'span': span, 'credit': fuerst.CREDIT_HTML, 'meta_title': title,
+        'meta_description': (f'Fürst’s Hebrew & Chaldee Lexicon (1867), page {label}: ' + (', '.join(bits[:7]) or span) +
+                             '. The full text beside the printed page, with every verse linked.')[:300],
+        'og_image': page['scan'],
+        'jsonld_schemas': _jsonld([
+            {'@context': 'https://schema.org', '@type': 'WebPage', 'name': title, 'url': url, 'isPartOf': _fuerst_book(request),
+             'isAccessibleForFree': True, 'inLanguage': ['en', 'he', 'arc'],
+             'primaryImageOfPage': {'@type': 'ImageObject', 'contentUrl': page['scan'], 'caption': f'Fürst (1867), printed page {label}'},
+             'about': [{'@type': 'DefinedTerm', 'name': _plain(c['headword']), 'inDefinedTermSet': request.build_absolute_uri('/library/fuerst/')}
+                       for c in starts[:30]]},
+            {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+                {'@type': 'ListItem', 'position': 1, 'name': 'Fürst’s Lexicon', 'item': request.build_absolute_uri('/library/fuerst/')},
+                {'@type': 'ListItem', 'position': 2, 'name': f'Page {label}', 'item': url}]}]),
+    }
+    return _cached(render(request, 'library_fuerst_page.html', context))

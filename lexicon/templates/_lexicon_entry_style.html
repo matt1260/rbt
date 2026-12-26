@@ -1,0 +1,35 @@
+{# The look of a long dictionary entry and its "Show the whole entry" button (_lexicon_buhl.html, _lexicon_fuerst.html). #}
+<style>
+.lex-buhl h2 small { font-family: 'Inter', sans-serif; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.02em; color: var(--sanctum-stone); margin-left: 0.5rem; }
+.lex-buhl [lang="he"] { font-family: var(--lex-heb-font); font-size: 1.12em; unicode-bidi: isolate; }
+.lex-buhl [lang="ar"], .lex-buhl [lang="syc"] { font-size: 1.08em; unicode-bidi: isolate; }
+.lex-buhl a.lib-lane { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+.lex-buhl a { color: var(--sanctum-gold); text-decoration: none; }
+.lex-buhl a:hover { text-decoration: underline; }
+.lex-buhl-entry { border: 1px solid var(--sanctum-rule); padding: 1.1rem 1.3rem 0.9rem; margin-bottom: 1rem; }
+.lex-buhl-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.7rem; margin-bottom: 0.5rem; }
+.lex-buhl-head .lex-entry-hebrew { margin-right: 0; }
+.lex-buhl-hom { font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; color: var(--sanctum-gold); margin-left: -0.45rem; }
+.lex-buhl-pages { margin-left: auto; font-family: 'Inter', sans-serif; font-size: 0.75rem; }
+.lex-buhl-pages a + a { margin-left: 0.4rem; }
+.lex-buhl-note { font-family: 'Inter', sans-serif; font-size: 0.68rem; color: var(--sanctum-stone); border: 1px solid var(--sanctum-rule); border-radius: 999px; padding: 0 0.55rem; cursor: help; }
+.lex-buhl-body { line-height: 1.7; position: relative; }
+.lex-buhl-body.is-long:not(.is-open) { max-height: 22rem; overflow: hidden; }
+.lex-buhl-body.is-long:not(.is-open)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4rem; background: linear-gradient(rgba(255,255,255,0), var(--sanctum-paper, #fbf8f1)); }
+.lex-buhl-more { margin-top: 0.5rem; font-family: 'Inter', sans-serif; font-size: 0.8rem; background: none; border: 0; padding: 0; color: var(--sanctum-gold); cursor: pointer; }
+.lex-buhl-de { margin-top: 0.7rem; }
+.lex-buhl-de summary { cursor: pointer; font-family: 'Inter', sans-serif; font-size: 0.8rem; color: var(--sanctum-gold); }
+.lex-buhl-de div { margin-top: 0.5rem; line-height: 1.65; font-size: 0.92rem; color: var(--sanctum-ink-soft); }
+.lex-buhl-credit { margin-top: 0.4rem; font-size: 0.78rem; line-height: 1.5; color: var(--sanctum-stone); }
+.lex-buhl-credit a { color: var(--sanctum-stone); text-decoration: underline; }
+</style>
+<script>
+document.addEventListener('click', function (e) {
+    var b = e.target.closest('.lex-buhl-more');
+    if (!b) return;
+    var body = b.previousElementSibling, open = !body.classList.contains('is-open');
+    body.classList.toggle('is-open', open);
+    b.setAttribute('aria-expanded', String(open));
+    b.textContent = open ? 'Show less' : 'Show the whole entry';
+});
+</script>
