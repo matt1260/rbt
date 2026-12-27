@@ -169,26 +169,11 @@ textarea.ote-input { height: auto; padding: 8px 10px; }
 .ote-tag { font-size: 9px; text-transform: uppercase; letter-spacing: .06em; color: #8a7355; background: #f1e7d8; border-radius: 8px; padding: 1px 5px; }
 .ote-field__label { display: block; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #a69782; margin-bottom: 2px; }
 
-/* Footnote drawer, in the word's editing fields */
-.ote-footnote { margin-top: 10px; padding: 8px 10px 10px; background: #fff; border: 1px solid #e6dfd3; border-radius: 8px; }
-.ote-footnote__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.ote-footnote__status { font-size: 12px; color: var(--ote-stone); }
-.ote-footnote__status.is-ok { color: var(--ote-ok); }
-.ote-footnote__status.is-bad { color: var(--ote-bad); }
 .ote-minibar { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
 .ote-minibar .tb-btn { height: 26px; min-width: 26px; padding: 0 7px; font-size: 12px; }
 /* Rows wrap between groups, never inside one. */
 .ote-minibar__group { display: inline-flex; gap: 4px; padding-right: 6px; border-right: 1px solid #e6dfd3; }
 .ote-minibar__group:last-child { padding-right: 0; border-right: 0; }
-.ote-footnote__editor {
-  min-height: 70px; padding: 8px 10px; background: #fff; border: 1px solid #d9d2c6; border-radius: 6px;
-  font-family: Georgia, 'Times New Roman', serif; font-size: 14px; line-height: 1.5; outline: none;
-}
-.ote-footnote__editor:focus { border-color: var(--ote-gold); box-shadow: 0 0 0 3px rgba(183,133,80,.15); }
-.ote-footnote__editor p { margin: 0 0 .5em; }
-.ote-footnote__editor:empty::before { content: 'No footnote. Type to add one.'; color: #c4b8a6; }
-.ote-footnote__tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
-.ote-marker { font-size: 11px; color: var(--ote-stone); background: #f1ebe1; padding: 2px 6px; border-radius: 4px; }
 
 /* ---- Verse texts, edited in the texts column ---------------------------- */
 .ote-status { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--ote-cream); color: var(--ote-stone); }
@@ -197,19 +182,22 @@ textarea.ote-input { height: auto; padding: 8px 10px; }
 .ote-status--saving { background: var(--ote-cream); color: var(--ote-stone); }
 .ote-status--error, .ote-status--conflict { background: #fbdedf; color: var(--ote-bad); }
 
+/* The tools for the verse texts, pinned to the top of the texts column (which scrolls on its own;
+   on a narrower window it scrolls with the page, so there they stay below the site header). */
 .editor-toolbar.ote-toolbar {
-  position: sticky; top: var(--ote-top, 0); z-index: 30;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
-  margin: 0; padding: 6px 24px;
+  position: sticky; top: -20px; z-index: 30;   /* the column's own padding */
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  margin: -20px -22px 16px; padding: 8px 22px;
   background: #fffefb; border: 0; border-bottom: 1px solid #e7ddcc; border-radius: 0; box-shadow: 0 2px 8px rgba(60,40,10,.04);
+  line-height: 1.45;
 }
-.ote-toolbar .tb-btn { height: 28px; min-width: 28px; padding: 0 8px; font-size: 12.5px; }
+.ote-toolbar .tb-btn { height: 26px; min-width: 26px; padding: 0 6px; font-size: 12px; }
 .ote-toolbar .tb-btn--save { padding: 0 14px; }
-.ote-toolbar__target { font-size: 12px; color: var(--ote-gold); }
+.ote-toolbar__target { font: 12px var(--ote-ui); color: var(--ote-gold); }
 .ote-toolbar__target:empty { display: none; }
-.toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 30px; }
-.toolbar-group + .toolbar-group { border-left: 1px solid #e1d8ca; padding-left: 12px; }
-.toolbar-group__label { font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #a69782; margin-right: 2px; user-select: none; }
+.toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-right: 6px; }
+.toolbar-group--flow { display: contents; }   /* the formatting buttons share their last row with Insert */
+.toolbar-group__label { font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #a69782; margin-right: 2px; user-select: none; font-family: var(--ote-ui); }
 
 .ote-conflict { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 12px; margin-bottom: 10px; background: #fbdedf; color: var(--ote-bad); border-radius: 8px; font-weight: 600; }
 
@@ -269,7 +257,7 @@ textarea.ote-input { height: auto; padding: 8px 10px; }
 /* As readers see them in the image pop-up (base.html .tooltip). */
 .ote-media-notes p { margin: 0 0 12px; }
 .ote-media-notes p:last-child { margin-bottom: 0; }
-.ote-media-notes ul, .ote-media-notes ol, .ote-footnote__editor ul, .ote-footnote__editor ol { margin: 0 0 12px; padding-left: 1.6em; }
+.ote-media-notes ul, .ote-media-notes ol { margin: 0 0 12px; padding-left: 1.6em; }
 .ote-media-notes:empty::before { content: 'Write what readers see beside the image…'; color: #c4b8a6; }
 .gemini-modal__actions button.ote-danger { background: #fff !important; color: var(--ote-bad) !important; border: 1px solid #efc9c4 !important; }
 .gemini-modal__actions button.ote-danger:hover { background: #fbeeea !important; }
@@ -288,6 +276,9 @@ textarea.ote-input { height: auto; padding: 8px 10px; }
 .ote-fn__num { font: 700 15px/1 Georgia, serif; color: var(--ote-gold); min-width: 18px; }
 .ote-fn__id { font-size: 11px; color: var(--ote-stone); background: none; }
 .ote-fn__kind { font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; background: #f0ebe3; color: #6b5f50; }
+.vs .ote-notes__add { margin-left: auto; white-space: nowrap; }
+@media (max-width: 760px) { .ote-notes .vs-sec-h { flex-wrap: wrap; } }
+.ote-fn__unlinked { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 7px 12px; font-size: 12px; line-height: 1.4; color: var(--ote-warn); background: #fdf6e3; border-bottom: 1px solid #efe8dc; }
 .ote-fn__status { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--ote-stone); }
 .ote-fn__status.is-ok { color: #3d7a4a; }
 .ote-fn__status.is-dirty { color: #8a6100; }
@@ -447,10 +438,10 @@ textarea.ote-input { height: auto; padding: 8px 10px; }
 .ote-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 5000; padding: 10px 16px; background: var(--ote-ink); color: #fff; border-radius: 8px; font-size: 13px; box-shadow: var(--ote-shadow); max-width: 90vw; }
 .ote-toast.is-error { background: var(--ote-bad); }
 
+@media (max-width: 1180px) { .editor-toolbar.ote-toolbar { top: var(--ote-top, 0); } }
 @media (max-width: 760px) {
   .ote-bar { padding: 10px 14px; }
-  .editor-toolbar.ote-toolbar { position: static; padding: 6px 14px; }
-  .toolbar-group + .toolbar-group { border-left: none; padding-left: 0; }
+  .editor-toolbar.ote-toolbar { position: static; margin: -18px -16px 14px; padding: 8px 16px; }
   .ote-panel { width: 100vw; max-width: 100vw; }
 }
 

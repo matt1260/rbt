@@ -240,7 +240,7 @@
 .vs-signs .rbt-media-row { justify-content: flex-start; }
 
 /* ---- inspector ---------------------------------------------------------------------- */
-.vs-insp__head { position: sticky; top: 0; z-index: 2; background: var(--vs-card); padding: 14px 22px; border-bottom: 1px solid var(--vs-rule); }
+.vs-insp__head { position: sticky; top: 0; z-index: 2; background: var(--vs-card); padding: 14px 22px 0; border-bottom: 1px solid var(--vs-rule); }
 .vs-insp__nav { display: flex; justify-content: space-between; align-items: center; font-family: var(--vs-ui); font-size: 11.5px; color: var(--vs-ink-3); margin-bottom: 10px; }
 .vs-insp__nav .vs-btns { display: flex; gap: 6px; }
 .vs .vs-round, .vs .vs-round:hover, .vs .vs-round:focus {
@@ -271,37 +271,30 @@
 .vs-stats strong { font-size: 18px; font-weight: 600; color: var(--vs-ink); font-variant-numeric: tabular-nums; }
 .vs-stats a { color: var(--vs-gold); }
 
-/* lexicon tabs: one row that scrolls sideways if it must, never vertically */
-.vs-tabs {
-  display: flex;
-  gap: 2px;
-  margin: 0 0 12px;
-  flex-wrap: wrap;
-  border-bottom: 1px solid var(--vs-rule);
+/* the tabs under the word (Edit, Word parts, Lexicons …): they stay in view with it */
+.vs-sects { display: flex; flex-wrap: wrap; margin: 12px -8px 0; }
+.vs .vs-sect, .vs .vs-sect:hover, .vs .vs-sect:focus, .vs .vs-sect:active {
+  flex: 0 0 auto; min-height: 0; margin: 0; padding: 8px 8px 9px; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none; font-family: var(--vs-ui); font-size: 12.5px; font-weight: 500;
+  letter-spacing: 0; line-height: 1.2; text-transform: none; color: var(--vs-ink-2); white-space: nowrap; cursor: pointer;
 }
-.vs-tabs::-webkit-scrollbar { display: none; }
+.vs .vs-sect:hover { color: var(--vs-ink); box-shadow: inset 0 -2px 0 var(--vs-rule-2); }
+.vs .vs-sect:focus-visible { outline: 2px solid var(--vs-gold-2); outline-offset: -2px; }
+.vs .vs-sect[aria-selected="true"] { color: var(--vs-gold); font-weight: 600; box-shadow: inset 0 -2px 0 var(--vs-gold); }
+.vs .vs-sect:disabled { color: var(--vs-ink-3); opacity: .5; box-shadow: none; cursor: default; }
+.vs-pane[hidden] { display: none; }
+.vs-pane > .vs-insp__sec:last-child { border-bottom: 0; }
+
+/* the dictionaries inside the Lexicons tab */
+.vs-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 14px; }
 .vs .vs-tab, .vs .vs-tab:hover, .vs .vs-tab:focus, .vs .vs-tab:active {
-  flex: 1 0 auto;
-  min-height: 0;
-  margin: 0;
-  padding: 8px 6px 9px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  font-family: var(--vs-ui);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: .06em;
-  line-height: 1.2;
-  text-transform: uppercase;
-  color: var(--vs-ink-3);
-  white-space: nowrap;
-  cursor: pointer;
+  flex: 0 0 auto; min-height: 0; margin: 0; padding: 5px 9px; border: 1px solid var(--vs-rule); border-radius: 999px;
+  background: transparent; box-shadow: none; font-family: var(--vs-ui); font-size: 11.5px; font-weight: 500;
+  letter-spacing: 0; line-height: 1.2; text-transform: none; color: var(--vs-ink-2); white-space: nowrap; cursor: pointer;
 }
-.vs .vs-tab:hover { color: var(--vs-ink); }
-.vs .vs-tab:focus-visible { outline: 2px solid var(--vs-gold-2); outline-offset: -2px; }
-.vs .vs-tab[aria-selected="true"] { color: var(--vs-gold); font-weight: 600; box-shadow: inset 0 -2px 0 var(--vs-gold); }
+.vs .vs-tab:hover { border-color: var(--vs-gold-2); color: var(--vs-ink); }
+.vs .vs-tab:focus-visible { outline: 2px solid var(--vs-gold-2); outline-offset: 1px; }
+.vs .vs-tab[aria-selected="true"] { background: var(--vs-gold-soft); border-color: var(--vs-gold-2); color: #6f5228; font-weight: 600; }
 .vs-tab kbd { font-family: var(--vs-ui); font-size: 9px; color: var(--vs-ink-3); border: 1px solid var(--vs-rule); border-radius: 3px; padding: 0 3px; margin-left: 4px; background: none; box-shadow: none; }
 /* the 1-5 key hints need room; below this the tabs keep to one line without them */
 @media (max-width: 1300px) { .vs-tab kbd { display: none; } }
@@ -351,7 +344,7 @@
     transform: translateY(105%); transition: transform .25s;
   }
   .vs-insp.is-open { transform: none; }
-  .vs-insp__in { position: static; max-height: 72vh; }
+  .vs-insp__in { position: static; min-height: 52vh; max-height: 72vh; }   /* the sheet keeps its height from tab to tab */
   .vs-insp__close { display: inline-grid !important; }
   .vs-kbd { display: none; }
 }

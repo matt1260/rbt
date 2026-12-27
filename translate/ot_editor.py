@@ -542,12 +542,20 @@ def ot_editor(request):
             'lxx_words': card.get('lxx_words') or [],
             'lxx_data': card.get('lxx_data') or [],
             'footnote': row[22] or '',
-            'footnote_hash': _hash(row[22] or ''),
             'footnote_marker': f'?footnote={ref.replace(".", "-")}',
             'count_consonantal': counts_consonantal.get(row[20], 1),
             'count_niqqud': counts_pointed.get(row[21], 1),
             'is_hayah': 'H1961' in strong_refs,
         })
+
+    # The verse's notes: the ones its texts link, then word notes with no marker in a text yet.
+    notes = _verse_notes([t['html'] for t in texts])
+    linked = {note['id'] for note in notes}
+    for token in tokens:
+        note_id = token['footnote_marker'].split('=', 1)[1]
+        if token['footnote'] and note_id not in linked:
+            notes.append({'id': note_id, 'number': token['number'], 'html': token['footnote'],
+                          'hash': _hash(token['footnote']), 'kind': 'word'})
 
     context.update({
         'tokens': tokens,
@@ -560,7 +568,7 @@ def ot_editor(request):
         'verse_paraphrase': verse_study.paraphrase_passage(book, chapter, verse),
         'other_numbering': other_numbering(book, chapter, verse),
         'book_slug': book_to_slug(book) or '',
-        'verse_notes': _verse_notes([t['html'] for t in texts]),
+        'verse_notes': notes,
         'prev_ref': prev_ref or '#',
         'next_ref': next_ref or '#',
         'reader_url': f'/{book_to_slug(book) or book}/{chapter}/{verse}/',

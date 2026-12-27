@@ -4,8 +4,9 @@
  * The page is the reader's Study layout (search/templates/verse.html) with the editing added. The
  * word inspector, its dictionaries, the scrolls and the grammar are static/verse-study.js's own.
  *
- * - Words: the gloss is edited on the word's card; its morphology, gender colour, footnote and
+ * - Words: the gloss is edited on the word's card; its morphology, gender colour and
  *   lexicon mapping in the inspector, under the word (.ote-wordedit). Saved on Enter/blur.
+ * - Footnotes: cards under the verse, word notes included; a word's footnote button opens its card.
  * - Texts: contenteditable with a toolbar, autosave with optimistic concurrency
  *   (a 409 from the server means the verse changed elsewhere; nothing is overwritten).
  * - Slide-out panels: chapter (left), consonantal search / lexicon mapping (right).
@@ -359,6 +360,38 @@
     return true;
   }
 
+  /** Remove the formatting inside a selection ("my <pink>lips</pink>"). Links, footnote markers,
+      pictures and videos stay; a tagged name stays tagged and only loses its colour. */
+  function clearInside(editor, range) {
+    const { startContainer, startOffset, endContainer, endOffset } = range;
+    const covers = (el) => {
+      const part = document.createRange();
+      part.selectNodeContents(el);
+      if (range.compareBoundaryPoints(Range.END_TO_START, part) >= 0 || range.compareBoundaryPoints(Range.START_TO_END, part) <= 0) return false;
+      if (range.compareBoundaryPoints(Range.START_TO_START, part) > 0) part.setStart(startContainer, startOffset);
+      if (range.compareBoundaryPoints(Range.END_TO_END, part) < 0) part.setEnd(endContainer, endOffset);
+      return !!part.toString().trim();
+    };
+    const found = Array.from(editor.querySelectorAll('strong, b, em, i, span, h5, u, font'))
+      .filter((el) => !el.closest('.tooltip-container, a') && covers(el));
+    let cleared = false;
+    found.forEach((el) => {
+      if (el.closest('.rbt-name')) {
+        if (el.getAttribute('style')) { el.removeAttribute('style'); cleared = true; }
+        return;
+      }
+      el.replaceWith(...el.childNodes);
+      cleared = true;
+    });
+    if (cleared && startContainer.nodeType === 3 && endContainer.nodeType === 3) {
+      const kept = document.createRange();
+      kept.setStart(startContainer, startOffset); kept.setEnd(endContainer, endOffset);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(kept);
+      savedRanges.set(editor, kept.cloneRange());
+    }
+    return cleared;
+  }
+
   /** Remove the nearest formatting element around the selection (keeps its text). */
   function clearFormatting(editor) {
     const range = rangeIn(editor);
@@ -367,13 +400,11 @@
     let el = range.commonAncestorContainer;
     el = el.nodeType === 1 ? el : el.parentElement;
     while (el && el !== editor && !FORMAT.test(el.tagName)) el = el.parentElement;
-    if (!el || el === editor) {
-      if (range.collapsed) { toast('Nothing to clear here.', true); return false; }
-      const frag = range.extractContents();
-      range.insertNode(document.createTextNode(frag.textContent));
-      return true;
+    if (!el || el === editor || (el.tagName === 'DIV' && !el.classList.contains('sun-icon'))) {
+      if (!range.collapsed && clearInside(editor, range)) return true;
+      toast('Nothing to clear here.', true);
+      return false;
     }
-    if (el.tagName.toLowerCase() === 'div' && !el.classList.contains('sun-icon')) { toast('Nothing to clear here.', true); return false; }
     unwrap(el);
     return true;
   }
@@ -773,7 +804,7 @@
     $$('[data-cmd]', rootEl).forEach((button) => {
       button.addEventListener('mousedown', (e) => e.preventDefault());
       button.addEventListener('click', () => {
-        const scope = button.closest('.ote-footnote, .ote-fn, .ote-media-dialog');
+        const scope = button.closest('.ote-fn, .ote-media-dialog');
         const editor = scope ? $('.ote-editable', scope) : (activeText && activeText.el);
         runCommand(button.dataset.cmd, editor, button);
       });
@@ -784,7 +815,7 @@
   // Tab / Shift+Tab move a list item in or out a level (footnotes and image notes).
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Tab' || e.metaKey || e.ctrlKey || e.altKey) return;
-    const editable = e.target.closest && e.target.closest('.ote-footnote__editor, .ote-fn__text, #oteMediaNotes');
+    const editable = e.target.closest && e.target.closest('.ote-fn__text, #oteMediaNotes');
     if (!editable) return;
     const range = rangeIn(editable);
     const node = range && range.startContainer;
@@ -797,7 +828,7 @@
   // Enter starts a <p> in footnotes and image notes; the verse texts keep the browser's default.
   document.addEventListener('focusin', (e) => {
     const editable = e.target.closest && e.target.closest('.ote-editable');
-    if (editable) document.execCommand('defaultParagraphSeparator', false, editable.matches('.ote-footnote__editor, .ote-fn__text, #oteMediaNotes') ? 'p' : 'div');
+    if (editable) document.execCommand('defaultParagraphSeparator', false, editable.matches('.ote-fn__text, #oteMediaNotes') ? 'p' : 'div');
   });
 
   // ⌘B / ⌘I inside any editable use the site's <strong>/<em> rather than the browser's <b>/<i>.
@@ -1252,7 +1283,7 @@
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveAll(); }
   });
   window.addEventListener('beforeunload', (e) => {
-    if (texts.some(isDirty) || $$('.ote-footnote__status.is-dirty').length) { e.preventDefault(); e.returnValue = ''; }
+    if (texts.some(isDirty) || $$('.ote-fn__status.is-dirty').length) { e.preventDefault(); e.returnValue = ''; }
   });
 
   // ------------------------------------------------------------------ signs
@@ -1286,17 +1317,16 @@
   renderSigns();
   texts.forEach((t) => [t.el, t.source].forEach((el) => el.addEventListener('input', debounce(renderSigns, 500))));
 
-  // The side columns stick below the toolbar, which wraps to more rows on narrow windows.
-  const toolbar = $('.ote-toolbar');
-  if (toolbar && study) {
-    const siteHeader = document.getElementById('site-header');   // sticky too
+  // The side columns stick below the site header, which is sticky too.
+  const siteHeader = document.getElementById('site-header');
+  if (study) {
     const place = () => {
       const top = siteHeader && /sticky|fixed/.test(getComputedStyle(siteHeader).position) ? Math.floor(siteHeader.offsetHeight) : 0;
       root.style.setProperty('--ote-top', top + 'px');
-      study.style.setProperty('--vs-stick', top + (getComputedStyle(toolbar).position === 'sticky' ? toolbar.offsetHeight : 0) + 'px');
+      study.style.setProperty('--vs-stick', top + 'px');
     };
     place();
-    if (window.ResizeObserver) new ResizeObserver(() => { place(); window.dispatchEvent(new Event('resize')); }).observe(toolbar);
+    if (window.ResizeObserver && siteHeader) new ResizeObserver(() => { place(); window.dispatchEvent(new Event('resize')); }).observe(siteHeader);
   }
 
   // ------------------------------------------------------------------ insert popover
@@ -1307,6 +1337,8 @@
   // Only the footnote marker uses this popover; images and videos use the image pop-up.
   function openPop(kind, anchor) {
     popKind = kind;
+    const open = $('.ote-card.is-sel');
+    if (open) popToken.value = open.dataset.token;
     pop.hidden = false;
     const r = anchor.getBoundingClientRect();
     pop.style.top = Math.min(window.innerHeight - pop.offsetHeight - 12, r.bottom + 8) + 'px';
@@ -1318,8 +1350,8 @@
   function nextMarkerNumber() {
     return $$('a.sdfootnoteanc', activeText.el).length + 1;
   }
-  function markerHtml(card) {
-    return `<a class="sdfootnoteanc" href="${escapeHtml(card.dataset.marker)}"><sup>${nextMarkerNumber()}</sup></a>`;
+  function markerHtml(id) {
+    return `<a class="sdfootnoteanc" href="?footnote=${escapeHtml(id)}"><sup>${nextMarkerNumber()}</sup></a>`;
   }
 
   $$('[data-insert]').forEach((button) => {
@@ -1343,97 +1375,18 @@
     if (popKind !== 'marker') return;
     const card = cardOf(popToken.value);
     if (!card) return;
-    const html = markerHtml(card);
+    const id = noteIdOf(card);
     closePop();
-    insertHtml(activeText.el, html);
-    activeText.el.dispatchEvent(new Event('input', { bubbles: true }));
+    // A word has one note: a second marker for it would only repeat the first.
+    if (!linkedNoteIds().includes(id)) {
+      insertHtml(activeText.el, markerHtml(id));
+      activeText.el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    openNote(id);
   });
   popToken.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#oteInsertGo').click(); } });
   $$('[data-close-pop]').forEach((b) => b.addEventListener('click', closePop));
   document.addEventListener('mousedown', (e) => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('[data-insert]')) closePop(); });
-
-  // ------------------------------------------------------------------ footnote drawers
-  $$('.ote-wordedit').forEach((fields) => {
-    const card = cardOf(fields.dataset.token);
-    const drawer = $('.ote-footnote', fields);
-    const editor = $('.ote-footnote__editor', fields);
-    const fnStatus = $('.ote-footnote__status', fields);
-    const noteBtn = $('[data-act="footnote"]', fields);
-    const cardBtn = $('[data-act="card-footnote"]', card);
-    function markNote(html) {
-      [noteBtn, cardBtn].forEach((b) => b.classList.toggle('has-note', !!html));
-      cardBtn.title = html ? "Edit this word's footnote" : 'Add a footnote to this word';
-    }
-    let lastSaved = editor.innerHTML.trim();
-
-    function setFnStatus(text, cls) {
-      fnStatus.textContent = text;
-      fnStatus.className = 'ote-footnote__status' + (cls ? ' ' + cls : '');
-    }
-    function fnSerialize() {
-      const clone = editor.cloneNode(true);
-      $$('[contenteditable], [spellcheck]', clone).forEach((n) => { n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck'); });
-      return clone.innerHTML.replace(/(<br\s*\/?>)+$/i, '').trim();
-    }
-    function toggleDrawer(open) {
-      drawer.hidden = !open;
-      noteBtn.setAttribute('aria-expanded', String(open));
-      if (open) { drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); editor.focus({ preventScroll: true }); }
-    }
-
-    noteBtn.addEventListener('click', () => toggleDrawer(drawer.hidden));
-    // The note button on the card opens the word with its footnote ready to edit.
-    cardBtn.addEventListener('click', (e) => { e.stopPropagation(); openWord(fields.dataset.token); toggleDrawer(true); });
-    $('[data-act="fn-close"]', fields).addEventListener('click', () => {
-      if (fnSerialize() !== lastSaved && !window.confirm('Close without saving this footnote?')) return;
-      editor.innerHTML = lastSaved;
-      setFnStatus('', '');
-      toggleDrawer(false);
-    });
-    editor.addEventListener('input', () => setFnStatus(fnSerialize() === lastSaved ? '' : 'Unsaved', 'is-dirty'));
-    editor.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); e.stopPropagation(); saveFootnote(); } });
-
-    async function saveFootnote() {
-      const html = fnSerialize();
-      setFnStatus('Saving…', '');
-      try {
-        const data = await call(api.apiFootnote, { method: 'POST', body: { id: Number(card.dataset.token), html, base_hash: editor.dataset.baseHash } });
-        editor.dataset.baseHash = data.hash;
-        lastSaved = data.html;
-        if (editor.innerHTML.trim() !== data.html) editor.innerHTML = data.html;
-        markNote(data.html);
-        setFnStatus(data.html ? 'Saved' : 'Removed', 'is-ok');
-        noteSaved(markerId, data.html, data.hash, card);
-      } catch (err) {
-        if (err.status === 409 && err.data) {
-          if (window.confirm('This footnote was changed elsewhere. Load the stored version? (Cancel keeps yours; save again to overwrite.)')) {
-            editor.innerHTML = err.data.html || '';
-            lastSaved = err.data.html || '';
-            setFnStatus('Loaded stored version', 'is-ok');
-          } else setFnStatus('Conflict · save again to overwrite', 'is-bad');
-          editor.dataset.baseHash = err.data.hash;
-        } else setFnStatus(`Not saved: ${err.message}`, 'is-bad');
-      }
-    }
-    $('[data-act="fn-save"]', fields).addEventListener('click', saveFootnote);
-    // The same note saved from the verse's footnote cards: show it here too, unless edited here.
-    const markerId = (card.dataset.marker || '').replace('?footnote=', '');
-    document.addEventListener('ote:note-saved', (e) => {
-      if (e.detail.id !== markerId || e.detail.from === card || fnSerialize() !== lastSaved) return;
-      editor.innerHTML = e.detail.html;
-      editor.dataset.baseHash = e.detail.hash;
-      lastSaved = e.detail.html;
-      markNote(e.detail.html);
-    });
-    $('[data-act="fn-marker"]', fields).addEventListener('click', () => {
-      insertHtml(activeText.el, markerHtml(card));
-      activeText.el.dispatchEvent(new Event('input', { bubbles: true }));
-      toast(`Footnote marker inserted into the ${activeText.label}.`);
-    });
-    $('[data-act="fn-copy"]', fields).addEventListener('click', (e) => {
-      copyText(markerHtml(card)).then(() => { e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy marker'; }, 1500); });
-    });
-  });
 
   // ------------------------------------------------------------------ verse footnotes
   // The notes linked from this verse's texts (?footnote=<id>: Genesis notes, or other books'
@@ -1445,8 +1398,15 @@
   const notesEmpty = $('#oteNotesEmpty');
   const notesById = new Map();
 
-  function noteSaved(id, html, hash, from) {
-    if (id) document.dispatchEvent(new CustomEvent('ote:note-saved', { detail: { id, html, hash, from } }));
+  // A word note is edited in its card like the rest; the word's own footnote buttons open it.
+  const wordCardOfNote = (id) => document.querySelector(`.ote-card[data-marker="?footnote=${id}"]`);
+  const noteIdOf = (card) => card.dataset.marker.replace('?footnote=', '');
+  function markWordNote(id, hasNote) {
+    const card = wordCardOfNote(id);
+    if (!card) return;
+    const cardBtn = $('[data-act="card-footnote"]', card);
+    [cardBtn, $('[data-act="footnote"]', editOf(card.dataset.token))].forEach((b) => b.classList.toggle('has-note', hasNote));
+    cardBtn.title = hasNote ? "Edit this word's footnote" : 'Add a footnote to this word';
   }
 
   function setupNote(card) {
@@ -1480,7 +1440,7 @@
         // The server stores the house form; show it once the note isn't being typed in.
         if (serializeNote() === html && data.html !== html && !el.contains(document.activeElement)) el.innerHTML = data.html;
         if (serializeNote() === html || serializeNote() === data.html) setStatus('Saved', 'is-ok'); else setStatus('Unsaved', 'is-dirty');
-        noteSaved(id, data.html, data.hash, card);
+        markWordNote(id, !!data.html);
         return true;
       } catch (err) {
         if (err.status === 409 && err.data) {
@@ -1497,7 +1457,7 @@
         return false;
       }
     }
-    function save() {
+    function saveNote() {
       window.clearTimeout(timer);
       if (saving) { again = true; return saving; }
       saving = (async () => {
@@ -1513,22 +1473,29 @@
       setStatus('Unsaved', 'is-dirty');
       reset.disabled = false;
       window.clearTimeout(timer);
-      timer = window.setTimeout(save, 1200);
+      timer = window.setTimeout(saveNote, 1200);
     });
-    el.addEventListener('blur', () => { if (serializeNote() !== saved) save(); });
+    el.addEventListener('blur', () => { if (serializeNote() !== saved) saveNote(); });
     el.addEventListener('keydown', (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); e.stopPropagation(); save(); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); e.stopPropagation(); saveNote(); }
     });
     reset.addEventListener('click', () => {
       el.innerHTML = original;
-      save();
+      saveNote();
     });
     // Delete: the server takes the marker out of the stored verse texts (and their
     // translations) and deletes the note, so the texts must be saved first and are then
     // reloaded from its answer.
     const del = $('[data-act="fn-delete"]', card);
+    function dropCard() {
+      window.clearTimeout(timer);
+      notesById.delete(id);
+      card.remove();
+      if (notesEmpty) notesEmpty.hidden = notesById.size > 0;
+    }
     if (del) del.addEventListener('click', async () => {
       const num = $('.ote-fn__num', card).textContent.trim();
+      if (!saved && !saving && !serializeNote() && !linkedNoteIds().includes(id)) { dropCard(); return; }   // opened, nothing written
       if (!window.confirm(`Delete footnote ${num} (${id})?\n\nThe note, its marker in this verse's texts and the note's translations are removed. Its text is kept in the updates log.`)) return;
       del.disabled = true;
       window.clearTimeout(timer);
@@ -1562,10 +1529,8 @@
           refreshDirty(t);
           if (t.key === 'paraphrase') refreshChapterRow(next.html);
         });
-        notesById.delete(id);
-        card.remove();
-        if (notesEmpty) notesEmpty.hidden = notesById.size > 0;
-        noteSaved(id, '', data.note_hash, card);
+        dropCard();
+        markWordNote(id, false);
         toast(`Footnote ${num} deleted.`);
       } catch (err) {
         del.disabled = false;
@@ -1573,12 +1538,13 @@
         toast(`Footnote ${num} not deleted: ${err.message}`, true);
       }
     });
-    // The same note saved from its word card's drawer.
-    document.addEventListener('ote:note-saved', (e) => {
-      if (e.detail.id !== id || e.detail.from === card || serializeNote() !== saved) return;
-      el.innerHTML = e.detail.html;
-      el.dataset.baseHash = e.detail.hash;
-      saved = e.detail.html;
+    const word = wordCardOfNote(id);
+    if (word) $('.ote-fn__kind', card).innerHTML = `on <span lang="he">${escapeHtml(word.dataset.consonantal)}</span>`;
+    $('[data-act="fn-marker"]', card).addEventListener('click', () => {
+      insertHtml(activeText.el, markerHtml(id));
+      activeText.el.dispatchEvent(new Event('input', { bubbles: true }));
+      showLinks();
+      toast(`Footnote marker added to the ${activeText.label}.`);
     });
     notesById.set(id, card);
   }
@@ -1592,11 +1558,13 @@
       <div class="ote-fn__head">
         <span class="ote-fn__num">${escapeHtml(note.number)}</span>
         <code class="ote-fn__id">${escapeHtml(note.id)}</code>
-        ${note.kind === 'word' ? '<span class="ote-fn__kind" title="This word\'s footnote (the same as its card\'s note)">word note</span>' : ''}
+        ${note.kind === 'word' ? '<span class="ote-fn__kind">word note</span>' : ''}
         <span class="ote-fn__status" aria-live="polite"></span>
         <button type="button" class="tb-btn tb-btn--sm tb-btn--ghost" data-act="fn-reset" title="Put back the note as it was when the page loaded" disabled>Reset</button>
         <button type="button" class="tb-btn tb-btn--sm tb-btn--ghost ote-fn__delete" data-act="fn-delete" title="Delete this footnote and its marker in the verse">Delete</button>
       </div>
+      <div class="ote-fn__unlinked" hidden>No marker in the verse yet, so readers can't open this note from it.
+        <button type="button" class="tb-btn tb-btn--sm" data-act="fn-marker" title="Put the marker where the caret last was in the verse text (or at its end)">Insert marker</button></div>
       <div class="ote-minibar" role="toolbar" aria-label="Footnote formatting">${formatToolbar('hebrew')}</div>
       <div class="ote-fn__text ote-editable rbt-notes tex2jax_ignore" contenteditable="true" spellcheck="true" aria-label="Footnote ${escapeHtml(note.number)}"></div>`;
     const el = $('.ote-fn__text', card);
@@ -1614,25 +1582,39 @@
     return ids;
   }
 
-  // Cards for markers added while editing (e.g. with Insert → Note), in the texts' order.
-  const pendingNotes = new Set();
+  // A note whose marker is in none of the texts says so and offers to put it in.
+  function showLinks() {
+    const ids = linkedNoteIds();
+    notesById.forEach((card, id) => { $('.ote-fn__unlinked', card).hidden = ids.includes(id); });
+  }
+
+  // The card for a note, fetched if the page doesn't have it yet, in the texts' order.
+  const pendingNotes = new Map();
+  function loadNote(id) {
+    if (notesById.has(id)) return Promise.resolve(notesById.get(id));
+    if (!pendingNotes.has(id)) pendingNotes.set(id, call(api.apiVerseNote, { query: { id } }).then((note) => {
+      const card = noteCard(note);
+      const ids = linkedNoteIds();
+      const at = ids.indexOf(id);
+      const after = at < 0 ? null : ids.slice(0, at).reverse().map((other) => notesById.get(other)).find(Boolean);
+      if (at < 0) noteList.append(card); else if (after) after.after(card); else noteList.prepend(card);
+      setupNote(card);
+      if (notesEmpty) notesEmpty.hidden = true;
+      return card;
+    }).finally(() => pendingNotes.delete(id)));
+    return pendingNotes.get(id);
+  }
+  // Cards for markers added while editing (e.g. with Insert → Note).
   async function syncNoteCards() {
     if (!noteList) return;
-    const ids = linkedNoteIds();
-    for (const id of ids) {
-      if (notesById.has(id) || pendingNotes.has(id)) continue;
-      pendingNotes.add(id);
-      try {
-        const note = await call(api.apiVerseNote, { query: { id } });
-        if (notesById.has(id)) continue;
-        const card = noteCard(note);
-        const after = ids.slice(0, ids.indexOf(id)).reverse().map((other) => notesById.get(other)).find(Boolean);
-        if (after) after.after(card); else noteList.prepend(card);
-        setupNote(card);
-      } catch (err) { /* not a note this page can edit (unknown id); the reader shows it as it is */ }
-      finally { pendingNotes.delete(id); }
+    for (const id of linkedNoteIds()) {
+      try { await loadNote(id); } catch (err) { /* not a note this page can edit (unknown id); the reader shows it as it is */ }
     }
-    if (notesEmpty) notesEmpty.hidden = notesById.size > 0;
+    showLinks();
+  }
+  // Open a note to write in, from its word or its marker.
+  function openNote(id) {
+    return loadNote(id).then(() => { showLinks(); focusNote(id); }, (err) => toast(`Could not open the footnote: ${err.message}`, true));
   }
 
   function focusNote(id) {
@@ -1651,6 +1633,16 @@
   }
 
   $$('.ote-fn', noteList || document).forEach(setupNote);
+  showLinks();
+  $$('.ote-wordedit').forEach((fields) => {
+    const card = cardOf(fields.dataset.token);
+    $('[data-act="footnote"]', fields).addEventListener('click', () => {
+      const close = $('.vs-insp.is-open [data-close]', study);   // the phone's sheet covers the notes
+      if (close) close.click();
+      openNote(noteIdOf(card));
+    });
+    $('[data-act="card-footnote"]', card).addEventListener('click', (e) => { e.stopPropagation(); openNote(noteIdOf(card)); });
+  });
   texts.forEach((t) => {
     // A footnote number in a text opens its note rather than following the link.
     t.el.addEventListener('click', (e) => {
@@ -1658,7 +1650,7 @@
       const m = link && /\?footnote=([0-9A-Za-z-]+)/.exec(link.getAttribute('href') || '');
       if (!m) return;
       e.preventDefault();
-      if (!focusNote(m[1])) syncNoteCards().then(() => focusNote(m[1]));
+      openNote(m[1]);
     });
     t.el.addEventListener('input', debounce(syncNoteCards, 800));
   });
@@ -2034,7 +2026,7 @@
 
   $$('[data-copy-request]').forEach((btn) => btn.addEventListener('click', async () => {
     const kind = btn.dataset.copyRequest;
-    const label = btn.textContent;
+    const label = btn.innerHTML;
     try {
       const data = await call(kind === 'gemini' ? api.apiGemini : api.apiChatgpt, {
         method: 'POST',
@@ -2044,7 +2036,7 @@
       });
       if (data.error) throw new Error(data.error);
       await copyText(data.assembled || '');
-      btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = label; }, 1500);
+      btn.innerHTML = '<i class="fas fa-check"></i>'; toast('Request copied'); setTimeout(() => { btn.innerHTML = label; }, 1500);
     } catch (err) { toast(`Could not copy the request: ${err.message}`, true); }
   }));
 

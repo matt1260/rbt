@@ -11,6 +11,10 @@
 // added here appears there too. Its root has data-editor: the inspector then leaves an empty
 // [data-slot="edit"] under the word, announces 'vs:before-render' and 'vs:render' on the root, and
 // listens there for 'vs:select' {index} and 'vs:refresh' {index, parts} (static/ot-editor.js).
+//
+// Under the word the inspector is one row of tabs (wordTabs() below): Edit (editor), Word parts, Lexicons,
+// Etymology, Renderings and, when the verse has any, Commentators and Scrolls. Every pane is in the
+// page and the closed ones are hidden, so changing tabs never redraws a field being edited.
 (function () {
     'use strict';
 
@@ -48,7 +52,7 @@
     var isNT = root.classList.contains('vs--nt');
     var language = root.dataset.lang;
     var NAMES = { STRONGS: "Strong's", 'STRONG\'S': "Strong's", 'FÜRST': 'Fürst', FURST: 'Fürst', GESENIUS: 'Gesenius', BDB: 'BDB' };
-    var state = { sel: -1, tab: null, renderings: null, etym: null, buhl: null, fuerst: null, jastrow: null, dss: null, qumran: null, notes: null };
+    var state = { sel: -1, sec: null, tab: null, renderings: null, etym: null, buhl: null, fuerst: null, jastrow: null, dss: null, qumran: null, notes: null };
     var etymUrl = isNT ? '' : (root.dataset.etymology || '');
     // Gesenius-Buhl in English (/word/hebrew/gesenius-buhl/?n=..., search/library.py buhl_for_words)
     var buhlUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'gesenius-buhl/') : '';
@@ -69,6 +73,10 @@
         : (location.pathname.match(/\/([a-z0-9-]+)\/(\d+)\/(\d+)\/?$/) || []).slice(1);
     var verseQuery = verseAt.length ? '?slug=' + encodeURIComponent(verseAt[0]) + '&c=' + verseAt[1] + '&v=' + verseAt[2] : '';
     var mobile = window.matchMedia('(max-width: 760px)');
+    // the open tab is remembered, separately for reading and editing
+    var SEC_KEY = editor ? 'rbt-word-tab-edit' : 'rbt-word-tab';
+    try { state.sec = window.localStorage.getItem(SEC_KEY); } catch (e) {}
+    state.sec = state.sec || (editor ? 'edit' : 'parts');
 
     function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -217,7 +225,7 @@
                 '</div></li>';
         }).join('');
         return '<div class="vs-insp__sec vx" data-part="explode">' +
-            '<div class="vs-insp__lbl">Word parts<small>' + esc(shape) + '</small></div>' +
+            '<div class="vs-insp__lbl">' + esc(shape) + '</div>' +
             pieceRow(parts, burst ? '' : 'is-burst') +
             '<ol class="vx-list">' + list + '</ol></div>';
     }
@@ -236,6 +244,7 @@
             render();
             body.parentElement.scrollTop = top;
         }
+        showPane('lexicons');
         var entries = body.querySelectorAll('.vs-lex .strongs-entry');
         var entry = entries[index];
         if (!entry) return;
@@ -603,7 +612,7 @@
     }
     function etymInner(w) {
         var n = w.dataset.number;
-        var lbl = '<div class="vs-insp__lbl">Etymology<small>Klein 1987</small></div>';
+        var lbl = '<div class="vs-insp__lbl">Klein\u2019s etymological dictionary<small>1987</small></div>';
         if (!state.etym) return lbl + '<div class="vs-empty">Loading\u2026</div>';
         var list = n && state.etym.words && state.etym.words[n];
         if (!list || !list.length) return '';
@@ -647,28 +656,80 @@
             .catch(function () { return {}; })
             .then(function (data) {
                 state.notes = data || {};
-                if (state.sel >= 0 && notesSection(words[state.sel])) rerender();
+                if ((state.notes.notes || []).length) rerender();      // the verse gains a tab
             });
     }
 
     // ---- inspector -------------------------------------------------------------------
+    // The tabs under the word: [{id, label, html}]. A tab with nothing for this word is dimmed rather
+    // than dropped, so the others stay where they are from word to word; Commentators and Scrolls
+    // only appear in a verse that has them.
+    function wordTabs(w, i, fresh, lex, current) {
+        var num = w.dataset.number, note = w.dataset.note || '';
+        var code = num ? (isNT ? 'G' : 'H') + num : '';
+        var lxx = isNT ? '' : lxxBars(w);
+        var list = [];
+        if (editor) list.push({ id: 'edit', label: 'Edit', html: '<div class="vs-insp__sec vs-insp__edit" data-slot="edit"></div>' });
+        list.push({ id: 'parts', label: isNT ? 'Parse' : 'Word parts', html:
+            (isNT ? '' : explodeHTML(i, fresh)) +
+            (!isNT && explodedParse(i) ? '' : '<div class="vs-insp__sec"><div class="vs-insp__lbl">Parse<small>' + esc(w.dataset.short || '') + '</small></div><div class="vs-chips">' + chips(w) + '</div></div>') +
+            (note ? '<div class="vs-insp__sec"><div class="vs-insp__lbl">Note</div><div class="vs-lex">' + esc(note) + '</div></div>' : '') });
+        list.push({ id: 'lexicons', label: 'Lexicons', html: lex.length ? '<div class="vs-insp__sec">' +
+            (lex.length < 2 ? '' : '<div class="vs-tabs" role="tablist" aria-label="Lexicons">' + lex.map(function (l, k) {
+                return '<button type="button" role="tab" class="vs-tab" data-tab="' + esc(l.label) + '" aria-selected="' + (l === current) + '">' + esc(l.label) + '<kbd>' + (k + 1) + '</kbd></button>';
+            }).join('') + '</div>') +
+            '<div class="vs-lex"' + (lex.length < 2 ? '' : ' role="tabpanel"') + '>' + (current ? current.html : '') + '</div></div>' : '' });
+        if (etymUrl) list.push({ id: 'etymology', label: 'Etymology', html: etymSection(w) });
+        list.push({ id: 'renderings', label: 'Renderings', html:
+            (num ? '<div class="vs-insp__sec"><div class="vs-stats">' +
+                (w.dataset.count ? '<span><strong>' + esc(w.dataset.count) + '</strong> occurrence' + (w.dataset.count === '1' ? '' : 's') + '</span>' : '') +
+                '<span>Strong\u2019s <b>' + code + '</b></span>' +
+                '<a href="/word/' + language + '/' + num + '/">Every occurrence \u2192</a></div></div>' : '') +
+            '<div class="vs-insp__sec" data-part="renderings">' + renderingsLabel(w) + renderingsHTML(w) + '</div>' +
+            (lxx ? '<div class="vs-insp__sec"><div class="vs-insp__lbl">Septuagint equivalents</div>' + lxx + '</div>' : '') });
+        if (state.notes && (state.notes.notes || []).length) list.push({ id: 'notes', label: 'Commentators', html: notesSection(w) });
+        if (state.dss && (state.dss.witnesses || []).length) list.push({ id: 'scrolls', label: 'Scrolls', html: dssSection(w) });
+        return list;
+    }
+    // The remembered tab, or the first one with something in it for this word.
+    function openPane(list) {
+        var has = list.filter(function (p) { return p.html; });
+        return (has.filter(function (p) { return p.id === state.sec; })[0] || has[0] || {}).id;
+    }
+    function showPane(id) {
+        var pane = body.querySelector('.vs-pane[data-pane="' + id + '"]');
+        if (!pane || !pane.firstChild) return false;
+        state.sec = id;
+        body.querySelectorAll('.vs-pane').forEach(function (p) { p.hidden = p !== pane; });
+        body.querySelectorAll('.vs-sect').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.sec === id)); });
+        return true;
+    }
+    function choosePane(id) {
+        if (!showPane(id)) return;
+        try { window.localStorage.setItem(SEC_KEY, id); } catch (e) {}
+        body.parentElement.scrollTop = 0;
+    }
+    function stepPane(by) {
+        var tabs = Array.prototype.slice.call(body.querySelectorAll('.vs-sect:not(:disabled)'));
+        var at = tabs.findIndex(function (t) { return t.getAttribute('aria-selected') === 'true'; });
+        if (tabs.length) choosePane(tabs[(at + by + tabs.length) % tabs.length].dataset.sec);
+    }
+
     function render() {
         var i = state.sel, w = words[i];
         var lex = lexicons(w);
         if (!lex.some(function (l) { return l.label === state.tab; })) state.tab = lex.length ? lex[0].label : null;
         var current = lex.filter(function (l) { return l.label === state.tab; })[0];
-        var num = w.dataset.number;
-        var code = num ? (isNT ? 'G' : 'H') + num : '';
         var pointed = w.querySelector('.hebrew-with-niqqud');
         var shown = isNT ? w.querySelector('.vs-w__o').textContent.trim() : (pointed ? pointed.textContent.trim() : w.querySelector('.vs-w__o').textContent.trim());
         var gloss = w.querySelector('.vs-w__gl');
         // a word not glossed yet shows its Strong's meaning: on the reader's card, or as the editor field's placeholder
         var unglossed = !!gloss && (gloss.classList.contains('vs-w__gl--lex') || (editor && !gloss.textContent.trim()));
         var glossHTML = !gloss ? '' : (editor && unglossed ? esc(gloss.dataset.placeholder || '') : gloss.innerHTML);
-        var lxx = isNT ? '' : lxxBars(w);
-        var note = w.dataset.note || '';
         var fresh = state.burstFor !== i;     // a newly chosen word bursts apart; re-renders don't replay it
         state.burstFor = i;
+
+        var list = wordTabs(w, i, fresh, lex, current), open = openPane(list);
 
         var html =
             '<div class="vs-insp__head">' +
@@ -683,26 +744,16 @@
                     (w.dataset.xlit ? '<div class="vs-insp__xlit">' + esc(w.dataset.xlit) + '</div>' : '') +
                 '</div><div class="vs-insp__o" lang="' + (isNT ? 'grc' : 'he') + '">' + esc(shown) + '</div></div>' +
                 '<div class="vs-insp__gloss ' + (w.dataset.gender ? 'g-' + w.dataset.gender : '') + (unglossed ? ' vs-insp__gloss--lex' : '') + '"' + (gloss && gloss.title ? ' title="' + esc(gloss.title) + '"' : '') + '>' + glossHTML + '</div>' +
+                '<div class="vs-sects" role="tablist" aria-label="About this word">' + list.map(function (p) {
+                    return '<button type="button" role="tab" class="vs-sect" id="vsSect-' + p.id + '" data-sec="' + p.id + '" aria-controls="vsPane-' + p.id +
+                        '" aria-selected="' + (p.id === open) + '"' + (p.html ? '' : ' disabled title="Nothing for this word"') + '>' + p.label + '</button>';
+                }).join('') + '</div>' +
             '</div>' +
-            (editor ? '<div class="vs-insp__sec vs-insp__edit" data-slot="edit"></div>' : '') +
-            (isNT ? '' : explodeHTML(i, fresh)) +
-            (!isNT && explodedParse(i) ? '' : '<div class="vs-insp__sec"><div class="vs-insp__lbl">Parse<small>' + esc(w.dataset.short || '') + '</small></div><div class="vs-chips">' + chips(w) + '</div></div>') +
-            (num ? '<div class="vs-insp__sec"><div class="vs-stats">' +
-                (w.dataset.count ? '<span><strong>' + esc(w.dataset.count) + '</strong> occurrences</span>' : '') +
-                '<span>Strong’s <b>' + code + '</b></span>' +
-                '<a href="/word/' + language + '/' + num + '/">Every occurrence →</a></div></div>' : '') +
-            (note ? '<div class="vs-insp__sec"><div class="vs-insp__lbl">Note</div><div class="vs-lex">' + esc(note) + '</div></div>' : '') +
-            (lex.length ? '<div class="vs-insp__sec"><div class="vs-insp__lbl">' + (isNT ? 'Lexicons' : 'Lexicons') + '</div>' +
-                (lex.length < 2 ? '' : '<div class="vs-tabs" role="tablist" aria-label="Lexicons">' + lex.map(function (l, k) {
-                    return '<button type="button" role="tab" class="vs-tab" data-tab="' + esc(l.label) + '" aria-selected="' + (l === current) + '">' + esc(l.label) + '<kbd>' + (k + 1) + '</kbd></button>';
-                }).join('') + '</div>') +
-                '<div class="vs-lex"' + (lex.length < 2 ? '' : ' role="tabpanel"') + '>' + (current ? current.html : '') + '</div></div>' : '') +
-            etymSection(w) +
-            notesSection(w) +
-            dssSection(w) +
-            '<div class="vs-insp__sec" data-part="renderings">' + renderingsLabel(w) + renderingsHTML(w) + '</div>' +
-            (lxx ? '<div class="vs-insp__sec"><div class="vs-insp__lbl">Septuagint equivalents</div>' + lxx + '</div>' : '') +
-            '<div class="vs-kbd"><kbd>←</kbd> <kbd>→</kbd> step through words' + (lex.length > 1 ? ' · <kbd>1</kbd>–<kbd>' + lex.length + '</kbd> lexicon' : '') + (explodeBtn && !explodeBtn.hidden ? ' · <kbd>E</kbd> explode words' : '') + (help ? ' · <kbd>?</kbd> guide' : '') + '</div>';
+            list.map(function (p) {
+                return '<div class="vs-pane" role="tabpanel" id="vsPane-' + p.id + '" data-pane="' + p.id + '" aria-labelledby="vsSect-' + p.id + '"' +
+                    (p.id === open ? '' : ' hidden') + '>' + p.html + '</div>';
+            }).join('') +
+            '<div class="vs-kbd"><kbd>←</kbd> <kbd>→</kbd> step through words · <kbd>[</kbd> <kbd>]</kbd> change tab' + (lex.length > 1 ? ' · <kbd>1</kbd>–<kbd>' + lex.length + '</kbd> lexicon' : '') + (explodeBtn && !explodeBtn.hidden ? ' · <kbd>E</kbd> explode words' : '') + (help ? ' · <kbd>?</kbd> guide' : '') + '</div>';
         if (editor) root.dispatchEvent(new CustomEvent('vs:before-render'));
         body.innerHTML = html;
         if (editor) root.dispatchEvent(new CustomEvent('vs:render', { detail: { index: i, word: w, slot: body.querySelector('[data-slot="edit"]') } }));
@@ -788,6 +839,7 @@
         if (e.target.closest('#vxToggle')) { setExploded(!(il && il.classList.contains('is-exploded'))); return; }
         if ((b = e.target.closest('[data-step]'))) { select(state.sel + (+b.dataset.step), { reveal: true }); return; }
         if (e.target.closest('[data-close]')) { aside.classList.remove('is-open'); return; }
+        if ((b = e.target.closest('.vs-sect'))) { choosePane(b.dataset.sec); return; }
         if ((b = e.target.closest('.vs-tab'))) {
             state.tab = b.dataset.tab;
             rerender();
@@ -819,7 +871,9 @@
         } else if (/^[1-9]$/.test(e.key)) {
             var lex = lexicons(words[state.sel]);
             var pick = lex[+e.key - 1];
-            if (pick) { state.tab = pick.label; render(); }
+            if (pick) { state.tab = pick.label; render(); choosePane('lexicons'); }
+        } else if (e.key === '[' || e.key === ']') {
+            stepPane(e.key === ']' ? 1 : -1);
         } else if ((e.key === 'e' || e.key === 'E') && explodeBtn && !explodeBtn.hidden) {
             setExploded(!il.classList.contains('is-exploded'));
         } else if (e.key === 'Escape' && aside) {
@@ -899,10 +953,7 @@
             .catch(function () { return {}; })
             .then(function (data) {
                 state.etym = data && data.words ? data : { words: {} };
-                var part = body.querySelector('[data-part="etymology"]');
-                if (!part || state.sel < 0) return;
-                var inner = etymInner(words[state.sel]);
-                if (inner) part.innerHTML = inner; else part.remove();
+                rerender();      // fills the tab, or dims it when Klein has nothing
             });
     }
     function loadBuhl() {

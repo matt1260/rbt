@@ -177,6 +177,38 @@
     return true;
   }
 
+  /** Remove the formatting inside a selection ("my <pink>lips</pink>"). Links, footnote markers,
+      pictures and videos stay; a tagged name stays tagged and only loses its colour. */
+  function clearInside(editor, range) {
+    const { startContainer, startOffset, endContainer, endOffset } = range;
+    const covers = (el) => {
+      const part = document.createRange();
+      part.selectNodeContents(el);
+      if (range.compareBoundaryPoints(Range.END_TO_START, part) >= 0 || range.compareBoundaryPoints(Range.START_TO_END, part) <= 0) return false;
+      if (range.compareBoundaryPoints(Range.START_TO_START, part) > 0) part.setStart(startContainer, startOffset);
+      if (range.compareBoundaryPoints(Range.END_TO_END, part) < 0) part.setEnd(endContainer, endOffset);
+      return !!part.toString().trim();
+    };
+    const found = Array.from(editor.querySelectorAll('strong, b, em, i, span, h5, u, font'))
+      .filter((el) => !el.closest('.tooltip-container, a') && covers(el));
+    let cleared = false;
+    found.forEach((el) => {
+      if (el.closest('.rbt-name')) {
+        if (el.getAttribute('style')) { el.removeAttribute('style'); cleared = true; }
+        return;
+      }
+      el.replaceWith(...el.childNodes);
+      cleared = true;
+    });
+    if (cleared && startContainer.nodeType === 3 && endContainer.nodeType === 3) {
+      const kept = document.createRange();
+      kept.setStart(startContainer, startOffset); kept.setEnd(endContainer, endOffset);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(kept);
+      savedRanges.set(editor, kept.cloneRange());
+    }
+    return cleared;
+  }
+
   /** Remove the nearest formatting element around the selection (keeps its text). */
   function clearFormatting(editor) {
     const range = rangeIn(editor);
@@ -185,11 +217,10 @@
     let el = range.commonAncestorContainer;
     el = el.nodeType === 1 ? el : el.parentElement;
     while (el && el !== editor && !FORMAT.test(el.tagName)) el = el.parentElement;
-    if (!el || el === editor) {
-      if (range.collapsed) { toast('Nothing to clear here.', true); return false; }
-      const frag = range.extractContents();
-      range.insertNode(document.createTextNode(frag.textContent));
-      return true;
+    if (!el || el === editor || (el.tagName === 'DIV' && !el.classList.contains('sun-icon'))) {
+      if (!range.collapsed && clearInside(editor, range)) return true;
+      toast('Nothing to clear here.', true);
+      return false;
     }
     unwrap(el);
     return true;

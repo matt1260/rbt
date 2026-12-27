@@ -23,7 +23,6 @@
      data-api-gender="{% url 'ot_editor_gender' %}"
      data-api-verse="{% url 'ot_editor_verse' %}"
      data-api-verse-state="{% url 'ot_editor_verse_state' %}"
-     data-api-footnote="{% url 'ot_editor_footnote' %}"
      data-api-verse-note="{% url 'ot_editor_verse_note' %}"
      data-api-verse-note-delete="{% url 'ot_editor_verse_note_delete' %}"
      data-api-note-tidy="{% url 'nt_editor_footnote_normalize' %}"
@@ -77,73 +76,61 @@
   {% endif %}
 
   {% if tokens %}
-  <div class="editor-toolbar ote-toolbar" role="toolbar" aria-label="Verse text tools">
-    <div class="toolbar-group">
-      <button type="button" id="oteSave" class="tb-btn tb-btn--save" title="Save (⌘S)">Save</button>
-      <span class="ote-toolbar__target" title="The toolbar acts on the text you clicked into last">{% if texts|length > 1 %}<strong id="oteActiveText">{{ active_text_label }}</strong>{% endif %}</span>
-    </div>
-    <div class="toolbar-group" aria-label="Formatting">
-      <span class="toolbar-group__label">Format</span>
-      <button type="button" class="tb-btn" data-cmd="bold" title="Bold (⌘B)"><b>B</b></button>
-      <button type="button" class="tb-btn" data-cmd="italic" title="Italic (⌘I)"><i>I</i></button>
-      <button type="button" class="tb-btn" data-cmd="hayah" title="Hayah">היה</button>
-      <button type="button" class="tb-btn" data-cmd="h5" title="Heading 5">h5</button>
-      <button type="button" class="tb-btn" data-cmd="hebrew-header" title="Hebrew header"><span class="hdr-icon hebrew">א</span></button>
-      <button type="button" class="tb-btn tb-btn--swatch tb-btn--pink" data-cmd="color" data-color="#ff00aa" title="Pink text"><i class="fas fa-circle"></i></button>
-      <button type="button" class="tb-btn tb-btn--swatch tb-btn--blue" data-cmd="color" data-color="blue" title="Blue text"><i class="fas fa-circle"></i></button>
-      <button type="button" class="tb-btn" data-cmd="name" title="Name: tag the translated name and its original as one pair">Name</button>
-      <button type="button" class="tb-btn tb-btn--swatch tb-btn--red" data-cmd="color" data-color="#dc3545" title="Red text"><i class="fas fa-circle"></i></button>
-      <button type="button" class="tb-btn" data-cmd="center" title="Center"><i class="fas fa-align-center"></i></button>
-      <button type="button" class="tb-btn" data-cmd="center-last" title="Center last line"><i class="fas fa-align-center"></i><span class="tb-btn__text">Last</span></button>
-      <button type="button" class="tb-btn" data-cmd="indent" title="Poetry indent"><i class="fas fa-indent"></i></button>
-      <button type="button" class="tb-btn" data-cmd="sun" title="Sun block">☀️</button>
-      <button type="button" class="tb-btn" data-cmd="clear" title="Remove the formatting around the selection">Tx</button>
-    </div>
-    <div class="toolbar-group" aria-label="Insert">
-      <span class="toolbar-group__label">Insert</span>
-      <button type="button" class="tb-btn" data-insert="image" title="Insert an image"><i class="fas fa-image"></i> Image</button>
-      <button type="button" class="tb-btn" data-insert="video" title="Insert a video"><i class="fas fa-video"></i> Video</button>
-      <button type="button" class="tb-btn" data-insert="marker" title="Insert a footnote marker for one of this verse's words"><i class="fas fa-superscript"></i> Note</button>
-      <button type="button" class="tb-btn" data-insert="literal" title="Insert the word-for-word literal at the caret">Literal</button>
-    </div>
-    <div class="toolbar-group" aria-label="AI suggestions">
-      <span class="toolbar-group__label">AI</span>
-      <button type="button" class="tb-btn tb-btn--ai tb-btn--gemini" id="oteGeminiOpen">Gemini</button>
-      <span class="tb-split">
-        <button type="button" class="tb-btn tb-btn--ai tb-btn--chatgpt tb-btn--split-main" id="oteChatgptRun">ChatGPT</button>
-        <button type="button" class="tb-btn tb-btn--ai tb-btn--chatgpt tb-btn--split-cfg" id="oteChatgptConfig" title="ChatGPT model &amp; prompt" aria-label="ChatGPT settings"><i class="fas fa-cog"></i></button>
-      </span>
-      <button type="button" class="tb-btn tb-btn--ghost" data-copy-request="gemini" title="Copy the full Gemini request">Copy Gemini request</button>
-      <button type="button" class="tb-btn tb-btn--ghost" data-copy-request="chatgpt" title="Copy the full ChatGPT request">Copy ChatGPT request</button>
-    </div>
-    <div class="toolbar-group" aria-label="View">
-      <span class="toolbar-group__label">View</span>
-      <button type="button" class="tb-btn" data-cmd="undo" title="Undo (⌘Z)"><i class="fas fa-rotate-left"></i></button>
-      <button type="button" class="tb-btn" data-cmd="redo" title="Redo (⇧⌘Z)"><i class="fas fa-rotate-right"></i></button>
-    </div>
-  </div>
-
   <!-- ===================================================== the reader's Study layout: texts | words | word inspector -->
   <div class="vs vs--ot vs--edit" id="verseStudy" data-editor data-lang="hebrew"
        data-slug="{{ book_slug }}" data-chapter="{{ chapter_num }}" data-verse="{{ verse_num }}"
        data-renderings="{% url 'word_renderings' 'hebrew' %}" data-etymology="{% url 'word_etymology' 'hebrew' %}">
   <div class="vs-grid">
 
-  {# ---- Texts: Hebrew, the RBT texts (edited in place), Compare; verse-study.js adds the scrolls and the grammar #}
+  {# ---- Texts: the RBT texts (edited in place) with their toolbar, then the Hebrew, Compare; verse-study.js adds the scrolls and the grammar #}
   <section class="vs-texts" aria-label="Verse texts"><div class="vs-texts__in">
-    <div class="vs-block">
-      <h2 class="vs-label">Hebrew</h2>
-      <div class="vs-orig" dir="rtl" lang="he">{% for t in tokens %}<span class="vs-ow" data-w="{{ forloop.counter0 }}" data-token="{{ t.id }}"><span class="hebrew-no-niqqud">{{ t.hebrew_plain|safe }}</span><span class="hebrew-with-niqqud">{{ t.hebrew_marked|safe }}</span></span>{% if not forloop.last %} {% endif %}{% endfor %}</div>
+    {# the tools for the texts just below; they stay at the top of this column #}
+    <div class="editor-toolbar ote-toolbar" role="toolbar" aria-label="Verse text tools">
+      <div class="toolbar-group">
+        <button type="button" id="oteSave" class="tb-btn tb-btn--save" title="Save (⌘S)">Save</button>
+        <button type="button" class="tb-btn" data-cmd="undo" title="Undo (⌘Z)"><i class="fas fa-rotate-left"></i></button>
+        <button type="button" class="tb-btn" data-cmd="redo" title="Redo (⇧⌘Z)"><i class="fas fa-rotate-right"></i></button>
+        <span class="ote-toolbar__target" title="The toolbar acts on the text you clicked into last">{% if texts|length > 1 %}<strong id="oteActiveText">{{ active_text_label }}</strong>{% endif %}</span>
+      </div>
+      <div class="toolbar-group" aria-label="AI suggestions">
+        <span class="toolbar-group__label">AI</span>
+        <span class="tb-split">
+          <button type="button" class="tb-btn tb-btn--ai tb-btn--gemini tb-btn--split-main" id="oteGeminiOpen">Gemini</button>
+          <button type="button" class="tb-btn tb-btn--ai tb-btn--gemini tb-btn--split-cfg" data-copy-request="gemini" title="Copy the full Gemini request" aria-label="Copy the full Gemini request"><i class="fas fa-copy"></i></button>
+        </span>
+        <span class="tb-split">
+          <button type="button" class="tb-btn tb-btn--ai tb-btn--chatgpt tb-btn--split-main" id="oteChatgptRun">ChatGPT</button>
+          <button type="button" class="tb-btn tb-btn--ai tb-btn--chatgpt tb-btn--split-cfg" id="oteChatgptConfig" title="ChatGPT model &amp; prompt" aria-label="ChatGPT settings"><i class="fas fa-cog"></i></button>
+          <button type="button" class="tb-btn tb-btn--ai tb-btn--chatgpt tb-btn--split-cfg" data-copy-request="chatgpt" title="Copy the full ChatGPT request" aria-label="Copy the full ChatGPT request"><i class="fas fa-copy"></i></button>
+        </span>
+      </div>
+      <div class="toolbar-group toolbar-group--flow" aria-label="Formatting">
+        <span class="toolbar-group__label">Format</span>
+        <button type="button" class="tb-btn" data-cmd="bold" title="Bold (⌘B)"><b>B</b></button>
+        <button type="button" class="tb-btn" data-cmd="italic" title="Italic (⌘I)"><i>I</i></button>
+        <button type="button" class="tb-btn" data-cmd="hayah" title="Hayah">היה</button>
+        <button type="button" class="tb-btn" data-cmd="h5" title="Heading 5">h5</button>
+        <button type="button" class="tb-btn" data-cmd="hebrew-header" title="Hebrew header"><span class="hdr-icon hebrew">א</span></button>
+        <button type="button" class="tb-btn tb-btn--swatch tb-btn--pink" data-cmd="color" data-color="#ff00aa" title="Pink text"><i class="fas fa-circle"></i></button>
+        <button type="button" class="tb-btn tb-btn--swatch tb-btn--blue" data-cmd="color" data-color="blue" title="Blue text"><i class="fas fa-circle"></i></button>
+        <button type="button" class="tb-btn" data-cmd="name" title="Name: tag the translated name and its original as one pair">Name</button>
+        <button type="button" class="tb-btn tb-btn--swatch tb-btn--red" data-cmd="color" data-color="#dc3545" title="Red text"><i class="fas fa-circle"></i></button>
+        <button type="button" class="tb-btn" data-cmd="center" title="Center"><i class="fas fa-align-center"></i></button>
+        <button type="button" class="tb-btn" data-cmd="center-last" title="Center last line"><i class="fas fa-align-center"></i><span class="tb-btn__text">Last</span></button>
+        <button type="button" class="tb-btn" data-cmd="indent" title="Poetry indent"><i class="fas fa-indent"></i></button>
+        <button type="button" class="tb-btn" data-cmd="sun" title="Sun block">☀️</button>
+        <button type="button" class="tb-btn" data-cmd="clear" title="Remove the formatting around the selection">Tx</button>
+      </div>
+      <div class="toolbar-group" aria-label="Insert">
+        <span class="toolbar-group__label">Insert</span>
+        <button type="button" class="tb-btn" data-insert="image" title="Insert an image" aria-label="Insert an image"><i class="fas fa-image"></i></button>
+        <button type="button" class="tb-btn" data-insert="video" title="Insert a video" aria-label="Insert a video"><i class="fas fa-video"></i></button>
+        <button type="button" class="tb-btn" data-insert="marker" title="Add a footnote: its marker goes at the caret, the note under the verse"><i class="fas fa-superscript"></i> Note</button>
+        <button type="button" class="tb-btn" data-insert="literal" title="Insert the word-for-word literal at the caret">Literal</button>
+      </div>
     </div>
 
-    {% if texts|length == 1 %}
-    <div class="vs-block">
-      <h2 class="vs-label">RBT Hebrew Literal <span class="vs-label__note">made from the word glosses</span></h2>
-      <div class="vs-read" id="oteLiteral" title="Edit a word's gloss in the interlinear to change it">{{ literal|safe }}</div>
-    </div>
-    {% endif %}
-
-    {% for text in texts %}
+    {% for text in texts reversed %}{# RBT Translation first; Genesis also has its literal #}
     <div class="vs-block ote-text{% if text.key == 'paraphrase' %} is-active{% endif %}" data-field="{{ text.key }}" data-label="{{ text.label }}" data-hash="{{ text.hash }}">
       <div class="ote-text__head">
         <h2 class="vs-label">{{ text.label }}</h2>
@@ -162,6 +149,18 @@
       <textarea class="ote-source" hidden spellcheck="false" aria-label="{{ text.label }} HTML">{{ text.html }}</textarea>
     </div>
     {% endfor %}
+
+    <div class="vs-block">
+      <h2 class="vs-label">Hebrew</h2>
+      <div class="vs-orig" dir="rtl" lang="he">{% for t in tokens %}<span class="vs-ow" data-w="{{ forloop.counter0 }}" data-token="{{ t.id }}"><span class="hebrew-no-niqqud">{{ t.hebrew_plain|safe }}</span><span class="hebrew-with-niqqud">{{ t.hebrew_marked|safe }}</span></span>{% if not forloop.last %} {% endif %}{% endfor %}</div>
+    </div>
+
+    {% if texts|length == 1 %}
+    <div class="vs-block">
+      <h2 class="vs-label">RBT Hebrew Literal <span class="vs-label__note">made from the word glosses</span></h2>
+      <div class="vs-read" id="oteLiteral" title="Edit a word's gloss in the interlinear to change it">{{ literal|safe }}</div>
+    </div>
+    {% endif %}
 
     {% if verse_paraphrase %}
     <div class="vs-block">
@@ -226,18 +225,21 @@
 
     {# The footnotes linked from this verse's texts, edited in place (static/ot-editor.js "verse footnotes"). #}
     <section class="ote-notes" id="oteNotes" aria-labelledby="oteNotesTitle">
-      <div class="vs-sec-h"><h2 id="oteNotesTitle">Notes on this verse</h2><span>edits autosave</span></div>
+      <div class="vs-sec-h"><h2 id="oteNotesTitle">Notes on this verse</h2><span>edits autosave</span>
+        <button type="button" class="tb-btn tb-btn--sm ote-notes__add" data-insert="marker" title="Put a footnote marker at the caret in the verse text and write its note here"><i class="fas fa-plus"></i> Add footnote</button></div>
       <div id="oteNoteCards">
         {% for n in verse_notes %}
         <article class="ote-fn" data-note="{{ n.id }}" data-kind="{{ n.kind }}">
           <div class="ote-fn__head">
             <span class="ote-fn__num">{{ n.number }}</span>
             <code class="ote-fn__id">{{ n.id }}</code>
-            {% if n.kind == 'word' %}<span class="ote-fn__kind" title="This word's footnote (the same as its card's note)">word note</span>{% endif %}
+            {% if n.kind == 'word' %}<span class="ote-fn__kind">word note</span>{% endif %}
             <span class="ote-fn__status" aria-live="polite"></span>
             <button type="button" class="tb-btn tb-btn--sm tb-btn--ghost" data-act="fn-reset" title="Put back the note as it was when the page loaded" disabled>Reset</button>
             <button type="button" class="tb-btn tb-btn--sm tb-btn--ghost ote-fn__delete" data-act="fn-delete" title="Delete this footnote and its marker in the verse">Delete</button>
           </div>
+          <div class="ote-fn__unlinked" hidden>No marker in the verse yet, so readers can't open this note from it.
+            <button type="button" class="tb-btn tb-btn--sm" data-act="fn-marker" title="Put the marker where the caret last was in the verse text (or at its end)">Insert marker</button></div>
           <div class="ote-minibar" role="toolbar" aria-label="Footnote formatting" data-format-toolbar="footnote"></div>
           <div class="ote-fn__text ote-editable rbt-notes tex2jax_ignore" contenteditable="true" spellcheck="true" data-base-hash="{{ n.hash }}" aria-label="Footnote {{ n.number }}">{{ n.html|safe }}</div>
         </article>
@@ -275,25 +277,10 @@
             <option value="m"{% if t.gender == 'm' %} selected{% endif %}>masculine</option>
             <option value="f"{% if t.gender == 'f' %} selected{% endif %}>feminine</option>
           </select></label>
-        <button type="button" class="tb-btn tb-btn--sm ote-note-btn{% if t.footnote %} has-note{% endif %}" data-act="footnote" aria-expanded="false"><i class="fas fa-note-sticky"></i> Footnote</button>
+        <button type="button" class="tb-btn tb-btn--sm ote-note-btn{% if t.footnote %} has-note{% endif %}" data-act="footnote" title="Write this word's footnote in the notes under the verse"><i class="fas fa-note-sticky"></i> Footnote</button>
         <button type="button" class="tb-btn tb-btn--sm" data-act="map" title="Map this word to a Fürst or Gesenius entry"><i class="fas fa-link"></i> Map to lexicon</button>
       </div>
       <div class="ote-wordedit__counts"><b>{{ t.count_consonantal }}</b> with these consonants · <b>{{ t.count_niqqud }}</b> with this pointing</div>
-      <div class="ote-footnote" hidden>
-        <div class="ote-footnote__head">
-          <span class="ote-field__label">Footnote on {{ t.ref }}</span>
-          <span class="ote-footnote__status" aria-live="polite"></span>
-        </div>
-        <div class="ote-minibar" role="toolbar" aria-label="Footnote formatting" data-format-toolbar="footnote"></div>
-        <div class="ote-footnote__editor ote-editable tex2jax_ignore" contenteditable="true" data-base-hash="{{ t.footnote_hash }}" aria-label="Footnote text">{{ t.footnote|safe }}</div>
-        <div class="ote-footnote__tools">
-          <button type="button" class="tb-btn tb-btn--save" data-act="fn-save">Save note</button>
-          <button type="button" class="tb-btn" data-act="fn-marker" title="Insert the footnote marker into the paraphrase at the caret">Insert marker</button>
-          <button type="button" class="tb-btn" data-act="fn-copy" title="Copy the marker HTML">Copy marker</button>
-          <code class="ote-marker">{{ t.footnote_marker }}</code>
-          <button type="button" class="tb-btn tb-btn--ghost" data-act="fn-close">Close</button>
-        </div>
-      </div>
     </div>
     {% endfor %}
   </div>
@@ -364,13 +351,13 @@
   <div class="ote-scrim" data-close-panel hidden></div>
 
   <!-- ===================================================== insert popover -->
-  <div id="oteInsertPop" class="ote-pop" hidden role="dialog" aria-label="Insert footnote marker">
-    <label class="ote-label" for="oteInsertToken">Footnote marker for</label>
+  <div id="oteInsertPop" class="ote-pop" hidden role="dialog" aria-label="Add a footnote">
+    <label class="ote-label" for="oteInsertToken">Footnote on the word</label>
     <select id="oteInsertToken" class="ote-input" aria-label="Word">
       {% for t in tokens %}<option value="{{ t.id }}">{{ t.number }} · {{ t.hebrew_niqqud }} · {{ t.english|truncatechars:24 }}</option>{% endfor %}
     </select>
     <div class="ote-form-row">
-      <button type="button" class="ote-btn ote-btn--primary" id="oteInsertGo">Insert</button>
+      <button type="button" class="ote-btn ote-btn--primary" id="oteInsertGo">Add</button>
       <button type="button" class="ote-btn" data-close-pop>Cancel</button>
     </div>
   </div>
