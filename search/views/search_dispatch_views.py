@@ -14,7 +14,6 @@ from django.core.cache import cache
 from django.shortcuts import redirect, render
 from django.urls import reverse
 
-from bs4 import BeautifulSoup
 import pythonbible as bible
 from pythonbible import InvalidBookError, InvalidChapterError, InvalidVerseError
 
@@ -35,7 +34,7 @@ from search.rbt_titles import rbt_books
 from search.translation_utils import SUPPORTED_LANGUAGES
 from search.db_utils import execute_query
 from search.greek_variants import GREEK_TEXT_LEGEND, greek_text_html, verse_variants
-from search import search_index
+from search import search_index, share_card
 from search.chapter_verses import verse_strip
 from search.seo_utils import _get_verse_url
 from search.views.find_views import search_page
@@ -171,25 +170,6 @@ def handle_reference_search(request, ref_query, language):
 def handle_keyword_search(request, query):
     """Words to look for: the search page, arriving with its first results."""
     return search_page(request)
-
-
-def _plain_verse_text(html):
-    """
-    A verse's words as plain text for previews: without section headings, footnote
-    numbers, verse numbers, or image blocks and their notes (mirrors the share
-    buttons' cleanVerseText in verse.html).
-    """
-    if not html:
-        return ''
-    from bs4 import BeautifulSoup
-    soup = BeautifulSoup(html, 'html.parser')
-    for el in soup.select(
-        'h1, h2, h3, h4, h5, h6, .rbt-media-row, .tooltip-container, .tooltip, .tooltip2, '
-        '.touch-indicator, a.sdfootnoteanc, sup, .verse_ref, .note-location, img, figure, script, style'
-    ):
-        el.decompose()
-    text = re.sub(r'\s+', ' ', soup.get_text(' '))
-    return re.sub(r'\s+([,.;:!?])', r'\1', text).strip()
 
 
 def handle_single_verse(request, book, chapter_num, verse_num, language):
@@ -376,7 +356,10 @@ def handle_single_verse(request, book, chapter_num, verse_num, language):
         
         # Link previews (meta/og description) quote the paraphrase, as the share buttons
         # do; NT verses have only the RBT text. The old Genesis `text` column comes last.
-        clean_text = _plain_verse_text(rbt_paraphrase) or _plain_verse_text(results['rbt']) or strip_tags(rbt_text or '').strip()
+        verse_words = share_card.plain_verse_text(rbt_paraphrase) or share_card.plain_verse_text(rbt)
+        if verse_words == 'No verse found':
+            verse_words = ''
+        clean_text = verse_words or strip_tags(rbt_text or '').strip()
         if len(clean_text) > 120:
             cut = clean_text[:120]
             clean_text = (cut[:cut.rfind(' ')] if cut.rfind(' ') > 80 else cut).rstrip(' ,;:') + '…'
@@ -450,6 +433,26 @@ def handle_single_verse(request, book, chapter_num, verse_num, language):
             'chapter_verses': verse_strip(book, chapter_num, verse_num,
                                           lambda n: _get_verse_url(language, book, chapter_num, n)),
         }
+        # Link previews: the card of the sign the share buttons put in the link (?sign=), or of the
+        # verse's first sign; ?sign=none is the words alone (search/share_card.py).
+        signs_to_share = share_card.share_signs(verse_signs)
+        wanted = request.GET.get('sign', '')
+        chosen = next((s['id'] for s in signs_to_share if s['id'] == wanted), '')
+        if not chosen and wanted != 'none' and signs_to_share:
+            chosen = signs_to_share[0]['id']
+        context['share_signs'] = signs_to_share
+        context['share_sign'] = chosen
+        context['share_data'] = {'reference': f'{standard_book} {chapter_num}:{verse_num}', 'signs': signs_to_share}
+        plain_card = bool(language and language != 'en')
+        if chapter_slug and (chosen or (verse_words and not plain_card)):
+            origin = f'{request.scheme}://{request.get_host()}'
+            context['og_image'] = origin + share_card.card_path(
+                chapter_slug, chapter_num, verse_num, chosen, verse_words, plain=plain_card)
+            context['og_image_alt'] = next((s['title'] for s in signs_to_share if s['id'] == chosen), meta_title)
+            # Facebook reads the picture of og:url, so a link with a chosen sign must name itself
+            if wanted and (wanted == chosen or wanted == 'none'):
+                context['og_url'] = f'{origin}{request.path}?sign={wanted}'
+
         page_title = meta_title
         return render(request, 'verse.html', {'page_title': page_title, **context})
         

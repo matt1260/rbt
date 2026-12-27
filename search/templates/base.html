@@ -29,7 +29,7 @@ English page. Every page in a cluster lists every language plus x-default.
 <!-- Open Graph / Social Media -->
 <meta property="og:title" content="{% block og_title %}{{ meta_title|default:'Real Bible Translation Project | The Language of the Eternal One' }}{% endblock %}">
 <meta property="og:description" content="{% block og_description %}{{ meta_description|default:'The Real Bible Translation Project focuses on precise, trustworthy translations of scripture using extensive tools and comprehensive linguistic workflows.' }}{% endblock %}">
-<meta property="og:url" content="{% if canonical_url %}{{ canonical_url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endif %}">
+<meta property="og:url" content="{% if og_url %}{{ og_url }}{% elif canonical_url %}{{ canonical_url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endif %}">
 <meta property="og:type" content="{% block og_type %}website{% endblock %}">
 
 <!-- Twitter Cards -->

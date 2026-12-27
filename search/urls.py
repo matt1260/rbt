@@ -5,7 +5,7 @@ from .views.agent_api import agent_api
 from .views.find_views import find_api
 from .views.word_views import (greek_word_occurrences, hebrew_word_occurrences, homonyms_page, word_buhl, word_etymology,
                                word_fuerst, word_grammar, word_jastrow, word_notes, word_qumran, word_renderings, word_scrolls)
-from .views.signs_views import sign_detail, sign_thumb, signs_page
+from .views.signs_views import sign_detail, sign_thumb, signs_page, verse_card
 from .views.library_views import (buhl_index, buhl_page, commentators_chapter, commentators_index, fuerst_index, fuerst_page,
                                   gkc_index, gkc_section, lane_index, lane_letter, lane_root, menahem_index, menahem_letter,
                                   radak_entry, radak_index, scroll_text, scrolls_index)
@@ -129,6 +129,9 @@ urlpatterns = [
     path('research/', research_page, name='research'),
     path('signs/api/<str:sign_id>/', sign_detail, name='sign_detail'),
     path('signs/thumb/<str:sign_id>.jpg', sign_thumb, name='sign_thumb'),
+    # the preview picture of a shared verse link (search/share_card.py)
+    re_path(r'^signs/card/(?P<slug>[0-9a-z-]{2,40})/(?P<chapter>[0-9]{1,3})/(?P<verse>[0-9]{1,3})/'
+            r'(?P<sign>verse|[0-9a-f]{12})(?P<plain>-plain)?\.jpg$', verse_card, name='verse_card'),
 
     # SEO URLs
     # 4 segments

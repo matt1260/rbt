@@ -11,6 +11,14 @@
 {% static_version 'verse-study.js' 'verse-study.css' as verse_study_version %}
 <link rel="stylesheet" href="{% static 'verse-study.css' %}?v={{ verse_study_version }}">
 <script src="{% static 'verse-study.js' %}?v={{ verse_study_version }}" defer></script>
+{% static_version 'verse-share.js' 'verse-share.css' as verse_share_version %}
+<link rel="stylesheet" href="{% static 'verse-share.css' %}?v={{ verse_share_version }}">
+<script src="{% static 'verse-share.js' %}?v={{ verse_share_version }}" defer></script>
+{% if og_image %}<meta property="og:image" content="{{ og_image }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ og_image_alt }}">
+<meta name="twitter:image" content="{{ og_image }}">{% endif %}
 {% endblock %}
 {% block content %}
 
@@ -347,50 +355,6 @@
         border-right: 3px solid #c9d4e0;
         padding: 0.35em 0.85em 0.35em 0;
         text-align: right;
-    }
-
-    .verse-share {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin: -6px 0 18px;
-    }
-
-    .verse-share-label {
-        color: #666;
-        font-size: 13px;
-        margin-right: 2px;
-    }
-
-    /* Beats the display:inline-flex below, so el.hidden actually hides. */
-    .verse-share-button[hidden] {
-        display: none;
-    }
-
-    .verse-share-button {
-        align-items: center;
-        background: #fff;
-        border: 1px solid #cfcfcf;
-        border-radius: 4px;
-        color: #222;
-        cursor: pointer;
-        display: inline-flex;
-        font-size: 13px;
-        gap: 6px;
-        padding: 6px 10px;
-        text-decoration: none;
-    }
-
-    .verse-share-button:hover,
-    .verse-share-button:focus-visible {
-        border-color: #555;
-        color: #000;
-    }
-
-    .verse-share-status {
-        color: #666;
-        font-size: 12px;
     }
 
     /* Toggle switches UI */
@@ -866,19 +830,45 @@
     </div>
     {% endif %}
 
-    <div class="verse-share" aria-label="Share this verse">
-        <span class="verse-share-label">Share this verse:</span>
-        <a class="verse-share-button" id="shareOnX" href="#" target="_blank" rel="noopener noreferrer">
-            <i class="fa-brands fa-x-twitter" aria-hidden="true"></i> X
-        </a>
-        <button class="verse-share-button" id="nativeShare" type="button">
-            <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share
-        </button>
-        <button class="verse-share-button" id="copyVerseLink" type="button">
-            <i class="fa-solid fa-link" aria-hidden="true"></i> Copy link
-        </button>
-        <span class="verse-share-status" id="verseShareStatus" role="status" aria-live="polite"></span>
-    </div>
+    <section class="verse-share" id="verseShare" aria-labelledby="verseShareLabel" data-font="{% static 'rbt-card-font.ttf' %}">
+        <h2 class="vs-label" id="verseShareLabel">Share this verse</h2>
+        {% if share_signs %}
+        <fieldset class="vsh-signs">
+            <legend>With the sign: <b id="verseShareSignName"></b></legend>
+            <div class="vsh-row">
+                {% for sign in share_signs %}<label class="vsh-sign" title="{{ sign.title }}"><input type="radio" name="verseShareSign" value="{{ sign.id }}" aria-label="{{ sign.title }}"{% if sign.id == share_sign %} checked{% endif %}><span class="vsh-sign__pic"><img src="/signs/thumb/{{ sign.id }}.jpg" alt=""{% if sign.kind != 'video' %} data-full="{{ sign.url }}"{% endif %} loading="lazy">{% if sign.kind == 'video' %}<i class="fa-solid fa-play" aria-hidden="true"></i>{% endif %}</span></label>
+                {% endfor %}<label class="vsh-sign" title="Share the words only"><input type="radio" name="verseShareSign" value="none" aria-label="No sign"{% if not share_sign %} checked{% endif %}><span class="vsh-sign__pic">No<br>sign</span></label>
+            </div>
+        </fieldset>
+        {% endif %}
+        <div class="vsh-buttons">
+            <a class="vsh-btn" id="shareOnX" href="#" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i> X</a>
+            <a class="vsh-btn" id="shareOnFacebook" href="#" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook" aria-hidden="true"></i> Facebook</a>
+            <button class="vsh-btn" id="shareOnInstagram" type="button" aria-haspopup="dialog"><i class="fa-brands fa-instagram" aria-hidden="true"></i> Instagram</button>
+            <button class="vsh-btn" id="shareOnTikTok" type="button" aria-haspopup="dialog"><i class="fa-brands fa-tiktok" aria-hidden="true"></i> TikTok</button>
+            <button class="vsh-btn" id="nativeShare" type="button"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share</button>
+            <button class="vsh-btn" id="copyVerseLink" type="button"><i class="fa-solid fa-link" aria-hidden="true"></i> Copy link</button>
+        </div>
+        <p class="vsh-status" id="verseShareStatus" role="status" aria-live="polite"></p>
+        {{ share_data|json_script:"verseShareData" }}
+        <dialog class="vsh-dialog" id="verseShareDialog" aria-labelledby="vshTitle">
+            <button type="button" class="vs-round vsh-close" data-vsh-close aria-label="Close">×</button>
+            <div class="vsh-dialog__in">
+                <canvas id="vshCanvas" width="1080" height="1350" role="img" aria-label="The verse as a picture"></canvas>
+                <div>
+                    <h2 id="vshTitle">Post</h2>
+                    <p class="vsh-note" id="vshNote" role="status" aria-live="polite"></p>
+                    <div class="vsh-steps">
+                        <button type="button" class="vsh-btn vsh-btn--main" id="vshShare" hidden><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share picture</button>
+                        <button type="button" class="vsh-btn" id="vshSave"><i class="fa-solid fa-download" aria-hidden="true"></i> Save picture</button>
+                        <button type="button" class="vsh-btn" id="vshVideo" hidden><i class="fa-solid fa-film" aria-hidden="true"></i> Save the sign's video</button>
+                        <button type="button" class="vsh-btn" id="vshCopy"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copy text and link</button>
+                        <a class="vsh-btn" id="vshOpen" href="#" target="_blank" rel="noopener noreferrer">Open <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+            </div>
+        </dialog>
+    </section>
 
     {% if slt or litv or englxx %}
     <div class="vs-block">
@@ -987,87 +977,6 @@
 </script>
 
 <script>
-    (function () {
-        var verseShareUrl = window.location.href.split('#')[0];
-        var verseReference = '{{ book|escapejs }} {{ chapter_num|escapejs }}:{{ verse_num|escapejs }}';
-        // Share the verse and nothing else. The rendered verse also carries a
-        // section <h5>, footnote markers (<a class="sdfootnoteanc"><sup>N</sup></a>)
-        // and .tooltip-container popups holding images and long commentary -- all of
-        // which landed in the shared quote as one run-on blob.
-        function cleanVerseText(rootEl) {
-            if (!rootEl) return '';
-            var clone = rootEl.cloneNode(true);
-            var drop = clone.querySelectorAll(
-                'h1, h2, h3, h4, h5, h6, ' +          // section headings
-                '.rbt-media-row, .tooltip-container, .tooltip, .tooltip2, ' +  // image blocks
-                '.touch-indicator, ' +
-                'a.sdfootnoteanc, sup, ' +            // footnote reference numbers
-                '.verse_ref, .note-location, ' +      // verse numbers / note labels
-                'img, figure, center, script, style'
-            );
-            for (var i = 0; i < drop.length; i++) {
-                drop[i].parentNode && drop[i].parentNode.removeChild(drop[i]);
-            }
-            return (clone.textContent || '')
-                .replace(/\s+/g, ' ')
-                .replace(/\s+([,.;:!?])/g, '$1')   // tidy space left by removed markers
-                .trim();
-        }
-
-        // Share the paraphrase: the reading meant for sharing (OT verses carry both a
-        // word-for-word literal and a paraphrase). A translated page shares its
-        // translation, which is of the paraphrase; NT verses have only the RBT text.
-        // The headings sit outside these elements, so they hold the verse text only.
-        var translatedEl = document.getElementById('translatedReader');
-        var paraphraseEl = document.getElementById('paraphraseReader');
-        var readerEl = document.getElementById('englishReader');
-        var verseText = cleanVerseText(translatedEl) || cleanVerseText(paraphraseEl) || cleanVerseText(readerEl);
-
-        // Truncate on a word boundary rather than mid-word.
-        if (verseText.length > 240) {
-            var cut = verseText.slice(0, 240);
-            var lastSpace = cut.lastIndexOf(' ');
-            verseText = (lastSpace > 180 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:]+$/, '') + '…';
-        }
-
-        var shareText = verseReference + (verseText ? ': "' + verseText + '"' : '');
-        var status = document.getElementById('verseShareStatus');
-        var shareButton = document.getElementById('nativeShare');
-        var copyButton = document.getElementById('copyVerseLink');
-        var xButton = document.getElementById('shareOnX');
-        var xShareUrl;
-
-        if (!status || !shareButton || !copyButton || !xButton) return;
-
-        xShareUrl = 'https://x.com/intent/post?text=' + encodeURIComponent(shareText) + '&url=' + encodeURIComponent(verseShareUrl);
-        xButton.href = xShareUrl;
-
-        // The Web Share API is missing on most desktop browsers. The previous
-        // fallback opened the X intent, which made this button a silent duplicate
-        // of the X button next to it. Hide it instead: desktop shows X + Copy
-        // link, mobile additionally gets the real native share sheet.
-        if (!navigator.share) {
-            shareButton.hidden = true;
-        } else {
-            shareButton.addEventListener('click', function () {
-                navigator.share({ title: verseReference, text: shareText, url: verseShareUrl }).catch(function () {});
-            });
-        }
-
-        copyButton.addEventListener('click', function () {
-            if (!navigator.clipboard) {
-                status.textContent = 'Copy unavailable. Select the page URL instead.';
-                return;
-            }
-            navigator.clipboard.writeText(verseShareUrl).then(function () {
-                status.textContent = 'Link copied.';
-                window.setTimeout(function () { status.textContent = ''; }, 2500);
-            }).catch(function () {
-                status.textContent = 'Copy unavailable. Select the page URL instead.';
-            });
-        });
-    })();
-
     function updateEnglishReader(text) {
         var englishReader = document.getElementById('englishReader');
         englishReader.innerHTML = text;

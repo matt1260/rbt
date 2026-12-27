@@ -1,0 +1,47 @@
+/* "Share this verse" on the verse page (static/verse-share.js). Colors are verse-study.css's. */
+.verse-share { margin: 0 0 24px; font-family: var(--vs-ui); }
+.vsh-signs { margin: 0 0 12px; padding: 0; border: 0; min-width: 0; }
+.vsh-signs legend { padding: 0; margin: 0 0 7px; font-size: 12px; line-height: 1.4; color: var(--vs-ink-2); }
+.vsh-signs legend b { font-weight: 600; color: var(--vs-ink); }
+.vsh-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.vsh-sign { position: relative; display: block; width: 52px; height: 52px; margin: 0; cursor: pointer; }
+.vsh-sign input { position: absolute; inset: 0; width: 100% !important; height: 100% !important; margin: 0; opacity: 0; cursor: pointer; }
+.vsh-sign__pic {
+  display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 10px;
+  border: 1px solid var(--vs-rule-2); background: var(--vs-paper-2); font-size: 10.5px; line-height: 1.2; text-align: center; color: var(--vs-ink-2);
+}
+.vsh-sign__pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vsh-sign__pic i { position: absolute; right: 5px; bottom: 5px; font-size: 10px; color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #000; }
+.vsh-sign:hover .vsh-sign__pic { border-color: var(--vs-gold-2); }
+.vsh-sign input:checked + .vsh-sign__pic { border-color: var(--vs-gold); box-shadow: 0 0 0 2px var(--vs-gold); }
+.vsh-sign input:focus-visible + .vsh-sign__pic { outline: 2px solid var(--vs-gold-2); outline-offset: 4px; }
+
+.vsh-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.vs .vsh-btn, .vs .vsh-btn:hover, .vs .vsh-btn:focus {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; margin: 0; padding: 6px 11px;
+  border: 1px solid var(--vs-rule-2); border-radius: 8px; background: var(--vs-card); box-shadow: none;
+  font: 500 12.5px/1.2 var(--vs-ui); letter-spacing: 0; text-transform: none; text-decoration: none !important; color: var(--vs-ink); cursor: pointer;
+}
+.vs .vsh-btn:hover { border-color: var(--vs-gold-2); background: var(--vs-gold-wash); }
+.vs .vsh-btn:focus-visible { outline: 2px solid var(--vs-gold-2); outline-offset: 2px; }
+.vs .vsh-btn[hidden] { display: none; }
+.vs .vsh-btn:disabled { opacity: .5; cursor: default; }
+.vs .vsh-btn--main, .vs .vsh-btn--main:hover, .vs .vsh-btn--main:focus { background: var(--vs-gold); border-color: var(--vs-gold); color: #fff; }
+.vsh-status { min-height: 18px; margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--vs-ink-2); }
+
+.vsh-dialog {
+  width: min(94vw, 720px); max-height: 92vh; padding: 0; border: 1px solid var(--vs-rule-2); border-radius: 14px;
+  background: var(--vs-card); color: var(--vs-ink); box-shadow: 0 20px 60px rgba(42, 36, 28, .3); overflow: auto;
+}
+.vsh-dialog::backdrop { background: rgba(42, 36, 28, .5); }
+.vsh-dialog__in { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; padding: 24px; align-items: start; }
+.vsh-dialog canvas { display: block; max-width: 300px; max-height: min(66vh, 480px); border-radius: 8px; box-shadow: 0 2px 14px rgba(42, 36, 28, .18); }
+.vs .vsh-dialog h2 { margin: 0 34px 10px 0; font: 600 26px/1.15 var(--vs-head); color: var(--vs-ink); }
+.vsh-note { min-height: 4.5em; margin: 0 0 14px; font-family: var(--vs-ui); font-size: 13.5px; line-height: 1.5; color: var(--vs-ink-2); }
+.vsh-steps { display: flex; flex-direction: column; gap: 8px; }
+.vs .vsh-close { position: absolute; top: 14px; right: 14px; }
+@media (max-width: 640px) {
+  .vsh-dialog__in { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px; }
+  .vsh-dialog canvas { max-height: 42vh; margin: 0 auto; }
+  .vsh-note { min-height: 3em; }
+}

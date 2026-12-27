@@ -1,9 +1,10 @@
-"""The signs catalogue: /signs/, /signs/api/<id>/ and /signs/thumb/<id>.jpg (search/signs.py)."""
+"""The signs catalogue: /signs/, /signs/api/<id>/ and /signs/thumb/<id>.jpg (search/signs.py), and
+the pictures of shared verse links, /signs/card/… (search/share_card.py)."""
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
-from search import signs
+from search import share_card, signs
 
 
 @require_GET
@@ -60,4 +61,23 @@ def sign_thumb(request, sign_id):
     response['Cache-Control'] = 'no-store'
     if status == 503:
         response['Retry-After'] = '30'
+    return response
+
+
+@require_GET
+def verse_card(request, slug, chapter, verse, sign, plain=''):
+    """The preview picture of a shared verse link."""
+    found = share_card.verse_for_card(slug, int(chapter), int(verse))
+    if found is None:
+        raise Http404('No such verse.')
+    picture = None
+    missing = False
+    if sign != 'verse':
+        status, picture = signs.thumb_for_request(sign)
+        if status == 404:
+            raise Http404('No such sign.')
+        missing = picture is None       # its thumbnail is still being made
+    reference, text = ('', '') if plain and picture else found
+    response = HttpResponse(share_card.draw_card(reference, text, picture), content_type='image/jpeg')
+    response['Cache-Control'] = 'no-store' if missing else 'public, max-age=2592000'
     return response
