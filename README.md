@@ -278,6 +278,10 @@ Logs are written to `RBT_error.log`:
 3. Update this README if needed
 4. Submit PR with clear description
 
+## License
+
+The code is under the [MIT License](LICENSE). The license covers the software only. It does not cover the RBT translation text, and the third-party libraries and lexicon texts the app uses keep their own licenses.
+
 ## Support
 
 For questions or issues:
