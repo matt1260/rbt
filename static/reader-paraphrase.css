@@ -300,6 +300,7 @@ html[data-pp-layout="flow"] .rbt-paraphrase h5 {
 }
 
 /* Verse ranges stay out of the reading flow; hovering a passage shows them in the margin.
+   The toolbar's Verse numbers button puts them in the text instead (.rbt-pp-numbers, below).
    An inline-block with a net width of zero, so the paragraph itself needn't be positioned:
    it is sized in the paragraph's own em (font-size: inherit) so its margins can cancel the
    paragraph's first-line indent exactly, then shrunk visually with a transform that keeps
@@ -428,6 +429,59 @@ html[data-pp-layout="flow"] .rbt-paraphrase h5 {
     .rbt-paraphrase .pp-cue:focus-visible::after {
         animation: none;
     }
+}
+
+/* ---- Verse numbers on (toolbar button or V; chapter-viewer.js sets the class) ----
+   Each passage opens with its verse number or range, in the small raised gold figures of the
+   word-for-word view (reader-verses.css), at every width and in both paragraph layouts. */
+html body.rbt-pp-numbers .rbt-paraphrase [data-v][data-v]::before {
+    content: attr(data-v) !important;
+    display: inline;
+    width: auto;
+    margin: 0;
+    padding-inline-end: 0.3em;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 0.56em;
+    font-weight: 700;
+    font-variant: lining-nums tabular-nums;
+    line-height: 0;
+    vertical-align: super;
+    text-align: start;
+    transform: none;
+    opacity: 1;
+}
+/* Before a block that holds paragraphs or lines of its own (a poem, a list) an inline number
+   would stand on a line alone: it floats. */
+html body.rbt-pp-numbers .rbt-paraphrase :not(p)[data-v][data-v]::before {
+    float: inline-start;
+    padding-top: 0.75em;
+    line-height: 1;
+}
+/* The opening paragraph: a number before the drop cap would push the big letter in, or become
+   it, so this one is an ::after, set just above the letter. */
+html:not([data-pp-layout="flow"]) body.rbt-pp-numbers .rbt-paraphrase > p:first-of-type[data-v][data-v]::before {
+    content: none !important;
+}
+html:not([data-pp-layout="flow"]) body.rbt-pp-numbers .rbt-paraphrase > p:first-of-type[data-v] {
+    position: relative;
+}
+html:not([data-pp-layout="flow"]) body.rbt-pp-numbers .rbt-paraphrase > p:first-of-type[data-v]::after {
+    content: attr(data-v);
+    position: absolute;
+    top: -0.75em;
+    inset-inline-start: 0.15em;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 0.56em;
+    font-weight: 700;
+    font-variant: lining-nums tabular-nums;
+    line-height: 1;
+    letter-spacing: 0;
+    text-indent: 0;
+    color: var(--sanctum-gold, #b78550);
+}
+/* Flowing verses run on in one line: a space before each number. */
+html[data-pp-layout="flow"] body.rbt-pp-numbers .rbt-paraphrase p + p[data-v][data-v]::before {
+    content: ' ' attr(data-v) !important;
 }
 
 /* ---- Switching between word-for-word and paraphrase (reader-paraphrase.js show()) ----

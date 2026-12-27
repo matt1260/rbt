@@ -147,7 +147,6 @@ document.addEventListener("DOMContentLoaded", function() {
     const paraphraseContainer = document.getElementById("paraphraseContainer") || document.getElementById("paraphrase-area") || document.getElementById("paraphrase");
     const container = document.getElementById("container") || document.getElementById("mainTextArea");
     const baseFontSize = container ? parseFloat(window.getComputedStyle(container).fontSize) || 16 : 16;
-    const verseRefs = document.querySelectorAll(".verse_ref");
     const literalPane = document.getElementById("literal-pane") || document.getElementById("literal-area") || document.getElementById("literal");
     const notesPane = document.getElementById("notes-pane");
     const fontSizeButtons = document.querySelectorAll(".rbt-dock__size-option");
@@ -289,16 +288,55 @@ document.addEventListener("DOMContentLoaded", function() {
 
     updateLayout();
     
-    function toggleVerseRefs() {
-        verseRefs.forEach(function(ref) {
-            ref.style.display = isVerseRefVisible ? "none" : "inline";
-        });
-        isVerseRefVisible = !isVerseRefVisible;
+    // Verse numbers (V). Word for word: the .verse_ref of each verse, shown at first. Paraphrase:
+    // its passages carry their verses in data-v, which reader-paraphrase.css shows at the start of
+    // each one while body.rbt-pp-numbers is set; the prose opens without them, and the choice is
+    // remembered. Each view keeps its own state, and the button shows the current view's.
+    const PP_NUMBERS_KEY = 'rbtPpNumbers';
+    let isParaphraseRefVisible = false;
+    try { isParaphraseRefVisible = localStorage.getItem(PP_NUMBERS_KEY) === '1'; } catch (e) { /* private mode */ }
+
+    function inParaphraseView() {
+        return document.body.classList.contains('rbt-paraphrase-view');
+    }
+
+    function updateVerseRefButton() {
         if (verseRefToggleButton) {
             verseRefToggleButton.innerHTML = toggleLabel(verseRefToggleButton,
-                isVerseRefVisible, 'Verse References (V)');
+                inParaphraseView() ? isParaphraseRefVisible : isVerseRefVisible, 'Verse References (V)');
         }
     }
+
+    function showVerseRefs(visible) {
+        document.querySelectorAll('.verse_ref').forEach(function(ref) {
+            ref.style.display = visible ? "inline" : "none";
+        });
+        isVerseRefVisible = visible;
+        updateVerseRefButton();
+    }
+
+    function showParaphraseRefs(visible) {
+        document.body.classList.toggle('rbt-pp-numbers', visible);
+        isParaphraseRefVisible = visible;
+        updateVerseRefButton();
+    }
+
+    function toggleVerseRefs() {
+        if (inParaphraseView()) {
+            showParaphraseRefs(!isParaphraseRefVisible);
+            try { localStorage.setItem(PP_NUMBERS_KEY, isParaphraseRefVisible ? '1' : '0'); } catch (e) { /* private mode */ }
+        } else {
+            showVerseRefs(!isVerseRefVisible);
+        }
+    }
+
+    // reader-paraphrase.js switches the view by setting the class on <body>.
+    let wasParaphraseView = inParaphraseView();
+    new MutationObserver(function() {
+        if (inParaphraseView() === wasParaphraseView) return;
+        wasParaphraseView = !wasParaphraseView;
+        updateVerseRefButton();
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
     if (literalToggleButton) {
         literalToggleButton.addEventListener("click", function() {
@@ -488,6 +526,8 @@ document.addEventListener("DOMContentLoaded", function() {
 
     function handleKeyDown(event) {
         if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA' || event.target.isContentEditable) return;
+        // Not the browser's own shortcuts: Cmd/Ctrl+V, +P, +B…
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
         // The Hebrew literal and notes are part of the word-for-word view (OT pages).
         if ((event.key === "l" || event.key === "n") && document.body.classList.contains('rbt-paraphrase-view')) return;
 
@@ -518,7 +558,8 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     });
 
-    toggleVerseRefs();
+    showVerseRefs(true);
+    showParaphraseRefs(isParaphraseRefVisible);
 
     // Footnote zoom functionality
     const zoomOverlay = document.createElement('div');
