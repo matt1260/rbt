@@ -471,13 +471,13 @@ def commentators_chapter(request, book, chapter):
     words = list(dict.fromkeys(n['headword'] for v in page['verses'] for n in v['notes']))[:12]
     context = {
         'page': page, 'credit': com.CREDIT_HTML,
-        'meta_title': f'Rashi, Ibn Ezra and Radak on the Hebrew words of {label}, in English',
-        'meta_description': (f"{page['count']} notes by Rashi, Ibn Ezra and Radak on the words of {label}, in English beside the "
+        'meta_title': f"{page['who']} on the Hebrew words of {label}, in English",
+        'meta_description': (f"{page['count']} notes by {page['who']} on the words of {label}, in English beside the "
                              f"Hebrew: meaning, root and grammar of {', '.join(words)}.")[:300],
         'jsonld_schemas': _jsonld([
-            {'@context': 'https://schema.org', '@type': 'Article', 'headline': f'Rashi, Ibn Ezra and Radak on the words of {label}',
+            {'@context': 'https://schema.org', '@type': 'Article', 'headline': f"{page['who']} on the words of {label}",
              'url': url, 'inLanguage': ['en', 'he'], 'isAccessibleForFree': True,
-             'about': [{'@type': 'Person', 'name': n} for n in ('Rashi', 'Abraham Ibn Ezra', 'David Kimhi')]},
+             'about': [{'@type': 'Person', 'name': n} for n in page['people']]},
             {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
                 {'@type': 'ListItem', 'position': 1, 'name': 'Rashi, Ibn Ezra and Radak',
                  'item': request.build_absolute_uri('/library/commentators/')},

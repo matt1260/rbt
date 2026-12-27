@@ -184,7 +184,12 @@ def chapter_page(book, chapter):
         return None
     k = every.index((book, chapter))
     link = lambda bc: {'label': f'{bc[0]} {bc[1]}', 'href': chapter_href(*bc)}
+    here = {n['work'] for v in verses for n in v['notes']}
+    works = [WORKS[w] for w in ORDER if w in here]   # Radak wrote on few books of the Torah and Writings: name only who is there
+    names = [w['name'] for w in works]
     return {'book': book, 'chapter': chapter, 'href': chapter_href(book, chapter), 'verses': verses,
+            'names': names, 'people': [w['name'] if w['name'] == 'Rashi' else w['full'] for w in works],
+            'who': ' and '.join(filter(None, [', '.join(names[:-1]), names[-1]])),
             'count': sum(len(v['notes']) for v in verses),
             'prev': link(every[k - 1]) if k else None, 'next': link(every[k + 1]) if k + 1 < len(every) else None}
 

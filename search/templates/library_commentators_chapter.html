@@ -10,9 +10,9 @@
 <nav class="gb-crumbs" aria-label="Breadcrumb"><a href="/library/commentators/">Rashi, Ibn Ezra and Radak</a><span aria-hidden="true">›</span><span aria-current="page">{{ page.book }} {{ page.chapter }}</span></nav>
 
 <header class="gb-head">
-    <p class="gb-kicker">Rashi · Ibn Ezra · Radak</p>
+    <p class="gb-kicker">{{ page.names|join:" · " }}</p>
     <h1>The words of {{ page.book }} {{ page.chapter }}</h1>
-    <p class="ln-lede">{{ page.count }} notes on {{ page.verses|length }} verses: what three medieval readers say a word means, where it comes from and how it is formed.</p>
+    <p class="ln-lede">{{ page.count }} notes on {{ page.verses|length }} verses: what {{ page.who }} {{ page.names|length|pluralize:"says,say" }} a word means, where it comes from and how it is formed.</p>
 </header>
 
 <div class="gb-bar">

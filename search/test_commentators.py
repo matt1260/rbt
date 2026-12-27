@@ -69,6 +69,8 @@ class PageTests(SimpleTestCase):
             self.assertContains(index, 'href="/library/commentators/genesis/2/"')
             page = self.client.get('/library/commentators/genesis/1/')
             self.assertContains(page, 'The words of Genesis 1')
+            self.assertContains(page, '<title>Rashi and Radak on the Hebrew words of Genesis 1, in English')   # no Ibn Ezra here
+            self.assertContains(page, 'what Rashi and Radak say a word means')
             self.assertContains(page, 'rel="next" href="/library/commentators/genesis/2/"')
             self.assertContains(page, 'https://www.sefaria.org/Rashi_on_Genesis.1.2')
             html = page.content.decode()
