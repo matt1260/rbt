@@ -844,11 +844,14 @@
     </div>
     {% endif %}
 
+    {# An OT verse can have its translation before all its words are glossed: show what there is. #}
+    {% if rbt or rbt_paraphrase and not is_nt %}
     {% if rbt %}
     <div class="vs-block">
         <h2 class="vs-label">{% if is_nt %}RBT Word for Word{% else %}RBT Hebrew Literal{% endif %}</h2>
         {% if rbt == "No verse found" %}<div class="vs-empty">Not translated yet.</div>{% else %}<div class="vs-read single_verse"><div id="englishReader">{{ rbt|safe }}</div></div>{% endif %}
     </div>
+    {% endif %}
     {% if rbt_paraphrase and not is_nt %}
     <div class="vs-block">
         <h2 class="vs-label">RBT Translation</h2>
