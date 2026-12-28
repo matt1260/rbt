@@ -25,7 +25,8 @@ class RenderingTests(SimpleTestCase):
         self.assertIn('sefaria.org/Chagigah.12a', com.english_html('(Hagigah 12a)'))
 
     def test_a_row(self):
-        row = com.entry_row({'who': 'rashi', 'id': 'x', 'hw': 'תֹּהוּ', 'ref': ['Joel', 4, 2], 'n': 1, 'i': [2], 'part': True,
+        # the export gives the verse in the reader's numbering; the source link keeps the Hebrew one
+        row = com.entry_row({'who': 'rashi', 'id': 'rashi:Joel:4:2:1', 'hw': 'תֹּהוּ', 'ref': ['Joel', 3, 2], 'n': 1, 'i': [2], 'part': True,
                              'kinds': ['meaning'], 'en': 'x', 'he': 'א<b>'})
         self.assertEqual((row[0], row[4], row[5], row[6], row[9]), ('rashi', 'תהו', 'Joel', 'Joe.3.2', 'א&lt;b&gt;'))
         self.assertEqual(json.loads(row[10]), {'n': 1, 'i': [2], 'at': ['Joel', 3, 2], 'he_ref': '4:2', 'part': 1})

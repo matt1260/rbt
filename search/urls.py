@@ -1,6 +1,7 @@
 from django.urls import path, re_path
 
 from . import views
+from .library_counts import library_counts
 from .views.agent_api import agent_api
 from .views.find_views import find_api
 from .views.word_views import (greek_word_occurrences, hebrew_word_occurrences, homonyms_page, word_buhl, word_etymology,
@@ -117,6 +118,8 @@ urlpatterns = [
     re_path(r'^library/scrolls/(?P<slug>[0-9A-Za-z_.-]{2,40})/(?P<page_no>[1-9][0-9]?)/$', scroll_text,
             name='library_scroll_page'),
     # Menahem ben Saruq's Mahberet, letter by letter (search/menahem.py)
+    # how much each resource holds, for the tiles on the www front page
+    path('library/counts/', library_counts, name='library_counts'),
     path('library/commentators/', commentators_index, name='library_commentators'),
     path('library/commentators/<slug:book>/<int:chapter>/', commentators_chapter, name='library_commentators_chapter'),
     path('library/radak/', radak_index, name='library_radak'),

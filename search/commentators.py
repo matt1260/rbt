@@ -74,18 +74,19 @@ def english_html(text):
 
 
 def entry_row(note):
-    """A row of commentary_export.json as the values of library.entry."""
+    """A row of commentary_export.json as the values of library.entry. note['ref'] is already in the reader's numbering
+    (build.py converts it), so it is not converted again; the comment's own number, in the Hebrew numbering, is in the id."""
     from search import library as lib
     from search.scrolls import HEBREWDATA_CODE
     book, c, v = note['ref']
-    rc, rv = lib.reader_verse(book, c, v)
-    raw = {'n': note['n'], 'i': note['i'], 'at': [book, rc, rv], 'he_ref': f'{c}:{v}'}
+    source = re.match(r'[^:]+:[^:]+:(\d+:\d+):', note['id'])
+    raw = {'n': note['n'], 'i': note['i'], 'at': [book, c, v], 'he_ref': source.group(1) if source else f'{c}:{v}'}
     if note.get('src'):                 # a remark filed under another verse still links to the comment it stands in
         raw['he_ref'] = note['src'][1:].split('.')[0]
     if note.get('part'):
         raw['part'] = 1
     return (note['who'], note['id'], note['hw'], lib.base_key(note['hw']), lib.consonants(note['hw']), book,
-            f'{HEBREWDATA_CODE[book]}.{rc}.{rv}', ','.join(note['kinds']), english_html(note['en']),
+            f'{HEBREWDATA_CODE[book]}.{c}.{v}', ','.join(note['kinds']), english_html(note['en']),
             escape(note['he'], quote=False), json.dumps(raw, ensure_ascii=False))
 
 
