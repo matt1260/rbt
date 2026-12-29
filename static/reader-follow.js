@@ -195,6 +195,10 @@
             // the line: as the text's foot rises into the lower quarter of the screen, the line
             // moves down to it, so every verse gets its turn.
             var foot = trans.getBoundingClientRect().bottom;
+            // At the head of the chapter the line starts at the first verse, or on a tall screen
+            // the chapter would open on its second or third: it moves down as the page scrolls.
+            var head = top(T.byKey[T.order[0]]);
+            if (head > 0) line = Math.max(head, line - Math.max(0, line - head) * Math.max(0, 1 - window.scrollY / (h * 0.25)));
             var atEnd = window.scrollY + h >= document.documentElement.scrollHeight - 2;
             if (atEnd) line = Math.max(line, foot - 4);
             else if (foot < h) line = Math.max(line, line + (foot - 4 - line) * Math.min(1, (h - foot) / (h * 0.25)));
@@ -361,10 +365,13 @@
         }
         window.addEventListener('scroll', soon, { passive: true });
         window.addEventListener('resize', soon);
+        window.addEventListener('load', soon);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
         if (window.ResizeObserver) {
             var ro = new ResizeObserver(soon);
             ro.observe(trans);
             ro.observe(right);
+            ro.observe(document.body);  // something above the text changed height: the rule moves with it
         }
         // Back from the paraphrase (reader-paraphrase.js toggles the body class), the column is
         // laid out again: place the panel and the rule afresh once it has its size.

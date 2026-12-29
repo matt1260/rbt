@@ -22,8 +22,12 @@
     function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
     function stored(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
-    if (document.readyState === 'complete') setTimeout(init, 0);
-    else window.addEventListener('load', function () { setTimeout(init, 0); });
+    // On the window: after every script's own DOMContentLoaded on the document (chapter-viewer.js
+    // binds the buttons there, reader-paraphrase.js picks the view), and before the page is painted.
+    // Not at load, which waits for every image: until then the toolbar showed Literal and Notes.
+    // (chapter.html sets rs-ready, and rbt-study where it is remembered, before the first paint.)
+    if (document.readyState === 'loading' || document.readyState === 'interactive') window.addEventListener('DOMContentLoaded', init);
+    else init();
 
     function init() {
         var litBtn = document.getElementById('literalToggleButton');
