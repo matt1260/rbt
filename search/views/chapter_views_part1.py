@@ -10,7 +10,6 @@ import os
 import json
 import logging
 import time
-import calendar
 from datetime import datetime, timedelta
 from collections import OrderedDict
 from urllib.parse import urlencode
@@ -45,6 +44,7 @@ from search.greek_variants import splice_rbt_words, variants_note_html, verse_va
 from search.seo_utils import _get_verse_url
 from search.seo_utils import book_to_slug
 from search.rbt_titles import rbt_books
+from search.updates_page import day_start, group_updates, parse_month, work_day, work_rhythm
 
 logger = logging.getLogger(__name__)
 
@@ -252,128 +252,56 @@ def _get_recently_completed_chapters(days=365, limit=5):
 
 def updates(request):
     """
-    Translation updates page showing changes by date or month.
-    Entire page is cached for 12 hours, keyed by query params.
-    
+    Translation updates page: the work rhythm since 2024, then the changes by day.
+    Entire page is cached for 12 hours, keyed by the period shown.
+
     Query params:
     - date: Show updates for specific date (YYYY-MM-DD)
-    - month: Show updates for specific month number
+    - month: Show updates for a month (YYYY-MM; a bare month number still works)
     """
-    date_param = request.GET.get('date', '')
-    month_param = request.GET.get('month', '')
+    today = work_day(datetime.now())
+    day = None
+    try:
+        day = datetime.strptime(request.GET.get('date', ''), '%Y-%m-%d').date()
+    except ValueError:
+        pass
+    month = day.replace(day=1) if day else parse_month(request.GET.get('month'), today) or today.replace(day=1)
 
-    cache_key = f'updates_page_v5_{date_param}_{month_param}'
+    cache_key = f'updates_page_v6_{day or month.strftime("%Y-%m")}'
     cached_response = cache.get(cache_key)
     if cached_response is not None:
         return cached_response
 
-    today = datetime.now()
-
-    if date_param:
-        try:
-            date = datetime.strptime(date_param, '%Y-%m-%d')
-            start_date = datetime.combine(date, datetime.min.time())
-            end_date = datetime.combine(date, datetime.max.time())
-            results = TranslationUpdates.objects.filter(date__range=[start_date, end_date])
-            previous_month = (date - relativedelta(months=1)).strftime('%m')
-        except ValueError:
-            results = TranslationUpdates.objects.none()
-            previous_month = None
-
-    elif month_param:
-        try:
-            current_year = datetime.now().year
-            results = TranslationUpdates.objects.filter(
-                date__month=int(month_param),
-                date__year=current_year
-            )
-            
-            current_month = int(month_param)
-            previous_month = (current_month - 2) % 12 + 1
-            month_param = calendar.month_name[int(month_param)]
-        except (ValueError, IndexError) as e:
-            print(f'Error: {e}')
-            results = TranslationUpdates.objects.none()
-            previous_month = None
-    else:
-        start_date = today.replace(day=1)
-        end_date = (today + timedelta(days=32)).replace(day=1) - timedelta(days=1)
-        results = TranslationUpdates.objects.filter(date__range=[start_date, end_date])
-        current_month = today.strftime('%m')
-        previous_month = (datetime.now() - relativedelta(months=1)).strftime('%m')
-
-    current_month = today.strftime('%m')
-    current_day = today.strftime('%Y-%m-%d')
-
-    def parse_and_construct_url(reference):
-        if '.' in reference:
-            ref = reference.split('.')
-            
-            if len(ref) == 3:
-                bookref_raw = ref[0]
-                converted_bookref = convert_book_name(bookref_raw)
-                bookref = converted_bookref if converted_bookref else bookref_raw
-                if bookref:
-                    bookref = bookref.capitalize()
-                    bookref = bookref.replace(' ', '_')
-                else:
-                    return None
-
-                chapter = ref[1]
-                verse = ref[2]
-                if '-' in verse:
-                    verse = verse.split('-')[0]
-                url = f'?book={bookref}&chapter={chapter}&verse={verse}'
-            else:
-                url = 'None'
-        else:
-            parts = reference.split()
-            book = parts[0]
-            chapter, verse = map(int, parts[1].split(':'))
-            url = f'?book={book}&chapter={chapter}&verse={verse}'
-
-        return url
-    
-    update_entries = []
-    for result in results:
-        reference_value = result.reference
-        if result.version == 'Hebrew Footnote':
-            reference_value = re.sub(r'\s*-\s*\d+\s*$', '', reference_value)
-
-        try:
-            url = parse_and_construct_url(reference_value)
-        except Exception:
-            url = None
-
-        raw_date = result.date
-        if isinstance(raw_date, datetime):
-            display_date = raw_date.date()
-        else:
-            display_date = raw_date
-
-        update_entries.append({
-            'date': display_date,
-            'reference': reference_value,
-            'version': result.version,
-            'url': url,
-        })
+    start = day or month
+    end = start + (timedelta(days=1) if day else relativedelta(months=1))
+    rows = TranslationUpdates.objects.filter(
+        date__gte=day_start(start), date__lt=day_start(end),
+    ).values_list('date', 'version', 'reference')
+    days = group_updates(rows)
 
     completion_data = cache.get('recently_completed_chapters_v4')
     if completion_data is None:
         completion_data = _get_recently_completed_chapters()
         cache.set('recently_completed_chapters_v4', completion_data, 12 * 60 * 60)
 
-    context = {
-        'month': month_param if month_param else date_param if date_param else datetime.now().strftime('%B %Y'),
-        'updates': update_entries,
-        'update_count': len(update_entries),
-        'previous_month': previous_month,
-        'current_month': current_month,
-        'current_day': current_day,
-        'recently_completed': completion_data,
-    }
+    try:
+        rhythm = work_rhythm(today)
+    except Exception:
+        logger.exception('Could not read the work rhythm for the updates page')
+        rhythm = None
 
-    response = render(request, 'updates.html', context)
+    next_month = month + relativedelta(months=1)
+    response = render(request, 'updates.html', {
+        'day': day,
+        'month': month,
+        'previous_month': month - relativedelta(months=1),
+        'next_month': next_month if next_month <= today else None,
+        'today': today,
+        'days': days,
+        'update_count': sum(d['count'] for d in days),
+        'rhythm': rhythm,
+        'recently_completed': completion_data,
+    })
     cache.set(cache_key, response, 12 * 60 * 60)  # 12 hours
     return response
 

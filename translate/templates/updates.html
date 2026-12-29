@@ -1,91 +1,171 @@
 {% extends 'base.html' %}
-{% block title %}Updates for {{ month }}{% endblock %}
+{% block title %}Translation Updates, {% if day %}{{ day|date:"F j, Y" }}{% else %}{{ month|date:"F Y" }}{% endif %}{% endblock %}
+{% block meta_description %}Every change to the Real Bible Translation, day by day, and a picture of the handwork behind it since January 2024.{% endblock %}
 
 {% block content %}
 <style>
-  table {
-      width: 100%;
-      border-collapse: collapse;
-  }
-
-  td {
-      font-size: 0.7em;
-      border-bottom: 1px solid #dfdcdc;
-      padding: 4px; 
-  }
-  th {
-      font-size: 0.9em;
-      border-bottom: 1px solid #6e6d6d;
-      padding: 4px; 
-  }
-
-  .date-cell {
-      width: 20%; 
-  }
-
-  .reference-cell {
-
-  }
-
-  .update-text-cell {
-      width: 50%; 
-  }
-
-  h1 {
-      margin-top: 4rem;
-  }
+.upd{--ink:#1c1812;--soft:#4b4338;--stone:#6f665a;--line:#e6ddd0;--card:#fffdf9;--mark:#8c5f2e;max-width:1000px;margin:0 auto;color:var(--ink)}
+.upd h1{margin:3rem 0 1.2rem}
+.upd h2{margin:0 0 .9rem;text-transform:none;font-size:1.9rem;line-height:1.2}
+.upd a{color:#8c5f2e}
+.upd-hand{margin:0 0 3rem;padding:1.8rem 1.9rem 1.5rem;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.upd-note{max-width:44rem;margin:0 0 1.5rem}
+.upd-note p{margin:0 0 .8rem;font-size:1.06rem;line-height:1.7;color:var(--soft)}
+.upd-note p:first-child{color:var(--ink)}
+.upd .upd-stats{display:flex;flex-wrap:wrap;gap:1rem 2.6rem;margin:0 0 2rem!important;padding:0!important;list-style:none}
+.upd .upd-stats li{margin:0;padding:0;list-style:none;font:400 .82rem/1.45 Inter,system-ui,sans-serif;color:var(--stone)}
+.upd-stats b{display:block;font:600 1.55rem/1.2 Inter,system-ui,sans-serif;color:var(--ink)}
+.upd-chart{position:relative}
+.upd .upd-chart h3{margin:0 0 .2rem;font:600 1rem/1.4 Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink)}
+.upd-how{margin:0 0 1rem;font:400 .82rem/1.55 Inter,system-ui,sans-serif;color:var(--stone)}
+.upd-year{margin:0 0 .9rem}
+.upd-year-head{display:flex;justify-content:space-between;margin:0 0 .25rem;padding-left:2.9rem;font:600 .8rem/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
+.upd-year-head span{font-weight:400;color:var(--stone)}
+.upd-plot{display:grid;grid-template-columns:2.4rem 1fr;gap:0 .5rem}
+.upd-hours{position:relative;font:400 .68rem/1 Inter,system-ui,sans-serif;color:var(--stone)}
+.upd-hours i{position:absolute;right:0;transform:translateY(-50%);font-style:normal}
+.upd-plot canvas{display:block;width:100%;height:144px;cursor:pointer;touch-action:pan-y;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.upd-months{grid-column:2;display:flex;margin-top:.25rem;font:400 .68rem/1.2 Inter,system-ui,sans-serif;color:var(--stone)}
+.upd-months span{overflow:hidden}
+.upd-tip{position:absolute;z-index:3;padding:.4rem .6rem;border-radius:6px;background:#1f1a14;color:#fff;font:400 .76rem/1.4 Inter,system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.upd-tip[hidden]{display:none}
+.upd .upd-tip a{margin-left:.6rem;color:#f0c98f;pointer-events:auto}
+.upd-foot{margin:.4rem 0 0;font:400 .78rem/1.6 Inter,system-ui,sans-serif;color:var(--stone)}
+.upd-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem;font:500 .85rem/1 Inter,system-ui,sans-serif}
+.upd-nav a{padding:.65rem .95rem;border:1px solid var(--line);border-radius:999px;background:var(--card);text-decoration:none}
+.upd-nav a:hover{border-color:#b8864e}
+.upd .upd-done{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 3rem!important;padding:0!important;list-style:none}
+.upd .upd-done li{margin:0;list-style:none;padding:.7rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:10px;line-height:1.4}
+.upd-done small{display:block;font:400 .76rem/1.5 Inter,system-ui,sans-serif;color:var(--stone)}
+.upd-count{margin:0 0 1.2rem;color:var(--stone)}
+.upd-day{padding:1.1rem 0;border-top:1px solid var(--line)}
+.upd-day h3{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;margin:0 0 .5rem;font-size:1.25rem;text-transform:none}
+.upd-day h3 small{font:400 .8rem/1.4 Inter,system-ui,sans-serif;color:var(--stone)}
+.upd-group{margin:0 0 .5rem;font-size:.95rem;line-height:1.85}
+.upd-group b{margin-right:.5rem;font:600 .74rem/1 Inter,system-ui,sans-serif;color:var(--stone)}
+.upd .r a{text-decoration:none}
+.upd .r a:hover,.upd .r a:focus{text-decoration:underline}
+.upd-group .r{white-space:nowrap;margin-right:.75rem}
+.upd-group .n{font:400 .72rem/1 Inter,system-ui,sans-serif;color:var(--stone)}
+.upd-group summary{display:inline-block;padding:.35rem 0;font:500 .82rem/1.4 Inter,system-ui,sans-serif;color:#8c5f2e;cursor:pointer}
+@media(max-width:700px){.upd h1{margin-top:1.5rem;font-size:2rem}.upd-hand{padding:1.2rem 1rem}.upd-plot canvas{height:108px}.upd-year-head{padding-left:2.4rem}.upd-plot{grid-template-columns:2rem 1fr;gap:0 .4rem}.upd .upd-stats{gap:.9rem 1.8rem}.upd-months span:nth-child(even){visibility:hidden}}
 </style>
 
+<div class="upd">
+  <h1>Translation Updates</h1>
 
-    <h1>Translation Updates for {{ month }}</h1>
-  <a href="?month={{previous_month}}"">See previous month</a> | <a href="?month={{current_month}}"">See current month</a> | <a href="?date={{current_day}}"">See current day</a>
-
-    {% if recently_completed %}
-    <h2 style="margin-top: 2rem;">Recently Completed Chapters</h2>
-    <table>
-      <thead>
-          <tr>
-              <th class="date-cell">Completed</th>
-              <th class="reference-cell">Chapter</th>
-              <th class="reference-cell">Verses</th>
-          </tr>
-      </thead>
-      <tbody>
-          {% for ch in recently_completed %}
-          <tr>
-              <td class="date-cell">{{ ch.last_updated }}</td>
-              <td class="reference-cell"><a href="../{{ ch.url }}">{{ ch.book }} {{ ch.chapter }}</a></td>
-              <td class="reference-cell">{{ ch.total_verses }}</td>
-          </tr>
-          {% endfor %}
-      </tbody>
-    </table>
+  <section class="upd-hand" aria-labelledby="upd-hand-title">
+    <h2 id="upd-hand-title">Still at human speed</h2>
+    <div class="upd-note">
+      <p>This translation still only progresses at human speed, even with the use of AI, and it will continue to do so.</p>
+      <p>Using AI to replace your own intuition, your mental faculty and, most of all, your ability to listen and hear is probably the most counterintuitive, self-defeating thing anyone could do.</p>
+    </div>
+    {% if rhythm %}
+    <ul class="upd-stats">
+      <li><b>{{ rhythm.days_worked|floatformat:"0g" }} days</b>with work saved, out of {{ rhythm.days_total|floatformat:"0g" }}</li>
+      <li><b>About {{ rhythm.hours|floatformat:"0g" }} hours</b>counting ten minutes for each stretch with a save</li>
+    </ul>
+    <div class="upd-chart" id="upd-chart">
+      <h3>Every day of the work since {{ rhythm.first_day|date:"F Y" }}</h3>
+      <p class="upd-how">Each column is one day, from morning at the top to late night at the bottom. Each mark is ten minutes in which a change was saved. Choose a day to see what was changed.</p>
+      {% for y in rhythm.years %}
+      <div class="upd-year">
+        <div class="upd-year-head">{{ y.year }} <span>{{ y.worked }} days worked</span></div>
+        <div class="upd-plot">
+          <div class="upd-hours" aria-hidden="true"><i style="top:33.3%">12:00</i><i style="top:58.3%">18:00</i><i style="top:83.3%">0:00</i></div>
+          <canvas data-year="{{ y.year }}" data-days="{{ y.days }}" data-bits="{{ y.bits }}" role="img" aria-label="{{ y.year }}: work was saved on {{ y.worked }} days. The marks are uneven, with empty nights and empty days between them."></canvas>
+          <div class="upd-months" aria-hidden="true"></div>
+        </div>
+      </div>
+      {% endfor %}
+      <div class="upd-tip" hidden></div>
+      <p class="upd-foot">Hours are UTC. Saves made with AI’s help are included. When one correction is run across many verses at once, it still fills only the minutes it took, so the marks show time spent at the work and not the number of verses touched.</p>
+    </div>
     {% endif %}
+  </section>
 
-    {% if updates %}
-    <p>{{ update_count }} updates</p>
+  {% if recently_completed %}
+  <h2>Recently completed chapters</h2>
+  <ul class="upd-done">
+    {% for ch in recently_completed %}
+    <li><a href="../{{ ch.url }}">{{ ch.book }} {{ ch.chapter }}</a><small>{{ ch.last_updated|date:"F j" }}, {{ ch.total_verses }} verses</small></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
 
-    <table>
-      <thead>
-          <tr>
-              <th class="date-cell">Date</th>
-              <th class="reference-cell">Reference</th>
-              <th class="reference-cell">Version</th>
-          </tr>
-      </thead>
-      <tbody>
-          {% for update in updates reversed %}
-          <tr>
-              <td class="date-cell">{{ update.date }}</td>
-              <td class="reference-cell"><a href="../{{update.url}}">{{ update.reference }}</a></td>
-              <td class="reference-cell">{{update.version}}</td>
+  <h2 id="changes">Changes {% if day %}on {{ day|date:"F j, Y" }}{% else %}in {{ month|date:"F Y" }}{% endif %}</h2>
+  <nav class="upd-nav" aria-label="Period">
+    {% if day %}<a href="?month={{ month|date:'Y-m' }}#changes">All of {{ month|date:"F Y" }}</a>{% endif %}
+    <a href="?month={{ previous_month|date:'Y-m' }}#changes">{{ previous_month|date:"F Y" }}</a>
+    {% if next_month %}<a href="?month={{ next_month|date:'Y-m' }}#changes">{{ next_month|date:"F Y" }}</a>{% endif %}
+    <a href="?date={{ today|date:'Y-m-d' }}#changes">Today</a>
+  </nav>
 
-            </tr>
-          {% endfor %}
-      </tbody>
-  </table>
+  {% if days %}
+  <p class="upd-count">{{ update_count|floatformat:"0g" }} saved change{{ update_count|pluralize }}{% if not day %} on {{ days|length }} day{{ days|length|pluralize }}{% endif %}</p>
+  {% for d in days %}
+  <section class="upd-day">
+    <h3>{{ d.date|date:"l, F j" }} <small>{{ d.count|floatformat:"0g" }} saved</small></h3>
+    {% for g in d.groups %}
+    <div class="upd-group"><b>{{ g.version }}</b>
+      {% for r in g.shown %}{% include 'updates_ref.html' %} {% endfor %}
+      {% if g.more %}<details><summary>{{ g.more|length }} more</summary>{% for r in g.more %}{% include 'updates_ref.html' %} {% endfor %}</details>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+  {% else %}
+  <p>Nothing was saved in this period.</p>
+  {% endif %}
+</div>
 
-    {% else %}
-        <p>No results found.</p>
-    {% endif %}
+{% if rhythm %}
+<script>
+(function () {
+  var box = document.getElementById('upd-chart'), tip = box.querySelector('.upd-tip'), SLOTS = 144;
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var ink = getComputedStyle(box).getPropertyValue('--mark').trim() || '#8c5f2e';
+  Array.prototype.forEach.call(box.querySelectorAll('canvas'), function (c) {
+    var year = +c.dataset.year, days = +c.dataset.days, raw = atob(c.dataset.bits), picked = -1;
+    function on(day, slot) { var i = day * SLOTS + slot; return raw.charCodeAt(i >> 3) & (128 >> (i & 7)); }
+    function marks(day) { var n = 0; for (var s = 0; s < SLOTS; s++) if (on(day, s)) n++; return n; }
+    function draw() {
+      var r = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight, g = c.getContext('2d');
+      c.width = Math.round(w * r); c.height = Math.round(h * r); g.scale(r, r);
+      var dw = w / days, sh = h / SLOTS, mw = Math.max(dw * 0.82, 0.8), mh = Math.max(sh, 1);
+      if (picked >= 0) { g.fillStyle = 'rgba(140,95,46,.16)'; g.fillRect(picked * dw - 1, 0, dw + 2, h); }
+      g.fillStyle = ink;
+      for (var d = 0; d < days; d++) for (var s = 0; s < SLOTS; s++) if (on(d, s)) g.fillRect(d * dw, s * sh, mw, mh);
+    }
+    function dayAt(e) { var b = c.getBoundingClientRect(); return Math.min(days - 1, Math.max(0, Math.floor((e.clientX - b.left) / b.width * days))); }
+    function dateOf(d) { return new Date(Date.UTC(year, 0, 1 + d)); }
+    var months = c.parentNode.querySelector('.upd-months');
+    MONTHS.forEach(function (m, i) {
+      var s = document.createElement('span'); s.textContent = m;
+      s.style.flex = new Date(Date.UTC(year, i + 1, 0)).getUTCDate() + ' 1 0'; months.appendChild(s);
+    });
+    var touch = false;
+    function url(d) { return '?date=' + dateOf(d).toISOString().slice(0, 10) + '#changes'; }
+    function show(e) {
+      var d = dayAt(e), n = marks(d), b = box.getBoundingClientRect(), cb = c.getBoundingClientRect();
+      if (d !== picked) { picked = d; draw(); }
+      tip.textContent = dateOf(d).toLocaleDateString('en-US', {timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'}) +
+        (n ? ': ' + n + ' ten-minute stretch' + (n > 1 ? 'es' : '') : ': nothing saved');
+      if (touch && n) { var a = document.createElement('a'); a.href = url(d); a.textContent = 'Open'; tip.appendChild(a); }
+      tip.hidden = false;
+      tip.style.left = Math.max(0, Math.min(b.width - tip.offsetWidth, e.clientX - b.left - tip.offsetWidth / 2)) + 'px';
+      tip.style.top = (cb.top - b.top - tip.offsetHeight - 6) + 'px';
+    }
+    // A finger cannot hit one day exactly: it slides to a day and opens it from the label.
+    c.addEventListener('pointerdown', function (e) { touch = e.pointerType !== 'mouse'; show(e); });
+    c.addEventListener('pointermove', show);
+    c.addEventListener('pointerleave', function () { if (touch) return; picked = -1; tip.hidden = true; draw(); });
+    document.addEventListener('pointerdown', function (e) { if (touch && picked >= 0 && e.target !== c && !tip.contains(e.target)) { picked = -1; draw(); if (!/CANVAS/.test(e.target.tagName)) tip.hidden = true; } });
+    c.addEventListener('click', function () { if (!touch && picked >= 0 && marks(picked)) location.href = url(picked); });
+    draw();
+    var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(draw, 120); });
+  });
+})();
+</script>
+{% endif %}
 {% endblock %}
