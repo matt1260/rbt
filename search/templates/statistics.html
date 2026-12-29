@@ -1,750 +1,186 @@
 {% extends 'base.html' %}
-{% load custom_tags %}
+{% block title %}Translation Statistics{% endblock %}
+{% block meta_description %}How much of the Real Bible Translation is done, chapter by chapter, and the work behind it month by month since January 2024.{% endblock %}
+
 {% block content %}
-
 <style>
-    /* Default styles for the desktop view */
-    .desktop-view {
-        display: block;
-    }
-
-    .mobile-view {
-        display: none;
-    }
-
-    .front_search {
-        border: none;
-        display: table;
-    }
-
-    .front_search form {
-        text-align: left;
-        margin-bottom: 10px;
-    }
-
-    /* Styles for the mobile view */
-    @media only screen and (max-width: 767px) {
-        .desktop-view {
-            display: none;
-        }
-
-        .mobile-view {
-            display: block;
-            margin-bottom: 10px;
-        }
-    }
-
-    .verse-view {
-        margin-top: 1px;
-    }
+.sta{--ink:#1c1812;--soft:#4b4338;--stone:#6f665a;--line:#e6ddd0;--card:#fffdf9;--mark:#8c5f2e;--quiet:#c4b8a5;--ui:Inter,system-ui,sans-serif;position:relative;max-width:1000px;margin:0 auto;color:var(--ink)}
+.sta h1{margin:3rem 0 .8rem}
+.sta h2{margin:0 0 .5rem;text-transform:none;font-size:1.9rem;line-height:1.2}
+.sta h3{margin:0 0 .6rem;font:600 1rem/1.4 var(--ui);text-transform:none;letter-spacing:0;color:var(--ink)}
+.sta a{color:var(--mark)}
+.sta-lead{max-width:44rem;margin:0 0 1.4rem;font-size:1.15rem;line-height:1.65;color:var(--soft)}
+.sta-lead b{color:var(--ink)}
+.sta .sta-figures{display:flex;flex-wrap:wrap;gap:1rem 2.8rem;margin:0 0 2.6rem!important;padding:0!important;list-style:none}
+.sta .sta-figures li{margin:0;padding:0;list-style:none;font:400 .82rem/1.45 var(--ui);color:var(--stone)}
+.sta-figures b{display:block;font:600 1.55rem/1.2 var(--ui);color:var(--ink)}
+.sta-card{margin:0 0 2rem;padding:1.8rem 1.9rem 1.6rem;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.sta-text{max-width:44rem;margin:0 0 1.2rem;line-height:1.65;color:var(--soft)}
+.sta-foot{margin:.9rem 0 0;font:400 .8rem/1.6 var(--ui);color:var(--stone)}
+.sta-key{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin:0 0 1.4rem;font:400 .8rem/1.4 var(--ui);color:var(--stone)}
+.sta-key span{display:inline-flex;align-items:center;gap:.4rem}
+.sta-key i{width:13px;height:13px;border-radius:2px}
+.s0{background:#fff;box-shadow:inset 0 0 0 1px #d9cfc0}.s1{background:#f1e6d4}.s2{background:#dcbd92}.s3{background:#b98a52}.s4{background:#75491c}
+.sta-testament{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 .8rem;padding:0 0 .4rem;border-bottom:1px solid var(--line)}
+.sta-testament h3{margin:0}
+.sta-testament span{font:400 .82rem/1.4 var(--ui);color:var(--stone)}
+.sta-books{columns:2;column-gap:2.6rem;margin:0 0 1.8rem}
+.sta-book{display:grid;grid-template-columns:7.6rem 1fr 2.6rem;gap:0 .6rem;padding:.22rem 0;break-inside:avoid;font:400 .82rem/13px var(--ui)}
+.sta .sta-book>a{color:var(--ink);text-decoration:none}
+.sta .sta-book>a:hover,.sta .sta-book>a:focus{text-decoration:underline}
+.sta-book>b{font-weight:400;text-align:right;color:var(--stone);font-variant-numeric:tabular-nums}
+.sta-ch{display:flex;flex-wrap:wrap;gap:2px}
+.sta-ch a{width:13px;height:13px;border-radius:2px}
+.sta-ch a:hover{outline:2px solid var(--ink);outline-offset:1px}
+.sta-plot{position:relative;height:190px;margin:0 0 0 2.8rem}
+.sta-plot.low{height:150px}
+.sta-grid{position:absolute;left:0;right:0;border-top:1px solid #ece4d8}
+.sta-grid span{position:absolute;right:calc(100% + .5rem);transform:translateY(-50%);font:400 .7rem/1 var(--ui);color:var(--stone);font-variant-numeric:tabular-nums}
+.sta-cols{position:absolute;inset:0;display:flex}
+.sta-col{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}
+.sta-col:hover{background:rgba(140,95,46,.1)}
+.sta-col i{display:block;width:72%;max-width:22px;background:var(--mark)}
+.sta-col i:first-child{border-radius:3px 3px 0 0}
+.sta-col i.q{background:var(--quiet)}
+.sta-years{display:flex;margin:.35rem 0 1.8rem 2.8rem;font:400 .74rem/1.3 var(--ui);color:var(--stone)}
+.sta-years span{flex:1;min-width:0;white-space:nowrap;overflow:visible}
+.sta-tip{position:absolute;z-index:3;padding:.4rem .6rem;border-radius:6px;background:#1f1a14;color:#fff;font:400 .76rem/1.4 var(--ui);white-space:nowrap;pointer-events:none}
+.sta-tip[hidden]{display:none}
+.sta summary{display:inline-block;padding:.4rem 0;font:500 .85rem/1.4 var(--ui);color:var(--mark);cursor:pointer}
+.sta table{width:100%;margin:.4rem 0 0;border-collapse:collapse;font:400 .84rem/1.4 var(--ui)}
+.sta th,.sta td{padding:.42rem .6rem .42rem 0;border:0;border-bottom:1px solid var(--line);text-align:left;background:none}
+.sta th{font-weight:600;color:var(--stone)}
+.sta .n{text-align:right;font-variant-numeric:tabular-nums}
+.sta-scroll{max-height:420px;overflow:auto}
+.sta-bars{columns:2;column-gap:2.6rem}
+.sta-bar{display:grid;grid-template-columns:8.4rem 1fr 3.2rem;gap:0 .7rem;align-items:center;padding:.3rem 0;break-inside:avoid;font:400 .85rem/1.4 var(--ui)}
+.sta-bar i{display:block;height:10px;border-radius:0 3px 3px 0;background:var(--mark)}
+.sta-bar b{font-weight:400;text-align:right;color:var(--stone);font-variant-numeric:tabular-nums}
+@media(max-width:760px){.sta h1{margin-top:1.5rem;font-size:2rem}.sta-card{padding:1.2rem 1rem}.sta-books,.sta-bars{columns:1}.sta .sta-figures{gap:.9rem 1.8rem}.sta-book{grid-template-columns:1fr auto;gap:.3rem .6rem;padding:.4rem 0;line-height:16px}.sta-ch{grid-area:2/1/3/3;gap:3px}.sta-ch a{width:17px;height:17px}.sta-verses .sta-bar:nth-child(n+11){display:none}.sta-plot,.sta-years{margin-left:2.4rem}.sta-col i{width:80%}}
 </style>
 
-<style>
-  .cov-note { color: #777; font-size: 13px; margin: 0 0 12px; }
-  .cov-scroll { max-height: 460px; overflow-y: auto; }
-  .cov-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .cov-table th, .cov-table td { padding: 6px 8px; border-bottom: 1px solid #eee; text-align: left; }
-  .cov-table th { font-size: 11px; text-transform: uppercase; color: #777; white-space: nowrap; }
-  .cov-table td.cov-n, .cov-table th.cov-n { text-align: right; font-variant-numeric: tabular-nums; }
-  .cov-bar { position: relative; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; min-width: 110px; }
-  .cov-bar > span { display: block; height: 100%; background: #4bbf73; }
-  .cov-pct { font-size: 11px; color: #777; }
-  .cov-badge { display:inline-block; padding:1px 7px; border-radius:9px; font-size:10px; font-weight:600;
-               background:#dff3e4; color:#1d6b38; margin-left:6px; }
-</style>
-<h1 style="text-align: center;">RBT Translation Statistics</h1>
+<div class="sta" id="sta">
+  <h1>Translation Statistics</h1>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
-<style>
+  {% if progress.total %}
+  <p class="sta-lead"><b>{{ progress.done|floatformat:"0g" }} of {{ progress.total|floatformat:"0g" }} verses</b> are translated. That is {{ progress.percent|floatformat:1 }}% of the Bible: {% for t in progress.testaments %}{% if t.key == 'NT' %}{{ t.percent }}% of the New Testament{% else %}{{ t.percent }}% of the Old{% endif %}{% if not forloop.last %} and {% endif %}{% endfor %}.</p>
+  {% endif %}
+  <ul class="sta-figures">
+    {% if progress.total %}<li><b>{{ progress.chapters_done|floatformat:"0g" }}</b>chapters finished, of {{ progress.chapters_total|floatformat:"0g" }}</li>
+    <li><b>{{ progress.books_done }}</b>books finished</li>{% endif %}
+    {% if footnote_total %}<li><b>{{ footnote_total|floatformat:"0g" }}</b>footnotes, {{ footnotes.0|floatformat:"0g" }} on Hebrew and {{ footnotes.1|floatformat:"0g" }} on Greek</li>{% endif %}
+    {% if rhythm %}<li><b>{{ rhythm.days_worked|floatformat:"0g" }}</b>days worked since {{ rhythm.first_day|date:"F Y" }}</li>{% endif %}
+  </ul>
 
-
-.container {
-    max-width: 1400px;
-    margin: 0 auto;
-}
-
-
-
-.controls {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    margin-bottom: 30px;
-    flex-wrap: wrap;
-}
-
-.control-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #5d4524;
-    font-weight: 600;
-}
-
-select, button {
-    padding: 8px 16px;
-    border: 2px solid #c9b59b; /* muted tan */
-    border-radius: 6px;
-    background: #fffaf0;
-    cursor: pointer;
-    transition: all 0.2s;
-    color: #4b3621;
-    font-weight: 600;
-}
-
-select:hover, button:hover {
-    border-color: #a67c00; /* warm amber */
-    background-color: #fff3b0; /* pale yellow */
-    color: #4b3621;
-}
-
-button.active {
-    background: #a67c00;
-    color: #fffaf0;
-    border-color: #a67c00;
-}
-
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-    gap: 20px;
-
-    margin-bottom: 30px;
-}
-
-.stat-card {
-    background: #fffaf0;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(75, 54, 33, 0.1);
-    text-align: center;
-    color: #5d4524;
-}
-
-.stat-number {
-    font-size: 2.5em;
-    font-weight: bold;
-    color: #a67c00;
-    margin-bottom: 5px;
-}
-
-.stat-label {
-    color: #7a6040;
-    font-size: 0.9em;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.charts-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 30px;
-}
-
-.chart-container {
-    background: #fffaf0;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(75, 54, 33, 0.1);
-    color: #5d4524;
-}
-
-.chart-title {
-    font-size: 1.4em;
-    font-weight: 600;
-    margin-bottom: 20px;
-    color: #5d4524;
-}
-
-.chart-wrapper {
-    position: relative;
-    height: 400px;
-}
-
-.chart-wrapper.small {
-    height: 300px;
-}
-
-.two-column {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 30px;
-}
-
-.three-column {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 20px;
-}
-
-.loading {
-    text-align: center;
-    padding: 40px;
-    color: #7a6040;
-}
-
-.error {
-    background: #fdecea;
-    color: #a94442;
-    padding: 15px;
-    border-radius: 8px;
-    margin: 20px 0;
-    border: 1px solid #a94442;
-}
-
-.reference-list {
-    max-height: 400px;
-    overflow-y: auto;
-    color: #5d4524;
-}
-
-.reference-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 0;
-    border-bottom: 1px solid #f0e6d2;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.reference-item:hover {
-    background-color: #f7f1df;
-}
-
-.reference-name {
-    font-weight: 500;
-    color: #5d4524;
-}
-
-.reference-count {
-    background: #a67c00;
-    color: #fffaf0;
-    padding: 4px 8px;
-    border-radius: 12px;
-    font-size: 0.8em;
-    font-weight: 600;
-}
-
-@media (max-width: 768px) {
-    .two-column, .three-column {
-        grid-template-columns: 1fr;
-    }
-    
-    .controls {
-        flex-direction: column;
-        align-items: center;
-    }
-}
-</style>
-
-
-<div class="container">
-
-    <div class="controls">
-        <div class="control-group">
-            <label for="timeRange">Time Range:</label>
-            <select id="timeRange">
-                <option value="7">Last 7 days</option>
-                <option value="30">Last 30 days</option>
-                <option value="90">Last 90 days</option>
-                <option value="365">Last year</option>
-                <option value="all" selected>All Time</option>
-            </select>
-        </div>
-        <button id="refreshBtn">Refresh Data</button>
+  {% if progress.total %}
+  <section class="sta-card" aria-labelledby="sta-map">
+    <h2 id="sta-map">The Bible, chapter by chapter</h2>
+    <p class="sta-text">Each square is a chapter. Choose one to read it.</p>
+    <div class="sta-key"><span><i class="s4"></i>All verses</span><span><i class="s3"></i>Half or more</span><span><i class="s2"></i>Under half</span><span><i class="s1"></i>Single words only</span><span><i class="s0"></i>Not begun</span></div>
+    {% for t in progress.testaments %}
+    <div class="sta-testament"><h3>{% if t.key == 'OT' %}Old Testament{% else %}New Testament{% endif %}</h3><span>{{ t.done|floatformat:"0g" }} of {{ t.total|floatformat:"0g" }} verses</span></div>
+    <div class="sta-books">
+      {% for b in t.books %}<div class="sta-book">{% if b.slug %}<a href="{{ b.chapters.0.url }}">{{ b.name }}</a>{% else %}<span>{{ b.name }}</span>{% endif %}<div class="sta-ch">{% for c in b.chapters %}<a class="s{{ c.shade }}"{% if c.url %} href="{{ c.url }}"{% endif %} tabindex="-1" aria-label="{{ b.name }} {{ c.number }}, {{ c.done }} of {{ c.total }} verses"></a>{% endfor %}</div><b>{{ b.percent }}%</b></div>
+      {% endfor %}
     </div>
-    
-    <div id="loading" class="loading">
-        <p>Loading statistics...</p>
+    {% endfor %}
+    <p class="sta-foot">Counted from the texts themselves. The count includes first drafts still under review. “Single words only” means that some words of the chapter have been worked out, but no verse has been put together yet. Chapters follow the Hebrew numbering in some books.</p>
+  </section>
+  {% endif %}
+
+  {% if work.by_month %}
+  <section class="sta-card" aria-labelledby="sta-work">
+    <h2 id="sta-work">The work, month by month</h2>
+    <p class="sta-text">Since October 2026 AI helps to carry a decision about one word through every verse that uses it. One run touches hundreds of verses in minutes, so the number of saved changes jumps. The hours are the truer measure of the work.</p>
+
+    <h3>Hours of work</h3>
+    <div class="sta-plot">
+      {% for g in work.by_month.hours_grid %}<div class="sta-grid" style="bottom:{{ g.at|stringformat:'s' }}%"><span>{{ g.value|floatformat:"0g" }}</span></div>{% endfor %}
+      <div class="sta-cols">{% for m in work.by_month.months %}<div class="sta-col" data-tip="{{ m.date|date:'F Y' }}{% if m.current %} so far{% endif %}: about {{ m.hours }} hour{{ m.hours|pluralize }}"><i style="height:{{ m.hours_h|stringformat:'s' }}%"></i></div>{% endfor %}</div>
     </div>
-    
-    <div id="error" class="error" style="display: none;">
-        <p>Error loading data. Please try again.</p>
+    <div class="sta-years" aria-hidden="true">{% for m in work.by_month.months %}<span>{% if m.date.month == 1 or forloop.first %}{{ m.date.year }}{% endif %}</span>{% endfor %}</div>
+
+    <h3>Saved changes</h3>
+    <div class="sta-key"><span><i style="background:var(--mark)"></i>Saved one at a time</span><span><i style="background:var(--quiet)"></i>Saved in runs over many verses</span></div>
+    <div class="sta-plot low">
+      {% for g in work.by_month.saves_grid %}<div class="sta-grid" style="bottom:{{ g.at|stringformat:'s' }}%"><span>{{ g.value|floatformat:"0g" }}</span></div>{% endfor %}
+      <div class="sta-cols">{% for m in work.by_month.months %}<div class="sta-col" data-tip="{{ m.date|date:'F Y' }}{% if m.current %} so far{% endif %}: {{ m.single|floatformat:'0g' }} one at a time{% if m.bulk %}, {{ m.bulk|floatformat:'0g' }} in runs{% endif %}">{% if m.bulk %}<i class="q" style="height:{{ m.bulk_h|stringformat:'s' }}%"></i>{% endif %}<i style="height:{{ m.single_h|stringformat:'s' }}%"></i></div>{% endfor %}</div>
     </div>
-    
-    <div id="dashboard" style="display: none;">
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-number" id="totalUpdates">-</div>
-                <div class="stat-label">Total Updates</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number" id="uniqueReferences">-</div>
-                <div class="stat-label">Unique Verses</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number" id="avgDaily">-</div>
-                <div class="stat-label">Avg Daily Updates</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number" id="mostActiveDay">-</div>
-                <div class="stat-label">Peak Day Updates</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number" id="oldTestamentFootnotes">-</div>
-                <div class="stat-label">Hebrew Footnotes</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number" id="newTestamentFootnotes">-</div>
-                <div class="stat-label">Greek Footnotes</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number" id="bibleCompletion">-</div>
-                <div class="stat-label">Real Bible Completed</div>
-            </div>
-        </div>
-        
-        <div class="charts-grid">
-            <div class="chart-container">
-                <h3 class="chart-title">Daily Updates Over Time</h3>
-                <div class="chart-wrapper">
-                    <canvas id="dailyChart"></canvas>
-                </div>
-            </div>
-            
-            <div class="two-column">
-                <div class="chart-container">
-                    <h3 class="chart-title">Weekly Trend</h3>
-                    <div class="chart-wrapper small">
-                        <canvas id="weeklyChart"></canvas>
-                    </div>
-                </div>
-                <div class="chart-container">
-                    <h3 class="chart-title">Most Updated/Changed Verses</h3>
-                    Some verses are more difficult than others...
-                    <div class="reference-list" id="referenceList">
-                    </div>
-                </div>
-            </div>
-            
-            <div class="three-column">
-                <div class="chart-container">
-                    <h3 class="chart-title">Hour of Day Pattern</h3>
-                    <div class="chart-wrapper small">
-                        <canvas id="hourlyChart"></canvas>
-                    </div>
-                </div>
-                <div class="chart-container">
-                    <h3 class="chart-title">Day of Week Pattern</h3>
-                    <div class="chart-wrapper small">
-                        <canvas id="weekdayChart"></canvas>
-                    </div>
-                </div>
-                <div class="chart-container">
-                    <h3 class="chart-title">Monthly Overview</h3>
-                    <div class="chart-wrapper small">
-                        <canvas id="monthlyChart"></canvas>
-                    </div>
-                </div>
-            </div>
+    <div class="sta-years" aria-hidden="true">{% for m in work.by_month.months %}<span>{% if m.date.month == 1 or forloop.first %}{{ m.date.year }}{% endif %}</span>{% endfor %}</div>
 
-        </div>
+    <details><summary>Show the numbers</summary>
+      <div class="sta-scroll"><table><thead><tr><th>Month</th><th class="n">Hours</th><th class="n">One at a time</th><th class="n">In runs</th></tr></thead><tbody>
+      {% for m in work.by_month.months reversed %}<tr><td>{{ m.date|date:"F Y" }}</td><td class="n">{{ m.hours }}</td><td class="n">{{ m.single|floatformat:"0g" }}</td><td class="n">{{ m.bulk|floatformat:"0g" }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </details>
+    <p class="sta-foot">Hours count ten minutes for each stretch in which something was saved, so reading and study without a save are not in them. A run is {{ bulk_per_minute }} or more saves in one minute; no minute before October 2026 has that many. <a href="{% url 'updates' %}">See every day of the work</a> on the updates page.</p>
+  </section>
+  {% endif %}
 
+  {% if work.verses %}
+  <section class="sta-card" aria-labelledby="sta-verses">
+    <h2 id="sta-verses">The verses gone back to most</h2>
+    <p class="sta-text">Some verses are more difficult than others. This is how many times each was saved, its footnotes included.</p>
+    <div class="sta-bars sta-verses">
+      {% for v in work.verses %}<div class="sta-bar"><a href="{{ v.url }}">{{ v.reference }}</a><i style="width:{{ v.width|stringformat:'s' }}%"></i><b>{{ v.saves|floatformat:"0g" }}</b></div>
+      {% endfor %}
     </div>
+  </section>
+  {% endif %}
 
-        <!-- ── Translation coverage (public) ─────────────────────────── -->
-        <div id="coverageSections">
-        <div class="chart-container">
-            <h3 class="chart-title">Translation Coverage by Language</h3>
-            <p class="cov-note" id="covSummary">Loading coverage&hellip;</p>
-            <div class="cov-scroll">
-                <table class="cov-table" id="covLangTable">
-                    <thead>
-                        <tr><th>Language</th><th style="width:190px;">New Testament progress</th>
-                            <th class="cov-n">Verses</th><th class="cov-n">Footnotes</th><th class="cov-n">Books</th></tr>
-                    </thead>
-                    <tbody id="covLangBody"></tbody>
-                </table>
-            </div>
-        </div>
+  <section class="sta-card" id="sta-languages" aria-labelledby="sta-lang" hidden>
+    <h2 id="sta-lang">In other languages</h2>
+    <p class="sta-text" id="sta-lang-sum"></p>
+    <h3>Share of the New Testament</h3>
+    <div class="sta-bars" id="sta-lang-bars"></div>
+    <details id="sta-lang-more" hidden><summary></summary><div class="sta-bars"></div></details>
+    <details><summary>Show by book</summary>
+      <div class="sta-scroll"><table><thead><tr><th>Book</th><th class="n">Verses</th><th class="n">Languages</th><th class="n">Verses in all languages</th></tr></thead><tbody id="sta-lang-books"></tbody></table></div>
+    </details>
+  </section>
 
-        <div class="chart-container">
-            <h3 class="chart-title">Coverage by Book</h3>
-            <p class="cov-note">New Testament books, with how many languages each has been translated into.</p>
-            <div class="cov-scroll">
-                <table class="cov-table" id="covBookTable">
-                    <thead>
-                        <tr><th>Book</th><th class="cov-n">Chapters</th><th class="cov-n">Verses</th>
-                            <th class="cov-n">Languages</th><th class="cov-n">Translated verses</th></tr>
-                    </thead>
-                    <tbody id="covBookBody"></tbody>
-                </table>
-            </div>
-        </div>
-        </div><!-- /#coverageSections -->
+  <div class="sta-tip" hidden></div>
 </div>
 
 <script>
-let charts = {};
+(function () {
+  var box = document.getElementById('sta'), tip = box.querySelector('.sta-tip');
+  function show(e) {
+    var t = e.target.closest('.sta-ch a, .sta-col');
+    if (!t) { tip.hidden = true; return; }
+    tip.textContent = t.dataset.tip || t.getAttribute('aria-label');
+    tip.hidden = false;
+    var b = box.getBoundingClientRect(), r = t.getBoundingClientRect();
+    tip.style.left = Math.max(0, Math.min(b.width - tip.offsetWidth, r.left + r.width / 2 - b.left - tip.offsetWidth / 2)) + 'px';
+    tip.style.top = (r.top - b.top - tip.offsetHeight - 6) + 'px';
+  }
+  box.addEventListener('pointerover', show);
+  box.addEventListener('pointerdown', show);
+  box.addEventListener('pointerleave', function () { tip.hidden = true; });
 
-async function loadData() {
-    const timeRange = document.getElementById('timeRange').value;
-    const loading = document.getElementById('loading');
-    const error = document.getElementById('error');
-    const dashboard = document.getElementById('dashboard');
-
-    loading.style.display = 'block';
-    error.style.display = 'none';
-    dashboard.style.display = 'none';
-
-    try {
-        let endpoint = 'https://read.realbible.tech/stats/';
-
-        if (timeRange === 'all') {
-            endpoint += `?days=all`;
-        } else {
-            endpoint += `?days=${timeRange}`;
-        }
-        const response = await fetch(endpoint);
-
-        const responseText = await response.text();
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}: ${responseText}`);
-        }
-
-        let data;
-        try {
-            data = JSON.parse(responseText);
-        } catch (parseError) {
-            console.error('JSON parse error:', parseError);
-            console.error('Response text:', responseText);
-            throw new Error(`Invalid JSON response: ${responseText.substring(0, 200)}...`);
-        }
-
-        if (data.error) {
-            console.error('Server error:', data.error);
-            console.error('Traceback:', data.traceback);
-            throw new Error(`Server error: ${data.error}`);
-        }
-
-        updateDashboard(data);
-
-        loading.style.display = 'none';
-        dashboard.style.display = 'block';
-    } catch (err) {
-        console.error('Error loading data:', err);
-        document.getElementById('error').innerHTML = `
-            <p><strong>Error loading data:</strong></p>
-            <p>${err.message}</p>
-            <p>Check the browser console for more details.</p>
-        `;
-        loading.style.display = 'none';
-        error.style.display = 'block';
-    }
-}
-
-function updateDashboard(data) {
-    document.getElementById('totalUpdates').textContent = data.summary.total_updates.toLocaleString();
-    document.getElementById('uniqueReferences').textContent = data.summary.unique_references.toLocaleString();
-    document.getElementById('avgDaily').textContent = data.summary.average_daily;
-    document.getElementById('mostActiveDay').textContent = data.summary.most_active_day ? data.summary.most_active_day.count : 0;
-    document.getElementById('oldTestamentFootnotes').textContent = data.summary.ot_footnote_count.toLocaleString();
-    document.getElementById('newTestamentFootnotes').textContent = data.summary.nt_footnote_count.toLocaleString();
-    document.getElementById('bibleCompletion').textContent =
-    data.bible_completion.percentage_complete.toFixed(1) + '%';
-
-    updateDailyChart(data.daily_updates);
-    updateWeeklyChart(data.weekly_updates);
-    updateHourlyChart(data.hourly_pattern);
-    updateWeekdayChart(data.weekday_pattern);
-    updateMonthlyChart(data.monthly_updates);
-    updateReferenceList(data.top_references);
-}
-
-function updateDailyChart(data) {
-    const ctx = document.getElementById('dailyChart').getContext('2d');
-
-    if (charts.daily) charts.daily.destroy();
-
-    charts.daily = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: data.map(d => d.date),
-            datasets: [{
-                label: 'Daily Updates',
-                data: data.map(d => d.count),
-                borderColor: '#a67c00',            // warm amber (brownish)
-                backgroundColor: 'rgba(166, 124, 0, 0.1)',
-                borderWidth: 2,
-                fill: true,
-                tension: 0.4
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    grid: {
-                        color: 'rgba(75, 54, 33, 0.1)' // subtle brown grid
-                    }
-                },
-                x: {
-                    grid: {
-                        display: false
-                    }
-                }
-            },
-            plugins: {
-                legend: {
-                    display: false
-                }
-            }
-        }
+  function el(tag, text, name) { var n = document.createElement(tag); if (text != null) n.textContent = text; if (name) n.className = name; return n; }
+  function num(n) { return Number(n).toLocaleString('en-US'); }
+  fetch('/api/translation/coverage/').then(function (r) { return r.json(); }).then(function (d) {
+    if (d.status !== 'ok' || !d.languages.length) return;
+    document.getElementById('sta-lang-sum').textContent = 'Machine translations made from the English of the RBT: ' + num(d.summary.translated_verses) +
+      ' verses and ' + num(d.summary.translated_notes) + ' footnotes in ' + d.summary.languages_available + ' languages.';
+    var bars = document.getElementById('sta-lang-bars'), most = d.languages[0].pct || 1;
+    var FIRST = 12, more = document.getElementById('sta-lang-more'), rest = d.languages.length - FIRST;
+    if (rest > 0) { more.hidden = false; more.querySelector('summary').textContent = 'Show the other ' + rest + ' languages'; }
+    d.languages.forEach(function (l, i) {
+      var row = el('div', null, 'sta-bar'), bar = el('i');
+      bar.style.width = Math.max(1, 100 * l.pct / most) + '%';
+      row.appendChild(el('span', l.label)); row.appendChild(bar); row.appendChild(el('b', l.pct + '%')); (i < FIRST ? bars : more.querySelector('.sta-bars')).appendChild(row);
     });
-}
-
-function updateWeeklyChart(data) {
-    const ctx = document.getElementById('weeklyChart').getContext('2d');
-
-    if (charts.weekly) charts.weekly.destroy();
-
-    charts.weekly = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: data.map(d => new Date(d.week).toLocaleDateString()),
-            datasets: [{
-                label: 'Weekly Updates',
-                data: data.map(d => d.count),
-                backgroundColor: '#5d4524',        // medium brown
-                borderRadius: 4
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    grid: {
-                        color: 'rgba(75, 54, 33, 0.1)'
-                    }
-                }
-            },
-            plugins: {
-                legend: {
-                    display: false
-                }
-            }
-        }
+    var body = document.getElementById('sta-lang-books');
+    d.books.forEach(function (b) {
+      var tr = el('tr');
+      tr.appendChild(el('td', b.book));
+      [b.verses, b.languages, b.translated_verses].forEach(function (n) { tr.appendChild(el('td', num(n), 'n')); });
+      body.appendChild(tr);
     });
-}
-
-function updateHourlyChart(data) {
-    const ctx = document.getElementById('hourlyChart').getContext('2d');
-
-    if (charts.hourly) charts.hourly.destroy();
-
-    charts.hourly = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: data.map(d => `${d.hour}:00`),
-            datasets: [{
-                label: 'Updates by Hour',
-                data: data.map(d => d.count),
-                backgroundColor: '#c9b59b',        // muted tan
-                borderRadius: 2
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    grid: {
-                        color: 'rgba(75, 54, 33, 0.1)'
-                    }
-                }
-            },
-            plugins: {
-                legend: {
-                    display: false
-                }
-            }
-        }
-    });
-}
-
-function updateWeekdayChart(data) {
-    const ctx = document.getElementById('weekdayChart').getContext('2d');
-
-    if (charts.weekday) charts.weekday.destroy();
-
-    charts.weekday = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: data.map(d => d.day.substring(0, 3)),
-            datasets: [{
-                data: data.map(d => d.count),
-                backgroundColor: [
-                    '#a94442', // muted red
-                    '#b35c17', // burnt orange
-                    '#a67c00', // warm amber
-                    '#ad8b00', // golden brown
-                    '#5d4524', // medium brown
-                    '#7a6040', // taupe brown
-                    '#c9b59b'  // muted tan
-                ]
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: {
-                        color: '#5d4524'
-                    }
-                }
-            }
-        }
-    });
-}
-
-function updateMonthlyChart(data) {
-    const ctx = document.getElementById('monthlyChart').getContext('2d');
-
-    if (charts.monthly) charts.monthly.destroy();
-
-    if (data.length === 0) {
-        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-        ctx.fillStyle = '#5d4524';
-        ctx.textAlign = 'center';
-        ctx.font = '16px sans-serif';
-        ctx.fillText('No monthly data available', ctx.canvas.width / 2, ctx.canvas.height / 2);
-        return;
-    }
-
-    charts.monthly = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: data.map(d => d.month),
-            datasets: [{
-                label: 'Monthly Updates',
-                data: data.map(d => d.count),
-                borderColor: '#7a6040',            // taupe brown
-                backgroundColor: 'rgba(122, 96, 64, 0.1)',
-                borderWidth: 2,
-                fill: true
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    grid: {
-                        color: 'rgba(75, 54, 33, 0.1)'
-                    }
-                }
-            },
-            plugins: {
-                legend: {
-                    display: false
-                }
-            }
-        }
-    });
-}
-
-// Public translation coverage. Loaded independently of the update statistics
-// above so a failure in one panel cannot blank the other.
-async function loadCoverage() {
-    // Hoist out of #dashboard if the parser nested us there: that element stays
-    // display:none until loadData() succeeds, and coverage loads independently.
-    try {
-        const wrap = document.getElementById('coverageSections');
-        const dash = document.getElementById('dashboard');
-        if (wrap && dash && dash.contains(wrap) && dash.parentNode) {
-            dash.parentNode.insertBefore(wrap, dash.nextSibling);
-        }
-    } catch (e) { /* placement is cosmetic; never block the data */ }
-
-    try {
-        const res = await fetch('/api/translation/coverage/');
-        const data = await res.json();
-        if (data.status !== 'ok') throw new Error(data.message || 'unavailable');
-
-        const s = data.summary;
-        document.getElementById('covSummary').textContent =
-            s.languages_available + ' of ' + s.languages_total + ' languages started \u00b7 ' +
-            s.translated_verses.toLocaleString() + ' translated verses and ' +
-            s.translated_notes.toLocaleString() + ' translated footnotes across ' +
-            s.books + ' New Testament books (' + s.source_verses.toLocaleString() + ' verses).';
-
-        const langBody = document.getElementById('covLangBody');
-        langBody.innerHTML = '';
-        data.languages.forEach(function (e) {
-            const tr = document.createElement('tr');
-            tr.innerHTML =
-                '<td>' + e.label + ' <span style="color:#aaa;">' + e.code + '</span>' +
-                    (e.state === 'complete' ? '<span class="cov-badge">complete</span>' : '') + '</td>' +
-                '<td><div class="cov-bar"><span style="width:' + e.pct + '%;"></span></div>' +
-                    '<span class="cov-pct">' + e.pct + '%</span></td>' +
-                '<td class="cov-n">' + e.verses.toLocaleString() + '</td>' +
-                '<td class="cov-n">' + e.notes.toLocaleString() + '</td>' +
-                '<td class="cov-n">' + e.books + '</td>';
-            langBody.appendChild(tr);
-        });
-
-        const bookBody = document.getElementById('covBookBody');
-        bookBody.innerHTML = '';
-        data.books.forEach(function (b) {
-            const tr = document.createElement('tr');
-            tr.innerHTML =
-                '<td>' + b.book + '</td>' +
-                '<td class="cov-n">' + b.chapters + '</td>' +
-                '<td class="cov-n">' + b.verses.toLocaleString() + '</td>' +
-                '<td class="cov-n">' + b.languages + '</td>' +
-                '<td class="cov-n">' + b.translated_verses.toLocaleString() + '</td>';
-            bookBody.appendChild(tr);
-        });
-    } catch (err) {
-        document.getElementById('covSummary').textContent = 'Coverage statistics are unavailable right now.';
-        console.error('coverage load failed', err);
-    }
-}
-
-function updateReferenceList(data) {
-    const container = document.getElementById('referenceList');
-    container.innerHTML = '';
-
-    data.forEach((ref, index) => {
-        const item = document.createElement('div');
-        item.className = 'reference-item';
-        // ref.link is null for references we cannot resolve to a verse page
-        // (malformed entries like "Mat-3" or "Eze.16.4 - 11"). Without this
-        // guard the template literal rendered href="None" and 404'd.
-        const label = ref.link
-            ? `<a href="${ref.link}" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">${ref.reference}</a>`
-            : `<span style="color: inherit;">${ref.reference}</span>`;
-        item.innerHTML = `
-            <span class="reference-name">
-                #${index + 1}
-                ${label}
-            </span>
-            <span class="reference-count">${ref.count}</span>
-        `;
-        container.appendChild(item);
-    });
-}
-
-// Event listeners
-document.getElementById('timeRange').addEventListener('change', loadData);
-document.getElementById('refreshBtn').addEventListener('click', function () {
-    loadData();
-    loadCoverage();
-});
-
-// Initial load
-loadData();
-loadCoverage();
+    document.getElementById('sta-languages').hidden = false;
+  }).catch(function () { /* the section stays hidden */ });
+})();
 </script>
-
 {% endblock %}

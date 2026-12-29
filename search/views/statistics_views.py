@@ -7,6 +7,7 @@ import re
 from collections import defaultdict
 from datetime import datetime, timedelta
 
+from django.core.cache import cache
 from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.csrf import csrf_exempt
@@ -20,6 +21,7 @@ logger = logging.getLogger(__name__)
 from search.models import TranslationUpdates
 from search.db_utils import execute_query
 from search.seo_utils import _get_verse_url
+from search.statistics_page import progress
 from translate.translator import convert_book_name
 
 
@@ -45,8 +47,6 @@ def footnote_counts():
     Greek = every NT book's <book>_footnotes table, one per footnote id.
     Cached for 10 minutes: the landing page asks for these on every visit.
     """
-    from django.core.cache import cache
-
     cached = cache.get(FOOTNOTE_COUNTS_CACHE_KEY)
     if cached:
         return tuple(cached)
@@ -103,8 +103,24 @@ def update_count(request):
 
 
 def update_statistics_view(request):
-    """Render the statistics dashboard page."""
-    return render(request, 'statistics.html')
+    """The statistics page: what is translated, the work by month, the verses gone back to."""
+    from search import statistics_page
+    from search.updates_page import work_rhythm
+
+    context = {'bulk_per_minute': statistics_page.BULK_PER_MINUTE}
+    for name, load in (('progress', statistics_page.progress), ('work', statistics_page.work),
+                       ('rhythm', work_rhythm), ('footnotes', footnote_counts)):
+        try:
+            context[name] = load()
+        except Exception:
+            logger.exception('statistics page: %s unavailable', name)
+            context[name] = None  # that part is left out; the rest of the page still shows
+    if context['footnotes']:
+        context['footnote_total'] = sum(context['footnotes'])
+    return render(request, 'statistics.html', context)
+
+
+STATISTICS_API_CACHE_KEY = 'statistics_api_v2'
 
 
 @csrf_exempt
@@ -120,11 +136,16 @@ def update_statistics_api(request):
     - Daily/weekly/monthly aggregations
     - Top 100 most updated references
     - Hourly and weekday patterns
-    - Bible completion percentage
+    - Bible completion, counted from the translated texts (the front page shows it)
     - OT and NT footnote counts
     """
     try:
         days_param = request.GET.get('days', '30')
+        # The front page asks for days=all on every visit and it reads the whole log.
+        if days_param == 'all':
+            cached = cache.get(STATISTICS_API_CACHE_KEY)
+            if cached:
+                return JsonResponse(cached)
         end_date = datetime.now()
 
         # Handle "all" case for days parameter
@@ -262,11 +283,11 @@ def update_statistics_api(request):
 
         # 7. Summary statistics
         total_updates = base_queryset.count()
-        unique_references = base_queryset.values('reference').distinct().count()
         avg_daily = total_updates / max(days_back, 1)
 
-        TOTAL_BIBLE_VERSES = 31102
-        bible_completion_percentage = round((unique_references / TOTAL_BIBLE_VERSES) * 100, 2)
+        # Verses that hold a translation. Counting the references in the log, as this once
+        # did, also counted footnotes and other books.
+        translated = progress()
 
         # 8. Most active day
         most_active_day = max(complete_daily_data, key=lambda x: x['count']) if complete_daily_data else None
@@ -274,10 +295,10 @@ def update_statistics_api(request):
         # 9. Footnote counts (counted from the notes themselves, cached briefly)
         ot_footnote_count, nt_footnote_count = footnote_counts()
 
-        return JsonResponse({
+        data = {
             'summary': {
                 'total_updates': total_updates,
-                'unique_references': unique_references,
+                'unique_references': translated['done'],
                 'ot_footnote_count': ot_footnote_count,
                 'nt_footnote_count': nt_footnote_count,
                 'average_daily': round(avg_daily, 0),
@@ -305,11 +326,14 @@ def update_statistics_api(request):
             'hourly_pattern': hourly_pattern,
             'weekday_pattern': weekday_pattern,
             'bible_completion': {
-                'unique_verses': unique_references,
-                'total_verses': TOTAL_BIBLE_VERSES,
-                'percentage_complete': bible_completion_percentage
+                'unique_verses': translated['done'],
+                'total_verses': translated['total'],
+                'percentage_complete': translated['percent']
             }
-        })
+        }
+        if days_param == 'all':
+            cache.set(STATISTICS_API_CACHE_KEY, data, 10 * 60)
+        return JsonResponse(data)
 
     except Exception:
         logger.exception('statistics API failed')
