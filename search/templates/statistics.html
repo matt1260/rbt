@@ -20,7 +20,7 @@
 .sta-key{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin:0 0 1.4rem;font:400 .8rem/1.4 var(--ui);color:var(--stone)}
 .sta-key span{display:inline-flex;align-items:center;gap:.4rem}
 .sta-key i{width:13px;height:13px;border-radius:2px}
-.s0{background:#fff;box-shadow:inset 0 0 0 1px #d9cfc0}.s1{background:#f1e6d4}.s2{background:#dcbd92}.s3{background:#b98a52}.s4{background:#75491c}
+.s0{background:#fff;box-shadow:inset 0 0 0 1px #d9cfc0}.s1{background:#f1e6d4}.s2{background:#dcbd92}.s3{background:#b98a52}.s5{background:#75491c}.s4{background:radial-gradient(circle,#fffdf9 0 2px,#75491c 2.6px)}
 .sta-testament{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 .8rem;padding:0 0 .4rem;border-bottom:1px solid var(--line)}
 .sta-testament h3{margin:0}
 .sta-testament span{font:400 .82rem/1.4 var(--ui);color:var(--stone)}
@@ -76,15 +76,15 @@
   <section class="sta-card" aria-labelledby="sta-map">
     <h2 id="sta-map">The Bible, chapter by chapter</h2>
     <p class="sta-text">Each square is a chapter. Choose one to read it.</p>
-    <div class="sta-key"><span><i class="s4"></i>All verses</span><span><i class="s3"></i>Half or more</span><span><i class="s2"></i>Under half</span><span><i class="s1"></i>Single words only</span><span><i class="s0"></i>Not begun</span></div>
+    <div class="sta-key"><span><i class="s5"></i>All verses</span><span><i class="s4"></i>All but one or two</span><span><i class="s3"></i>Half or more</span><span><i class="s2"></i>Under half</span><span><i class="s1"></i>Hebrew literal only</span><span><i class="s0"></i>Not begun</span></div>
     {% for t in progress.testaments %}
     <div class="sta-testament"><h3>{% if t.key == 'OT' %}Old Testament{% else %}New Testament{% endif %}</h3><span>{{ t.done|floatformat:"0g" }} of {{ t.total|floatformat:"0g" }} verses</span></div>
     <div class="sta-books">
-      {% for b in t.books %}<div class="sta-book">{% if b.slug %}<a href="{{ b.chapters.0.url }}">{{ b.name }}</a>{% else %}<span>{{ b.name }}</span>{% endif %}<div class="sta-ch">{% for c in b.chapters %}<a class="s{{ c.shade }}"{% if c.url %} href="{{ c.url }}"{% endif %} tabindex="-1" aria-label="{{ b.name }} {{ c.number }}, {{ c.done }} of {{ c.total }} verses"></a>{% endfor %}</div><b>{{ b.percent }}%</b></div>
+      {% for b in t.books %}<div class="sta-book">{% if b.slug %}<a href="{{ b.chapters.0.url }}">{{ b.name }}</a>{% else %}<span>{{ b.name }}</span>{% endif %}<div class="sta-ch">{% for c in b.chapters %}<a class="s{{ c.shade }}"{% if c.url %} href="{{ c.url }}"{% endif %} tabindex="-1" aria-label="{{ b.name }} {{ c.number }}, {{ c.done }} of {{ c.total }} verses{% if c.missing %}, not yet verse {{ c.missing }}{% endif %}"></a>{% endfor %}</div><b>{{ b.percent }}%</b></div>
       {% endfor %}
     </div>
     {% endfor %}
-    <p class="sta-foot">Counted from the texts themselves. The count includes first drafts still under review. “Single words only” means that some words of the chapter have been worked out, but no verse has been put together yet. Chapters follow the Hebrew numbering in some books.</p>
+    <p class="sta-foot">Counted from the texts themselves. The count includes first drafts still under review. The Hebrew literal, which stands in where a verse has no word-for-word text yet, does not count, nor do verses the oldest Greek manuscripts leave out. Chapters follow the Hebrew numbering in some books.</p>
   </section>
   {% endif %}
 

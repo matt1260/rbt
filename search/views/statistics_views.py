@@ -120,7 +120,7 @@ def update_statistics_view(request):
     return render(request, 'statistics.html', context)
 
 
-STATISTICS_API_CACHE_KEY = 'statistics_api_v2'
+STATISTICS_API_CACHE_KEY = 'statistics_api_v3'
 
 
 @csrf_exempt

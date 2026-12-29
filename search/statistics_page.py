@@ -15,7 +15,7 @@ from search.seo_utils import book_to_slug
 from search.updates_page import reference_link
 from translate.translator import convert_book_name
 
-PROGRESS_CACHE_KEY = 'statistics_progress_v1'
+PROGRESS_CACHE_KEY = 'statistics_progress_v2'
 WORK_CACHE_KEY = 'statistics_work_v1'
 CACHE_SECONDS = 60 * 60
 
@@ -28,22 +28,31 @@ _TEXT = "btrim(regexp_replace(regexp_replace(coalesce({col}, ''), '<[^>]*>', ' '
 _SENTENCE = "array_length(string_to_array(" + _TEXT + ", ' '), 1) > 3"
 
 
+# Verses the oldest manuscripts leave out. The Greek table keeps their numbers; they count
+# only where they have been translated all the same.
+_LATER_VERSES = (
+    "('Mat',17,21),('Mat',18,11),('Mat',23,14),('Mar',7,16),('Mar',9,44),('Mar',9,46),('Mar',11,26),('Mar',15,28),"
+    "('Luk',17,36),('Luk',23,17),('Joh',5,4),('Act',8,37),('Act',15,34),('Act',24,7),('Act',28,29),('Rom',16,24)")
+
+
 def _shade(total, done, words):
-    """Map shade of a chapter: 0 nothing, 1 words only, 2 under half, 3 half or more, 4 all."""
+    """Map shade of a chapter: 0 nothing, 1 the Hebrew literal only, 2 under half,
+    3 half or more, 4 all but one or two verses, 5 all."""
     if done >= total > 0:
-        return 4
+        return 5
     if done * 2 >= total > 0:
-        return 3
+        return 4 if total - done <= 2 else 3
     if done:
         return 2
     return 1 if words else 0
 
 
 def summarize_chapters(rows):
-    """Rows (testament, book code, chapter, verses, translated, words only), in Bible order,
-    → totals, testaments and books with their chapters."""
+    """Rows (testament, book code, chapter, verses, translated, in the Hebrew literal only,
+    numbers of the verses not translated), in Bible order → totals, testaments and books with
+    their chapters."""
     testaments = []
-    for testament, code, chapter, total, done, words in rows:
+    for testament, code, chapter, total, done, words, missing in rows:
         if not testaments or testaments[-1]['key'] != testament:
             testaments.append({'key': testament, 'total': 0, 'done': 0, 'words': 0, 'books': []})
         section = testaments[-1]
@@ -52,8 +61,10 @@ def summarize_chapters(rows):
             section['books'].append({'code': code, 'name': name, 'slug': book_to_slug(name),
                                      'total': 0, 'done': 0, 'words': 0, 'chapters': []})
         book = section['books'][-1]
+        shade = _shade(total, done, words)
         book['chapters'].append({
-            'number': chapter, 'total': total, 'done': done, 'shade': _shade(total, done, words),
+            'number': chapter, 'total': total, 'done': done, 'shade': shade,
+            'missing': ' and '.join(str(v) for v in missing or ()) if shade == 4 else '',
             'url': reverse('chapter_seo_view', args=[book['slug'], chapter]) if book['slug'] else None,
         })
         for level in (section, book):
@@ -70,7 +81,7 @@ def summarize_chapters(rows):
         'done': done,
         'words': sum(t['words'] for t in testaments),
         'percent': round(100 * done / total, 2) if total else 0,
-        'chapters_done': sum(c['shade'] == 4 for b in books for c in b['chapters']),
+        'chapters_done': sum(c['shade'] == 5 for b in books for c in b['chapters']),
         'chapters_total': sum(len(b['chapters']) for b in books),
         'books_done': sum(b['done'] == b['total'] for b in books),
     }
@@ -84,21 +95,29 @@ def percent(done, total):
 
 
 def progress():
-    """What is translated, by chapter. Cached for an hour."""
+    """What is translated, by chapter. Cached for an hour.
+
+    A verse of the OT counts when it has its word-for-word text (Genesis: rbt_reader). The
+    Hebrew literal, which stands in for it in the reader, does not count.
+    """
     data = cache.get(PROGRESS_CACHE_KEY)
     if data is None:
+        def counts(done, literal, verse):
+            return ("COUNT(*), COUNT(*) FILTER (WHERE " + done + "), "
+                    "COUNT(*) FILTER (WHERE " + literal + " AND (" + done + ") IS NOT TRUE), "
+                    "array_agg(" + verse + " ORDER BY " + verse + ") FILTER (WHERE (" + done + ") IS NOT TRUE) ")
+
         genesis = execute_query(
-            "SELECT 'OT', 'Gen', chapter, COUNT(*), COUNT(*) FILTER (WHERE " + _TEXT.format(col='html') + " <> ''), 0 "
-            "FROM public.genesis GROUP BY chapter ORDER BY chapter", fetch='all') or []
-        sentence, words = _SENTENCE.format(col='html'), _SENTENCE.format(col='literal')
+            "SELECT 'OT', 'Gen', chapter, " + counts(_SENTENCE.format(col='rbt_reader'), _SENTENCE.format(col='html'), 'verse')
+            + "FROM public.genesis GROUP BY chapter ORDER BY chapter", fetch='all') or []
         hebrew = execute_query(
-            "SELECT 'OT', book, chapter::int, COUNT(*), COUNT(*) FILTER (WHERE " + sentence + "), "
-            "COUNT(*) FILTER (WHERE " + words + " AND (" + sentence + ") IS NOT TRUE) "
-            "FROM old_testament.ot WHERE book <> 'Gen' GROUP BY book, chapter::int "
+            "SELECT 'OT', book, chapter::int, " + counts(_SENTENCE.format(col='html'), _SENTENCE.format(col='literal'), 'verse::int')
+            + "FROM old_testament.ot WHERE book <> 'Gen' GROUP BY book, chapter::int "
             "ORDER BY MIN(MIN(id)) OVER (PARTITION BY book), chapter::int", fetch='all') or []
+        translated = _TEXT.format(col='rbt') + " <> ''"
         greek = execute_query(
-            "SELECT 'NT', book, chapter, COUNT(*), COUNT(*) FILTER (WHERE " + _TEXT.format(col='rbt') + " <> ''), 0 "
-            "FROM new_testament.nt GROUP BY book, chapter "
+            "SELECT 'NT', book, chapter, " + counts(translated, 'FALSE', 'startverse')
+            + "FROM new_testament.nt WHERE " + translated + " OR (book, chapter, startverse) NOT IN (" + _LATER_VERSES + ") GROUP BY book, chapter "
             "ORDER BY MIN(MIN(canon_order)) OVER (PARTITION BY book), chapter", fetch='all') or []
         data = summarize_chapters(list(genesis) + list(hebrew) + list(greek))
         if genesis and hebrew and greek:
