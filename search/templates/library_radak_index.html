@@ -24,6 +24,8 @@
     {% else %}<p class="ln-none">Nothing found for “{{ query }}”.{% if letters|length < 22 %} Only {{ letters|length }} of the 22 letters are translated so far.{% endif %} Try the three letters of the root.</p>{% endif %}
 {% endif %}
 
+{% if introduction %}<p class="mn-intro"><a href="{{ introduction }}">Radak’s introduction</a>: why he explains hard words from other languages, and what he asks of everyone who copies the book.</p>{% endif %}
+
 {% for l in letters %}<section class="mn-group" id="{{ l.name|lower }}">
 <h2 class="ln-h2">{{ l.name }} <span lang="he">{{ l.letter }}</span><small>{{ l.entries|length }} roots</small></h2>
 <ul class="mn-list">{% for e in l.entries %}<li><a lang="he" dir="rtl" href="{{ e.href }}">{{ e.headword }}</a>{% if e.gloss %}<span title="{{ e.gloss }}">{{ e.gloss }}</span>{% endif %}</li>{% endfor %}</ul>

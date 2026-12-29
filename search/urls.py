@@ -8,7 +8,7 @@ from .views.word_views import (greek_word_occurrences, hebrew_word_occurrences, 
                                word_fuerst, word_grammar, word_jastrow, word_notes, word_qumran, word_renderings, word_scrolls)
 from .views.signs_views import sign_detail, sign_thumb, signs_page, verse_card
 from .views.library_views import (buhl_index, buhl_page, commentators_chapter, commentators_index, fuerst_index, fuerst_page,
-                                  gkc_index, gkc_section, lane_index, lane_letter, lane_root, menahem_index, menahem_letter,
+                                  gkc_index, gkc_section, library_introduction, lane_index, lane_letter, lane_root, menahem_index, menahem_letter,
                                   radak_entry, radak_index, scroll_text, scrolls_index)
 from .views.research_views import research_page
 from translate import views as translate_views
@@ -123,8 +123,10 @@ urlpatterns = [
     path('library/commentators/', commentators_index, name='library_commentators'),
     path('library/commentators/<slug:book>/<int:chapter>/', commentators_chapter, name='library_commentators_chapter'),
     path('library/radak/', radak_index, name='library_radak'),
+    path('library/radak/introduction/', library_introduction, {'work': 'radak'}, name='library_radak_introduction'),
     path('library/radak/<str:root>/', radak_entry, name='library_radak_entry'),
     path('library/menahem/', menahem_index, name='library_menahem'),
+    path('library/menahem/introduction/', library_introduction, {'work': 'menahem'}, name='library_menahem_introduction'),
     re_path(r'^library/menahem/(?P<letter>[a-z]{2,6})/$', menahem_letter, name='library_menahem_letter'),
     path('library/lane/', lane_index, name='library_lane'),
     path('library/lane/letter/<str:letter>/', lane_letter, name='library_lane_letter'),

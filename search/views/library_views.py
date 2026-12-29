@@ -387,7 +387,7 @@ def _menahem_book(request):
 
 
 def menahem_index(request):
-    from search import menahem
+    from search import introductions, menahem
     idx = menahem.letters()
     if not idx:
         raise Http404('Menahem is not loaded')
@@ -395,7 +395,7 @@ def menahem_index(request):
     stats = {k: f'{v:,}' for k, v in menahem.stats().items()}
     context = {
         'book': MENAHEM, 'letters': idx, 'stats': stats, 'credit': menahem.CREDIT_HTML,
-        'query': query, 'results': menahem.find(query) if query else None,
+        'introduction': introductions.href('menahem') if introductions.page('menahem') else None, 'query': query, 'results': menahem.find(query) if query else None,
         'meta_title': 'Menahem ben Saruq’s Mahberet in English: the first Hebrew dictionary of the Bible',
         'meta_description': (f'The Mahberet of Menahem ben Saruq (Córdoba, c. 950), the first dictionary of Biblical Hebrew '
                              f'written in Hebrew: all {stats["entries"]} entries in English beside the Hebrew, with '
@@ -429,6 +429,28 @@ def menahem_letter(request, letter):
         ]),
     }
     return _cached(render(request, 'library_menahem_letter.html', context))
+
+
+# ---- the introductions of Menahem and Radak (search/introductions.py) ----------------------------------------
+# /library/menahem/introduction/ and /library/radak/introduction/, in English beside the Hebrew
+def library_introduction(request, work):
+    from search import introductions
+    page = introductions.page(work)
+    if page is None:
+        raise Http404('This introduction is not loaded')
+    url = request.build_absolute_uri(page['href'])
+    book = {'menahem': _menahem_book, 'radak': _radak_book}[work](request)
+    context = {
+        'page': page, 'credit': page['credit'], 'meta_title': page['meta_title'], 'meta_description': page['meta_description'],
+        'jsonld_schemas': _jsonld([
+            {'@context': 'https://schema.org', '@type': 'Chapter', 'name': page['title'], 'url': url, 'inLanguage': ['en', 'he'],
+             'isPartOf': book, 'isAccessibleForFree': True},
+            {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+                {'@type': 'ListItem', 'position': 1, 'name': page['book'], 'item': book['url']},
+                {'@type': 'ListItem', 'position': 2, 'name': 'Introduction', 'item': url}]},
+        ]),
+    }
+    return _cached(render(request, 'library_introduction.html', context))
 
 
 # ---- Rashi, Ibn Ezra and Radak on words (search/commentators.py) ---------------------------------------------
@@ -502,7 +524,7 @@ def _radak_book(request):
 
 
 def radak_index(request):
-    from search import radak
+    from search import introductions, radak
     idx = radak.letters()
     if not idx:
         raise Http404('Radak is not loaded')
@@ -513,6 +535,7 @@ def radak_index(request):
     stats = {k: f'{v:,}' for k, v in radak.stats().items()}
     context = {
         'letters': idx, 'stats': stats, 'credit': radak.CREDIT_HTML, 'query': query, 'results': results,
+        'introduction': introductions.href('radak') if introductions.page('radak') else None,
         'meta_title': 'Radak’s Sefer HaShorashim in English: David Kimhi’s Book of Roots',
         'meta_description': (f'The Sefer HaShorashim (Book of Roots) of David Kimhi, Radak, in English beside the Hebrew: '
                              f'{stats["entries"]} roots of Biblical Hebrew, with {stats["quotes"]} quotations linked to the verses.'),

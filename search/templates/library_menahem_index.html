@@ -24,6 +24,8 @@
     {% else %}<p class="ln-none">Nothing found for “{{ query }}”. Menahem’s roots are short, so try two or three letters without prefixes.</p>{% endif %}
 {% endif %}
 
+{% if introduction %}<p class="mn-intro"><a href="{{ introduction }}">Menahem’s introduction</a>: on the letters that are root and the letters that serve, hard and soft sounds, and words that look alike and differ in meaning.</p>{% endif %}
+
 <h2 class="ln-h2">The letters</h2>
 <div class="ln-letters">{% for l in letters %}<a href="{{ l.href }}" title="{{ l.name }}"><b lang="he">{{ l.letter }}</b><small>{{ l.entries|length }}</small></a>{% endfor %}</div>
 
@@ -35,7 +37,7 @@
 
 <footer class="gb-foot">
     <p>{{ credit|safe }}</p>
-    <p>Menahem allowed roots of one and two letters, so words that later grammarians put under three letters stand here under fewer. His introduction on the letters of the alphabet is not translated yet.</p>
+    <p>Menahem allowed roots of one and two letters, so words that later grammarians put under three letters stand here under fewer.</p>
 </footer>
 </div>
 {% endblock %}

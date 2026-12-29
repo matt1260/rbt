@@ -127,11 +127,11 @@ def build(senses, eng):
                 blocks[-1]['quotes'].append({
                     'html': _bold(it['q'], it.get('b')), 'href': href, 'label': label or it.get('raw', ''),
                     'heb_label': not label, 'unmatched': bool(it.get('x')),
-                    'rbt': ' … '.join(eng[w] for w in it.get('w') or [] if eng.get(w)),
+                    'rbt': it.get('t') or ' … '.join(eng[w] for w in it.get('w') or [] if eng.get(w)),
                     'strongs': [{'n': x, 'href': f'/lexicon/hebrew/h{x}/'} for x in nums]})
             else:
                 href, label = _verse(it.get('r'))
-                blocks.append({'kind': 'say', 'html': english_html(it['e']) if it.get('e') else '',
+                blocks.append({'kind': 'say', 'html': it.get('html') or (english_html(it['e']) if it.get('e') else ''),
                                'hebrew': it.get('h', ''), 'href': href, 'label': label})
         out.append({'n': None if s.get('near') or not many else n, 'near': bool(s.get('near')), 'blocks': blocks})
     return out

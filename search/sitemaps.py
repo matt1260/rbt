@@ -283,9 +283,10 @@ class LibraryMenahemSitemap(Sitemap):
     protocol = "https"
 
     def items(self):
+        from search import introductions
         from search.menahem import letters
         idx = letters()
-        return ['/library/menahem/'] + [l['href'] for l in idx] if idx else []
+        return ['/library/menahem/'] + introductions.hrefs('menahem') + [l['href'] for l in idx] if idx else []
 
     def location(self, item):
         return item
@@ -313,9 +314,10 @@ class LibraryRadakSitemap(Sitemap):
     protocol = "https"
 
     def items(self):
+        from search import introductions
         from search.radak import letters
         idx = letters()
-        return ['/library/radak/'] + [e['href'] for l in idx for e in l['entries']] if idx else []
+        return ['/library/radak/'] + introductions.hrefs('radak') + [e['href'] for l in idx for e in l['entries']] if idx else []
 
     def location(self, item):
         return item

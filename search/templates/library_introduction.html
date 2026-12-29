@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# The introduction of Menahem's Mahberet or Radak's Book of Roots (search/views/library_views.py library_introduction). #}
+{% include 'components/library_menahem_style.html' %}
+<style>
+  .in-toc { margin: 18px 0 0; padding: 0; list-style: none; columns: 2; column-gap: 34px; font-family: var(--gb-text); font-size: 18px; }
+  .gb .in-toc { margin-left: 0; padding-left: 0; }
+  .gb .in-toc li { margin: 0; padding: 3px 0; break-inside: avoid; }
+  .in-toc li::before { content: none; }
+  .in-sec { scroll-margin-top: 110px; }
+  .in-sec h2 { margin: 34px 0 4px; }
+  @media (max-width: 700px) { .in-toc { columns: 1; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="gb" id="inPage">
+<nav class="gb-crumbs" aria-label="Breadcrumb"><a href="{{ page.index }}">{{ page.book }}</a><span aria-hidden="true">›</span><span aria-current="page">Introduction</span></nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">{{ page.author }}</p>
+    <h1>{{ page.title }}</h1>
+    <p class="ln-lede">{{ page.lede }}</p>
+</header>
+
+<div class="gb-bar">
+    <div class="gb-pager"><a class="gb-btn" href="{{ page.index }}">‹ The dictionary</a></div>
+    <button type="button" class="gb-btn" id="inHe" aria-pressed="false">Show his Hebrew</button>
+</div>
+
+{% if page.sections|length > 1 %}<nav aria-label="Sections"><ul class="in-toc">{% for s in page.sections %}<li><a href="#{{ s.id }}">{{ s.title }}</a></li>{% endfor %}</ul></nav>{% endif %}
+
+{% for s in page.sections %}
+<section class="in-sec" id="{{ s.id }}">
+    {% if s.title %}<h2 class="ln-h2">{{ s.title }}</h2>{% endif %}
+    {% if s.hebrew %}<p class="mn-he" lang="he" dir="rtl">{{ s.hebrew }}</p>{% endif %}
+    {% include 'components/menahem_senses.html' with senses=s.senses %}
+</section>
+{% endfor %}
+
+<footer class="gb-foot">
+    <p>{{ credit|safe }} <a href="{{ page.source }}" rel="noopener" target="_blank">The Hebrew on Sefaria ↗</a></p>
+    {% if page.note %}<p>{{ page.note }}</p>{% endif %}
+    <p>Small notes in parentheses are the translator’s.</p>
+</footer>
+</div>
+<script>
+(function () {
+    var root = document.getElementById('inPage'), b = document.getElementById('inHe');
+    if (!root || !b) return;
+    function set(on) {
+        root.classList.toggle('has-he', on);
+        b.setAttribute('aria-pressed', String(on));
+        b.textContent = on ? 'Hide his Hebrew' : 'Show his Hebrew';
+    }
+    try { set(localStorage.getItem('mnHebrew') === '1'); } catch (e) {}
+    b.addEventListener('click', function () {
+        var on = !root.classList.contains('has-he');
+        set(on);
+        try { localStorage.setItem('mnHebrew', on ? '1' : '0'); } catch (e) {}
+    });
+})();
+</script>
+{% endblock %}
