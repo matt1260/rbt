@@ -26,3 +26,11 @@ class VerseCloseTests(SimpleTestCase):
 
     def test_poetry_earlier_in_the_verse_does_not_count(self):
         self.assertEqual(verse_close('<span class="poetry-indent">a line</span> then <span style="color: blue;">him</span>'), '<br>')
+
+
+class LiteralStandinTests(SimpleTestCase):
+    def test_how_much_of_a_chapter_is_the_hebrew_literal(self):
+        from search.templatetags.custom_tags import literal_standin
+        verse = '<span class="verse_ref"></span>word for word'
+        literal = '<div class="rbt-wfw-literal"><span class="verse_ref"></span>literal</div>'
+        self.assertEqual([literal_standin(h) for h in (None, verse, literal * 2, literal + verse)], ['', '', 'all', 'some'])

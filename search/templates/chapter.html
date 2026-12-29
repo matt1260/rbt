@@ -354,6 +354,14 @@ which takes over (and drops this class) once it loads.
 <div id="container" data-reader-verses style="display: flex; justify-content: space-between;">
     <div id="paraphraseContainer" style="width: 50%; padding-right: 10px;">
         {% if paraphrase %}
+            {% with standin=paraphrase|literal_standin %}{% if standin %}
+            {# Verses without a word-for-word text yet show the Hebrew literal, in a lighter ink. #}
+            <style>
+                #paraphraseContainer .rbt-standin-note { margin: 0 0 1.1em !important; padding: 0; font: 400 13.5px/1.5 Inter, system-ui, sans-serif; color: #6f665a; text-indent: 0; }
+                #paraphraseContainer .rbt-wfw-literal { color: #7a7063; }
+            </style>
+            <p class="rbt-standin-note" lang="en" dir="ltr">{% if standin == 'all' %}This chapter shows the Hebrew literal. Its word-for-word text is not finished yet.{% else %}The verses in lighter ink show the Hebrew literal. Their word-for-word text is not finished yet.{% endif %}</p>
+            {% endif %}{% endwith %}
             {{ paraphrase|safe }}
         {% else %}
             <p>No results found for chapter {{ chapter_num }}.</p>

@@ -12,6 +12,17 @@ def get_item(dictionary, key):
     if dictionary and key:
         return dictionary.get(key)
     return None
+
+@register.filter(name='literal_standin')
+def literal_standin(chapter_html):
+    """'all', 'some' or '': how much of a Genesis chapter shows the Hebrew literal because the
+    word-for-word text is not written yet (chapter_handlers wraps each such verse)."""
+    standing_in = (chapter_html or '').count('class="rbt-wfw-literal"')
+    if not standing_in:
+        return ''
+    return 'all' if standing_in >= chapter_html.count('class="verse_ref"') else 'some'
+
+
 from search.seo_utils import book_to_slug
 from django.urls import reverse
 
