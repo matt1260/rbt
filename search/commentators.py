@@ -29,13 +29,20 @@ WORKS = {
                     'sefaria': 'Radak_on_'},
 }
 ORDER = list(WORKS)
+ATTRIBUTED = 'Rashi (attributed)'
+ATTRIBUTION = {
+    '1 Chronicles': 'The commentary on Chronicles is printed under Rashi’s name, but it is not by him: its author cites “our Rabbi '
+                    'Solomon”, that is Rashi, as someone else.',
+    'Job': 'Rashi’s own commentary on Job stops at 40:20. A note in the printed text says that the rest is not his.',
+}
+ATTRIBUTION['2 Chronicles'] = ATTRIBUTION['1 Chronicles']
 KINDS = {'meaning': 'meaning', 'grammar': 'form', 'etymology': 'derivation', 'versions': 'ancient versions',
          'laaz': 'French gloss', 'idiom': 'idiom', 'name': 'name', 'text': 'text'}
 CREDIT_HTML = ('Rashi (c. 1100), Abraham Ibn Ezra (c. 1150) and David Kimhi, Radak (c. 1210): public-domain Hebrew texts '
                'digitized by <a href="https://www.sefaria.org/texts/Tanakh">Sefaria</a>. Only their notes on words are given. '
                'The English is a first translation made for the RBT with AI (Claude, December 2026); it has not been checked '
                'by a specialist, so the Hebrew stands beside it.')
-CACHE_PREFIX = 'library_commentators_v1_'
+CACHE_PREFIX = 'library_commentators_v2_'
 DAY = 60 * 60 * 24
 
 BOOKS = dict(zip(
@@ -90,6 +97,11 @@ def entry_row(note):
             escape(note['he'], quote=False), json.dumps(raw, ensure_ascii=False))
 
 
+def not_rashi(work, book, chapter, verse):
+    """True for a comment that is printed under Rashi's name but is not by him."""
+    return work == 'rashi' and (book in ('1 Chronicles', '2 Chronicles') or (book == 'Job' and (chapter, verse) > (40, 20)))
+
+
 # ---- reading -----------------------------------------------------------------------------------------------------
 _COLUMNS = 'e.work, e.headword, e.gloss, e.body_html, e.original_html, e.raw, e.id'
 
@@ -104,7 +116,8 @@ def _note(row):
     work, headword, kinds, html, hebrew, raw, _ = row
     raw = json.loads(raw) if isinstance(raw, str) else raw
     book, c, v = raw['at']
-    return {'who': WORKS[work]['name'], 'work': work, 'year': WORKS[work]['year'], 'headword': headword,
+    who = ATTRIBUTED if not_rashi(work, book, c, v) else WORKS[work]['name']
+    return {'who': who, 'work': work, 'year': WORKS[work]['year'], 'headword': headword,
             'kinds': [KINDS[k] for k in (kinds or '').split(',') if k in KINDS], 'html': html, 'hebrew': hebrew,
             'i': raw['i'], 'n': raw['n'], 'part': bool(raw.get('part')), 'chapter': c, 'verse': v,
             'label': f'{book} {c}:{v}', 'href': f'/{book_to_slug(book)}/{c}/{v}/', 'source': _source(work, book, raw['he_ref'])}
@@ -188,10 +201,14 @@ def chapter_page(book, chapter):
     here = {n['work'] for v in verses for n in v['notes']}
     works = [WORKS[w] for w in ORDER if w in here]   # Radak wrote on few books of the Torah and Writings: name only who is there
     names = [w['name'] for w in works]
+    signed = {n['who'] for v in verses for n in v['notes']}
+    if ATTRIBUTED in signed and 'Rashi' not in signed:
+        names = [ATTRIBUTED if n == 'Rashi' else n for n in names]
     return {'book': book, 'chapter': chapter, 'href': chapter_href(book, chapter), 'verses': verses,
-            'names': names, 'people': [w['name'] if w['name'] == 'Rashi' else w['full'] for w in works],
+            'names': names, 'people': ['Rashi' if w['name'] == 'Rashi' else w['full'] for w in works if w['name'] != 'Rashi' or 'Rashi' in signed],
             'who': ' and '.join(filter(None, [', '.join(names[:-1]), names[-1]])),
             'count': sum(len(v['notes']) for v in verses),
+            'attribution': ATTRIBUTION[book] if ATTRIBUTED in signed else '',
             'prev': link(every[k - 1]) if k else None, 'next': link(every[k + 1]) if k + 1 < len(every) else None}
 
 

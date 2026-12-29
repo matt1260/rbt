@@ -80,6 +80,18 @@ class PageTests(SimpleTestCase):
             for url in ('/library/commentators/genesis/3/', '/library/commentators/nowhere/1/'):
                 self.assertEqual(self.client.get(url).status_code, 404)
 
+    def test_chronicles_is_only_attributed_to_rashi(self):
+        rows = [note('rashi', 2, [0], book='2 Chronicles'), note('radak-bible', 2, [1], book='2 Chronicles')]
+
+        def db(sql, params=(), fetch=None):
+            return [('2 Chronicles', 1, 2)] if 'GROUP BY 1, 2' in sql else rows
+        with mock.patch.object(com, 'execute_query', side_effect=db):
+            page = com.chapter_page('2 Chronicles', 1)
+        self.assertEqual((page['who'], page['people']), ('Rashi (attributed) and Radak', ['David Kimhi']))
+        self.assertIn('not by him', page['attribution'])
+        self.assertEqual([com.not_rashi('rashi', 'Job', *v) for v in ((3, 1), (40, 20), (40, 21), (41, 1))], [False, False, True, True])
+        self.assertFalse(com.not_rashi('radak-bible', '1 Chronicles', 1, 1))
+
     def test_the_verse(self):
         with mock.patch.object(com, 'execute_query', side_effect=self.db):
             r = self.client.get('/word/hebrew/notes/', {'slug': 'genesis', 'c': 1, 'v': 2})

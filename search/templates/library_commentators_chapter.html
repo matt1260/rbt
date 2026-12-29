@@ -37,6 +37,7 @@
 {% endfor %}
 
 <footer class="gb-foot">
+    {% if page.attribution %}<p>{{ page.attribution }}</p>{% endif %}
     <p>{{ credit|safe }}</p>
     <p>Words in square brackets are the translator’s, and “…” marks a place where exposition was left out. “The Targum” is the ancient Aramaic translation; “French” is the Old French of Rashi’s own glosses.</p>
 </footer>
