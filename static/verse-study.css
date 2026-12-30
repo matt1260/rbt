@@ -630,6 +630,24 @@
 .lib-b__body .lib-senses { margin-top: 0; }
 .lib-b__body a.lib-cite { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
 
+/* Parkhurst tab (verse-study.js parkhurstHTML); on his own pages: components/library_parkhurst_style.html */
+.pk-label { margin: 0 0 10px; font-family: var(--vs-ui); font-size: 11px; line-height: 1.45; color: var(--vs-ink-3); }
+.pk-e p, .pk-e blockquote { margin: 0 0 .55em; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
+.pk-e .pk-s, .pk-e .pk-d { padding-left: 1.9em; text-indent: -1.9em; }
+.pk-e .pk-s > *, .pk-e .pk-d > * { text-indent: 0; }
+.pk-e .pk-n { display: inline-block; min-width: 1.6em; margin-right: .3em; font-weight: 600; color: var(--vs-gold); }
+.pk-e .pk-p { padding-left: 1.9em; }
+.pk-e > .pk-p:first-child { padding-left: 0; }
+.pk-e .pk-v { margin: .2em 0 .7em 1.9em; padding-left: .9em; border-left: 2px solid rgba(183, 133, 80, .35); font-style: normal; }
+.pk-e .pk-v::before, .pk-e .pk-v::after { content: none; }
+.pk-e .pk-fix, .pk-e .pk-doubt { text-decoration: underline dotted var(--vs-gold); text-underline-offset: 3px; cursor: help; }
+.lib-b__body.pk-e a.pk-x { color: inherit; text-decoration: underline dotted var(--vs-gold); text-underline-offset: 4px; }
+.pk-e .pk-cut { margin: .7em 0 .8em; padding: 8px 12px; border-radius: 8px; background: rgba(183, 133, 80, .11); font-family: var(--vs-ui); font-size: 12px; line-height: 1.5; }
+.pk-e .pk-fn { font-family: Georgia, serif; font-size: .82em; font-style: normal; line-height: 0; vertical-align: .32em; margin: 0; top: 0; }
+.pk-e .pk-fn a { padding: 0 .12em; }
+.pk-e .pk-notes { margin: .9em 0 .4em; padding-top: .6em; border-top: 1px solid rgba(183, 133, 80, .28); font-size: .88em; line-height: 1.45; }
+.pk-e .pk-note.is-hit { background: rgba(183, 133, 80, .14); }
+
 /* the word in the non-biblical Dead Sea Scrolls: the inspector's Qumran tab (search/qumran.py) */
 .vs-qum__sum { margin: 0 0 10px; font-size: 13.5px; line-height: 1.55; }
 .vs-qum__sum a { font-weight: 600; }

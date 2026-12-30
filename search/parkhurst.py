@@ -330,6 +330,30 @@ def for_word(number):
     return out
 
 
+def for_words(numbers, limit=400):
+    """The verse panel's tab: {'words': {'1612': [[entry id, sense, is only its root], ...]}, 'entries': {id: {headword, html,
+    pages}}} for Strong's numbers. An entry stands once however many words of the verse it covers; {} before the import."""
+    import json
+    found = (re.search(r'\d+', str(n)) for n in list(numbers)[:limit])
+    keys = list(dict.fromkeys(f'H{int(m.group())}' for m in found if m))
+    if not keys:
+        return {}
+    try:
+        rows = execute_query("""SELECT es.strongs, e.source_id, e.headword, e.body_html, e.raw->'pages', es.method, e.raw->'senses'->>es.strongs
+                                  FROM library.entry_strongs es JOIN library.entry e ON e.id = es.entry_id
+                                 WHERE es.strongs = ANY(%s) AND e.work = %s""", (keys, WORK), fetch='all') or []
+    except Exception:
+        return {}
+    words, entries = {}, {}
+    for sn, sid, head, body, labels, method, sense in sorted(rows, key=lambda r: (RANK.get(r[5], 3), r[1])):
+        words.setdefault(sn[1:], []).append([sid, sense, method == 'root'])
+        if sid not in entries:
+            labels = json.loads(labels) if isinstance(labels, str) else labels or []
+            entries[sid] = {'headword': head, 'html': body or '',
+                            'pages': [{'label': str(p), 'href': page_href(p, sid if k == 0 else sid + '-c')} for k, p in enumerate(labels)]}
+    return {'words': words, 'entries': entries} if words else {}
+
+
 def lexicon_parkhurst(strong_number):
     """The roots under which he treats a word, for the lexicon word page: {'entries', 'label', 'credit'}, or None."""
     m = re.search(r'\d+', str(strong_number or ''))

@@ -126,6 +126,19 @@ class PageTests(SimpleTestCase):
         for text in ('id="parkhurst"', pk.LABEL, 'under IX', 'its root'):
             self.assertIn(text, html)
 
+    def test_the_verse_panel(self):
+        rows = [('H1612', 'K405-05', 'נגף', '<p>body</p>', '[405, 406]', 'verses', 'IX'), ('H5062', 'K405-05', 'נגף', '<p>body</p>', '[405, 406]', 'form', None),
+                ('H1612', 'K098-01', 'גף', 'x', [98], 'root', None)]
+        with mock.patch.object(pk, 'execute_query', return_value=rows):
+            data = self.client.get('/word/hebrew/parkhurst/?n=1612,5062').json()
+            self.assertEqual(self.client.get('/word/greek/parkhurst/?n=1612').status_code, 404)
+        self.assertEqual(data['label'], pk.LABEL)
+        self.assertEqual(data['words'], {'1612': [['K405-05', 'IX', False], ['K098-01', None, True]], '5062': [['K405-05', None, False]]})
+        self.assertEqual(data['entries']['K405-05']['pages'][1], {'label': '406', 'href': '/library/parkhurst/406/#K405-05-c'})
+        self.assertEqual(len(data['entries']), 2)
+        with mock.patch.object(pk, 'execute_query', side_effect=Exception('no table')):
+            self.assertEqual(self.client.get('/word/hebrew/parkhurst/?n=1612').json(), {'words': {}, 'entries': {}})
+
     def test_sitemap(self):
         from search.sitemaps import LibraryParkhurstSitemap
         self.assertEqual(LibraryParkhurstSitemap().items()[:3], ['/library/parkhurst/', '/library/parkhurst/introduction/', '/library/parkhurst/1/'])

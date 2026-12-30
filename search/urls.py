@@ -5,7 +5,7 @@ from .library_counts import library_counts
 from .views.agent_api import agent_api
 from .views.find_views import find_api
 from .views.word_views import (greek_word_occurrences, hebrew_word_occurrences, homonyms_page, word_buhl, word_etymology,
-                               word_entries, word_fuerst, word_grammar, word_jastrow, word_notes, word_qumran, word_renderings, word_scrolls)
+                               word_entries, word_fuerst, word_grammar, word_jastrow, word_notes, word_parkhurst, word_qumran, word_renderings, word_scrolls)
 from .views import library_views
 from .views.signs_views import sign_detail, sign_thumb, signs_page, verse_card
 from .views.library_views import (buhl_index, buhl_page, commentators_chapter, commentators_index, fuerst_index, fuerst_page,
@@ -93,6 +93,7 @@ urlpatterns = [
     path('word/<str:language>/etymology/', word_etymology, name='word_etymology'),
     path('word/<str:language>/gesenius-buhl/', word_buhl, name='word_buhl'),
     path('word/<str:language>/fuerst/', word_fuerst, name='word_fuerst'),
+    path('word/<str:language>/parkhurst/', word_parkhurst, name='word_parkhurst'),
     path('word/<str:language>/jastrow/', word_jastrow, name='word_jastrow'),
     path('word/<str:language>/entries/', word_entries, name='word_entries'),
     path('word/<str:language>/scrolls/', word_scrolls, name='word_scrolls'),

@@ -213,6 +213,20 @@ def word_fuerst(request, language):
     return response
 
 
+def word_parkhurst(request, language):
+    """The roots under which Parkhurst (1823) treats each of a verse's words: GET ?n=5315,... -> {"credit": html, "label": text,
+    "words": {...}, "entries": {...}} (search/parkhurst.py for_words). Hebrew only."""
+    from django.http import JsonResponse
+    from search.parkhurst import CREDIT_HTML, LABEL, for_words
+
+    if language != 'hebrew':
+        raise Http404
+    found = for_words([n for n in (request.GET.get('n') or '').split(',') if n.strip()])
+    response = JsonResponse({'credit': CREDIT_HTML, 'label': LABEL, **found} if found else {'words': {}, 'entries': {}})
+    response['Cache-Control'] = 'public, max-age=86400'
+    return response
+
+
 def word_jastrow(request, language):
     """Jastrow (the word in the Targums, Talmud and Midrash) for each of a verse's words: GET ?n=5315,...
     -> {"credit": html, "words": {"5315": [entry, ...]}} (search/library.py jastrow_for_words). Hebrew only."""

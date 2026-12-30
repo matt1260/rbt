@@ -52,12 +52,14 @@
     var isNT = root.classList.contains('vs--nt');
     var language = root.dataset.lang;
     var NAMES = { STRONGS: "Strong's", 'STRONG\'S': "Strong's", 'FÜRST': 'Fürst', FURST: 'Fürst', GESENIUS: 'Gesenius', BDB: 'BDB' };
-    var state = { sel: -1, sec: null, tab: null, renderings: null, etym: null, buhl: null, fuerst: null, jastrow: null, dss: null, qumran: null, notes: null, greek: {} };
+    var state = { sel: -1, sec: null, tab: null, renderings: null, etym: null, buhl: null, fuerst: null, parkhurst: null, jastrow: null, dss: null, qumran: null, notes: null, greek: {} };
     var etymUrl = isNT ? '' : (root.dataset.etymology || '');
     // Gesenius-Buhl in English (/word/hebrew/gesenius-buhl/?n=..., search/library.py buhl_for_words)
     var buhlUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'gesenius-buhl/') : '';
     // Fürst's articles (/word/hebrew/fuerst/?n=..., search/fuerst.py for_words)
     var fuerstUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'fuerst/') : '';
+    // Parkhurst's lexicon without points (/word/hebrew/parkhurst/?n=..., search/parkhurst.py for_words)
+    var parkhurstUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'parkhurst/') : '';
     // Jastrow on the Talmud and Midrash (/word/hebrew/jastrow/?n=..., search/library.py jastrow_for_words)
     var jastrowUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'jastrow/') : '';
     // the Dead Sea Scrolls that have this verse (/word/hebrew/scrolls/?slug=&c=&v=, search/scrolls.py)
@@ -136,6 +138,8 @@
             if (at < 0) list.push({ label: 'Fürst', html: fur.html });
             else list[at].html = fur.complete ? fur.html : fur.html + list[at].html;
         }
+        var par = parkhurstHTML(w);
+        if (par) list.push({ label: 'Parkhurst', html: par });
         var jas = jastrowHTML(w);
         if (jas) list.push({ label: 'Jastrow', html: jas });
         var qum = qumranHTML(w);
@@ -422,6 +426,36 @@
             '<p class="lib-credit"><a href="/library/fuerst/">F\u00fcrst page by page</a>' +
             (state.fuerst.credit ? ' \u00b7 ' + state.fuerst.credit : '') + '</p>';
         return { html: html, complete: complete };
+    }
+
+    // ---- Parkhurst --------------------------------------------------------------------
+    // Entry HTML was built when it was imported (search/parkhurst.py Renderer); .pk-e styles are in verse-study.css.
+    function parkhurstHTML(w) {
+        var data = state.parkhurst, list = [], seen = {};
+        if (!data || !data.words || !data.entries) return '';
+        wordNumbers(w).forEach(function (n) {
+            (data.words[n] || []).forEach(function (x) {
+                if (seen[x[0]] || !data.entries[x[0]]) return;
+                seen[x[0]] = true;
+                list.push({ e: data.entries[x[0]], sense: x[1], root: x[2] });
+            });
+        });
+        if (!list.length) return '';
+        return '<div class="lib-b__title">Parkhurst \u00b7 Hebrew and English Lexicon, without Points, 1823</div>' +
+            '<p class="pk-label">' + esc(data.label) + '. <a href="/library/parkhurst/introduction/">About his method</a></p>' + list.map(function (x) {
+            var e = x.e, long = e.html.length > 2600;
+            return '<div class="lib-b">' +
+                '<div class="lib-b__head"><span class="lib-e__hw" lang="he" dir="rtl">' + esc(e.headword) + '</span>' +
+                    (x.sense ? '<span class="lib-e__match" title="Where he names this word">under ' + esc(x.sense) + '</span>' : '') +
+                    (x.root ? '<span class="lib-e__match" title="He does not name this word; this is the root it is formed from">its root</span>' : '') +
+                    '<span class="lib-b__pages">' + e.pages.slice(0, 3).map(function (p) {
+                        return '<a href="' + esc(p.href) + '" title="Page ' + esc(p.label) + ' of Parkhurst beside the printed page">p. ' + esc(p.label) + '</a>';
+                    }).join(' ') + (e.pages.length > 3 ? ' \u2026' : '') + '</span></div>' +
+                '<div class="lib-b__body pk-e' + (long ? ' is-long' : '') + '">' + e.html + '</div>' +
+                (long ? '<button type="button" class="lib-b__more">Show the whole entry</button>' : '') +
+                '</div>';
+        }).join('') +
+            '<p class="lib-credit"><a href="/library/parkhurst/">Parkhurst page by page</a>' + (data.credit ? ' \u00b7 ' + data.credit : '') + '</p>';
     }
 
     // ---- Jastrow ------------------------------------------------------------------------
@@ -1024,6 +1058,17 @@
                 rerender();
             });
     }
+    function loadParkhurst() {
+        var numbers = [].concat.apply([], words.map(wordNumbers));
+        if (!parkhurstUrl || !numbers.length || !window.fetch) return;
+        fetch(parkhurstUrl + '?n=' + Array.from(new Set(numbers)).join(','), { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .catch(function () { return {}; })
+            .then(function (data) {
+                state.parkhurst = data && data.words ? data : { words: {} };
+                if (state.sel >= 0 && parkhurstHTML(words[state.sel])) rerender();
+            });
+    }
     function loadJastrow() {
         var numbers = words.map(function (w) { return w.dataset.number; }).filter(Boolean);
         if (!jastrowUrl || !numbers.length || !window.fetch) return;
@@ -1054,13 +1099,25 @@
     body.addEventListener('click', function (e) {
         var more = e.target.closest('.gl-more');
         if (more) { more.nextElementSibling.hidden = false; more.remove(); return; }
+        // a footnote mark of Parkhurst: open the entry and go to the note, without changing the address
+        var mark = e.target.closest('.pk-fn a[href^="#"]');
+        if (mark) {
+            var note = document.getElementById(mark.getAttribute('href').slice(1)), whole = mark.closest('.lib-b__body');
+            if (!note) return;
+            e.preventDefault();
+            if (whole.classList.contains('is-long') && !whole.classList.contains('is-open')) whole.nextElementSibling.click();
+            note.scrollIntoView({ block: 'center' });
+            whole.querySelectorAll('.pk-note.is-hit').forEach(function (x) { x.classList.remove('is-hit'); });
+            note.classList.add('is-hit');
+            return;
+        }
         var b = e.target.closest('.lib-b__more');
         if (!b) return;
         var box = b.previousElementSibling, open = !box.classList.contains('is-open');
         box.classList.toggle('is-open', open);
         b.textContent = open ? 'Show less' : 'Show the whole entry';
     });
-    function afterLoad() { setTimeout(loadRenderings, 200); setTimeout(loadEtymology, 250); setTimeout(loadBuhl, 300); setTimeout(loadFuerst, 310); setTimeout(loadJastrow, 320); setTimeout(loadQumran, 340); setTimeout(loadNotes, 345); setTimeout(loadScrolls, 350); setTimeout(loadGrammar, 400); }
+    function afterLoad() { setTimeout(loadRenderings, 200); setTimeout(loadEtymology, 250); setTimeout(loadBuhl, 300); setTimeout(loadFuerst, 310); setTimeout(loadParkhurst, 315); setTimeout(loadJastrow, 320); setTimeout(loadQumran, 340); setTimeout(loadNotes, 345); setTimeout(loadScrolls, 350); setTimeout(loadGrammar, 400); }
     if (document.readyState === 'complete') afterLoad();
     else window.addEventListener('load', afterLoad);
 })();
