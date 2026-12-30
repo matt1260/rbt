@@ -26,6 +26,11 @@
 </form>
 
 <div class="lx-shelf">
+    <a class="lx-card" href="{% url 'lexicon_greek_index' %}">
+        <span class="k">The New Testament</span>
+        <h3>Greek Lexicon</h3>
+        <p>Every word of the Greek New Testament: a short study card, passages where Greek writers use the word, Liddell–Scott–Jones, and the Hebrew behind it in the Septuagint.</p>
+    </a>
     <a class="lx-card" href="/library/gesenius-buhl/">
         <span class="k">Read it page by page</span>
         <h3>Gesenius–Buhl, 1915</h3>
@@ -86,6 +91,7 @@
 <div class="lx-listhead">
     <h2 class="lx-h2">{% if letter_name %}Words beginning with {{ letter_name }}{% else %}Alef to Tav{% endif %}<small>{{ shown_words }} words{% if page.paginator.num_pages > 1 %} · page {{ page.number }} of {{ page.paginator.num_pages }}{% endif %}</small></h2>
     <div class="lx-tools">
+        <a href="{% url 'lexicon_greek_index' %}">Greek lexicon →</a>
         <label class="lx-paleo" title="Show the Hebrew in the Paleo-Hebrew script">
             <input id="lexToggleHebrewFont" type="checkbox"><span class="slider" aria-hidden="true"></span> Paleo Hebrew
         </label>

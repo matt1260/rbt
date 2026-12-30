@@ -8,7 +8,7 @@ from django.http import JsonResponse
 
 from search.db_utils import execute_query, safe_cache_get, safe_cache_set
 
-CACHE_KEY = 'library_counts_v1'
+CACHE_KEY = 'library_counts_v2'
 CACHE_SECONDS = 60 * 60 * 6
 
 QUERIES = {
@@ -21,7 +21,8 @@ QUERIES = {
     # the biblical manuscripts (verse pages) and the other scrolls (/library/scrolls/)
     'scrolls': 'SELECT (SELECT count(*) FROM library.dss_scroll) + (SELECT count(*) FROM library.dss_text_scroll)',
 }
-WORKS = {'klein': 'klein', 'jastrow': 'jastrow', 'lane': 'lane', 'radak': 'radak', 'menahem': 'menahem'}
+WORKS = {'klein': 'klein', 'jastrow': 'jastrow', 'lane': 'lane', 'radak': 'radak', 'menahem': 'menahem',
+         'greek': 'cards'}  # the Greek lexicon: one study card for each New Testament word
 
 
 def _homonyms():
