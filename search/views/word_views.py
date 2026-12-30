@@ -109,7 +109,7 @@ def word_occurrences_page(request, strongs, language):
     if language == 'greek':
         headword = logeion_headword('', number, forms[0][0] if forms else '')
         code, xlit, definition = f'G{number}', '', ''
-        links = [('Λογεῖον', logeion_url(headword)), ('Biblehub', f'https://biblehub.com/greek/{number}.htm')]
+        links = [('Lexicon', f'/lexicon/greek/g{number}/'), ('Λογεῖον', logeion_url(headword)), ('Biblehub', f'https://biblehub.com/greek/{number}.htm')]
         testament = 'New Testament'
         edit_url = f'/translate/word-occurrences/?strongs={number}'
     else:
@@ -225,6 +225,23 @@ def word_jastrow(request, language):
     response = JsonResponse(jastrow_for_words(numbers))
     response['Cache-Control'] = 'public, max-age=86400'
     return response
+
+
+def word_entries(request, language):
+    """The Greek dictionaries on one NT word (or a few): GET ?n=4998 -> {"words": {"4998": [{key, label, title, credit,
+    entries}, ...]}} (search/greek_lexicon.py). Asked for by the word panel when a word is opened. Greek only."""
+    from django.http import JsonResponse
+    from django.utils.cache import get_conditional_response, set_response_etag
+    from search.greek_lexicon import for_words
+
+    if language != 'greek':
+        raise Http404
+    response = JsonResponse({'words': for_words((request.GET.get('n') or '').split(','))})
+    # Browsers keep a copy but ask each time whether it is still current, so an import shows at once.
+    response['Cache-Control'] = 'public, no-cache'
+    response['X-Robots-Tag'] = 'noindex'
+    set_response_etag(response)
+    return get_conditional_response(request, etag=response['ETag'], response=response)
 
 
 def word_scrolls(request, language):

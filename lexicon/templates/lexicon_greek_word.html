@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static custom_tags %}
+{% block extra_head %}
+{# One word of the Greek New Testament: the RBT's renderings, its dictionary entries and its verses (lexicon/greek.py). #}
+{% include '_lexicon_style.html' %}
+{% include '_lexicon_word_style.html' %}
+{% static_version 'greek-lexicon.css' as greek_lexicon_version %}<link rel="stylesheet" href="{% static 'greek-lexicon.css' %}?v={{ greek_lexicon_version }}">
+{% if prev_word %}<link rel="prev" href="{% url 'lexicon_greek_word' prev_word.slug %}">{% endif %}
+{% if next_word %}<link rel="next" href="{% url 'lexicon_greek_word' next_word.slug %}">{% endif %}
+<style>
+  .lex-headword .lex-greek, .lx-foot-nav [lang="grc"] { font-family: 'SBL Greek', 'Gentium Plus', 'Palatino Linotype', serif; }
+  .lex-headword .lex-greek { font-size: clamp(42px, 7vw, 68px); line-height: 1.1; color: var(--gb-ink); }
+  .lx .gl { padding: 16px 20px; margin: 0 0 12px; }
+  .lx .gl__h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 6px; }
+  .lx .gl__h .lib-e__hw { font-size: 24px; color: var(--gb-ink); }
+  .lx .gl__h small { font-size: 12.5px; color: var(--gb-ink-3); }
+  .lx .gl__b { position: relative; font-size: 15.5px; line-height: 1.7; overflow-wrap: anywhere; }
+  .lx .gl__b.is-long:not(.is-open) { max-height: 24rem; overflow: hidden; }
+  .lx .gl__b.is-long:not(.is-open)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4rem; background: linear-gradient(rgba(255,255,255,0), var(--gb-card)); }
+  .lx .gl__more { margin-top: 8px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; color: var(--gb-gold-deep); cursor: pointer; }
+  .lx .gl .gl-heb { max-width: 460px; }
+  .lx .gl-k-rbt { display: none; }  /* the page has its own section for it */
+</style>
+{% endblock %}
+{% block content %}
+<div class="gb lx lx-word lex-page" id="lexPage">
+
+<div class="lx-top">
+    <nav class="gb-crumbs" aria-label="Breadcrumb">
+        <a href="/lexicon/greek/">Greek lexicon</a><span aria-hidden="true">›</span>
+        {% if letter_name %}<a href="/lexicon/greek/?letter={{ letter }}">{{ letter_name }}</a><span aria-hidden="true">›</span>{% endif %}
+        <span aria-current="page">G{{ word.number }}</span>
+    </nav>
+    <div class="lx-neigh">
+        {% if prev_word %}<a class="gb-btn" href="{% url 'lexicon_greek_word' prev_word.slug %}" rel="prev" title="G{{ prev_word.number }}" lang="grc">‹ {{ prev_word.lemma }}</a>{% endif %}
+        {% if next_word %}<a class="gb-btn" href="{% url 'lexicon_greek_word' next_word.slug %}" rel="next" title="G{{ next_word.number }}" lang="grc">{{ next_word.lemma }} ›</a>{% endif %}
+    </div>
+</div>
+
+<header class="lx-head">
+    <p class="gb-kicker">Greek lexicon · Strong’s G{{ word.number }}</p>
+    <h1 class="lex-headword"><span class="lex-greek" lang="grc">{{ word.lemma }}</span><span class="lex-xlit">{{ word.xlit }}</span></h1>
+    {% if word.liddell %}<p class="lx-lede">{{ word.liddell }}</p>{% endif %}
+    <div class="lx-facts"><a class="lx-chip" href="/word/greek/{{ word.number }}/"><b>{{ count }}</b> time{{ word.count|pluralize }} in the New Testament →</a></div>
+</header>
+
+<nav class="lx-toc" id="lxToc" aria-label="On this page">
+    {% if rbt.rows %}<a href="#rbt">RBT</a>{% endif %}
+    {% for work in works %}<a href="#{{ work.key }}">{{ work.label }}</a>{% endfor %}
+    <a href="#verses">Verses</a>
+</nav>
+
+{% if rbt.rows %}
+<section class="lex-section" id="rbt">
+    <h2>In the RBT<small>how the Real Bible Translation’s interlinear renders it</small></h2>
+    <div class="lx-renders">{% for r, n in rbt.rows %}<span class="lx-chip">{{ r }} <b>{{ n }}</b></span>{% endfor %}</div>
+</section>
+{% endif %}
+
+{% for work in works %}
+<section class="lex-section" id="{{ work.key }}">
+    <h2>{{ work.label }}<small>{{ work.title }}</small></h2>
+    {% for e in work.entries %}
+    <div class="lx-card gl">
+        <div class="gl__h"><span class="lib-e__hw" lang="grc">{{ e.headword }}</span>{% if e.note %}<small>{{ e.note }}</small>{% endif %}{% if e.page and e.link %}<small><a href="{{ e.link }}" target="_blank" rel="noopener">p. {{ e.page }} ↗</a></small>{% endif %}</div>
+        <div class="gl__b{% if e.html|length > 6000 %} is-long{% endif %}">{{ e.html|safe }}</div>
+        {% if e.html|length > 6000 %}<button type="button" class="gl__more">Show the whole entry</button>{% endif %}
+        {% if e.original %}<details class="gl-orig"><summary>The original</summary><div lang="grc">{{ e.original|safe }}</div></details>{% endif %}
+    </div>
+    {% endfor %}
+    {% if work.credit %}<p class="lx-cite">{{ work.credit|safe }}</p>{% endif %}
+</section>
+{% endfor %}
+
+<section class="lex-section" id="verses">
+    <h2>In the New Testament<small>{{ count }} time{{ word.count|pluralize }} in {{ verse_count }} verse{{ verse_count|pluralize }}{% if verses_shown %}; the first {{ verses_shown }} below{% endif %}</small></h2>
+    <ul class="lx-books">
+        {% for b in books %}<li><b>{{ b.book }}</b><span>{% for v in b.verses %}<a href="{{ v.url }}"{% if v.gloss %} title="{{ v.gloss }}"{% endif %}>{{ v.ref }}</a>{% endfor %}</span></li>{% endfor %}
+    </ul>
+    <a class="gb-btn lx-more" href="/word/greek/{{ word.number }}/">Every verse, with how the RBT renders it →</a>
+</section>
+
+<nav class="lx-foot-nav" aria-label="Neighbouring words">
+    {% if prev_word %}<a class="gb-btn" href="{% url 'lexicon_greek_word' prev_word.slug %}">‹ <span lang="grc">{{ prev_word.lemma }}</span></a>{% else %}<span></span>{% endif %}
+    <a class="gb-btn" href="/lexicon/greek/{% if letter_name %}?letter={{ letter }}{% endif %}">{% if letter_name %}All words beginning with {{ letter_name }}{% else %}The whole lexicon{% endif %}</a>
+    {% if next_word %}<a class="gb-btn" href="{% url 'lexicon_greek_word' next_word.slug %}"><span lang="grc">{{ next_word.lemma }}</span> ›</a>{% endif %}
+</nav>
+</div>
+
+<script>
+(function () {
+    var page = document.getElementById('lexPage');
+    page.querySelectorAll('.gl-fold').forEach(function (fold) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'gl-more'; b.textContent = '+' + fold.dataset.n + ' citations';
+        fold.hidden = true; fold.before(b, ' ');
+        b.addEventListener('click', function () { fold.hidden = false; b.remove(); });
+    });
+    page.querySelectorAll('.gl__more').forEach(function (b) {
+        b.addEventListener('click', function () { b.previousElementSibling.classList.add('is-open'); b.remove(); });
+    });
+})();
+</script>
+{% include '_lexicon_toc_script.html' %}
+{% endblock %}

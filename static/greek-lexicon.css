@@ -1,0 +1,50 @@
+/* Entries of the Greek dictionaries (search/greek_lexicon.py): the word panel of an NT verse, /lexicon/greek/, the NT editor.
+   One sense to a line, citations quiet, New Testament citations linked. */
+.gl .lib-e__hw { font-family: var(--vs-gk, 'SBL Greek', 'Gentium Plus', 'Palatino Linotype', serif); }
+.gl p { margin: 0 0 7px; }
+.gl .gl-lead { color: var(--vs-ink-2, #5a5148); }
+.gl .gl-l3 { padding-left: 14px; }
+.gl .gl-l4 { padding-left: 28px; }
+.gl .gl-l5 { padding-left: 42px; }
+.gl .gl-n { margin-right: 3px; font-family: var(--vs-ui, inherit); font-size: 11.5px; color: var(--vs-gold, #8f6a34); }
+.gl i { font-weight: 600; }
+.gl .gl-c { font-size: .86em; color: var(--vs-ink-3, #8a8178); }
+.gl .gl-lxx { font-size: .9em; color: var(--vs-ink-2, #5a5148); }
+.gl a.gl-nt { padding: 0 4px; border-radius: 4px; background: rgba(176, 137, 71, .13); white-space: nowrap; }
+.gl .gl-more { padding: 0 6px; border: 1px solid var(--vs-rule-2, #ddd5c8); border-radius: 999px; background: none; font-family: var(--vs-ui, inherit); font-size: 11px; color: var(--vs-ink-3, #8a8178); cursor: pointer; }
+.gl .gl-more:hover { color: var(--vs-gold, #8f6a34); border-color: var(--vs-gold-2, #c9a96a); }
+.gl .gl-heb { display: flex; align-items: baseline; gap: 10px; }
+.gl .gl-heb a { min-width: 4.5em; font-size: 1.25em; text-align: right; }
+.gl .gl-heb i { font-weight: 400; }
+.gl .gl-heb .gl-c { margin-left: auto; white-space: nowrap; }
+.gl .gl-orig { margin-top: 6px; font-size: 14px; color: var(--vs-ink-2, #5a5148); }
+.gl .gl-orig summary { font-family: var(--vs-ui, inherit); font-size: 12px; color: var(--vs-gold, #8f6a34); cursor: pointer; }
+.gl-wait { color: var(--vs-ink-3, #8a8178); }
+
+/* The study card: label | line, the source named at the end */
+.gl .gl-k { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); gap: 0 12px; margin: 0; padding: 7px 0; }
+.gl .gl-k:has(.gl-kl:not(:empty)) { border-top: 1px solid var(--vs-rule, #e8e0d2); }
+.gl .gl-k:first-child { border-top: 0; }
+.gl .gl-kl { padding-top: 3px; font-family: var(--vs-ui, inherit); font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--vs-gold, #8f6a34); }
+.gl .gl-src { margin-left: 4px; font-family: var(--vs-ui, inherit); font-size: 11px; color: var(--vs-ink-3, #8a8178); white-space: nowrap; }
+.gl .gl-k-rbt .gl-kt { font-weight: 500; }
+.gl [lang="he"] { font-family: 'SBL Hebrew', 'Frank Ruhl Libre', 'Times New Roman', serif; font-size: 1.12em; unicode-bidi: isolate; }
+@media (max-width: 480px) { .gl .gl-k { grid-template-columns: 1fr; } }
+
+/* Example uses: how often by century, then each passage with its English first */
+.gl .gl-when.gl-when { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 4px; margin: 2px 0 14px; font-family: var(--vs-ui, inherit); font-size: 11px; line-height: 1.3; overflow-wrap: normal; word-break: normal; color: var(--vs-ink-3, #8a8178); }
+.gl .gl-wt { flex: 1 0 100%; font-size: 12px; color: var(--vs-ink-2, #5a5148); }
+.gl .gl-w { display: flex; flex: 1 1 0; flex-direction: column-reverse; align-items: center; min-width: 0; text-align: center; }
+.gl .gl-w b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--vs-ink-2, #5a5148); }
+.gl .gl-wl { order: -1; box-sizing: border-box; min-height: calc(3.9em + 4px); padding-top: 4px; }
+.gl .gl-b { width: 100%; max-width: 44px; height: 1px; background: var(--vs-gold-2, #c9a96a); opacity: .6; }
+.gl .gl-wnt .gl-b { background: var(--vs-gold, #8f6a34); opacity: 1; }
+.gl .gl-wnt .gl-wl { font-weight: 600; color: var(--vs-ink-2, #5a5148); }
+.gl .gl-h1 { height: 5px; } .gl .gl-h2 { height: 10px; } .gl .gl-h3 { height: 15px; } .gl .gl-h4 { height: 20px; } .gl .gl-h5 { height: 25px; } .gl .gl-h6 { height: 30px; } .gl .gl-h7 { height: 35px; } .gl .gl-h8 { height: 40px; } .gl .gl-h9 { height: 45px; } .gl .gl-h10 { height: 50px; }
+.gl .gl-uh { margin: 16px 0 2px; font-family: var(--vs-ui, inherit); font-size: 12px; font-weight: 600; color: var(--vs-gold, #8f6a34); }
+.gl .gl-u { margin: 0; padding: 9px 0; border-top: 1px solid var(--vs-rule, #e8e0d2); }
+.gl .gl-uh + .gl-u { border-top: 0; }
+.gl .gl-u > span { display: block; }
+.gl .gl-ue b, .gl .gl-ug b { font-weight: 700; color: var(--vs-gold, #8f6a34); }
+.gl .gl-ug { margin-top: 3px; font-family: var(--vs-gk, 'SBL Greek', 'Gentium Plus', 'Palatino Linotype', serif); font-size: .95em; color: var(--vs-ink-2, #5a5148); overflow-wrap: anywhere; }
+.gl .gl-uc { margin-top: 3px; font-family: var(--vs-ui, inherit); font-size: 12px; color: var(--vs-ink-3, #8a8178); }

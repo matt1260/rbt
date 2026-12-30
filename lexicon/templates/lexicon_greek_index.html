@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# The Greek lexicon's front page: search, Alpha to Omega, every word of the New Testament (lexicon/greek.py). #}
+{% include '_lexicon_style.html' %}
+{% include '_lexicon_index_style.html' %}
+<style>
+  .lx-az { direction: ltr; }
+  .lx-az b, .lx-row .h { font-family: 'SBL Greek', 'Gentium Plus', 'Palatino Linotype', serif; }
+  .lx-row .h { font-size: 22px; text-align: left; }
+  .lx-row { grid-template-columns: 64px minmax(110px, 190px) minmax(90px, 170px) minmax(0, 1fr); }
+  @media (max-width: 760px) { .lx-row { grid-template-columns: 54px auto minmax(0, 1fr); } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="gb lx" id="lexIndexPage">
+
+<header class="gb-head">
+    <p class="gb-kicker">The RBT library · New Testament</p>
+    <h1>Greek Lexicon</h1>
+    <p class="lx-lede">Every word of the Greek New Testament: its Liddell–Scott–Jones entry laid out sense by sense, the Hebrew words behind it in the Septuagint, how the RBT renders it, and every verse it is in.</p>
+    <div class="lx-stats">
+        <span><b>{{ total_words }}</b>words</span>
+        {% for s in stats %}<span><b>{{ s.words }}</b>{{ s.text }}</span>{% endfor %}
+    </div>
+</header>
+
+<form class="lx-find" role="search" action="/lexicon/greek/" onsubmit="return false">
+    <label class="gb-sr" for="lexSearchInput">Search the lexicon</label>
+    <input id="lexSearchInput" type="search" autocomplete="off" placeholder="A Greek word, a transliteration, an English meaning or a Strong’s number">
+    <small>For example <a href="#" data-try="ψυχή">ψυχή</a>, <a href="#" data-try="logos">logos</a>, <a href="#" data-try="wind">wind</a> or <a href="#" data-try="G4998">G4998</a>. Accents do not matter.</small>
+    <ul class="lx-rows lx-results" id="lexSearchResults" aria-live="polite"></ul>
+</form>
+
+<div class="lx-listhead">
+    <h2 class="lx-h2">{% if letter_name %}Words beginning with {{ letter_name }}{% else %}Alpha to Omega{% endif %}<small>{{ shown_words }} words{% if page.paginator.num_pages > 1 %} · page {{ page.number }} of {{ page.paginator.num_pages }}{% endif %}</small></h2>
+    <div class="lx-tools"><a href="/lexicon/hebrew/">Hebrew lexicon →</a></div>
+</div>
+
+<nav class="lx-az" aria-label="Words by first letter">
+    <a class="lx-az__all{% if not active_letter %} is-on{% endif %}" href="/lexicon/greek/"><b>All</b><small>{{ total_words }}</small></a>
+    {% for c, name, count in letters %}<a href="/lexicon/greek/?letter={{ c }}" class="{% if c == active_letter %}is-on{% endif %}" title="{{ name }}: {{ count }} words"><b lang="grc">{{ c }}</b><small>{{ name }}</small></a>{% endfor %}
+</nav>
+
+<ul class="lx-rows" style="margin-top: 18px">
+    {% for w in page %}
+    <li>
+        <a class="lx-row" href="{% url 'lexicon_greek_word' w.slug %}">
+            <span class="n">G{{ w.number }}</span>
+            <span class="h" lang="grc">{{ w.lemma }}</span>
+            <span class="x">{{ w.xlit }}</span>
+            <span class="d">{{ w.gloss|truncatechars:90 }}{% if w.liddell %} <i>· Liddell: {{ w.liddell|truncatechars:110 }}</i>{% endif %}</span>
+        </a>
+        <span class="lx-lib"><span class="lx-mark" title="Times in the New Testament">{{ w.count }}×</span></span>
+    </li>
+    {% endfor %}
+</ul>
+
+{% if page.paginator.num_pages > 1 %}
+<nav class="lx-pages" aria-label="Pages">
+    {% if page.has_previous %}<a href="?{% if active_letter %}letter={{ active_letter }}&amp;{% endif %}page={{ page.previous_page_number }}" rel="prev">‹ Previous</a>{% endif %}
+    {% for n in page_numbers %}{% if n == page.paginator.ELLIPSIS %}<span class="gap">…</span>{% elif n == page.number %}<span class="is-on" aria-current="page">{{ n }}</span>{% else %}<a href="?{% if active_letter %}letter={{ active_letter }}&amp;{% endif %}page={{ n }}">{{ n }}</a>{% endif %}{% endfor %}
+    {% if page.has_next %}<a href="?{% if active_letter %}letter={{ active_letter }}&amp;{% endif %}page={{ page.next_page_number }}" rel="next">Next ›</a>{% endif %}
+</nav>
+{% endif %}
+
+<footer class="gb-foot">
+    <p>The first meaning on each line is the commonest one in the RBT interlinear. Liddell–Scott–Jones (1940) and Liddell and Scott’s Intermediate Lexicon (1889) come from the Perseus Digital Library as corrected for Logeion; each word’s page names its sources and their licenses.</p>
+</footer>
+</div>
+
+<script>
+(function () {
+    var input = document.getElementById('lexSearchInput');
+    var list = document.getElementById('lexSearchResults');
+    var timer = null, last = '';
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function row(r) {
+        return '<li><a class="lx-row" href="' + esc(r.url) + '"><span class="n">G' + esc(r.number) + '</span><span class="h" lang="grc">' + esc(r.lemma) +
+            '</span><span class="x">' + esc(r.xlit) + '</span><span class="d">' + esc(r.gloss) + (r.liddell ? ' <i>· Liddell: ' + esc(r.liddell) + '</i>' : '') + '</span></a></li>';
+    }
+    function run() {
+        var term = input.value.trim();
+        if (term === last) return;
+        last = term;
+        if (term.length < 2 && !/^\d+$/.test(term)) { list.innerHTML = ''; return; }
+        fetch('/lexicon/greek/search/?term=' + encodeURIComponent(term))
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (input.value.trim() !== term) return;
+                var items = data.results || [];
+                list.innerHTML = items.length ? items.map(row).join('') : '<li><span class="lx-row"><span class="d" style="grid-column: 1 / -1">Nothing found for “' + esc(term) + '”.</span></span></li>';
+            })
+            .catch(function () { list.innerHTML = ''; });
+    }
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 180); });
+    input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { var a = list.querySelector('a.lx-row'); if (a) location.href = a.href; }
+    });
+    document.querySelectorAll('[data-try]').forEach(function (a) {
+        a.addEventListener('click', function (e) { e.preventDefault(); input.value = a.getAttribute('data-try'); run(); input.focus(); });
+    });
+})();
+</script>
+{% endblock %}

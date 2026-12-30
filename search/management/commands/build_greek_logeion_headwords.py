@@ -73,6 +73,14 @@ TOKEN_FIXES = {
     'Act.21.6-01': 'ἀπασπάζομαι',   # MorphGNT has ἀποσπάω
     'Joh.17.6-13': 'σός',           # σοὶ ἦσαν "they were yours", tagged 4674
 }
+# Numbers whose headword the sources above get wrong; checked against Strong's and the verses.
+STRONGS_FIXES = {
+    '334': 'ἀνάθημα',        # Luke 21:5 gifts; not ἀνάθεμα (331)
+    '3935': 'παρίημι',       # Luke 11:42, Heb 12:12; not πάρειμι (3918)
+    '1735': 'ἐνδέχομαι',     # the source has it without its breathing
+    '4887': 'συνδέω',        # Heb 13:3 bound together with; not συνδέομαι, join in begging
+    '4347': 'προσκολλάω',    # Mark 10:7, Eph 5:31; not προσκλίνω
+}
 # Marks the interlinear puts around or inside words (‹ › = not in the earliest manuscripts).
 WORD_MARKS = re.compile(r"[‹›\[\]⧼⧽〈〉«»(){}*⇔‿¦’'᾽ ]")
 
@@ -220,6 +228,7 @@ class Command(BaseCommand):
             per_strongs[strongs][headword] += 1
         default = {s: c.most_common(1)[0][0] for s, c in per_strongs.items()}
         tokens = {k: h for k, (s, h, _src) in chosen.items() if h != default[s]}
+        default.update(STRONGS_FIXES)
         table = {
             'strongs': dict(sorted(default.items(), key=lambda kv: int(kv[0]))),
             'tokens': dict(sorted(tokens.items())),

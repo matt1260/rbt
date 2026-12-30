@@ -1,0 +1,51 @@
+{# A lexicon index's layout, for lexicon_index.html (Hebrew) and lexicon_greek_index.html. #}
+<style>
+  .lx-lede { font-family: var(--gb-head); font-size: 21px; line-height: 1.45; color: var(--gb-ink-2); margin: 6px 0 10px; max-width: 46em; }
+  .lx-stats { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 14px 0 0; font-size: 13px; color: var(--gb-ink-3); }
+  .lx-stats b { font-family: var(--gb-head); font-size: 28px; font-weight: 600; color: var(--gb-ink); margin-right: 5px; }
+
+  .lx-find { position: relative; margin: 26px 0 0; }
+  .lx-find input { width: 100%; max-width: 640px; height: 48px; padding: 0 18px; border: 1px solid var(--gb-rule); border-radius: 999px; background: #fff; font-size: 16px; color: var(--gb-ink); }
+  .lx-find small { display: block; margin: 8px 0 0 18px; font-size: 12px; color: var(--gb-ink-3); }
+  .lx-results { margin: 10px 0 0; padding: 0; list-style: none; }
+  .lx-results:empty { display: none; }
+
+  .lx-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 14px; margin: 34px 0 0; }
+  .lx-shelf a, .lx-shelf div { display: block; padding: 16px 18px 15px; color: var(--gb-ink-2) !important; }
+  .lx-shelf a:hover { text-decoration: none; border-color: var(--gb-gold); background: var(--gb-gold-wash); }
+  .lx-shelf h3 { margin: 0 0 4px; font-family: var(--gb-head) !important; font-size: 21px; font-weight: 600 !important; letter-spacing: 0; color: var(--gb-ink); }
+  .lx-shelf p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+  .lx-shelf .k { display: block; margin-bottom: 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gb-gold-deep); }
+
+  .lx-listhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; margin: 40px 0 12px; }
+  .lx-listhead .lx-h2 { margin: 0; }
+  .lx-tools { display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--gb-ink-3); }
+
+  /* the word list: number | Hebrew | transliteration | meaning | the library */
+  .lx-rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--gb-rule); }
+  .lx-rows li { margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; border-bottom: 1px solid var(--gb-rule); }
+  .lx-rows li::before { content: none; }
+  .lx-row { display: grid; grid-template-columns: 64px minmax(90px, 150px) minmax(80px, 150px) minmax(0, 1fr); align-items: baseline; gap: 14px; padding: 10px 8px; min-width: 0; color: var(--gb-ink-2) !important; border-radius: 6px; }
+  .lx a.lx-row:hover { text-decoration: none; background: var(--gb-gold-wash); }
+  .lx-row .n { font-size: 12px; font-weight: 600; color: var(--gb-gold-deep); font-variant-numeric: tabular-nums; }
+  .lx-row .h { font-size: 24px; line-height: 1.15; color: var(--gb-ink); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lx-row .x { font-family: var(--gb-head); font-style: italic; font-size: 17px; color: var(--gb-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lx-row .d { font-size: 14px; line-height: 1.45; color: var(--gb-ink-2); min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .lx-row .d i { font-style: normal; color: var(--gb-ink-3); }
+  .lx-lib { display: flex; gap: 6px; align-items: center; padding-right: 8px; }
+
+  .lx-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 26px 0 0; }
+  .lx-pages a, .lx-pages span { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border: 1px solid var(--gb-rule); border-radius: 999px; background: #fff; font-size: 13px; color: var(--gb-ink-2) !important; }
+  .lx-pages a:hover { text-decoration: none; border-color: var(--gb-gold); }
+  .lx-pages .is-on { background: var(--gb-ink); border-color: var(--gb-ink); color: #fff !important; }
+  .lx-pages .gap { border: 0; background: none; }
+
+  @media (max-width: 760px) {
+    .lx-rows li { grid-template-columns: 1fr; gap: 0; padding-bottom: 8px; }
+    .lx-row { grid-template-columns: 54px auto minmax(0, 1fr); gap: 4px 10px; }
+    .lx-row .h { grid-column: 2; text-align: left; }
+    .lx-row .x { grid-column: 3; }
+    .lx-row .d { grid-column: 1 / -1; }
+    .lx-lib { padding: 0 8px; }
+  }
+</style>

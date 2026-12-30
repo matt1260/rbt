@@ -52,7 +52,7 @@
     var isNT = root.classList.contains('vs--nt');
     var language = root.dataset.lang;
     var NAMES = { STRONGS: "Strong's", 'STRONG\'S': "Strong's", 'FÜRST': 'Fürst', FURST: 'Fürst', GESENIUS: 'Gesenius', BDB: 'BDB' };
-    var state = { sel: -1, sec: null, tab: null, renderings: null, etym: null, buhl: null, fuerst: null, jastrow: null, dss: null, qumran: null, notes: null };
+    var state = { sel: -1, sec: null, tab: null, renderings: null, etym: null, buhl: null, fuerst: null, jastrow: null, dss: null, qumran: null, notes: null, greek: {} };
     var etymUrl = isNT ? '' : (root.dataset.etymology || '');
     // Gesenius-Buhl in English (/word/hebrew/gesenius-buhl/?n=..., search/library.py buhl_for_words)
     var buhlUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'gesenius-buhl/') : '';
@@ -67,6 +67,8 @@
     var qumranUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'qumran/') : '';
     // Rashi, Ibn Ezra and Radak on this verse's words (/word/hebrew/notes/?slug=&c=&v=, search/commentators.py)
     var notesUrl = etymUrl ? etymUrl.replace(/etymology\/$/, 'notes/') : '';
+    // the Greek dictionaries on one word (/word/greek/entries/?n=..., search/greek_lexicon.py), asked for when it is opened
+    var greekUrl = isNT && root.dataset.renderings ? root.dataset.renderings.replace(/renderings\/$/, 'entries/') : '';
     var editor = root.hasAttribute('data-editor');
     // slug, chapter and verse: from the root's data-* (the editor), otherwise from the address
     var verseAt = root.dataset.slug ? [root.dataset.slug, root.dataset.chapter, root.dataset.verse]
@@ -138,6 +140,7 @@
         if (jas) list.push({ label: 'Jastrow', html: jas });
         var qum = qumranHTML(w);
         if (qum) list.push({ label: 'Qumran', html: qum });
+        greekTabs(w).forEach(function (t) { list.push(t); });
         var links = w.querySelector('template.vs-w__links');
         if (links) list.push({ label: 'Links', html: links.innerHTML });
         return list;
@@ -350,6 +353,42 @@
         }).join('') +
             '<p class="lib-credit"><a href="/library/gesenius-buhl/">Gesenius\u2013Buhl page by page</a>' +
             (state.buhl.credit ? ' \u00b7 ' + state.buhl.credit : '') + '</p>';
+    }
+
+    // ---- The Greek dictionaries (NT) ----------------------------------------------------
+    // One tab per dictionary. Entry HTML was cleaned when it was imported; .gl-fold holds the tail of a long run of citations.
+    function greekEntry(e) {
+        var long = e.html.length > 3600 && e.html.indexOf('class="gl-u"') < 0;     // example uses are a list to read through
+        return '<div class="lib-b gl">' +
+            '<div class="lib-b__head"><span class="lib-e__hw" lang="grc">' + esc(e.headword) + '</span>' +
+                (e.note ? '<span class="lib-e__match">' + esc(e.note) + '</span>' : '') +
+                (e.page && e.link ? '<span class="lib-b__pages"><a href="' + esc(e.link) + '" target="_blank" rel="noopener">p. ' + esc(e.page) + ' \u2197</a></span>' : '') + '</div>' +
+            '<div class="lib-b__body' + (long ? ' is-long' : '') + '">' +
+                e.html.replace(/<span class="gl-fold" data-n="(\d+)">/g, '<button type="button" class="gl-more">+$1 citations</button> <span class="gl-fold" hidden>') + '</div>' +
+            (long ? '<button type="button" class="lib-b__more">Show the whole entry</button>' : '') +
+            (e.original ? '<details class="gl-orig"><summary>The original</summary><div lang="grc">' + e.original + '</div></details>' : '') +
+            '</div>';
+    }
+    function greekTabs(w) {
+        var n = w.dataset.number;
+        if (!greekUrl || !n) return [];
+        var works = state.greek[n];
+        if (!works) return [{ label: '\u2026', html: '<p class="gl-wait">Opening the dictionaries\u2026</p>' }];
+        return works.map(function (k) {
+            return { label: k.label, html: '<div class="lib-b__title">' + esc(k.title) + '</div>' + k.entries.map(greekEntry).join('') +
+                (k.credit ? '<p class="lib-credit">' + k.credit + '</p>' : '') };
+        });
+    }
+    function loadGreek(w) {
+        var n = w.dataset.number;
+        if (!greekUrl || !n || state.greek[n] || !window.fetch) return;
+        fetch(greekUrl + '?n=' + n, { credentials: 'same-origin', cache: 'no-cache' })
+            .then(function (r) { return r.ok ? r.json() : {}; })
+            .catch(function () { return {}; })
+            .then(function (data) {
+                state.greek[n] = (data.words || {})[n] || [];
+                if (state.sel >= 0 && words[state.sel].dataset.number === n) rerender();
+            });
     }
 
     // ---- Fürst ------------------------------------------------------------------------
@@ -718,8 +757,9 @@
     function render() {
         var i = state.sel, w = words[i];
         var lex = lexicons(w);
-        if (!lex.some(function (l) { return l.label === state.tab; })) state.tab = lex.length ? lex[0].label : null;
-        var current = lex.filter(function (l) { return l.label === state.tab; })[0];
+        // NT words differ in which dictionaries hold them (and load theirs late), so there the chosen tab stays remembered
+        if (!isNT && !lex.some(function (l) { return l.label === state.tab; })) state.tab = lex.length ? lex[0].label : null;
+        var current = lex.filter(function (l) { return l.label === state.tab; })[0] || lex[0];
         var pointed = w.querySelector('.hebrew-with-niqqud');
         var shown = isNT ? w.querySelector('.vs-w__o').textContent.trim() : (pointed ? pointed.textContent.trim() : w.querySelector('.vs-w__o').textContent.trim());
         var gloss = w.querySelector('.vs-w__gl');
@@ -807,6 +847,7 @@
         if (i < 0 || i >= n) return;
         state.sel = i;
         render();
+        loadGreek(words[i]);
         mark();
         // a new word starts at the top of the inspector
         if (body.parentElement) body.parentElement.scrollTop = 0;
@@ -1011,6 +1052,8 @@
             });
     }
     body.addEventListener('click', function (e) {
+        var more = e.target.closest('.gl-more');
+        if (more) { more.nextElementSibling.hidden = false; more.remove(); return; }
         var b = e.target.closest('.lib-b__more');
         if (!b) return;
         var box = b.previousElementSibling, open = !box.classList.contains('is-open');

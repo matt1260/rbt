@@ -1,0 +1,141 @@
+"""Tests for the Greek lexicon (search/greek_lexicon.py, lexicon/greek.py, /word/greek/entries/)."""
+from unittest import mock
+
+from django.test import RequestFactory, SimpleTestCase
+
+from lexicon import greek
+from search import greek_lexicon as gl
+
+ROWS = [
+    ('middle-liddell', 'σώφρων', 'of sound mind', '<p>of sound mind</p>', '', '', '', 'same', 'n1'),
+    ('lsj', 'ἄδηλος', '', '<p>unseen</p>', '', '', '', 'form', 'n3'),
+    ('lsj', 'σώφρων', 'of sound mind', '<p>of sound mind</p>', '', '', '', 'same', 'n2'),
+]
+
+
+class CacheMixin:
+    def setUp(self):
+        self.cache = {}
+        for module in (gl, greek):
+            mock.patch.object(module, 'safe_cache_get', side_effect=lambda k, d=None: self.cache.get(k, d)).start()
+            mock.patch.object(module, 'safe_cache_set', side_effect=lambda k, v, t=None: self.cache.__setitem__(k, v)).start()
+        self.addCleanup(mock.patch.stopall)
+
+
+class LookupTests(CacheMixin, SimpleTestCase):
+    def test_number_of(self):
+        self.assertEqual([gl.number_of(x) for x in ('4998', 'G4998', 'g04998', 4998)], ['4998'] * 4)
+        self.assertEqual([gl.number_of(x) for x in ('0', 'H430', '5625', '4998a', '', None)], [''] * 6)
+
+    def test_tab_order_and_filed_under(self):
+        with mock.patch.object(gl, 'execute_query', side_effect=[ROWS, [('lsj', 'credit')]]) as q:
+            works = gl.entries('G4998')
+            self.assertEqual(gl.entries(4998), works)                    # the second time from the cache
+        self.assertEqual(q.call_count, 2)
+        self.assertEqual(q.call_args_list[0][0][1][0], 'G4998')
+        self.assertEqual([w['key'] for w in works], ['lsj', 'middle-liddell'])
+        self.assertEqual([e['headword'] for e in works[0]['entries']], ['σώφρων', 'ἄδηλος'])
+        self.assertEqual([e['note'] for e in works[0]['entries']], ['', 'Filed under ἄδηλος'])
+        self.assertEqual(works[0]['credit'], 'credit')
+
+    def test_uses_come_right_after_the_card(self):
+        rows = [('lsj', 'λόγος', '', '<p>x</p>', '', '', '', 'same', 'n1'), ('uses', 'λόγος', '', '<p class="gl-u">x</p>', '', '', '', 'same', 'u'),
+                ('cards', 'λόγος', '', '<p class="gl-k">x</p>', '', '', '', 'same', 'c')]
+        with mock.patch.object(gl, 'execute_query', side_effect=[rows, []]), mock.patch.object(gl, '_rbt_line', return_value=''):
+            self.assertEqual([(w['key'], w['label']) for w in gl.entries('3056')], [('cards', 'Card'), ('uses', 'Uses'), ('lsj', 'LSJ')])
+
+    def test_clean_html_keeps_the_uses_markup(self):
+        html = ('<p class="gl-when"><span class="gl-w gl-wnt"><span class="gl-b gl-h10"></span><b>45</b><span class="gl-wl">NT</span></span></p>'
+                '<p class="gl-u"><span class="gl-ue">his <b>will</b></span><span class="gl-ug" lang="grc">τὸ <b>θέλημα</b></span>'
+                '<span class="gl-uc"><a href="https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0527.tlg019.1st1K-grc1:1.8/">Esther 1:8</a></span></p>')
+        self.assertEqual(gl.clean_html(html), html)
+
+    def test_missing_tables(self):
+        with mock.patch.object(gl, 'execute_query', side_effect=Exception('relation does not exist')):
+            self.assertEqual(gl.entries('4998'), [])
+            self.assertEqual(gl.stats(), [])
+        self.assertEqual(self.cache, {})                                 # a missing table is not remembered
+
+    def test_for_words_is_limited(self):
+        with mock.patch.object(gl, 'entries', side_effect=lambda n: [n]) as e:
+            out = gl.for_words([str(n) for n in range(1, 40)] + ['1', 'x'])
+        self.assertEqual(len(out), gl.MAX_NUMBERS)
+        self.assertEqual(e.call_count, gl.MAX_NUMBERS)
+
+    def test_clean_html(self):
+        out = gl.clean_html('<p class="gl-s" onclick="x()"><i>life</i> <a class="gl-nt" href="/mark/8/37/">Ev.Marc. 8.37</a>'
+                            '<a href="javascript:x()">x</a><script>x</script></p>')
+        self.assertIn('<a class="gl-nt" href="/mark/8/37/">', out)
+        self.assertNotIn('onclick', out)
+        self.assertNotIn('javascript', out)
+        self.assertNotIn('script', out)
+
+
+class EndpointTests(SimpleTestCase):
+    databases = {'default'}
+
+    def test_entries_address(self):
+        with mock.patch('search.greek_lexicon.entries', return_value=[{'key': 'lsj'}]):
+            r = self.client.get('/word/greek/entries/?n=4998', REMOTE_ADDR='10.9.8.1')
+        self.assertEqual(r.json(), {'words': {'4998': [{'key': 'lsj'}]}})
+        self.assertEqual(r['Cache-Control'], 'public, no-cache')
+        # An unchanged word costs a 304; after an import the same request brings the new entries.
+        with mock.patch('search.greek_lexicon.entries', return_value=[{'key': 'lsj'}]):
+            same = self.client.get('/word/greek/entries/?n=4998', REMOTE_ADDR='10.9.8.1', HTTP_IF_NONE_MATCH=r['ETag'])
+        with mock.patch('search.greek_lexicon.entries', return_value=[{'key': 'uses'}]):
+            new = self.client.get('/word/greek/entries/?n=4998', REMOTE_ADDR='10.9.8.1', HTTP_IF_NONE_MATCH=r['ETag'])
+        self.assertEqual((same.status_code, new.status_code), (304, 200))
+        self.assertEqual(self.client.get('/word/hebrew/entries/?n=430', REMOTE_ADDR='10.9.8.1').status_code, 404)
+
+
+WORDS = [
+    {'number': '417', 'slug': 'g417', 'lemma': 'ἄνεμος', 'key': 'ανεμοσ', 'xlit': 'anemos', 'gloss': 'wind', 'liddell': 'wind, a squall', 'count': 31},
+    {'number': '4151', 'slug': 'g4151', 'lemma': 'πνεῦμα', 'key': 'πνευμα', 'xlit': 'pneuma', 'gloss': 'wind/breath', 'liddell': 'a blowing, a wind', 'count': 379},
+    {'number': '4998', 'slug': 'g4998', 'lemma': 'σώφρων', 'key': 'σωφρων', 'xlit': 'sōphrōn', 'gloss': 'self-controlled', 'liddell': 'of sound mind', 'count': 4},
+]
+VERSES = [{'ref': 'Tit.2.5', 'book': 'Tit', 'chapter': 2, 'verse': 5, 'forms': ['σώφρονας'], 'glosses': ['self-controlled'], 'count': 1}]
+
+
+class PageTests(CacheMixin, SimpleTestCase):
+    def setUp(self):
+        super().setUp()
+        self.cache[greek.CACHE_KEY] = WORDS
+
+    def test_transliterate(self):
+        for word, latin in {'σώφρων': 'sōphrōn', 'ὑποτάσσω': 'hypotassō', 'ἄγγελος': 'angelos', 'Ἰησοῦς': 'Iēsous', 'ῥῆμα': 'rhēma',
+                            'υἱός': 'huios', 'Ἑβραῖος': 'Hebraios', 'εὐχή': 'euchē', 'ψυχή': 'psychē', 'ὁ': 'ho'}.items():
+            self.assertEqual(greek.transliterate(word), latin)
+
+    def test_search(self):
+        found = lambda q: [w['number'] for w in greek.search_words(q)]
+        self.assertEqual(found('G4998'), ['4998'])
+        self.assertEqual(found('σωφρων'), ['4998'])
+        self.assertEqual(found('sophron'), ['4998'])
+        self.assertEqual(found('wind'), ['4151', '417'])
+        self.assertEqual(found('sound mind'), ['4998'])
+        self.assertEqual([found(q) for q in ('', '(', 'x', '...')], [[], [], [], []])
+
+    def test_word_page(self):
+        works = [{'key': 'lsj', 'label': 'LSJ', 'title': 'Liddell-Scott-Jones, Greek-English Lexicon', 'credit': 'the credit',
+                  'entries': [{'headword': 'σώφρων', 'gloss': '', 'html': '<p>of sound mind</p>', 'original': '', 'page': '', 'link': '', 'note': ''}]}]
+        with mock.patch.object(gl, 'entries', return_value=works), mock.patch.object(greek, 'strongs_verses', return_value=VERSES), \
+                mock.patch('search.verse_study.renderings', return_value={'4998': {'rows': [['self-controlled', 4]]}}), \
+                mock.patch.object(greek, 'render') as render:
+            greek.greek_word(RequestFactory().get('/lexicon/greek/g4998/'), 'g4998')
+        context = render.call_args[0][2]
+        self.assertEqual((context['prev_word']['number'], context['next_word']), ('4151', None))
+        self.assertEqual(context['books'][0]['verses'][0]['url'], '/titus/2/5/')
+        self.assertIn('σώφρων', context['meta_title'])
+
+    def test_word_address_is_canonical(self):
+        r = greek.greek_word(RequestFactory().get('/'), 'G04998')
+        self.assertEqual((r.status_code, r['Location']), (301, '/lexicon/greek/g4998/'))
+        from django.http import Http404
+        for bad in ('g9999', 'h430', 'x'):
+            with self.assertRaises(Http404):
+                greek.greek_word(RequestFactory().get('/'), bad)
+
+    def test_sitemap(self):
+        from lexicon.sitemaps import GreekLexiconSitemap
+        s = GreekLexiconSitemap()
+        self.assertEqual([s.location(i) for i in s.items()][:2], ['/lexicon/greek/', '/lexicon/greek/g417/'])

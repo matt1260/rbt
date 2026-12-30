@@ -11,6 +11,7 @@
 {% static_version 'verse-study.js' 'verse-study.css' as verse_study_version %}
 <link rel="stylesheet" href="{% static 'verse-study.css' %}?v={{ verse_study_version }}">
 <script src="{% static 'verse-study.js' %}?v={{ verse_study_version }}" defer></script>
+{% if is_nt %}{% static_version 'greek-lexicon.css' as greek_lexicon_version %}<link rel="stylesheet" href="{% static 'greek-lexicon.css' %}?v={{ greek_lexicon_version }}">{% endif %}
 {% static_version 'verse-share.js' 'verse-share.css' as verse_share_version %}
 <link rel="stylesheet" href="{% static 'verse-share.css' %}?v={{ verse_share_version }}">
 <script src="{% static 'verse-share.js' %}?v={{ verse_share_version }}" defer></script>

@@ -6,6 +6,7 @@
 <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="{% static 'interlinear-editor.js' %}" defer></script>
+<link rel="stylesheet" href="{% static 'greek-lexicon.css' %}">
 <link rel="stylesheet" href="{% static 'nt-verse-editor.css' %}">
 {% static_version 'name-tool.js' 'name-tool.css' as name_tool_version %}
 <link rel="stylesheet" href="{% static 'name-tool.css' %}?v={{ name_tool_version }}">
@@ -1726,7 +1727,47 @@
             return parts.join('\n');
         }
 
-        async function loadLexicon(url, wordLabel) {
+        // Our own Greek lexicon comes first (search/greek_lexicon.py); Logeion's other dictionaries load when their section is opened
+        async function fetchOurLexicon(number) {
+            if (!number) return '';
+            const resp = await fetch("{% url 'word_entries' 'greek' %}?n=" + number, { credentials: 'same-origin', cache: 'no-cache' });
+            if (!resp.ok) return '';
+            const works = ((await resp.json()).words || {})[number] || [];
+            return works.map((w, i) => `<details${i ? '' : ' open'} style="margin-bottom:10px;">`
+                + `<summary style="font-weight:bold;cursor:pointer;padding:4px 0;">${escapeHtml(w.title)}</summary>`
+                + w.entries.map((e) => `<div class="gl" style="padding:6px 4px;font-size:0.95em;line-height:1.55;"><b class="lib-e__hw" lang="grc" style="font-size:1.25em;">${escapeHtml(e.headword)}</b>`
+                    + (e.note ? ` <small>${escapeHtml(e.note)}</small>` : '')
+                    + e.html.replace(/<span class="gl-fold" data-n="(\d+)">/g, '<button type="button" class="gl-more">+$1 citations</button> <span class="gl-fold" hidden>').replace(/<a /g, '<a target="_blank" rel="noopener" ')
+                    + (e.original ? `<details class="gl-orig"><summary>The original</summary><div lang="grc">${e.original}</div></details>` : '') + '</div>').join('')
+                + `<p style="font-size:0.75em;color:#888;">${w.credit}</p></details>`).join('');
+        }
+
+        lexContent.addEventListener('click', (e) => {
+            const more = e.target.closest('.gl-more');
+            if (more) { more.nextElementSibling.hidden = false; more.remove(); }
+        });
+        lexContent.addEventListener('toggle', async (e) => {
+            const box = e.target;
+            if (!box.matches || !box.matches('details[data-logeion]') || !box.open || box.dataset.state) return;
+            const body = box.querySelector('div');
+            box.dataset.state = 'loading';
+            try {
+                body.innerHTML = await fetchLogeion(box.dataset.logeion);
+                box.dataset.state = 'done';
+            } catch (err) {
+                delete box.dataset.state;      // closing and opening it asks again
+                body.innerHTML = `<p style="color:#b00020;">Logeion could not be reached. <a href="${escapeHtml(box.dataset.logeion)}" target="_blank" rel="noopener">Open it on Logeion ↗</a></p>`;
+            }
+        }, true);
+
+        async function lexiconHtml(url, number) {
+            const ours = await fetchOurLexicon(number).catch(() => '');
+            if (!ours) return fetchLogeion(url);
+            return ours + `<details data-logeion="${escapeHtml(url)}" style="margin-bottom:10px;"><summary style="font-weight:bold;cursor:pointer;padding:4px 0;">Logeion: more dictionaries</summary><div><p style="color:#888;">Loading…</p></div></details>`
+                + `<p style="margin-top:12px;text-align:center;font-size:0.85em;"><a href="/lexicon/greek/g${number}/" target="_blank" rel="noopener">Lexicon page ↗</a> · <a href="${escapeHtml(url)}" target="_blank" rel="noopener">Logeion ↗</a></p>`;
+        }
+
+        async function loadLexicon(url, wordLabel, number) {
             // Save current lexicon state before switching
             saveCurrentState();
 
@@ -1737,6 +1778,7 @@
             if (wordCache.has(url)) {
                 const cached = wordCache.get(url);
                 lexContent.innerHTML = cached.lexiconHtml;
+                lexContent.querySelectorAll('details[data-state="loading"]').forEach((d) => { d.removeAttribute('data-state'); d.open = false; });
                 lexiconContext       = cached.lexiconContext;
                 currentUrl           = url;
                 lexiconLoadedOk      = true;
@@ -1750,10 +1792,10 @@
             lexiconContext       = '';
 
             try {
-                const html = await fetchLogeion(url);
+                const html = await lexiconHtml(url, number);
                 const tmp = document.createElement('div');
                 tmp.innerHTML = html;
-                const context = tmp.innerText.replace(/\s+/g, ' ').trim();   // plain text for the chat
+                const context = tmp.textContent.replace(/\s+/g, ' ').trim().slice(0, 40000);   // plain text for the chat
                 wordCache.set(url, { lexiconHtml: html, lexiconContext: context });
                 if (currentUrl !== url) return;   // another word was clicked meanwhile
                 lexContent.innerHTML = html;
@@ -1769,7 +1811,7 @@
                 retry.type = 'button';
                 retry.textContent = 'Retry';
                 retry.style.cssText = 'margin-top:8px;padding:5px 12px;background:#17324f;color:#fff;border:none;border-radius:5px;cursor:pointer;';
-                retry.addEventListener('click', () => loadLexicon(url, wordLabel));
+                retry.addEventListener('click', () => loadLexicon(url, wordLabel, number));
                 lexContent.appendChild(retry);
             }
         }
@@ -1856,7 +1898,9 @@
             const cell = link.closest('td') || link.parentElement;
             const wordEl = cell ? (cell.querySelector('.gk') || cell.querySelector('.greek') || link.previousElementSibling) : null;
             const wordLabel = wordEl ? wordEl.textContent.trim() : decodeURIComponent(new URL(link.href).pathname.replace(/^\//, ''));
-            loadLexicon(link.href, wordLabel);
+            const eng = cell ? cell.querySelector('.eng[data-strongs]') : null;
+            const number = eng ? String(parseInt((eng.dataset.strongs || '').replace(/\D/g, ''), 10) || '') : '';
+            loadLexicon(link.href, wordLabel, number);
         });
     })();
     </script>

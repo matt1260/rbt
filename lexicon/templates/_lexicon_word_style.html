@@ -1,0 +1,91 @@
+{# A lexicon word page's layout, for lexicon_word.html (Hebrew) and lexicon_greek_word.html. #}
+<style>
+  .lx-word { max-width: 1040px; }
+  .lx-top { display: flex; justify-content: space-between; align-items: center; gap: 10px 20px; flex-wrap: wrap; padding-top: 18px; }
+  .lx-top .gb-crumbs { padding: 0; }
+  .lx-neigh { display: flex; gap: 8px; }
+
+  /* the headword: the page's h1 */
+  .lx-head { padding: 18px 0 4px; }
+  h1.lex-headword { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin: 0 0 10px; font: inherit; font-family: inherit !important; letter-spacing: normal; color: inherit; }
+  .lex-headword .lex-hebrew { font-size: clamp(52px, 8vw, 80px); line-height: 1.05; font-weight: 400; color: var(--gb-ink); }
+  .lex-headword .lex-xlit { font-family: var(--gb-head); font-style: italic; font-size: 28px; color: var(--gb-ink-2); }
+  .lex-headword .lex-pron { font-size: 14px; color: var(--gb-ink-3); }
+  .lx-lede { margin: 0 0 14px; max-width: 44em; font-family: var(--gb-head); font-size: 22px; line-height: 1.45; color: var(--gb-ink-2); }
+  .lx-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  /* sections, and a bar to jump between them */
+  /* full-width paper behind the bar without widening what it scrolls: a shadow, clipped top and bottom */
+  .lx-toc { position: sticky; top: 58px; z-index: 20; display: flex; gap: 4px 6px; overflow-x: auto; scrollbar-width: none; padding: 10px 0; margin: 22px 0 6px; background: var(--gb-paper); box-shadow: 0 0 0 100vmax var(--gb-paper), 0 1px 0 100vmax var(--gb-rule); clip-path: inset(0 -100vmax -1px); }
+  .lx-toc::-webkit-scrollbar { display: none; }
+  .lx-toc a { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; color: var(--gb-ink-2) !important; }
+  .lx-toc a:hover { text-decoration: none; background: var(--gb-gold-wash); }
+  .lx-toc a.is-on { background: var(--gb-ink); color: #fff !important; }
+  .lx .lex-section { margin: 0; padding: 30px 0 6px; scroll-margin-top: 112px; }
+  .lx .lex-section > h2 { font-family: var(--gb-head) !important; font-weight: 500 !important; font-size: 30px; line-height: 1.15; letter-spacing: 0; text-transform: none; margin: 0 0 14px; padding: 0 0 8px; border-bottom: 1px solid var(--gb-rule); color: var(--gb-ink); }
+  .lx .lex-section > h2 small { font-family: var(--gb-ui); font-size: 12.5px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--gb-ink-3); margin-left: 8px; }
+  .lx .lex-section p, .lx .lex-section li { font-size: 15.5px; line-height: 1.65; }
+
+  /* meaning (Strong's) */
+  .lx-dl { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px 18px; margin: 0; }
+  .lx-dl dt { padding-top: 3px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gb-gold-deep); }
+  .lx-dl dd { margin: 0; font-size: 16px; line-height: 1.6; color: var(--gb-ink); }
+  .lx-dl [lang="he"] { font-size: 1.15em; }
+  .lx-cite { margin: 12px 0 0; font-size: 12.5px !important; color: var(--gb-ink-3); }
+  .lx-rbt { padding: 16px 20px; background: var(--gb-gold-wash); border: 1px solid var(--gb-gold-soft); border-radius: 12px; }
+  .lx-rbt__r { margin: 0 0 6px; font-family: var(--gb-head); font-size: 22px !important; }
+  .lx-rbt ul { margin: 6px 0 0; padding-left: 20px; }
+
+  /* the Klein and Buhl sections keep their own markup; give their entries the card look */
+  .lx .lex-klein-entry, .lx .lex-buhl-entry { background: var(--gb-card); border-radius: 12px; }
+  .lx .lex-buhl-body, .lx .lex-klein-etym { font-family: var(--gb-text); font-size: 18px; line-height: 1.6; }
+  .lx .lex-entry-hebrew { font-size: 26px; }
+  .lx .lex-section p.lex-buhl-credit, .lx .lex-section p.lex-klein-credit { font-size: 12.5px; line-height: 1.55; color: var(--gb-ink-3); }
+  .lx .lex-buhl-more { margin-top: 8px; font-size: 13px; color: var(--gb-gold-deep); cursor: pointer; }
+  .lx .lex-buhl-more:hover { text-decoration: underline; }
+
+  /* BDB */
+  .lx-bdb { padding: 16px 20px; font-size: 15.5px; line-height: 1.7; overflow-wrap: anywhere; }
+  .lx-bdb ol, .lx-bdb ul { padding-left: 22px; }
+
+  /* Fürst and Gesenius: the entry, with the printed page a click away */
+  .lx-ent { padding: 14px 18px; margin: 0 0 12px; }
+  .lx-ent__h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 4px; }
+  .lx-ent__pos { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gb-ink-3); }
+  .lx-ent__x { font-family: var(--gb-head); font-style: italic; font-size: 18px; color: var(--gb-ink-2); }
+  .lx-ent__d { font-family: var(--gb-text); font-size: 18px; line-height: 1.55; color: var(--gb-ink); }
+  .lx-ent__root { margin-top: 4px; font-size: 12.5px; color: var(--gb-ink-3); }
+  .lx-scan { margin-top: 8px; }
+  .lx-scan summary { display: inline-block; cursor: pointer; font-size: 12.5px; color: var(--gb-gold-deep); list-style: none; }
+  .lx-scan summary::-webkit-details-marker { display: none; }
+  .lx-scan summary::before { content: '▸ '; }
+  .lx-scan[open] summary::before { content: '▾ '; }
+  .lx-scan img { display: block; width: 100%; max-width: 760px; height: auto; margin-top: 8px; border: 1px solid var(--gb-rule); background: #fff; }
+  .lx-scan p { margin: 4px 0 0; font-size: 12px !important; }
+
+  /* related words, verses */
+  .lx-related { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lx-related a { display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 14px; color: var(--gb-ink-2) !important; }
+  .lx-related a:hover { text-decoration: none; border-color: var(--gb-gold); background: var(--gb-gold-wash); }
+  .lx-related [lang="he"] { font-size: 20px; color: var(--gb-ink); }
+  .lx-related small { font-size: 11px; color: var(--gb-ink-3); }
+  .lx-renders { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+  .lx-books { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .lx-books li { margin: 0; padding: 0; display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+  .lx-books li::before { content: none; }
+  .lx-books b { font-family: var(--gb-head); font-size: 18px; font-weight: 600; color: var(--gb-ink); }
+  .lx-books span { display: flex; flex-wrap: wrap; gap: 4px; }
+  .lx-books a { padding: 1px 8px; border-radius: 6px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  .lx-books a:hover { text-decoration: none; background: var(--gb-gold-wash); }
+  .lx-more { margin-top: 14px; }
+
+  .lx-foot-nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 40px 0 0; }
+
+  @media (max-width: 760px) {
+    .lx-toc { top: 44px; }
+    .lx .lex-section { scroll-margin-top: 96px; }
+    .lx-dl { grid-template-columns: 1fr; gap: 2px; }
+    .lx-dl dd { margin-bottom: 10px; }
+    .lx-books li { grid-template-columns: 1fr; gap: 2px; }
+  }
+</style>

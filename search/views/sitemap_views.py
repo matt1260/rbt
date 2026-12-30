@@ -10,13 +10,13 @@ from search.sitemaps import (BibleChapterSitemap, BibleVerseSitemap, LibraryBuhl
                              LibraryParkhurstSitemap, StaticViewSitemap,
                              TranslatedVerseSitemap, WordOccurrenceSitemap, sitemap_languages)
 from search.db_utils import safe_cache_get, safe_cache_set
-from lexicon.sitemaps import LexiconWordSitemap
+from lexicon.sitemaps import GreekLexiconSitemap, LexiconWordSitemap
 
 SITEMAP_CACHE_TTL = 60 * 60 * 12  # 12h — a verse file iterates ~23k items
 
 # /sitemap.xml is an index of these files; each stays under Google's 50,000 URLs.
 SITEMAP_FILES = {
-    'pages': lambda: (BibleChapterSitemap(), StaticViewSitemap(), LexiconWordSitemap()),
+    'pages': lambda: (BibleChapterSitemap(), StaticViewSitemap(), LexiconWordSitemap(), GreekLexiconSitemap()),
     'library': lambda: (LibraryBuhlSitemap(), LibraryCommentatorsSitemap(), LibraryFuerstSitemap(), LibraryGkcSitemap(), LibraryLaneSitemap(), LibraryMenahemSitemap(),
                         LibraryParkhurstSitemap(), LibraryRadakSitemap(), LibraryScrollsSitemap()),
     'verses-ot': lambda: (BibleVerseSitemap('ot'),),
@@ -33,7 +33,7 @@ def _sitemap_files():
     return files
 
 # Bump whenever a URL set changes, so a deploy doesn't keep serving the old one for the TTL.
-_VERSION = 'v13'
+_VERSION = 'v14'
 
 
 def _cached_xml(request, name, build):
