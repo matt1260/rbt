@@ -220,6 +220,21 @@ class LibraryFuerstSitemap(Sitemap):
         return item
 
 
+class LibraryParkhurstSitemap(Sitemap):
+    """Parkhurst's lexicon: its front page, the introduction and every printed page (search/parkhurst.py)."""
+    changefreq = "monthly"
+    priority = 0.4
+    protocol = "https"
+
+    def items(self):
+        from search.parkhurst import page_href, pages
+        every = pages()
+        return ['/library/parkhurst/', '/library/parkhurst/introduction/'] + [page_href(p['label']) for p in every] if every else []
+
+    def location(self, item):
+        return item
+
+
 class LibraryLaneSitemap(Sitemap):
     """Lane's Arabic-English Lexicon: its front page, the letters and every root (search/lane.py)."""
     changefreq = "monthly"

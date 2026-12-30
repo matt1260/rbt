@@ -118,8 +118,9 @@ def lexicon_index(request):
 
     found = lexicon_library_map()
     stats = buhl_stats() or {}
-    from search import fuerst
+    from search import fuerst, parkhurst
     fuerst_stats = fuerst.stats()
+    parkhurst_stats = parkhurst.stats()
     letter_name = LETTER_NAMES.get(letter)
     if letter_name:
         meta_title = f"Hebrew words beginning with {letter_name} ({letter}) — Hebrew Lexicon | RBT"
@@ -153,6 +154,7 @@ def lexicon_index(request):
             'radak': _radak_count(),
             'commentators': _commentators_count(),
             'fuerst': f"{fuerst_stats['entries']:,}" if fuerst_stats.get('entries') else '',
+            'parkhurst': f"{parkhurst_stats['entries']:,}" if parkhurst_stats.get('entries') else '',
             'buhl_entries': f"{stats['entries']:,}" if stats.get('entries') else '',
         },
     }
@@ -317,6 +319,8 @@ def lexicon_word_detail(request, strongs):
     commentators = lexicon_commentators(word['strong_number'])
     from search.fuerst import lexicon_fuerst
     fuerst = lexicon_fuerst(word['strong_number'])
+    from search.parkhurst import lexicon_parkhurst
+    parkhurst = lexicon_parkhurst(word['strong_number'])
 
     # neighbours in Strong's order, and the letter this word files under
     every = _all_dictionary_words()
@@ -375,6 +379,7 @@ def lexicon_word_detail(request, strongs):
         'radak': radak,
         'commentators': commentators,
         'fuerst': fuerst,
+        'parkhurst': parkhurst,
         'prev_word': prev_word,
         'next_word': next_word,
         'letter': letter,

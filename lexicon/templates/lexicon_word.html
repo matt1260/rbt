@@ -144,6 +144,7 @@
     {% if word.bdb_html %}<a href="#bdb">BDB</a>{% endif %}
     {% if fuerst or word.fuerst_entries %}<a href="#fuerst">Fürst</a>{% endif %}
     {% if word.gesenius_entries %}<a href="#gesenius">Gesenius</a>{% endif %}
+    {% if parkhurst %}<a href="#parkhurst">Parkhurst</a>{% endif %}
     {% if word.related_words %}<a href="#related">Related</a>{% endif %}
     {% if word.occurrence_count %}<a href="#verses">Verses</a>{% endif %}
 </nav>
@@ -174,7 +175,7 @@
 {% if klein %}{% include "_lexicon_klein.html" %}{% endif %}
 {% if cognates %}{% include "_lexicon_cognates.html" %}{% endif %}
 
-{% if buhl or fuerst %}{% include "_lexicon_entry_style.html" %}{% endif %}
+{% if buhl or fuerst or parkhurst %}{% include "_lexicon_entry_style.html" %}{% endif %}
 {% if buhl %}{% include "_lexicon_buhl.html" %}{% endif %}
 {% if jastrow %}{% include "_lexicon_jastrow.html" %}{% endif %}
 {% if menahem %}{% include "_lexicon_menahem.html" %}{% endif %}
@@ -236,6 +237,8 @@
     <p class="lx-cite">Gesenius’ later dictionary, in its last edition (1915) and in English: {% for e in buhl.entries|slice:':1' %}{% for p in e.pages|slice:':1' %}<a href="{{ p.href }}">Gesenius–Buhl p. {{ p.printed }}</a>{% endfor %}{% empty %}<a href="/library/gesenius-buhl/">Gesenius–Buhl</a>{% endfor %}.</p>
 </section>
 {% endif %}
+
+{% if parkhurst %}{% include "_lexicon_parkhurst.html" %}{% endif %}
 
 {% if word.related_words %}
 <section class="lex-section" id="related">

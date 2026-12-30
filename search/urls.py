@@ -6,6 +6,7 @@ from .views.agent_api import agent_api
 from .views.find_views import find_api
 from .views.word_views import (greek_word_occurrences, hebrew_word_occurrences, homonyms_page, word_buhl, word_etymology,
                                word_fuerst, word_grammar, word_jastrow, word_notes, word_qumran, word_renderings, word_scrolls)
+from .views import library_views
 from .views.signs_views import sign_detail, sign_thumb, signs_page, verse_card
 from .views.library_views import (buhl_index, buhl_page, commentators_chapter, commentators_index, fuerst_index, fuerst_page,
                                   gkc_index, gkc_section, library_introduction, lane_index, lane_letter, lane_root, menahem_index, menahem_letter,
@@ -105,6 +106,10 @@ urlpatterns = [
     # The Gesenius-Buhl reading edition, page by page (search/views/library_views.py)
     path('library/gesenius-buhl/', buhl_index, name='library_buhl'),
     re_path(r'^library/gesenius-buhl/(?P<label>[0-9]{1,4}|[ivxlcIVXLC]{1,7})/$', buhl_page, name='library_buhl_page'),
+    # Parkhurst's Hebrew and English Lexicon, without Points, page by page (search/parkhurst.py)
+    path('library/parkhurst/', library_views.parkhurst_index, name='library_parkhurst'),
+    path('library/parkhurst/introduction/', library_views.parkhurst_introduction, name='library_parkhurst_introduction'),
+    re_path(r'^library/parkhurst/(?P<label>[0-9]{1,4})/$', library_views.parkhurst_page, name='library_parkhurst_page'),
     # Fürst's Hebrew & Chaldee Lexicon, page by page (search/fuerst.py)
     path('library/fuerst/', fuerst_index, name='library_fuerst'),
     re_path(r'^library/fuerst/(?P<label>[0-9]{1,4})/$', fuerst_page, name='library_fuerst_page'),

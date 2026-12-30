@@ -41,13 +41,14 @@ def _grammar():
 
 def _each():
     """(key, function that counts it)."""
-    from search import commentators, fuerst, library
+    from search import commentators, fuerst, library, parkhurst
     for key, sql in QUERIES.items():
         yield key, lambda sql=sql: execute_query(sql, fetch='one')[0]
     for key, work in WORKS.items():
         yield key, lambda work=work: execute_query('SELECT count(*) FROM library.entry WHERE work = %s', (work,), fetch='one')[0]
     yield 'buhl', lambda: library.buhl_stats()['entries']
     yield 'fuerst', lambda: fuerst.stats()['entries']
+    yield 'parkhurst', lambda: parkhurst.stats()['entries']
     yield 'commentators', lambda: commentators.stats()['notes']
     yield 'grammar', _grammar
     yield 'homonyms', _homonyms

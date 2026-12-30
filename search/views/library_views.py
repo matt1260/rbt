@@ -648,3 +648,99 @@ def fuerst_page(request, label):
                 {'@type': 'ListItem', 'position': 2, 'name': f'Page {label}', 'item': url}]}]),
     }
     return _cached(render(request, 'library_fuerst_page.html', context))
+
+
+# ---- Parkhurst's Hebrew and English Lexicon, without Points (search/parkhurst.py) ---------------------------------------
+# /library/parkhurst/               the book: letters, every page, search
+# /library/parkhurst/introduction/  who he was, how he worked, what is left out
+# /library/parkhurst/<page>/        one printed page beside its scan
+def _parkhurst_book(request):
+    return {
+        '@type': 'Book', 'name': 'An Hebrew and English Lexicon, without Points', 'bookEdition': '8th edition',
+        'author': {'@type': 'Person', 'name': 'John Parkhurst', 'birthDate': '1728', 'deathDate': '1797'},
+        'datePublished': '1823', 'inLanguage': ['en', 'he', 'arc'], 'isAccessibleForFree': True,
+        'url': request.build_absolute_uri('/library/parkhurst/'),
+    }
+
+
+def _parkhurst_crumbs(request, name, url):
+    return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Parkhurst’s Lexicon', 'item': request.build_absolute_uri('/library/parkhurst/')},
+        {'@type': 'ListItem', 'position': 2, 'name': name, 'item': url}]}
+
+
+def parkhurst_index(request):
+    from search import parkhurst
+    pages = parkhurst.pages()
+    if not pages:
+        raise Http404('Parkhurst is not loaded')
+    query = (request.GET.get('q') or '').strip()[:60]
+    go = query if query.isdigit() else (request.GET.get('p') or '').strip()[:6]
+    if go and any(p['label'] == go for p in pages):
+        return redirect(parkhurst.page_href(go))
+    letters = parkhurst.letters()
+    at = {label: c for c, label, _ in reversed(letters)}
+    sections = []
+    for p in pages:
+        if p['label'] in at or not sections:
+            sections.append({'letter': at.get(p['label'], ''), 'pages': []})
+        sections[-1]['pages'].append(p)
+    context = {
+        'sections': sections, 'letters': letters, 'page_count': f'{len(pages):,}', 'first': pages[0]['label'], 'last': pages[-1]['label'],
+        'stats': {k: f'{v:,}' for k, v in parkhurst.stats().items()}, 'credit': parkhurst.CREDIT_HTML, 'label': parkhurst.LABEL,
+        'query': query, 'go_missing': go, 'results': parkhurst.find(query) if query and not go else None,
+        'meta_title': 'Parkhurst’s Hebrew and English Lexicon without Points (1823), searchable',
+        'meta_description': ('John Parkhurst’s Hebrew and English Lexicon, without Points (8th edition, 1823) as searchable text: '
+                             'every page beside its scan, linked to Strong’s numbers, to every verse cited and to the later lexicons.'),
+        'og_image': parkhurst.scan_url(1),
+        'jsonld_schemas': _jsonld([{'@context': 'https://schema.org', **_parkhurst_book(request)}]),
+    }
+    if query or go:
+        context['meta_robots'] = 'noindex, follow'
+    return _cached(render(request, 'library_parkhurst_index.html', context))
+
+
+def parkhurst_introduction(request):
+    from search import parkhurst
+    if not parkhurst.pages():
+        raise Http404('Parkhurst is not loaded')
+    url = request.build_absolute_uri('/library/parkhurst/introduction/')
+    title = 'Reading Parkhurst: a Hebrew lexicon without the vowel points'
+    return _cached(render(request, 'library_parkhurst_introduction.html', {
+        'credit': parkhurst.CREDIT_HTML, 'meta_title': title, 'og_image': parkhurst.scan_url(1),
+        'meta_description': ('Who John Parkhurst was, how he drew each Hebrew root from its consonants alone, why he rejected the vowel '
+                             'points, where his Hutchinsonian ideas mislead him, and what this edition leaves out.'),
+        'jsonld_schemas': _jsonld([
+            {'@context': 'https://schema.org', '@type': 'Article', 'headline': title, 'url': url, 'about': _parkhurst_book(request),
+             'publisher': {'@type': 'Organization', 'name': 'Real Bible Translation Project'}, 'isAccessibleForFree': True, 'inLanguage': 'en'},
+            _parkhurst_crumbs(request, 'Introduction', url)]),
+    }))
+
+
+def parkhurst_page(request, label):
+    from search import parkhurst
+    if label != str(int(label)):
+        return redirect(parkhurst.page_href(int(label)), permanent=True)
+    page = parkhurst.page(label)
+    if page is None:
+        raise Http404('No such page')
+    starts = [c for c in page['chunks'] if c.get('headword') and not c['continued']]
+    first, last = page['first'], page['last']
+    span = f'{first} – {last}' if first and last and first != last else first
+    bits = [f"{c['headword']} ({c['strongs'][0]['g']})" for c in starts if c.get('strongs') and c['strongs'][0]['g']]
+    url = request.build_absolute_uri(parkhurst.page_href(label))
+    title = f'Parkhurst’s Hebrew Lexicon p. {label}: {span}'
+    context = {
+        'page': page, 'span': span, 'credit': parkhurst.CREDIT_HTML, 'label': parkhurst.LABEL, 'meta_title': title,
+        'meta_description': (f'Parkhurst’s Hebrew and English Lexicon, without Points (1823), page {label}: ' + (', '.join(bits[:7]) or span) +
+                             '. The text beside the printed page, with every verse linked.')[:300],
+        'og_image': page['scan'],
+        'jsonld_schemas': _jsonld([
+            {'@context': 'https://schema.org', '@type': 'WebPage', 'name': title, 'url': url, 'isPartOf': _parkhurst_book(request),
+             'isAccessibleForFree': True, 'inLanguage': ['en', 'he', 'arc'],
+             'primaryImageOfPage': {'@type': 'ImageObject', 'contentUrl': page['scan'], 'caption': f'Parkhurst (1823), printed page {label}'},
+             'about': [{'@type': 'DefinedTerm', 'name': c['headword'], 'inDefinedTermSet': request.build_absolute_uri('/library/parkhurst/')}
+                       for c in starts[:30]]},
+            _parkhurst_crumbs(request, f'Page {label}', url)]),
+    }
+    return _cached(render(request, 'library_parkhurst_page.html', context))

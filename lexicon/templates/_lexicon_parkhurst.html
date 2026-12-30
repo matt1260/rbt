@@ -1,0 +1,19 @@
+{# The roots under which Parkhurst (1823) treats the word (search/parkhurst.py lexicon_parkhurst). #}
+{% include "components/library_parkhurst_style.html" %}
+<section class="lex-section lex-buhl" id="parkhurst">
+    <h2>Parkhurst<small>Hebrew and English Lexicon, without Points, 1823</small></h2>
+    <p class="pk-label">{{ parkhurst.label }}. <a href="/library/parkhurst/introduction/">About his method</a></p>
+    {% for e in parkhurst.entries %}
+    <div class="lex-buhl-entry">
+        <div class="lex-buhl-head">
+            <span class="lex-entry-hebrew" lang="he" dir="rtl">{{ e.headword }}</span>
+            {% if e.sense %}<span class="lex-buhl-note" title="Where he names this word">under {{ e.sense }}</span>{% endif %}
+            {% if e.note %}<span class="lex-buhl-note" title="He does not name this word; this is the root it is formed from">its root</span>{% endif %}
+            <span class="lex-buhl-pages">{% for p in e.pages %}<a href="{{ p.href }}" title="Read page {{ p.label }} of Parkhurst beside the printed page">p. {{ p.label }}</a>{% endfor %}</span>
+        </div>
+        <div class="lex-buhl-body pk-e{% if e.html|length > 2600 %} is-long{% endif %}">{{ e.html|safe }}</div>
+        {% if e.html|length > 2600 %}<button type="button" class="lex-buhl-more" aria-expanded="false">Show the whole entry</button>{% endif %}
+    </div>
+    {% endfor %}
+    <p class="lex-buhl-credit"><a href="/library/parkhurst/">Read Parkhurst page by page</a> · {{ parkhurst.credit|safe }}</p>
+</section>

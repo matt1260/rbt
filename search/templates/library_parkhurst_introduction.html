@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block extra_head %}
+{# Who Parkhurst was, how he worked, and what this edition leaves out (search/parkhurst.py). #}
+<meta property="og:image" content="{{ og_image }}">
+<meta name="twitter:image" content="{{ og_image }}">
+{% include 'components/library_buhl_style.html' %}
+<style>
+  .pi { max-width: 44em; font-family: var(--gb-text); font-size: 20px; line-height: 1.6; color: var(--gb-ink); }
+  .pi h2 { margin: 38px 0 8px; font-family: var(--gb-head); font-weight: 500; font-size: 30px; line-height: 1.15; text-transform: none; letter-spacing: 0; color: var(--gb-ink); }
+  .pi p { margin: 0 0 14px; }
+  .pi blockquote { margin: 4px 0 18px; padding: 2px 0 2px 20px; border-left: 3px solid var(--gb-gold); background: none; font-style: normal; color: var(--gb-ink-2); }
+  .pi blockquote::before, .pi blockquote::after { content: none; }
+  .gb .pi blockquote cite { display: block; margin-top: 4px; font-family: var(--gb-ui); font-size: 12.5px !important; font-weight: 400; font-style: normal; color: var(--gb-ink-3); }
+  .pi [lang="he"] { font-size: 1.1em; }
+  .gb .pi ul { margin: 0 0 16px; padding-left: 1.2em; list-style: disc; }
+  .gb .pi li { margin: 0 0 7px; padding: 0; }
+  .gb .pi li::before { content: none; }
+  .pi dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 20px; margin: 0; font-size: 18px; }
+  .pi dt { font-style: italic; color: var(--gb-gold-deep); }
+  .pi dd { margin: 0; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="gb">
+<nav class="gb-crumbs" aria-label="Breadcrumb"><a href="/lexicon/hebrew/">Hebrew lexicon</a><span aria-hidden="true">›</span><a href="/library/parkhurst/">Parkhurst’s Lexicon</a><span aria-hidden="true">›</span><span aria-current="page">Introduction</span></nav>
+
+<header class="gb-head">
+    <p class="gb-kicker">John Parkhurst · 1728–1797</p>
+    <h1>Reading Parkhurst</h1>
+</header>
+
+<div class="pi">
+<p>John Parkhurst’s lexicon is not a modern authority, and this edition says so on every entry. It is here for two reasons. It reads the Hebrew Bible from its consonants alone, as very few dictionaries in English have done. And it is a store of old evidence on words: the ancient versions, Homer and Herodotus, and what travelers of the 17th and 18th centuries saw in Syria, Egypt and Arabia.</p>
+
+<h2>The man and the book</h2>
+<p>Parkhurst was born in June 1728 at Catesby in Northamptonshire, went to school at Rugby and became a fellow of Clare Hall, Cambridge. He took orders, inherited enough to live on, and spent the rest of his life studying at Epsom. <i>An Hebrew and English Lexicon, without Points</i> came out in 1762. He enlarged it in 1778 and again in 1792, and was still revising it when he died in February 1797. The text here is the eighth edition of 1823.</p>
+
+<h2>One root, one idea</h2>
+<p>He believed that each Hebrew root carries one idea taken from nature or from our own bodies, and that this idea runs through every word formed from it. An entry therefore opens with the leading idea, and the numbered senses follow. Under <span lang="he" dir="rtl">אב</span> he begins with “to swell, heave, distend”, and from there explains the bulging wineskins of <a href="/job/32/19/">Job 32:19</a> and the swelling green shoot of <a href="/job/8/12/">Job 8:12</a>.</p>
+<p>To find the idea he compared the ancient Greek, Latin and Aramaic versions and then the passages themselves:</p>
+<blockquote>I have endeavoured as much as possible to let the Holy Scriptures, on a diligent and close examination and comparison of the several texts, speak for themselves, well knowing that <i>nothing cuts a diamond like a diamond</i>.<cite>Preface, p. xi</cite></blockquote>
+<p>Where a root stands in no more than four places, he cites them all. That makes many entries small concordances, and lets you test him.</p>
+
+<h2>Why he set the points aside</h2>
+<p>The vowel points in printed Hebrew Bibles were added by the Masoretes, more than a thousand years after most of the text was written. Parkhurst called them “the Rabbinical Points” and printed none. He took five of the letters as the vowels of the text, <span lang="he" dir="rtl">א ה ו י ע</span>, and told the learner to sound a short vowel between any two consonants that had none. He promised the beginner this:</p>
+<blockquote>an application, <i>thus directed</i>, of two or three hours every day to the <i>Hebrew</i> language, <i>unadulterated with the Rabbinical Points</i>, will, <i>in a few months</i>, enable him to read in the original, with ease and delight, most part of those <i>Holy Scriptures</i><cite>Preface, p. xv</cite></blockquote>
+<p>The RBT starts from the same place. The consonants are the text, and the points are a later reading of it, to be weighed and not simply obeyed. What follows for a dictionary is worth seeing: words that pointed dictionaries keep apart stand together here under one root, and the reader can judge whether they belong together.</p>
+<p>The approach has a price. The points also preserve a real memory of how the text was read aloud. Without them, words that only look alike can be joined by mistake, and Parkhurst does this often.</p>
+
+<h2>Where to be careful</h2>
+<ul>
+    <li><b>His philosophy of nature.</b> He was a lifelong reader of John Hutchinson (1674–1737), who taught that the unpointed Hebrew text hides a complete science of nature, in which fire, light and air move the world and picture the Trinity. Many of Parkhurst’s root meanings lean that way, above all for words of heaven, light, wind, glory and the names of God.</li>
+    <li><b>Hebrew as the first language.</b> He took Hebrew to be the speech of Adam and the mother of all tongues. The Greek, Latin and English words he derives from it, marked “Der.”, are rarely related to it at all.</li>
+    <li><b>What he could not know.</b> He used Aramaic, Syriac and Arabic, though he called the Arabic of the Quran a “hodge-podge” of corrupt dialects. The comparative study of the Semitic languages came after him, and Akkadian and Ugaritic had not been read.</li>
+    <li><b>Ideas pressed too far.</b> To keep one idea for each root he will stretch it. He files <span lang="he" dir="rtl">גפן</span>, “vine”, under <span lang="he" dir="rtl">נגף</span>, “to strike”.</li>
+</ul>
+<p>So each root here links to the same root in <a href="/library/gesenius-buhl/">Gesenius–Buhl</a> (1915), Klein (1987) and <a href="/library/fuerst/">Fürst</a> (1867). Where they agree with him, he is often the fuller witness. Where he stands alone, treat his reading as a question to take back to the verses.</p>
+
+<h2>What was left out</h2>
+<p>This library is about words. Parkhurst often leaves the word behind and argues doctrine: the Trinity, types and emblems of Christ, the fire, light and spirit of Hutchinson. Some two hundred such passages are left out, along with shorter clauses marked […]. Each has a note that says what stood there and opens the scan, so nothing is hidden. Everything on the words themselves was kept, including his notes on the natural world, customs, the classics and travel.</p>
+<p>The preface and the two grammars at the front of the book were not transcribed. They can be read <a href="https://archive.org/details/hebrewenglishlex00parkuoft" target="_blank" rel="noopener">in the scan at the Internet Archive ↗</a>.</p>
+
+<h2>His abbreviations</h2>
+<dl>
+    <dt>occ.</dt><dd>the root, or this form or sense of it, occurs only in the places that follow</dd>
+    <dt>Once</dt><dd>it occurs nowhere else in the Bible</dd>
+    <dt>freq. occ.</dt><dd>it occurs often</dd>
+    <dt>&amp; al., &amp; al. freq.</dt><dd>and in other places; and in many others</dd>
+    <dt>As a V., As a N.</dt><dd>as a verb, as a noun</dd>
+    <dt>in Reg.</dt><dd>in the construct state (“the house <i>of</i> …”)</dd>
+    <dt>q. d.</dt><dd>as if one should say</dd>
+    <dt>Chald.</dt><dd>Aramaic</dd>
+    <dt>Der.</dt><dd>words of other languages that he derives from the root</dd>
+</dl>
+</div>
+
+<div class="gb-pager gb-pager--foot"><a class="gb-btn" href="/library/parkhurst/">‹ The lexicon</a><a class="gb-btn" href="/library/parkhurst/1/">Page 1 ›</a></div>
+<footer class="gb-foot"><p>{{ credit|safe }}</p></footer>
+</div>
+{% endblock %}
