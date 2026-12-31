@@ -16,6 +16,7 @@ from search.db_utils import execute_query, safe_cache_get, safe_cache_set
 WORKS = {
     'cards': ('Card', 'Study card: the entries in brief'),
     'uses': ('Uses', 'Example uses from Greek writers, with English'),
+    'moulton-milligan': ('Papyri', 'Moulton and Milligan, The Vocabulary of the Greek Testament, from the papyri'),
     'lsj': ('LSJ', 'Liddell-Scott-Jones, Greek-English Lexicon'),
     'middle-liddell': ('Liddell', 'Liddell and Scott, Intermediate Greek-English Lexicon'),
     'lxx-hebrew': ('Septuagint', 'The Hebrew words behind it in the Septuagint'),
@@ -25,7 +26,7 @@ WORKS = {
 # The uses are the passages LSJ cites, and sentences of writers near the New Testament's time, pulled from the open texts of
 # Perseus and First1KGreek (uses.py, koine.py, uses_build.py in the same folder).
 # what the lexicon's front page says of each: '4,925 with Liddell-Scott-Jones'
-STATS = (('lsj', 'with Liddell–Scott–Jones'), ('lxx-hebrew', 'with the Hebrew behind them'), ('ammonius', 'told apart by Ammonius'), ('suda', 'in the Suda'))
+STATS = (('lsj', 'with Liddell–Scott–Jones'), ('moulton-milligan', 'in the everyday papyri (Moulton and Milligan)'), ('lxx-hebrew', 'with the Hebrew behind them'), ('ammonius', 'told apart by Ammonius'), ('suda', 'in the Suda'))
 ORDER = {key: n for n, key in enumerate(WORKS)}
 CACHE_PREFIX = 'library_greek_v1_'
 CACHE_SECONDS = 60 * 60 * 24

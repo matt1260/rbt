@@ -44,6 +44,20 @@ class LookupTests(CacheMixin, SimpleTestCase):
         with mock.patch.object(gl, 'execute_query', side_effect=[rows, []]), mock.patch.object(gl, '_rbt_line', return_value=''):
             self.assertEqual([(w['key'], w['label']) for w in gl.entries('3056')], [('cards', 'Card'), ('uses', 'Uses'), ('lsj', 'LSJ')])
 
+    def test_papyri_come_after_the_uses(self):
+        rows = [('lsj', 'σεισμός', '', '<p>x</p>', '', '', '', 'same', 'n1'),
+                ('moulton-milligan', 'σεισμός', '', '<p>“earthquake”</p>', '', '571', 'https://archive.org/details/x/page/571/mode/1up', 'same', '571-1'),
+                ('uses', 'σεισμός', '', '<p class="gl-u">x</p>', '', '', '', 'same', 'u')]
+        with mock.patch.object(gl, 'execute_query', side_effect=[rows, []]):
+            works = gl.entries('4578')
+        self.assertEqual([w['label'] for w in works], ['Uses', 'Papyri', 'LSJ'])
+        self.assertEqual((works[1]['entries'][0]['page'], works[1]['entries'][0]['link']), ('571', 'https://archive.org/details/x/page/571/mode/1up'))
+
+    def test_clean_html_keeps_the_papyri_markup(self):
+        html = ('<p class="gl-mm">“earthquake” (<a class="gl-nt" href="/matthew/24/7/">Mt 24<sup>7</sup></a>): cf. <i>Syll</i> 744<sup>5</sup> '
+                '<span lang="grc">τ[οὺ]ς̣ δὲ</span></p><p class="gl-mm gl-v"><span lang="grc">ἄρτι</span></p>')
+        self.assertEqual(gl.clean_html(html), html)
+
     def test_clean_html_keeps_the_uses_markup(self):
         html = ('<p class="gl-when"><span class="gl-w gl-wnt"><span class="gl-b gl-h10"></span><b>45</b><span class="gl-wl">NT</span></span></p>'
                 '<p class="gl-u"><span class="gl-ue">his <b>will</b></span><span class="gl-ug" lang="grc">τὸ <b>θέλημα</b></span>'

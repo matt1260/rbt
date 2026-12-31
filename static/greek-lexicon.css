@@ -8,6 +8,10 @@
 .gl .gl-l5 { padding-left: 42px; }
 .gl .gl-n { margin-right: 3px; font-family: var(--vs-ui, inherit); font-size: 11.5px; color: var(--vs-gold, #8f6a34); }
 .gl i { font-weight: 600; }
+.gl .gl-mm i { font-weight: 400; }
+.gl .gl-mm sup { font-size: .7em; line-height: 0; }
+.gl .gl-mm [lang=grc] { font-family: var(--vs-gk, 'SBL Greek', 'Gentium Plus', 'Palatino Linotype', serif); overflow-wrap: anywhere; }
+.gl .gl-v { margin: 0; padding-left: 1.6em; }
 .gl .gl-c { font-size: .86em; color: var(--vs-ink-3, #8a8178); }
 .gl .gl-lxx { font-size: .9em; color: var(--vs-ink-2, #5a5148); }
 .gl a.gl-nt { padding: 0 4px; border-radius: 4px; background: rgba(176, 137, 71, .13); white-space: nowrap; }
