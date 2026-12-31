@@ -199,6 +199,28 @@ class TaggingTests(SimpleTestCase):
         tagger = WhTagger(self.ROWS, parse_tagnt(self.TAGNT))
         self.assertEqual(tagger.tag('Joh.19.39', 'σμύρνης')['english'], 'of myrrh')
 
+    def test_form_with_two_parsings_takes_the_verses_own(self):   # Luke 12:20 αἰτοῦσιν
+        participle = ('154', 'aitousin', 'αἰτοῦσιν', 'those who are asking for', 'V-PPA-DMP',
+                      'Verb - Present Participle Active - Dative Masculine Plural')
+        indicative = ('154', 'aitousin', 'αἰτοῦσιν', 'they are asking for', 'V-PIA-3P',
+                      'Verb - Present Indicative Active - 3rd Person Plural')
+        rows = [('Mat.7.11',) + participle, ('Luk.11.13',) + participle, ('1Co.1.22',) + indicative]
+        tagnt = parse_tagnt([
+            'Mat.7.11#25=NKO\tαἰτοῦσιν (aitousin)\tasking\tG0154=V-PAP-DPM\tαἰτέω=to ask\t'
+            'NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz\t\n',
+            'Luk.12.20#13=NK(o)\tἀπαιτοῦσιν (apaitousin)\tis required\tG0523=V-PAI-3P\t'
+            'ἀπαιτέω=to demand\tNA28+NA27+SBL+TR+Byz\t'
+            'αἰτοῦσιν (o=aitousin) is requested - G0154=V-PAI-3P in: Tyn+WH+Treg\n',
+            '1Co.1.22#05=NKO\tαἰτοῦσιν (aitousin)\task for\tG0154=V-PAI-3P\tαἰτέω=to ask\t'
+            'NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz\t\n',
+        ])
+        tagger = WhTagger(rows, tagnt)
+        # the participle is the commoner entry, but Luke 12:20 has the indicative
+        word = tagger.tag('Luk.12.20', 'αἰτοῦσιν')
+        self.assertEqual((word['morph'], word['english'], word['source']),
+                         ('V-PIA-3P', 'they are asking for', 'interlinear'))
+        self.assertEqual(tagger.tag('Mat.7.11', 'αἰτοῦσιν')['morph'], 'V-PPA-DMP')
+
     def test_spelling_takes_the_replaced_words_tags(self):   # Mat 1:9 Ἄχαζ / Ἄχας
         tagger = WhTagger(self.ROWS, {})
         replaced = ('881', 'Achaz', 'Ahaz', 'N-AMS', 'Noun - Accusative Masculine Singular')

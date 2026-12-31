@@ -6309,7 +6309,12 @@ def update_interlinear_word(request):
     - strongs: Strong's number (e.g., 'G932')
     - lemma: Greek lemma
     - new_english: New English translation
+    - token: the word's place ('Mat.22.10-09'), when the page knows it
+    - scope: 'form' (default: every occurrence of this Greek form) or 'word' (only the one at
+      token). A word glossed by itself keeps its gloss when its form is edited elsewhere;
+      editing it with scope 'form' puts it back with the others.
     """
+    from translate.translator import OCCURRENCE_KEY, occurrence_keys
     try:
         request_id = uuid.uuid4().hex[:10]
         total_start = time.monotonic()
@@ -6318,11 +6323,19 @@ def update_interlinear_word(request):
         strongs = data.get('strongs', '').strip()
         lemma = data.get('lemma', '').strip()
         new_english = data.get('new_english', '').strip()
+        token = (data.get('token') or '').strip()
+        scope = data.get('scope') or 'form'
         
         if not strongs or not lemma or not new_english:
             return JsonResponse({
                 'success': False,
                 'error': 'Missing required parameters: strongs, lemma, new_english'
+            }, status=400)
+        if scope not in ('form', 'word') or (token and not OCCURRENCE_KEY.match(token)) \
+                or (scope == 'word' and not token):
+            return JsonResponse({
+                'success': False,
+                'error': 'Editing one word needs its place in the verse (token)'
             }, status=400)
         
         # Load current mappings from InterlinearConfig
@@ -6363,7 +6376,14 @@ def update_interlinear_word(request):
         # Store by lemma (the exact Greek form) only. A Strongs-keyed entry is the default
         # for every form of the word, and the form's own key now takes precedence over it
         # (resolve_interlinear_gloss), so editing one form must not touch the others.
-        replacements[lemma] = new_english
+        # One word by itself is stored by its place, which wins over both.
+        if scope == 'word':
+            replacements[token] = new_english
+        else:
+            replacements[lemma] = new_english
+            replacements.pop(token, None)
+        kept = occurrence_keys(replacements)
+        parsings = []
         
         # Apply update to database immediately (following interlinear_apply.py logic)
         db_start = time.monotonic()
@@ -6371,21 +6391,39 @@ def update_interlinear_word(request):
             cursor = conn.cursor()
             
             # Get current value for logging
+            one = scope == 'word'
             cursor.execute(
-                "SELECT english FROM rbt_greek.strongs_greek WHERE strongs = %s AND lemma = %s",
-                (strongs, lemma)
+                "SELECT english FROM rbt_greek.strongs_greek WHERE strongs = %s AND lemma = %s"
+                + (" AND verse = %s" if one else ""),
+                (strongs, lemma, token) if one else (strongs, lemma)
             )
             result = cursor.fetchone()
             old_english = result[0] if result else None
 
-            if old_english:
+            if one and result:
                 cursor.execute(
-                    "UPDATE rbt_greek.strongs_greek SET english = %s WHERE strongs = %s AND lemma = %s",
-                    (new_english, strongs, lemma)
+                    "UPDATE rbt_greek.strongs_greek SET english = %s WHERE strongs = %s AND lemma = %s AND verse = %s",
+                    (new_english, strongs, lemma, token)
                 )
                 conn.commit()
+                logger.info(f"[INTERLINEAR] Updated {token} {strongs}/{lemma}: '{old_english}' -> '{new_english}'")
+            elif old_english and not one:
+                cursor.execute(
+                    "UPDATE rbt_greek.strongs_greek SET english = %s "
+                    "WHERE strongs = %s AND lemma = %s AND verse <> ALL(%s)",
+                    (new_english, strongs, lemma, kept)
+                )
+                conn.commit()
+                # A form with two parsings (εὗρον) cannot have one gloss that fits both:
+                # tell the editor which parsings this edit covered.
+                cursor.execute(
+                    "SELECT morph, count(*) FROM rbt_greek.strongs_greek "
+                    "WHERE strongs = %s AND lemma = %s AND verse <> ALL(%s) GROUP BY morph ORDER BY 2 DESC",
+                    (strongs, lemma, kept)
+                )
+                parsings = [[morph or '', count] for morph, count in cursor.fetchall()]
                 logger.info(f"[INTERLINEAR] Updated {strongs}/{lemma}: '{old_english}' -> '{new_english}'")
-            elif (strongs, lemma) in supplied_word_keys():
+            elif not one and (strongs, lemma) in supplied_word_keys():
                 # A Westcott-Hort word the interlinear lacks (search/greek_variants.py): it has
                 # no strongs_greek row, and the mapping saved below is what shows its gloss.
                 logger.info(f"[INTERLINEAR] Westcott-Hort word {strongs}/{lemma} -> '{new_english}'")
@@ -6464,6 +6502,9 @@ def update_interlinear_word(request):
             'new_english': new_english,
             'strongs': strongs,
             'lemma': lemma,
+            'scope': scope,
+            'kept': kept,
+            'parsings': parsings,
             'cache_cleared': cache_cleared,
             'message': f"Updated '{old_english}' → '{new_english}'"
         })

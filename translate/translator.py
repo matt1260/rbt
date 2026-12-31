@@ -933,14 +933,27 @@ def load_json(_filename=None):
         pass
     return {}
 
-def resolve_interlinear_gloss(mapping, strongs, lemma, english):
+# One word in one verse ('Mat.22.10-09'), as rbt_greek.strongs_greek.verse has it
+OCCURRENCE_KEY = re.compile(r'^[1-3]?[A-Z][a-z]+\.\d+\.\d+-\d+$')
+
+
+def occurrence_keys(mapping):
+    """The mapping's keys that gloss a single word of a single verse."""
+    return [k for k in mapping if OCCURRENCE_KEY.match(k)]
+
+
+def resolve_interlinear_gloss(mapping, strongs, lemma, english, token=None):
     """Return the English gloss to show for one Greek word.
 
-    A key equal to the word's exact form (e.g. 'ἀνθρώπῳ') wins over a key equal to
+    A key equal to the word's place (token, e.g. 'Mat.22.10-09') wins: that one word was
+    glossed by itself, because its form has two parsings (εὗρον: "I found", "they found").
+    Otherwise a key equal to the word's exact form (e.g. 'ἀνθρώπῳ') wins over a key equal to
     its Strong's number (e.g. '444'), which applies to every form that has no key
     of its own. Key order can't decide this: Postgres stores JSONB keys shortest
     first, so a Strong's key would otherwise always match before any Greek form.
     """
+    if token is not None and token in mapping:
+        return mapping[token]
     if lemma is not None and lemma in mapping:
         return mapping[lemma]
     if strongs is not None and str(strongs) in mapping:
@@ -949,8 +962,8 @@ def resolve_interlinear_gloss(mapping, strongs, lemma, english):
 
 
 # function for replacing words in the interlinear greek
-def replace_words(strongs, lemma, english):
-    return strongs, lemma, resolve_interlinear_gloss(load_json(), strongs, lemma, english)
+def replace_words(strongs, lemma, english, token=None):
+    return strongs, lemma, resolve_interlinear_gloss(load_json(), strongs, lemma, english, token)
 
 def strong_data(strong_ref):
     # Normalize the reference: keep any single trailing letter (e.g., '5869a') for display

@@ -618,7 +618,7 @@
 "lemma": "δὲ",
 "strongs": "1161",
 "translit": "de",
-"english": "and",
+"english": "but/well",
 "morph": "Conj",
 "morph_desc": "Conjunction",
 "source": "interlinear"
@@ -1361,7 +1361,7 @@
 "lemma": "τήρει",
 "strongs": "5083",
 "translit": "tērei",
-"english": "keep [it]",
+"english": "preserve",
 "morph": "V-PMA-2S",
 "morph_desc": "Verb - Present Imperative Active - 2nd Person Singular",
 "source": "interlinear"
@@ -1508,7 +1508,7 @@
 "lemma": "δὲ",
 "strongs": "1161",
 "translit": "de",
-"english": "and",
+"english": "but/well",
 "morph": "Conj",
 "morph_desc": "Conjunction",
 "source": "interlinear"
@@ -1567,7 +1567,7 @@
 "lemma": "δὲ",
 "strongs": "1161",
 "translit": "de",
-"english": "and",
+"english": "but/well",
 "morph": "Conj",
 "morph_desc": "Conjunction",
 "source": "interlinear"
@@ -1690,7 +1690,7 @@
 "lemma": "εὐθὺς",
 "strongs": "2112",
 "translit": "euthys",
-"english": "straightly",
+"english": "direct/straightly",
 "morph": "Adv",
 "morph_desc": "Adverb",
 "source": "interlinear"
@@ -2113,7 +2113,7 @@
 "lemma": "εὐθὺς",
 "strongs": "2112",
 "translit": "euthys",
-"english": "straightly",
+"english": "direct/straightly",
 "morph": "Adv",
 "morph_desc": "Adverb",
 "source": "interlinear"
@@ -2163,9 +2163,9 @@
 "lemma": "δίκαιον",
 "strongs": "1342",
 "translit": "dikaion",
-"english": "just",
-"morph": "Adj-AMS",
-"morph_desc": "Adjective - Accusative Masculine Singular",
+"english": "just/civilized/orderly",
+"morph": "Adj-ANS",
+"morph_desc": "Adjective - Accusative Neuter Singular",
 "source": "interlinear"
 }
 ]
@@ -2633,7 +2633,7 @@
 "lemma": "διαπορεύεσθαι",
 "strongs": "1279",
 "translit": "diaporeuesthai",
-"english": "is passing along",
+"english": "to pass along",
 "morph": "V-PNM/P",
 "morph_desc": "Verb - Present Infinitive Middle or Passive",
 "source": "interlinear"
@@ -2965,7 +2965,7 @@
 "lemma": "αὐτοῦ",
 "strongs": "846",
 "translit": "autou",
-"english": "him/self",
+"english": "him/self/it",
 "morph": "PPro-GM/N3S",
 "morph_desc": "Personal / Possessive Pronoun - Genitive Masculine/Neuter 3rd Person Singular",
 "source": "interlinear"
@@ -3026,7 +3026,7 @@
 "lemma": "εἶδαν",
 "strongs": "3708",
 "translit": "eidan",
-"english": "they perceived",
+"english": "they perceived/saw",
 "morph": "V-AIA-3P",
 "morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
 "source": "interlinear"
@@ -3100,7 +3100,7 @@
 "lemma": "εἶδαν",
 "strongs": "3708",
 "translit": "eidan",
-"english": "they perceived",
+"english": "they perceived/saw",
 "morph": "V-AIA-3P",
 "morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
 "source": "interlinear"
@@ -3479,7 +3479,7 @@
 "lemma": "εἶδαν",
 "strongs": "3708",
 "translit": "eidan",
-"english": "they perceived",
+"english": "they perceived/saw",
 "morph": "V-AIA-3P",
 "morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
 "source": "interlinear"
@@ -4122,7 +4122,7 @@
 "lemma": "Ἠλεία",
 "strongs": "2243",
 "translit": "Ēleia",
-"english": "of Elijah",
+"english": "of God Himself",
 "morph": "N-GMS",
 "morph_desc": "Noun - Genitive Masculine Singular",
 "source": "counterpart"
@@ -4666,8 +4666,8 @@
 "strongs": "3753",
 "translit": "hote",
 "english": "when",
-"morph": "Adv",
-"morph_desc": "Adverb",
+"morph": "Conj",
+"morph_desc": "Conjunction",
 "source": "interlinear"
 }
 ]
@@ -4852,7 +4852,7 @@
 "lemma": "εὗραν",
 "strongs": "2147",
 "translit": "heuran",
-"english": "I found",
+"english": "they found",
 "morph": "V-AIA-3P",
 "morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
 "source": "counterpart"
@@ -4940,7 +4940,7 @@
 "lemma": "εἶδαν",
 "strongs": "3708",
 "translit": "eidan",
-"english": "they perceived",
+"english": "they perceived/saw",
 "morph": "V-AIA-3P",
 "morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
 "source": "interlinear"
@@ -4965,7 +4965,7 @@
 "lemma": "μόλις",
 "strongs": "3433",
 "translit": "molis",
-"english": "with difficulty",
+"english": "scarcely/barely",
 "morph": "Adv",
 "morph_desc": "Adverb",
 "source": "interlinear"
@@ -5377,8 +5377,8 @@
 "strongs": "5457",
 "translit": "phōs",
 "english": "daylight",
-"morph": "N-NNS",
-"morph_desc": "Noun - Nominative Neuter Singular",
+"morph": "N-ANS",
+"morph_desc": "Noun - Accusative Neuter Singular",
 "source": "interlinear"
 }
 ]
@@ -5401,9 +5401,9 @@
 "lemma": "αἰτοῦσιν",
 "strongs": "154",
 "translit": "aitousin",
-"english": "ask for",
-"morph": "V-PPA-DMP",
-"morph_desc": "Verb - Present Participle Active - Dative Masculine Plural",
+"english": "they are asking for",
+"morph": "V-PIA-3P",
+"morph_desc": "Verb - Present Indicative Active - 3rd Person Plural",
 "source": "interlinear"
 }
 ]
@@ -5910,7 +5910,7 @@
 "lemma": "ῥήματος",
 "strongs": "4487",
 "translit": "rhēmatos",
-"english": "saying",
+"english": "spoken word",
 "morph": "N-GNS",
 "morph_desc": "Noun - Genitive Neuter Singular",
 "source": "interlinear"
@@ -6035,7 +6035,7 @@
 "lemma": "κλῆρον",
 "strongs": "2819",
 "translit": "klēron",
-"english": "[an] inheritance",
+"english": "inheritance",
 "morph": "N-AMS",
 "morph_desc": "Noun - Accusative Masculine Singular",
 "source": "interlinear"
@@ -6254,7 +6254,7 @@
 "lemma": "στήκει",
 "strongs": "4739",
 "translit": "stēkei",
-"english": "he stands",
+"english": "is standing",
 "morph": "V-PIA-3S",
 "morph_desc": "Verb - Present Indicative Active - 3rd Person Singular",
 "source": "interlinear"
@@ -6606,8 +6606,8 @@
 "strongs": "4143",
 "translit": "ploia",
 "english": "ships",
-"morph": "N-ANP",
-"morph_desc": "Noun - Accusative Neuter Plural",
+"morph": "N-NNP",
+"morph_desc": "Noun - Nominative Neuter Plural",
 "source": "interlinear"
 }
 ]
@@ -6723,7 +6723,7 @@
 "lemma": "αὐτοῖς",
 "strongs": "846",
 "translit": "autois",
-"english": "to themselves",
+"english": "themselves",
 "morph": "PPro-DM3P",
 "morph_desc": "Personal / Possessive Pronoun - Dative Masculine 3rd Person Plural",
 "source": "interlinear"
@@ -7004,8 +7004,8 @@
 "strongs": "4160",
 "translit": "poieite",
 "english": "you make",
-"morph": "V-PIA-2P",
-"morph_desc": "Verb - Present Indicative Active - 2nd Person Plural",
+"morph": "V-PMA-2P",
+"morph_desc": "Verb - Present Imperative Active - 2nd Person Plural",
 "source": "interlinear"
 }
 ]
@@ -7973,7 +7973,7 @@
 "lemma": "δώσει",
 "strongs": "1325",
 "translit": "dōsei",
-"english": "he will offer [it]",
+"english": "will give",
 "morph": "V-FIA-3S",
 "morph_desc": "Verb - Future Indicative Active - 3rd Person Singular",
 "source": "interlinear"
@@ -8360,7 +8360,7 @@
 "lemma": "εἶπάν",
 "strongs": "2036",
 "translit": "eipan",
-"english": "they said",
+"english": "I/they said",
 "morph": "V-AIA-3P",
 "morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
 "source": "counterpart"
@@ -8414,7 +8414,7 @@
 "lemma": "δὲ",
 "strongs": "1161",
 "translit": "de",
-"english": "and",
+"english": "but/well",
 "morph": "Conj",
 "morph_desc": "Conjunction",
 "source": "interlinear"
@@ -8703,7 +8703,7 @@
 "lemma": "εἶδαν",
 "strongs": "3708",
 "translit": "eidan",
-"english": "they perceived",
+"english": "they perceived/saw",
 "morph": "V-AIA-3P",
 "morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
 "source": "interlinear"
@@ -8801,7 +8801,7 @@
 "lemma": "δὲ",
 "strongs": "1161",
 "translit": "de",
-"english": "and",
+"english": "but/well",
 "morph": "Conj",
 "morph_desc": "Conjunction",
 "source": "interlinear"
@@ -8983,7 +8983,7 @@
 "lemma": "δὲ",
 "strongs": "1161",
 "translit": "de",
-"english": "and",
+"english": "but/well",
 "morph": "Conj",
 "morph_desc": "Conjunction",
 "source": "interlinear"
@@ -9677,7 +9677,7 @@
 "lemma": "δὲ",
 "strongs": "1161",
 "translit": "de",
-"english": "and",
+"english": "but/well",
 "morph": "Conj",
 "morph_desc": "Conjunction",
 "source": "interlinear"
@@ -9779,7 +9779,7 @@
 "lemma": "δὲ",
 "strongs": "1161",
 "translit": "de",
-"english": "and",
+"english": "but/well",
 "morph": "Conj",
 "morph_desc": "Conjunction",
 "source": "interlinear"
@@ -10006,7 +10006,7 @@
 "lemma": "κυρίῳ",
 "strongs": "2962",
 "translit": "kyriō",
-"english": "Master",
+"english": "master",
 "morph": "N-DMS",
 "morph_desc": "Noun - Dative Masculine Singular",
 "source": "interlinear"
@@ -10426,7 +10426,7 @@
 "lemma": "εἶδαν",
 "strongs": "3708",
 "translit": "eidan",
-"english": "they perceived",
+"english": "they perceived/saw",
 "morph": "V-AIA-3P",
 "morph_desc": "Verb - Aorist Indicative Active - 3rd Person Plural",
 "source": "interlinear"
@@ -10945,7 +10945,7 @@
 "lemma": "τολμηροτέρως",
 "strongs": "5112",
 "translit": "tolmēroterōs",
-"english": "More boldly",
+"english": "more daringly/audaciously",
 "morph": "Adv",
 "morph_desc": "Adverb",
 "source": "counterpart"
@@ -10985,9 +10985,9 @@
 "lemma": "ἁγίου",
 "strongs": "40",
 "translit": "hagiou",
-"english": "Holy one",
-"morph": "Adj-GMS",
-"morph_desc": "Adjective - Genitive Masculine Singular",
+"english": "holy one",
+"morph": "Adj-GNS",
+"morph_desc": "Adjective - Genitive Neuter Singular",
 "source": "interlinear"
 }
 ]
@@ -11004,24 +11004,11 @@
 },
 "Rom.16.27": {
 "notes": [
-"This verse is not in the RBT Greek text; it comes from Nestle 1904"
+"τῶν αἰώνων: Nestle 1904 reading; not in the RBT text"
 ],
 "words": {
-"01": 0,
-"02": 0,
-"03": 0,
-"04": 0,
-"05": 0,
-"06": 0,
-"07": 0,
-"08": 0,
-"09": 0,
-"10": 0,
-"11": 0,
-"12": 0,
 "13": 0,
-"14": 0,
-"15": 0
+"14": 0
 }
 },
 "1Co.1.4": {
@@ -11060,8 +11047,8 @@
 "strongs": "3466",
 "translit": "mystērion",
 "english": "mystery",
-"morph": "N-NNS",
-"morph_desc": "Noun - Nominative Neuter Singular",
+"morph": "N-ANS",
+"morph_desc": "Noun - Accusative Neuter Singular",
 "source": "interlinear"
 }
 ]
@@ -11111,8 +11098,8 @@
 "strongs": "5553",
 "translit": "chrysion",
 "english": "gold",
-"morph": "N-NNS",
-"morph_desc": "Noun - Nominative Neuter Singular",
+"morph": "N-ANS",
+"morph_desc": "Noun - Accusative Neuter Singular",
 "source": "interlinear"
 },
 {
@@ -11277,7 +11264,7 @@
 "lemma": "φιμώσεις",
 "strongs": "5392",
 "translit": "phimōseis",
-"english": "you shall muzzle",
+"english": "you will muzzle",
 "morph": "V-FIA-2S",
 "morph_desc": "Verb - Future Indicative Active - 2nd Person Singular",
 "source": "interlinear"
@@ -11921,7 +11908,7 @@
 "lemma": "νόμῳ",
 "strongs": "3551",
 "translit": "nomō",
-"english": "custom/usage",
+"english": "custom/law",
 "morph": "N-DMS",
 "morph_desc": "Noun - Dative Masculine Singular",
 "source": "interlinear"
@@ -12661,7 +12648,7 @@
 "lemma": "διαλογισμῶν",
 "strongs": "1261",
 "translit": "dialogismōn",
-"english": "thoughts",
+"english": "debates",
 "morph": "N-GMP",
 "morph_desc": "Noun - Genitive Masculine Plural",
 "source": "interlinear"
@@ -12832,7 +12819,7 @@
 "lemma": "αὐτοῦ",
 "strongs": "846",
 "translit": "autou",
-"english": "him/self",
+"english": "him/self/it",
 "morph": "PPro-GM/N3S",
 "morph_desc": "Personal / Possessive Pronoun - Genitive Masculine/Neuter 3rd Person Singular",
 "source": "interlinear"
@@ -13160,7 +13147,7 @@
 "lemma": "θέλῃ",
 "strongs": "2309",
 "translit": "thelē",
-"english": "desires",
+"english": "should desire",
 "morph": "V-PSA-3S",
 "morph_desc": "Verb - Present Subjunctive Active - 3rd Person Singular",
 "source": "interlinear"
@@ -13419,7 +13406,7 @@
 "lemma": "κρίνοντι",
 "strongs": "2919",
 "translit": "krinonti",
-"english": "he who is separating",
+"english": "the one who is separating",
 "morph": "V-PPA-DMS",
 "morph_desc": "Verb - Present Participle Active - Dative Masculine Singular",
 "source": "interlinear"
@@ -13579,7 +13566,7 @@
 "lemma": "δόξης",
 "strongs": "1391",
 "translit": "doxēs",
-"english": "glory",
+"english": "glorious one/glory",
 "morph": "N-GFS",
 "morph_desc": "Noun - Genitive Feminine Singular",
 "source": "interlinear"
@@ -13920,7 +13907,7 @@
 "lemma": "χάριν",
 "strongs": "5485",
 "translit": "charin",
-"english": "kindness/grace",
+"english": "gracious/kind favor",
 "morph": "N-AFS",
 "morph_desc": "Noun - Accusative Feminine Singular",
 "source": "interlinear"
@@ -14744,7 +14731,7 @@
 "lemma": "ἄνθρωποι",
 "strongs": "444",
 "translit": "anthrōpoi",
-"english": "men",
+"english": "human beings",
 "morph": "N-NMP",
 "morph_desc": "Noun - Nominative Masculine Plural",
 "source": "interlinear"

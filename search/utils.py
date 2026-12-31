@@ -52,23 +52,25 @@ def apply_interlinear(mapping: dict, dry_run: bool = True, limit: int = 20, back
 
     mapping = {str(k): v for k, v in mapping.items()}
 
-    def replace_func(strongs, lemma, english):
-        return resolve_interlinear_gloss(mapping, strongs, lemma, english)
+    def replace_func(strongs, lemma, english, token):
+        return resolve_interlinear_gloss(mapping, strongs, lemma, english, token)
 
     cur = connection.cursor()
-    cur.execute("SELECT strongs, lemma, english FROM rbt_greek.strongs_greek")
+    cur.execute("SELECT id, verse, strongs, lemma, english FROM rbt_greek.strongs_greek")
     rows = cur.fetchall()
 
     candidates = []
     apply_rows = []
+    apply_ids = []
     total = 0
-    for strongs, lemma, english in rows:
-        new_english = replace_func(strongs, lemma, english)
+    for row_id, token, strongs, lemma, english in rows:
+        new_english = replace_func(strongs, lemma, english, token)
         if new_english != english:
             total += 1
             if len(candidates) < limit:
                 candidates.append((strongs, lemma, english, new_english))
             apply_rows.append((strongs, lemma, english, new_english))
+            apply_ids.append(row_id)
 
     result = {'total_candidates': total, 'samples': candidates, 'applied': 0, 'backup_file': None, 'cleared': False}
 
@@ -91,11 +93,10 @@ def apply_interlinear(mapping: dict, dry_run: bool = True, limit: int = 20, back
     # Apply changes in a transaction
     applied = 0
     with transaction.atomic():
-        for strongs, lemma, old_english, new_english in apply_rows:
-            cur.execute(
-                "UPDATE rbt_greek.strongs_greek SET english = %s WHERE strongs = %s AND lemma = %s",
-                (new_english, strongs, lemma)
-            )
+        # By row: two words of one form can have different glosses (occurrence keys)
+        for row_id, (_strongs, _lemma, _old, new_english) in zip(apply_ids, apply_rows):
+            cur.execute("UPDATE rbt_greek.strongs_greek SET english = %s WHERE id = %s",
+                        (new_english, row_id))
             applied += 1
 
     result['applied'] = applied

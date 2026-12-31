@@ -148,10 +148,10 @@ class FakeDB:
                 self.texts[verse_id] = new
             self.rowcount = int(ok)
         elif sql.startswith('SELECT id, english FROM rbt_greek.strongs_greek'):
-            strongs, lemma = params
+            strongs, lemma, _own = params
             self.result = [(i, e) for i, (s, l, e) in self.glosses.items() if s == strongs and l == lemma]
         elif sql.startswith('UPDATE rbt_greek.strongs_greek SET english = %s WHERE strongs'):
-            gloss, strongs, lemma = params
+            gloss, strongs, lemma, _own = params
             for i, (s, l, e) in list(self.glosses.items()):
                 if s == strongs and l == lemma:
                     self.glosses[i] = (s, l, gloss)

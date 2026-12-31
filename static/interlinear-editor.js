@@ -36,7 +36,7 @@
 
     // Handle clicks outside to save
     document.addEventListener('click', function(e) {
-        if (currentlyEditing && !e.target.closest('.eng')) {
+        if (currentlyEditing && !e.target.closest('.eng') && !e.target.closest('.eng-scope')) {
             console.log('[INTERLINEAR] Click outside detected, saving...');
             saveAndDeactivate(currentlyEditing);
         }
@@ -70,9 +70,54 @@
         const sel = window.getSelection();
         sel.removeAllRanges();
         sel.addRange(range);
+        showScopeChooser(span);
+    }
+
+    // "Every εὗρον" (the default) or "This word only". A word supplied from Westcott-Hort has
+    // no place of its own (no data-token), so it is always edited with its form.
+    function showScopeChooser(span) {
+        removeScopeChooser(span);
+        if (!span.dataset.token || !span.parentElement) return;
+
+        const box = document.createElement('span');
+        box.className = 'eng-scope';
+        box.setAttribute('role', 'radiogroup');
+        box.setAttribute('aria-label', 'Apply this gloss to');
+        box.style.cssText = 'display:block;margin:4px 0;white-space:normal;';
+        [['form', 'Every ' + span.dataset.lemma], ['word', 'This word only']].forEach(function(choice) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.scope = choice[0];
+            button.textContent = choice[1];
+            button.setAttribute('role', 'radio');
+            button.style.cssText = 'display:block;width:100%;margin:2px 0;padding:3px 6px;border:1px solid #1565C0;' +
+                'border-radius:4px;font-size:12px;line-height:1.3;text-align:left;cursor:pointer;';
+            // Keep the caret in the gloss: the button only picks, Enter saves
+            button.addEventListener('mousedown', function(e) { e.preventDefault(); });
+            button.addEventListener('click', function() { setScope(span, box, choice[0]); });
+            box.appendChild(button);
+        });
+        span.parentElement.insertBefore(box, span.nextSibling);
+        setScope(span, box, 'form');
+    }
+
+    function setScope(span, box, scope) {
+        span.dataset.scope = scope;
+        box.querySelectorAll('button').forEach(function(button) {
+            const on = button.dataset.scope === scope;
+            button.setAttribute('aria-checked', on ? 'true' : 'false');
+            button.style.background = on ? '#1565C0' : '#fff';
+            button.style.color = on ? '#fff' : '#1565C0';
+        });
+    }
+
+    function removeScopeChooser(span) {
+        const box = span.parentElement && span.parentElement.querySelector('.eng-scope');
+        if (box) box.remove();
     }
 
     function deactivateEditing(span) {
+        removeScopeChooser(span);
         // Restore original text if not saved
         if (span.dataset.originalText) {
             span.textContent = span.dataset.originalText;
@@ -118,6 +163,8 @@
 
         const strongs = span.dataset.strongs;
         const lemma = span.dataset.lemma;
+        const token = span.dataset.token || '';
+        const scope = token && span.dataset.scope === 'word' ? 'word' : 'form';
 
         console.log('[INTERLINEAR] Data attributes:', {
             strongs: strongs,
@@ -135,6 +182,7 @@
         span.dataset.saving = '1';
         span.dataset.pendingText = newText;
         span.setAttribute('contenteditable', 'false');
+        removeScopeChooser(span);
         showSaving(span);
 
         try {
@@ -151,6 +199,8 @@
                 body: JSON.stringify({
                     strongs: strongs,
                     lemma: lemma,
+                    token: token,
+                    scope: scope,
                     new_english: span.dataset.pendingText || newText
                 })
             });
@@ -181,13 +231,15 @@
 
             if (data && data.success) {
                 // Update successful
-                showSuccess(span, `Updated: ${data.old_english} → ${span.dataset.pendingText || newText}`);
+                showSuccess(span, parsingNote(data.parsings));
                 delete span.dataset.originalText;
                 delete span.dataset.saving;
                 delete span.dataset.pendingText;
                 
                 // Update all other instances of this word on the page
-                updateAllInstances(strongs, lemma, span.dataset.pendingText || newText);
+                if (scope === 'form') {
+                    updateAllInstances(strongs, lemma, newText, data.kept || []);
+                }
                 
                 // Show cache clear notification
                 if (data.cache_cleared) {
@@ -218,13 +270,23 @@
         }
     }
 
-    function updateAllInstances(strongs, lemma, newText) {
-        // Find all .eng spans with matching strongs/lemma and update them
+    function updateAllInstances(strongs, lemma, newText, kept) {
+        // Find all .eng spans with matching strongs/lemma and update them, except words
+        // that have a gloss of their own
         document.querySelectorAll('.eng').forEach(function(span) {
-            if (span.dataset.strongs === strongs && span.dataset.lemma === lemma) {
+            if (span.dataset.strongs === strongs && span.dataset.lemma === lemma &&
+                    kept.indexOf(span.dataset.token) === -1) {
                 span.textContent = newText;
             }
         });
+    }
+
+    // The form has more than one parsing, so one gloss was just given to all of them
+    function parsingNote(parsings) {
+        if (!parsings || parsings.length < 2) return '';
+        return 'Two-way form: also given to ' + parsings.map(function(p) {
+            return p[0] + ' (' + p[1] + ')';
+        }).join(', ') + '. Use "This word only" for the odd ones.';
     }
 
     function showSaving(span) {
@@ -232,13 +294,13 @@
         appendFeedback(span, 'eng-save-indicator', 'Saving...', '#2196F3');
     }
 
-    function showSuccess(span, message) {
+    function showSuccess(span, note) {
         removeFeedback(span);
-        appendFeedback(span, 'eng-save-indicator', '✓ Saved', '#2E7D32');
+        appendFeedback(span, 'eng-save-indicator', note ? '✓ Saved. ' + note : '✓ Saved', note ? '#8A5A00' : '#2E7D32');
 
         setTimeout(function() {
             removeFeedback(span);
-        }, 2000);
+        }, note ? 9000 : 2000);
     }
 
     function showError(span, message) {

@@ -51,7 +51,7 @@ class InterlinearRenderTests(SimpleTestCase):
             ('Act.2.44-04', '4100', 'pisteuontes', '‹πιστεύοντες', 'trusting', 'V-PPA-NMP', 'Verb'),
         ]
         with mock.patch.object(views, 'execute_query', return_value=rows), \
-                mock.patch.object(views, 'replace_words', side_effect=lambda s, l, e: (s, l, e)):
+                mock.patch.object(views, 'replace_words', side_effect=lambda s, l, e, t=None: (s, l, e)):
             words = views.fetch_greek_interlinear_rows('Acts', 2, 44)
         # The RBT text's πιστεύσαντες stands before the interlinear's πιστεύοντες, kept faded
         self.assertEqual([(w['raw_lemma'], w['kind']) for w in words], [

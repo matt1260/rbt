@@ -4,7 +4,8 @@ Strong's number, parsing and gloss for the Westcott-Hort words the NT interlinea
 
 A word gets, in order of preference:
   1. the interlinear's own entry for the same form (and Strong's number, when TAGNT gives one),
-     so it carries the RBT's gloss and BibleHub's parsing like its neighbours;
+     so it carries the RBT's gloss and BibleHub's parsing like its neighbours; where the form
+     has entries with different parsings, the one parsed as TAGNT parses the word in this verse;
   2. otherwise STEPBible's TAGNT, which tags every word of every edition and names the editions
      that have it ("ἕλιγμα (O=heligma) a wrapping - G9993=N-ASN in: WH"). Its parsing codes
      (Robinson: V-2AAI-3S, T-NSM) are turned into the interlinear's (V-AIA-3S, Art-NMS) with a
@@ -202,7 +203,13 @@ class WhTagger:
         if candidates:
             rows = [r for r, _n in candidates.most_common() if not strongs or r[0] == strongs]
             exact = [r for r in rows if _form(r[2]) == form]
-            row = (exact or rows or [None])[0]
+            rows = exact or rows
+            if tagnt and len({r[4] for r in rows}) > 1:
+                # One spelling, two parsings (αἰτοῦσιν: "to those asking" in Mat 7:11, "they
+                # are asking" in Luke 12:20): the row parsed as TAGNT parses this verse's word.
+                morph = self.morph_map.get(tagnt['morph'], (tagnt['morph'], ''))[0]
+                rows = [r for r in rows if r[4] == morph] or rows
+            row = (rows or [None])[0]
             if row:
                 return {'lemma': form, 'strongs': row[0], 'translit': row[1], 'english': row[3],
                         'morph': row[4], 'morph_desc': row[5], 'source': 'interlinear'}

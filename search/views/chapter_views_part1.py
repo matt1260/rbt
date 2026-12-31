@@ -334,12 +334,13 @@ def fetch_greek_interlinear_rows(book, chapter_num, verse_num):
     for row in rows:
         try:
             token_key, strongs, translit, lemma, english, morph, morph_desc = row
-            shown_strongs, shown_lemma, shown_english = replace_words(strongs, lemma, english)
+            shown_strongs, shown_lemma, shown_english = replace_words(strongs, lemma, english, token_key)
         except Exception as e:
             print(f"[ERROR] Exception reading interlinear row: {e}, row data: {row}")
             continue
         words.append({
             'seq': token_key.rsplit('-', 1)[-1],
+            'token': token_key,
             'logeion': logeion_headword(token_key, strongs, lemma),
             'strongs': shown_strongs,
             'translit': translit,
@@ -408,7 +409,10 @@ def greek_word_cell(word):
              'target="_blank">Perseus</a></span><br>\n')
     html += f'<span class="translit">{translit}</span><br>\n'
     html += f'<span class="greek">{plain_word(lemma)}</span><br>\n'
-    html += (f'<span class="eng" data-strongs="{strongs}" data-lemma="{lemma}" '
+    # data-token: the word's own place, so the editor can gloss this one occurrence. A word
+    # supplied from Westcott-Hort has no row of its own and none.
+    token = f'data-token="{word["token"]}" ' if word.get('token') else ''
+    html += (f'<span class="eng" data-strongs="{strongs}" data-lemma="{lemma}" {token}'
              f'contenteditable="false">{english}</span><br>\n')
     color = "#000"
     if "Feminine" in morph_desc:

@@ -187,7 +187,7 @@ def load_occurrences(number):
             continue
         verse['words'].append({
             'id': row_id, 'strongs': strongs, 'lemma': lemma or '', 'morph': morph or '',
-            'gloss': resolve_interlinear_gloss(mapping, strongs, lemma, english) or '',
+            'gloss': resolve_interlinear_gloss(mapping, strongs, lemma, english, verse_key) or '',
             'target': bool(target.search(str(strongs or ''))),
         })
     return verses
@@ -845,17 +845,20 @@ def _write_verses(pairs, number=''):
 def _set_glosses(changes, username):
     """changes: [{strongs, lemma, gloss}] → undo records. One InterlinearConfig save for all."""
     from search.models import InterlinearConfig
+    from translate.translator import occurrence_keys
     if not changes:
         return []
     records = []
     with transaction.atomic():
         config = InterlinearConfig.objects.select_for_update().order_by('-updated_at').first()
         mapping = dict(config.mapping) if config and isinstance(config.mapping, dict) else {}
+        own = occurrence_keys(mapping)      # words glossed by themselves keep their gloss
         with connection.cursor() as cursor:
             for change in changes:
                 cursor.execute(
-                    'SELECT id, english FROM rbt_greek.strongs_greek WHERE strongs = %s AND lemma = %s',
-                    (change['strongs'], change['lemma']),
+                    'SELECT id, english FROM rbt_greek.strongs_greek '
+                    'WHERE strongs = %s AND lemma = %s AND verse <> ALL(%s)',
+                    (change['strongs'], change['lemma'], own),
                 )
                 rows = cursor.fetchall()
                 if not rows:
@@ -866,8 +869,9 @@ def _set_glosses(changes, username):
                     'rows': [[row_id, english] for row_id, english in rows],
                 })
                 cursor.execute(
-                    'UPDATE rbt_greek.strongs_greek SET english = %s WHERE strongs = %s AND lemma = %s',
-                    (change['gloss'], change['strongs'], change['lemma']),
+                    'UPDATE rbt_greek.strongs_greek SET english = %s '
+                    'WHERE strongs = %s AND lemma = %s AND verse <> ALL(%s)',
+                    (change['gloss'], change['strongs'], change['lemma'], own),
                 )
                 mapping[change['lemma']] = change['gloss']
         if config:
