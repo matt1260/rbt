@@ -17,6 +17,7 @@ WORKS = {
     'cards': ('Card', 'Study card: the entries in brief'),
     'uses': ('Uses', 'Example uses from Greek writers, with English'),
     'moulton-milligan': ('Papyri', 'Moulton and Milligan, The Vocabulary of the Greek Testament, from the papyri'),
+    'sophocles': ('Later Greek', 'E. A. Sophocles, Greek Lexicon of the Roman and Byzantine Periods'),
     'lsj': ('LSJ', 'Liddell-Scott-Jones, Greek-English Lexicon'),
     'middle-liddell': ('Liddell', 'Liddell and Scott, Intermediate Greek-English Lexicon'),
     'lxx-hebrew': ('Septuagint', 'The Hebrew words behind it in the Septuagint'),
@@ -26,14 +27,15 @@ WORKS = {
 # The uses are the passages LSJ cites, and sentences of writers near the New Testament's time, pulled from the open texts of
 # Perseus and First1KGreek (uses.py, koine.py, uses_build.py in the same folder).
 # what the lexicon's front page says of each: '4,925 with Liddell-Scott-Jones'
-STATS = (('lsj', 'with Liddell–Scott–Jones'), ('moulton-milligan', 'in the everyday papyri (Moulton and Milligan)'), ('lxx-hebrew', 'with the Hebrew behind them'), ('ammonius', 'told apart by Ammonius'), ('suda', 'in the Suda'))
+STATS = (('lsj', 'with Liddell–Scott–Jones'), ('moulton-milligan', 'in the everyday papyri (Moulton and Milligan)'), ('sophocles', 'in later Greek (E. A. Sophocles)'), ('lxx-hebrew', 'with the Hebrew behind them'), ('ammonius', 'told apart by Ammonius'), ('suda', 'in the Suda'))
 ORDER = {key: n for n, key in enumerate(WORKS)}
 CACHE_PREFIX = 'library_greek_v1_'
 CACHE_SECONDS = 60 * 60 * 24
 MAX_NUMBERS = 12
 RANK = {'same': 0, 'spelling': 1, 'variant': 2, 'form': 3}
-ALLOWED_TAGS = {'p', 'a', 'i', 'b', 'span', 'sup', 'br'}
-ALLOWED_ATTRS = {'a': {'href', 'class', 'title'}, 'span': {'lang', 'dir', 'class', 'data-n'}, 'p': {'class'}, 'b': {'class'}}
+ALLOWED_TAGS = {'p', 'a', 'i', 'b', 'span', 'sup', 'br', 'abbr'}
+ALLOWED_ATTRS = {'a': {'href', 'class', 'title'}, 'span': {'lang', 'dir', 'class', 'data-n'}, 'p': {'class'}, 'b': {'class'},
+                 'abbr': {'class', 'title'}}
 
 
 def clean_html(html):

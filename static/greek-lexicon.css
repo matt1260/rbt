@@ -11,6 +11,14 @@
 .gl .gl-mm i { font-weight: 400; }
 .gl .gl-mm sup { font-size: .7em; line-height: 0; }
 .gl .gl-mm [lang=grc] { font-family: var(--vs-gk, 'SBL Greek', 'Gentium Plus', 'Palatino Linotype', serif); overflow-wrap: anywhere; }
+/* Sophocles: a sense to a line; a writer's name shows full name and date; the writers with their dates under the entry */
+.gl .gl-so-s { padding-left: 1.5em; text-indent: -1.5em; }
+.gl .gl-so-s > b { display: inline-block; min-width: 1.2em; text-indent: 0; font-family: var(--vs-ui, inherit); font-size: 12px; font-weight: 600; color: var(--vs-gold, #8f6a34); }
+.gl .gl-so-d { padding-left: 1.5em; }
+.gl .gl-au { text-decoration: none; cursor: help; }
+.gl .gl-au:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
+.gl .gl-so-w { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--vs-rule, #e8e0d2); font-family: var(--vs-ui, inherit); font-size: 12px; line-height: 1.6; color: var(--vs-ink-2, #5a5148); }
+.gl .gl-so-w b { font-weight: 600; color: var(--vs-gold, #8f6a34); }
 .gl .gl-v { margin: 0; padding-left: 1.6em; }
 .gl .gl-c { font-size: .86em; color: var(--vs-ink-3, #8a8178); }
 .gl .gl-lxx { font-size: .9em; color: var(--vs-ink-2, #5a5148); }

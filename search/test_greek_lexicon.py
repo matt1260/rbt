@@ -53,6 +53,17 @@ class LookupTests(CacheMixin, SimpleTestCase):
         self.assertEqual([w['label'] for w in works], ['Uses', 'Papyri', 'LSJ'])
         self.assertEqual((works[1]['entries'][0]['page'], works[1]['entries'][0]['link']), ('571', 'https://archive.org/details/x/page/571/mode/1up'))
 
+    def test_later_greek_comes_between_the_papyri_and_lsj(self):
+        rows = [(w, 'ἀγάπη', '', '<p>x</p>', '', '', '', 'same', w) for w in ('lsj', 'sophocles', 'moulton-milligan')]
+        with mock.patch.object(gl, 'execute_query', side_effect=[rows, []]):
+            self.assertEqual([w['label'] for w in gl.entries('26')], ['Papyri', 'Later Greek', 'LSJ'])
+
+    def test_clean_html_keeps_the_later_greek_markup(self):
+        html = ('<p class="gl-mm gl-so gl-so-s"><b>2</b> <i>Love,</i> = <span lang="grc">ἔρως</span>. <abbr class="gl-au" title="Epiphanius, A.D. 402">'
+                '<i>Epiph.</i></abbr> I, 337 C</p><p class="gl-so-w"><b>Oldest first</b> Epiphanius <span class="gl-c">A.D. 402</span></p>')
+        self.assertEqual(gl.clean_html(html), html)
+        self.assertNotIn('onclick', gl.clean_html('<abbr title="x" onclick="y()">z</abbr>'))
+
     def test_clean_html_keeps_the_papyri_markup(self):
         html = ('<p class="gl-mm">“earthquake” (<a class="gl-nt" href="/matthew/24/7/">Mt 24<sup>7</sup></a>): cf. <i>Syll</i> 744<sup>5</sup> '
                 '<span lang="grc">τ[οὺ]ς̣ δὲ</span></p><p class="gl-mm gl-v"><span lang="grc">ἄρτι</span></p>')
