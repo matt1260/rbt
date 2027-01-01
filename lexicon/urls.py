@@ -4,6 +4,7 @@ from . import greek, views
 
 urlpatterns = [
     path('', views.lexicon_root_redirect, name='lexicon_root'),
+    path('search/', views.lexicon_search_both, name='lexicon_search_both'),
     path('hebrew/', views.lexicon_index, name='lexicon_index'),
     path('hebrew/search/', views.lexicon_search, name='lexicon_search'),
     path('greek/', greek.greek_index, name='lexicon_greek_index'),

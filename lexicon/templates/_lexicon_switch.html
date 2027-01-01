@@ -1,0 +1,5 @@
+{# The two lexicons, one click apart: at the head of both front pages. `here` is 'hebrew' or 'greek'. #}
+<nav class="lx-pair" aria-label="The two lexicons">
+    <a href="/lexicon/hebrew/"{% if here == 'hebrew' %} class="is-on" aria-current="page"{% endif %}><span class="lx-pair__l" lang="he" aria-hidden="true">א</span><span><b>Hebrew</b><small>Old Testament</small></span></a>
+    <a href="/lexicon/greek/"{% if here == 'greek' %} class="is-on" aria-current="page"{% endif %}><span class="lx-pair__l" lang="grc" aria-hidden="true">α</span><span><b>Greek</b><small>New Testament</small></span></a>
+</nav>

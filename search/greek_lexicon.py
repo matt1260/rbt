@@ -113,8 +113,8 @@ def for_words(numbers):
 
 
 def stats():
-    """[{words: '4,925', text}] for the works that have been imported."""
-    key = CACHE_PREFIX + 'stats'
+    """[{key: 'lsj', words: '4,925', text}] for the works that have been imported; text is '' for the cards and the uses."""
+    key = CACHE_PREFIX + 'stats_by_key'
     found = safe_cache_get(key)
     if found is None:
         try:
@@ -122,6 +122,6 @@ def stats():
                                              ON e.id = es.entry_id WHERE e.work = ANY(%s) GROUP BY 1""", (list(WORKS),), fetch='all') or [])
         except Exception:                      # the library schema is not there yet
             return []
-        found = [{'words': f'{counts[k]:,}', 'text': text} for k, text in STATS if counts.get(k)]
+        found = [{'key': k, 'words': f'{counts[k]:,}', 'text': text} for k, text in (('cards', ''), ('uses', ''), *STATS) if counts.get(k)]
         safe_cache_set(key, found, CACHE_SECONDS if found else 60 * 60)
     return found

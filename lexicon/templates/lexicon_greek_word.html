@@ -41,7 +41,7 @@
     <p class="gb-kicker">Greek lexicon · Strong’s G{{ word.number }}</p>
     <h1 class="lex-headword"><span class="lex-greek" lang="grc">{{ word.lemma }}</span><span class="lex-xlit">{{ word.xlit }}</span></h1>
     {% if word.liddell %}<p class="lx-lede">{{ word.liddell }}</p>{% endif %}
-    <div class="lx-facts"><a class="lx-chip" href="/word/greek/{{ word.number }}/"><b>{{ count }}</b> time{{ word.count|pluralize }} in the New Testament →</a></div>
+    <div class="lx-facts"><a class="lx-chip" href="/word/greek/{{ word.number }}/"><b>{{ count }}</b> time{{ word.count|pluralize }} in the New Testament →</a>{% for h in hebrew|slice:':1' %}<a class="lx-chip" href="/lexicon/hebrew/{{ h.slug }}/" title="The Hebrew word it translates most often in the Septuagint">In Hebrew <b lang="he" dir="rtl">{{ h.lemma }}</b> →</a>{% endfor %}</div>
 </header>
 
 <nav class="lx-toc" id="lxToc" aria-label="On this page">

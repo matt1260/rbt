@@ -5,6 +5,7 @@
 {% if prev_word %}<link rel="prev" href="/lexicon/hebrew/{{ prev_word.slug }}/">{% endif %}
 {% if next_word %}<link rel="next" href="/lexicon/hebrew/{{ next_word.slug }}/">{% endif %}
 {% include '_lexicon_word_style.html' %}
+{% if greek %}{% include '_lexicon_rows_style.html' %}{% endif %}
 {% endblock %}
 {% block content %}
 <div class="gb lx lx-word lex-page" id="lexPage">
@@ -33,6 +34,7 @@
         {% if word.occurrence_count %}<a class="lx-chip" href="/word/hebrew/{{ word.strong_number|slice:'1:' }}/"><b>{{ occurrence_count_shown }}</b> time{{ word.occurrence_count|pluralize }} in the Bible →</a>{% endif %}
         {% if rbt_entry %}<a class="lx-chip" href="#rbt">The RBT: <b>{{ rbt_entry.rendering }}</b></a>{% endif %}
         {% if klein %}<a class="lx-chip" href="#etymology">Etymology <b>Klein</b></a>{% endif %}
+        {% for g in greek|slice:':1' %}<a class="lx-chip" href="/lexicon/greek/{{ g.slug }}/" title="Its commonest translation in the Septuagint">In Greek <b lang="grc">{{ g.lemma }}</b> →</a>{% endfor %}
         {% if qumran %}<a class="lx-chip" href="#qumran">Dead Sea Scrolls <b>{{ qumran.count }}×</b></a>{% endif %}
         {% for e in buhl.entries|slice:':1' %}{% for p in e.pages|slice:':1' %}<a class="lx-chip" href="{{ p.href }}" title="Read this page of Gesenius–Buhl">Gesenius–Buhl <b>p. {{ p.printed }}</b> →</a>{% endfor %}{% endfor %}
         <label class="lx-paleo" title="Show the Hebrew in the Paleo-Hebrew script" style="margin-left: 6px">
@@ -44,6 +46,7 @@
 <nav class="lx-toc" id="lxToc" aria-label="On this page">
     {% if rbt_entry %}<a href="#rbt">RBT</a>{% endif %}
     <a href="#meaning">Meaning</a>
+    {% if greek %}<a href="#septuagint">In Greek</a>{% endif %}
     {% if klein %}<a href="#etymology">Etymology</a>{% endif %}
     {% if cognates %}<a href="#cognates">Cognates</a>{% endif %}
     {% if buhl %}<a href="#gesenius-buhl">Gesenius–Buhl</a>{% endif %}
@@ -83,6 +86,7 @@
     <p class="lx-cite">Source: <a href="{{ word.biblehub_url }}" target="_blank" rel="noopener noreferrer">Strong’s Exhaustive Concordance — {{ word.strong_number }}</a></p>
 </section>
 
+{% if greek %}{% include "_lexicon_greek_bible.html" %}{% endif %}
 {% if klein %}{% include "_lexicon_klein.html" %}{% endif %}
 {% if cognates %}{% include "_lexicon_cognates.html" %}{% endif %}
 

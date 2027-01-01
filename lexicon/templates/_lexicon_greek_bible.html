@@ -1,0 +1,16 @@
+{# The Greek words that translate this Hebrew word in the Septuagint: the way into the Greek lexicon (lexicon/bridge.py). #}
+<section class="lex-section" id="septuagint">
+    <h2>In Greek<small>the New Testament words that translate it in the Septuagint</small></h2>
+    <ul class="lx-rows">
+        {% for g in greek %}
+        <li>
+            <a class="lx-row lx-row--g" href="/lexicon/greek/{{ g.slug }}/">
+                <span class="n">G{{ g.number }}</span><span class="h" lang="grc">{{ g.lemma }}</span><span class="x">{{ g.xlit }}</span>
+                <span class="d">{{ g.gloss|truncatechars:90 }}{% if g.liddell %} <i>· Liddell: {{ g.liddell|truncatechars:90 }}</i>{% endif %}</span>
+            </a>
+            <span class="lx-lib"><span class="lx-mark" title="Times it stands for this Hebrew word in the Septuagint, about">{{ g.count }}×</span></span>
+        </li>
+        {% endfor %}
+    </ul>
+    <p class="lx-cite">The first meaning on each line is the commonest one in the RBT interlinear. Counted by the RBT from the CATSS alignment of the Hebrew and Greek Old Testament, with dictionary forms from the open <a href="https://github.com/QuantForgeSoftware/lxx">Swete Septuagint</a> (CC BY-SA 4.0). Counts are approximate; Greek words that are not in the New Testament are left out.</p>
+</section>

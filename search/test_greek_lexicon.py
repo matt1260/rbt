@@ -3,7 +3,7 @@ from unittest import mock
 
 from django.test import RequestFactory, SimpleTestCase
 
-from lexicon import greek
+from lexicon import bridge, greek
 from search import greek_lexicon as gl
 
 ROWS = [
@@ -16,7 +16,8 @@ ROWS = [
 class CacheMixin:
     def setUp(self):
         self.cache = {}
-        for module in (gl, greek):
+        bridge._kept.update(until=0, table=None)
+        for module in (gl, greek, bridge):
             mock.patch.object(module, 'safe_cache_get', side_effect=lambda k, d=None: self.cache.get(k, d)).start()
             mock.patch.object(module, 'safe_cache_set', side_effect=lambda k, v, t=None: self.cache.__setitem__(k, v)).start()
         self.addCleanup(mock.patch.stopall)
@@ -140,6 +141,9 @@ class PageTests(CacheMixin, SimpleTestCase):
     def setUp(self):
         super().setUp()
         self.cache[greek.CACHE_KEY] = WORDS
+        greek._said.update(until=0, table=None)
+        self.cache[greek.RENDERINGS_KEY] = {'417': {'wind': 20, 'a wind': 11}, '4151': {'wind/breath': 300, 'of wind': 60}}
+        self.addCleanup(lambda: greek._said.update(until=0, table=None))
 
     def test_transliterate(self):
         for word, latin in {'σώφρων': 'sōphrōn', 'ὑποτάσσω': 'hypotassō', 'ἄγγελος': 'angelos', 'Ἰησοῦς': 'Iēsous', 'ῥῆμα': 'rhēma',
@@ -154,6 +158,31 @@ class PageTests(CacheMixin, SimpleTestCase):
         self.assertEqual(found('wind'), ['4151', '417'])
         self.assertEqual(found('sound mind'), ['4998'])
         self.assertEqual([found(q) for q in ('', '(', 'x', '...')], [[], [], [], []])
+
+    def test_search_counts_every_rendering(self):
+        greek._said.update(until=0, table=None)
+        self.cache[greek.RENDERINGS_KEY] = {'4151': {'wind/breath': 300}, '4998': {'was bringing the squall': 9}, '417': {'squall': 5, 'wind': 20}}
+        self.assertEqual([w['number'] for w in greek.search_words('squall')], ['417', '4998'])
+
+    def test_search_counts_the_dictionarys_senses(self):
+        greek._said.update(until=0, table=None)
+        words = [dict(WORDS[0], number='5457', gloss='daylight', liddell='light, daylight', count=72), dict(WORDS[0], number='5338', gloss='light', liddell='light', count=3)]
+        self.cache[greek.CACHE_KEY] = words
+        self.cache[greek.RENDERINGS_KEY] = {'5457': {'daylight': 72}, '5338': {'light': 3}}
+        self.assertEqual([w['number'] for w in greek.search_words('light')], ['5457', '5338'])
+        words[0]['everyday'], words[1]['everyday'] = 'word', 'light'
+        self.assertEqual(greek.search_words('word'), [])
+
+    def test_search_knows_the_words_of_the_english_bibles(self):
+        greek._said.update(until=0, table=None)
+        self.cache[greek.RENDERINGS_KEY] = {'1577': {'assembly': 100}}
+        self.cache[greek.CACHE_KEY] = [dict(WORDS[0], number='1577', gloss='assembly', liddell='an assembly', count=114)]
+        self.assertEqual([w['number'] for w in greek.search_words('Church')], ['1577'])
+
+    def test_the_short_meaning_comes_from_the_words_own_entry(self):
+        rows = [('G5457', 'middle-liddell', 'a man', 'spelling'), ('G5457', 'lsj', 'light', 'same'), ('G1', 'lsj', 'x', 'same'), ('G1', 'middle-liddell', 'y', 'same')]
+        with mock.patch.object(greek, 'execute_query', return_value=rows):
+            self.assertEqual(greek._dictionary_glosses(), {'5457': 'light', '1': 'y'})
 
     def test_word_page(self):
         works = [{'key': 'lsj', 'label': 'LSJ', 'title': 'Liddell-Scott-Jones, Greek-English Lexicon', 'credit': 'the credit',
@@ -179,3 +208,60 @@ class PageTests(CacheMixin, SimpleTestCase):
         from lexicon.sitemaps import GreekLexiconSitemap
         s = GreekLexiconSitemap()
         self.assertEqual([s.location(i) for i in s.items()][:2], ['/lexicon/greek/', '/lexicon/greek/g417/'])
+
+    def test_front_page_shelf_shows_what_is_loaded(self):
+        stats = [{'key': 'cards', 'words': '5,349', 'text': ''}, {'key': 'lsj', 'words': '4,913', 'text': 'with Liddell–Scott–Jones'}]
+        with mock.patch.object(gl, 'stats', return_value=stats), mock.patch.object(greek, 'render') as render:
+            greek.greek_index(RequestFactory().get('/lexicon/greek/'))
+        context = render.call_args[0][2]
+        self.assertEqual([c['href'] for c in context['shelf']], ['/lexicon/greek/g5590/#cards', '/lexicon/greek/g4982/#lsj', '/interlinear/'])
+        self.assertIn('4,913 words', context['shelf'][1]['text'])
+        self.assertEqual([s['key'] for s in context['stats']], ['lsj'])
+        self.assertEqual(greek._shelf([]), [])
+
+
+PAIRS = [('G4151', {'hebrew': [['H7307', 'רוּחַ', 'wind', 265]]}), ('G417', '{"hebrew": [["H7307", "רוּחַ", "wind", 46], ["H5591", "סַ֫עַר", "storm", 2]]}'),
+         ('G9', {'hebrew': [['H1', 'אָב', 'father', 1]]})]                    # G9 is not among the words: left out
+HEBREW = [{'strong_number': 'H7307', 'slug': 'h7307', 'lemma': 'רוּחַ', 'xlit': 'rûwach', 'strongs_def': 'wind'}]
+
+
+class TwoLexiconsTests(CacheMixin, SimpleTestCase):
+    """The Septuagint pairs (lexicon/bridge.py) and the search box that looks in both lexicons."""
+    def setUp(self):
+        super().setUp()
+        self.cache[greek.CACHE_KEY] = WORDS
+        greek._said.update(until=0, table=None)
+        self.cache[greek.RENDERINGS_KEY] = {'417': {'wind': 20, 'a wind': 11}, '4151': {'wind/breath': 300, 'of wind': 60}}
+        self.addCleanup(lambda: greek._said.update(until=0, table=None))
+        self.addCleanup(lambda: bridge._kept.update(until=0, table=None))
+
+    def test_pairs_read_both_ways(self):
+        with mock.patch.object(bridge, 'execute_query', return_value=PAIRS) as query:
+            self.assertEqual([(g['slug'], g['count']) for g in bridge.greek_for('H7307')], [('g4151', 265), ('g417', 46)])
+            self.assertEqual([(h['slug'], h['gloss']) for h in bridge.hebrew_for('417')], [('h7307', 'wind'), ('h5591', 'storm')])
+            self.assertEqual((bridge.greek_for('H1'), bridge.hebrew_for('4998'), bridge.counts()), ([], [], ('2', '2')))
+        self.assertEqual(query.call_count, 1)
+
+    def test_before_the_import(self):
+        with mock.patch.object(bridge, 'execute_query', side_effect=RuntimeError('no such table')):
+            self.assertEqual((bridge.greek_for('H7307'), bridge.counts()), ([], ('', '')))
+        self.assertNotIn(bridge.CACHE_KEY, self.cache)
+
+    def search(self, term, first='hebrew', hebrew=()):
+        import json
+        from lexicon import views
+        with mock.patch.object(bridge, 'execute_query', return_value=PAIRS), mock.patch.object(views, '_search_words', return_value=list(hebrew)), \
+                mock.patch.object(views, '_all_dictionary_words', return_value=HEBREW), mock.patch.object(views, 'lexicon_library_map', return_value={}):
+            return json.loads(views.lexicon_search_both(RequestFactory().get('/lexicon/search/', {'term': term, 'first': first})).content)
+
+    def test_one_search_finds_both(self):
+        found = self.search('wind', hebrew=HEBREW)
+        self.assertEqual(([w['slug'] if 'slug' in w else w['url'] for w in found['hebrew']], [w['number'] for w in found['greek']], found['via']),
+                         (['h7307'], ['4151', '417'], {}))
+        self.assertEqual(self.search('x'), {'hebrew': [], 'greek': [], 'via': {}})
+
+    def test_a_word_finds_its_partners_in_the_septuagint(self):
+        found = self.search('רוח', hebrew=HEBREW)
+        self.assertEqual(([w['number'] for w in found['greek']], found['via']), (['4151', '417'], {'greek': 'רוּחַ'}))
+        found = self.search('πνευμα', 'greek')
+        self.assertEqual(([w['strong_number'] for w in found['hebrew']], found['via']), (['H7307'], {'hebrew': 'πνεῦμα'}))

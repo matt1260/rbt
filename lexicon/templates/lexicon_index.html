@@ -8,29 +8,30 @@
 <div class="gb lx" id="lexIndexPage">
 
 <header class="gb-head">
-    <p class="gb-kicker">The RBT library · Old Testament</p>
+    {% include '_lexicon_switch.html' with here='hebrew' %}
     <h1>Hebrew Lexicon</h1>
-    <p class="lx-lede">Every word of the Hebrew Bible by its Strong’s number: what it means, where it comes from in Klein’s etymology, what Gesenius–Buhl says in English, the entries of BDB, Fürst and Gesenius, and every verse it is in.</p>
+    <p class="lx-lede">Every word of the Hebrew Bible by its Strong’s number: what it means, where it comes from in Klein’s etymology, what Gesenius–Buhl says in English, the entries of BDB, Fürst and Gesenius, the Greek words that translate it in the Septuagint, and every verse it is in.</p>
     <div class="lx-stats">
         <span><b>{{ total_words }}</b>words</span>
         {% if stats.buhl != '0' %}<span><b>{{ stats.buhl }}</b>with Gesenius–Buhl</span>{% endif %}
         {% if stats.klein != '0' %}<span><b>{{ stats.klein }}</b>with Klein’s etymology</span>{% endif %}
+        {% if stats.greek %}<span><b>{{ stats.greek }}</b>with their Greek</span>{% endif %}
     </div>
 </header>
 
 <form class="lx-find" role="search" action="/lexicon/hebrew/" onsubmit="return false">
-    <label class="gb-sr" for="lexSearchInput">Search the lexicon</label>
-    <input id="lexSearchInput" type="search" autocomplete="off" placeholder="A Hebrew word, a transliteration, an English meaning or a Strong’s number">
-    <small>For example <a href="#" data-try="שָׁלוֹם">שָׁלוֹם</a>, <a href="#" data-try="ruach">ruach</a>, <a href="#" data-try="light">light</a> or <a href="#" data-try="H430">H430</a>.</small>
-    <ul class="lx-rows lx-results" id="lexSearchResults" aria-live="polite"></ul>
+    <label class="gb-sr" for="lexSearchInput">Search both lexicons</label>
+    <input id="lexSearchInput" type="search" autocomplete="off" placeholder="A Hebrew or Greek word, an English meaning or a Strong’s number">
+    <small>For example <a href="#" data-try="שָׁלוֹם">שָׁלוֹם</a>, <a href="#" data-try="ruach">ruach</a>, <a href="#" data-try="light">light</a> or <a href="#" data-try="H430">H430</a>. It looks in the Greek lexicon too.</small>
+    <div class="lx-results" id="lexSearchResults" aria-live="polite"></div>
 </form>
 
 <div class="lx-shelf">
-    <a class="lx-card" href="{% url 'lexicon_greek_index' %}">
-        <span class="k">The New Testament</span>
-        <h3>Greek Lexicon</h3>
-        <p>Every word of the Greek New Testament: a short study card, passages where Greek writers use the word, Liddell–Scott–Jones, and the Hebrew behind it in the Septuagint.</p>
-    </a>
+    {% if stats.greek %}<a class="lx-card" href="/lexicon/hebrew/h5315/#septuagint">
+        <span class="k">Hebrew to Greek</span>
+        <h3>The Septuagint’s word for it</h3>
+        <p>How the Greek Bible translates {{ stats.greek }} Hebrew words, each linked to its page in the Greek lexicon. See נפש, which becomes ψυχή.</p>
+    </a>{% endif %}
     <a class="lx-card" href="/library/gesenius-buhl/">
         <span class="k">Read it page by page</span>
         <h3>Gesenius–Buhl, 1915</h3>
@@ -91,7 +92,6 @@
 <div class="lx-listhead">
     <h2 class="lx-h2">{% if letter_name %}Words beginning with {{ letter_name }}{% else %}Alef to Tav{% endif %}<small>{{ shown_words }} words{% if page.paginator.num_pages > 1 %} · page {{ page.number }} of {{ page.paginator.num_pages }}{% endif %}</small></h2>
     <div class="lx-tools">
-        <a href="{% url 'lexicon_greek_index' %}">Greek lexicon →</a>
         <label class="lx-paleo" title="Show the Hebrew in the Paleo-Hebrew script">
             <input id="lexToggleHebrewFont" type="checkbox"><span class="slider" aria-hidden="true"></span> Paleo Hebrew
         </label>
@@ -133,43 +133,8 @@
 </footer>
 </div>
 
+{% include '_lexicon_search_script.html' with here='hebrew' %}
 <script>
-(function () {
-    var input = document.getElementById('lexSearchInput');
-    var list = document.getElementById('lexSearchResults');
-    var timer = null, last = '';
-    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-    function row(r) {
-        var lib = (r.buhl ? '<a class="lx-mark lx-mark--gb" href="/library/gesenius-buhl/' + esc(r.buhl.label) + '/#' + esc(r.buhl.anchor) + '">G–B p. ' + esc(r.buhl.label) + '</a>' : '') +
-            (r.klein ? '<span class="lx-mark lx-mark--klein">Etym.</span>' : '');
-        return '<li><a class="lx-row" href="' + esc(r.url) + '"><span class="n">' + esc(r.strong_number) + '</span>' +
-            '<span class="h" lang="he" dir="rtl">' + esc(r.lemma) + '</span><span class="x">' + esc(r.xlit) + '</span>' +
-            '<span class="d">' + esc(r.strongs_def) + (r.buhl && r.buhl.gloss ? ' <i>· Buhl: ' + esc(r.buhl.gloss) + '</i>' : '') + '</span></a>' +
-            '<span class="lx-lib">' + lib + '</span></li>';
-    }
-    function run() {
-        var term = input.value.trim();
-        if (term === last) return;
-        last = term;
-        if (term.length < 2 && !/^\d+$/.test(term)) { list.innerHTML = ''; return; }
-        fetch('/lexicon/hebrew/search/?term=' + encodeURIComponent(term))
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-                if (input.value.trim() !== term) return;
-                var items = data.results || [];
-                list.innerHTML = items.length ? items.map(row).join('') : '<li><span class="lx-row"><span class="d" style="grid-column: 1 / -1">Nothing found for “' + esc(term) + '”.</span></span></li>';
-            })
-            .catch(function () { list.innerHTML = ''; });
-    }
-    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 180); });
-    input.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { var a = list.querySelector('a.lx-row'); if (a) location.href = a.href; }
-    });
-    document.querySelectorAll('[data-try]').forEach(function (a) {
-        a.addEventListener('click', function (e) { e.preventDefault(); input.value = a.getAttribute('data-try'); run(); input.focus(); });
-    });
-})();
-
 (function () {
     var KEY = 'lexiconPaleoHebrew';
     var page = document.getElementById('lexIndexPage');

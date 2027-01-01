@@ -16,6 +16,7 @@ from search.library import buhl_stats, lexicon_buhl, lexicon_etymology, lexicon_
 from search.seo_utils import generate_lexicon_schema, _get_verse_url
 from search.views.utils import strip_hebrew_vowels
 
+from . import bridge
 from .rbt_entries import rbt_entry
 
 LEXICON_DATA_CACHE_TTL = 60 * 60 * 24  # 24h — lexicon data is static/curated
@@ -150,6 +151,7 @@ def lexicon_index(request):
         'stats': {
             'buhl': f"{sum(1 for v in found.values() if 'buhl' in v):,}",
             'klein': f"{sum(1 for v in found.values() if v.get('klein')):,}",
+            'greek': bridge.counts()[0],
             'menahem': _menahem_count(),
             'radak': _radak_count(),
             'commentators': _commentators_count(),
@@ -232,8 +234,12 @@ def lexicon_search(request):
     query = (request.GET.get('term') or '').strip()[:60]
     if len(query) < 2 and not query.isdigit():
         return JsonResponse({'results': []})
+    return JsonResponse({'results': _search_results(query)})
+
+
+def _search_results(query, words=None):
     found = lexicon_library_map()
-    results = [{
+    return [{
         'strong_number': w['strong_number'],
         'slug': w['slug'],
         'lemma': w['lemma'],
@@ -242,8 +248,31 @@ def lexicon_search(request):
         'url': f"/lexicon/hebrew/{w['slug']}/",
         'buhl': (found.get(w['strong_number']) or {}).get('buhl'),
         'klein': bool((found.get(w['strong_number']) or {}).get('klein')),
-    } for w in _search_words(query)]
-    return JsonResponse({'results': results})
+    } for w in (_search_words(query) if words is None else words)]
+
+
+def lexicon_search_both(request):
+    """The search box of both front pages: {'hebrew': [...], 'greek': [...], 'via': {...}}. ?first= names the page's own language,
+    which gets the longer list. A Hebrew word also finds the Greek words that translate it in the Septuagint, and the reverse;
+    'via' then holds the word they were found by."""
+    from . import greek
+    query, first = (request.GET.get('term') or '').strip()[:60], request.GET.get('first')
+    if len(query) < 2 and not query.isdigit():
+        return JsonResponse({'hebrew': [], 'greek': [], 'via': {}})
+    own, other = 25, 8
+    hebrew_words = _search_words(query, own if first != 'greek' else other)
+    greek_words, via = greek.search_words(query, own if first == 'greek' else other), {}
+    if hebrew_words and not greek_words and re.search('[\u05d0-\u05ea]', query):
+        numbers = [g['number'] for g in bridge.greek_for(hebrew_words[0]['strong_number'])][:other]
+        by_number = {w['number']: w for w in greek.greek_words()} if numbers else {}
+        greek_words = [by_number[n] for n in numbers if n in by_number]
+        via = {'greek': hebrew_words[0]['lemma']} if greek_words else {}
+    elif greek_words and not hebrew_words and re.search('[\u0370-\u03ff\u1f00-\u1fff]', query):
+        numbers = [h['number'] for h in bridge.hebrew_for(greek_words[0]['number'])][:other]
+        by_number = {w['strong_number']: w for w in _all_dictionary_words()} if numbers else {}
+        hebrew_words = [by_number[n] for n in numbers if n in by_number]
+        via = {'hebrew': greek_words[0]['lemma']} if hebrew_words else {}
+    return JsonResponse({'hebrew': _search_results(query, hebrew_words), 'greek': greek.search_results(greek_words), 'via': via})
 
 
 def _canonical_slug(strongs_param: str):
@@ -378,6 +407,7 @@ def lexicon_word_detail(request, strongs):
         'menahem': menahem,
         'radak': radak,
         'commentators': commentators,
+        'greek': bridge.greek_for(word['strong_number']),
         'fuerst': fuerst,
         'parkhurst': parkhurst,
         'prev_word': prev_word,

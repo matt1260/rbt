@@ -1,0 +1,58 @@
+{# The search box of both lexicons: one request (/lexicon/search/) finds the word in both, this page's language first. #}
+<script>
+(function () {
+    var input = document.getElementById('lexSearchInput');
+    var box = document.getElementById('lexSearchResults');
+    var order = '{{ here }}' === 'greek' ? ['greek', 'hebrew'] : ['hebrew', 'greek'];
+    var NAMES = { hebrew: 'Hebrew lexicon', greek: 'Greek lexicon' };
+    var timer = null, last = '';
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    var ROW = {
+        hebrew: function (r) {
+            var lib = (r.buhl ? '<a class="lx-mark lx-mark--gb" href="/library/gesenius-buhl/' + esc(r.buhl.label) + '/#' + esc(r.buhl.anchor) + '">G–B p. ' + esc(r.buhl.label) + '</a>' : '') +
+                (r.klein ? '<span class="lx-mark lx-mark--klein">Etym.</span>' : '');
+            return '<li><a class="lx-row" href="' + esc(r.url) + '"><span class="n">' + esc(r.strong_number) + '</span>' +
+                '<span class="h" lang="he" dir="rtl">' + esc(r.lemma) + '</span><span class="x">' + esc(r.xlit) + '</span>' +
+                '<span class="d">' + esc(r.strongs_def) + (r.buhl && r.buhl.gloss ? ' <i>· Buhl: ' + esc(r.buhl.gloss) + '</i>' : '') + '</span></a>' +
+                '<span class="lx-lib">' + lib + '</span></li>';
+        },
+        greek: function (r) {
+            return '<li><a class="lx-row lx-row--g" href="' + esc(r.url) + '"><span class="n">G' + esc(r.number) + '</span><span class="h" lang="grc">' + esc(r.lemma) +
+                '</span><span class="x">' + esc(r.xlit) + '</span><span class="d">' + esc(r.gloss) + (r.liddell ? ' <i>· Liddell: ' + esc(r.liddell) + '</i>' : '') + '</span></a></li>';
+        }
+    };
+    function group(name, data, both) {
+        var items = data[name] || [];
+        if (!items.length) return '';
+        var via = data.via && data.via[name];
+        var head = via ? NAMES[name] + '<small>' + (name === 'greek' ? 'words that translate ' : 'words it translates: ') + '<span lang="' + (name === 'greek' ? 'he" dir="rtl' : 'grc') + '">' + esc(via) + '</span> in the Septuagint</small>' : NAMES[name];
+        if (via && name === 'hebrew') head = NAMES[name] + '<small>words that <span lang="grc">' + esc(via) + '</span> translates in the Septuagint</small>';
+        // a long first list hides the second language below the screen
+        var next = order[1], below = name === order[0] && items.length > 5 ? (data[next] || []).length : 0;
+        if (below) head += '<a href="#lexFound-' + next + '">' + NAMES[next] + ': ' + below + (below === 1 ? ' word' : ' words') + ' ↓</a>';
+        return (both || via ? '<h3 class="lx-found" id="lexFound-' + name + '">' + head + '</h3>' : '') + '<ul class="lx-rows">' + items.map(ROW[name]).join('') + '</ul>';
+    }
+    function run() {
+        var term = input.value.trim();
+        if (term === last) return;
+        last = term;
+        if (term.length < 2 && !/^\d+$/.test(term)) { box.innerHTML = ''; return; }
+        fetch('/lexicon/search/?first=' + order[0] + '&term=' + encodeURIComponent(term))
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (input.value.trim() !== term) return;
+                var other = (data[order[1]] || []).length > 0;
+                box.innerHTML = order.map(function (name) { return group(name, data, other); }).join('') ||
+                    '<p class="lx-none">Nothing found for “' + esc(term) + '” in either lexicon.</p>';
+            })
+            .catch(function () { box.innerHTML = ''; });
+    }
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 220); });
+    input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { var a = box.querySelector('a.lx-row'); if (a) location.href = a.href; }
+    });
+    document.querySelectorAll('[data-try]').forEach(function (a) {
+        a.addEventListener('click', function (e) { e.preventDefault(); input.value = a.getAttribute('data-try'); run(); input.focus(); });
+    });
+})();
+</script>

@@ -1,0 +1,28 @@
+{# Rows of words, Hebrew or Greek (lx-row--g): the lists and search results of both lexicons, and the Greek words on a Hebrew page. #}
+<style>
+  /* the word list: number | Hebrew | transliteration | meaning | the library */
+  .lx-rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--gb-rule); }
+  .lx-rows li { margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; border-bottom: 1px solid var(--gb-rule); }
+  .lx-rows li::before { content: none; }
+  .lx-row { display: grid; grid-template-columns: 64px minmax(90px, 150px) minmax(80px, 150px) minmax(0, 1fr); align-items: baseline; gap: 14px; padding: 10px 8px; min-width: 0; color: var(--gb-ink-2) !important; border-radius: 6px; }
+  .lx a.lx-row:hover { text-decoration: none; background: var(--gb-gold-wash); }
+  .lx-row .n { font-size: 12px; font-weight: 600; color: var(--gb-gold-deep); font-variant-numeric: tabular-nums; }
+  .lx-row .h { font-size: 24px; line-height: 1.15; color: var(--gb-ink); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lx-row .x { font-family: var(--gb-head); font-style: italic; font-size: 17px; color: var(--gb-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lx-row .d { font-size: 14px; line-height: 1.45; color: var(--gb-ink-2); min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .lx-row .d i { font-style: normal; color: var(--gb-ink-3); }
+  .lx-lib { display: flex; gap: 6px; align-items: center; padding-right: 8px; }
+  .lx-row--g { grid-template-columns: 64px minmax(110px, 190px) minmax(90px, 170px) minmax(0, 1fr); }
+  .lx-row--g .h, .lx-pair [lang="grc"], .lx-found [lang="grc"], .lx-find small [lang="grc"] { font-family: 'SBL Greek', 'Gentium Plus', 'Palatino Linotype', serif; }
+  .lx-row--g .h { font-size: 22px; text-align: left; }
+
+  @media (max-width: 760px) {
+    .lx-rows li { grid-template-columns: 1fr; gap: 0; padding-bottom: 8px; }
+    .lx-row { grid-template-columns: 54px auto minmax(0, 1fr); gap: 4px 10px; }
+    .lx-row .h { grid-column: 2; text-align: left; }
+    .lx-row .x { grid-column: 3; }
+    .lx-row .d { grid-column: 1 / -1; }
+    .lx-lib { padding: 0 8px; }
+  }
+  @media (max-width: 760px) { .lx-row--g { grid-template-columns: 54px auto minmax(0, 1fr); } }
+</style>
