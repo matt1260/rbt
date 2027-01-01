@@ -370,7 +370,7 @@
             '<div class="lib-b__body' + (long ? ' is-long' : '') + '">' +
                 e.html.replace(/<span class="gl-fold" data-n="(\d+)">/g, '<button type="button" class="gl-more">+$1 citations</button> <span class="gl-fold" hidden>') + '</div>' +
             (long ? '<button type="button" class="lib-b__more">Show the whole entry</button>' : '') +
-            (e.original ? '<details class="gl-orig"><summary>The original</summary><div lang="grc">' + e.original + '</div></details>' : '') +
+            (e.original ? '<details class="gl-orig"><summary>' + esc(e.original_title) + '</summary><div lang="' + esc(e.original_lang) + '">' + e.original + '</div></details>' : '') +
             '</div>';
     }
     function greekTabs(w) {

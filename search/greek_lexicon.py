@@ -18,6 +18,7 @@ WORKS = {
     'uses': ('Uses', 'Example uses from Greek writers, with English'),
     'moulton-milligan': ('Papyri', 'Moulton and Milligan, The Vocabulary of the Greek Testament, from the papyri'),
     'sophocles': ('Later Greek', 'E. A. Sophocles, Greek Lexicon of the Roman and Byzantine Periods'),
+    'boisacq': ('Etymology', 'É. Boisacq, Dictionnaire étymologique de la langue grecque, in English'),
     'lsj': ('LSJ', 'Liddell-Scott-Jones, Greek-English Lexicon'),
     'middle-liddell': ('Liddell', 'Liddell and Scott, Intermediate Greek-English Lexicon'),
     'lxx-hebrew': ('Septuagint', 'The Hebrew words behind it in the Septuagint'),
@@ -27,12 +28,15 @@ WORKS = {
 # The uses are the passages LSJ cites, and sentences of writers near the New Testament's time, pulled from the open texts of
 # Perseus and First1KGreek (uses.py, koine.py, uses_build.py in the same folder).
 # what the lexicon's front page says of each: '4,925 with Liddell-Scott-Jones'
-STATS = (('lsj', 'with Liddell–Scott–Jones'), ('moulton-milligan', 'in the everyday papyri (Moulton and Milligan)'), ('sophocles', 'in later Greek (E. A. Sophocles)'), ('lxx-hebrew', 'with the Hebrew behind them'), ('ammonius', 'told apart by Ammonius'), ('suda', 'in the Suda'))
+STATS = (('lsj', 'with Liddell–Scott–Jones'), ('moulton-milligan', 'in the everyday papyri (Moulton and Milligan)'), ('sophocles', 'in later Greek (E. A. Sophocles)'), ('boisacq', 'traced to their roots (É. Boisacq)'), ('lxx-hebrew', 'with the Hebrew behind them'), ('ammonius', 'told apart by Ammonius'), ('suda', 'in the Suda'))
 ORDER = {key: n for n, key in enumerate(WORKS)}
-CACHE_PREFIX = 'library_greek_v1_'
+CACHE_PREFIX = 'library_greek_v2_'
 CACHE_SECONDS = 60 * 60 * 24
 MAX_NUMBERS = 12
-RANK = {'same': 0, 'spelling': 1, 'variant': 2, 'form': 3}
+RANK = {'same': 0, 'spelling': 1, 'variant': 2, 'form': 3, 'family': 4, 'root': 5, 'root2': 6, 'kin': 7, 'kin2': 8}
+KIN = {'root': 'From', 'root2': 'From', 'kin': 'Root explained under', 'kin2': 'Root explained under'}
+# the fold that holds an entry in its own language: (language, what it is called)
+ORIGINAL = {'boisacq': ('fr', 'The French, as printed')}
 ALLOWED_TAGS = {'p', 'a', 'i', 'b', 'span', 'sup', 'br', 'abbr'}
 ALLOWED_ATTRS = {'a': {'href', 'class', 'title'}, 'span': {'lang', 'dir', 'class', 'data-n'}, 'p': {'class'}, 'b': {'class'},
                  'abbr': {'class', 'title'}}
@@ -52,6 +56,8 @@ def number_of(raw):
 def _note(work, headword, method):
     if method == 'form' and work in ('lsj', 'middle-liddell'):
         return f'Filed under {headword}'
+    if work == 'boisacq' and method != 'same':               # most words stand under the one they are made from
+        return f'{KIN.get(method, "Explained under")} {re.split("[ ,]", headword)[0]}'
     return ''
 
 
@@ -78,12 +84,13 @@ def _load(number):
             works.append({'key': work, 'label': WORKS[work][0], 'title': WORKS[work][1], 'credit': credits.get(work) or '',
                           'entries': []})
         works[-1]['entries'].append({'headword': head, 'gloss': gloss or '', 'html': (body or '') + (rbt if work == 'cards' else ''), 'original': original or '',
+                                     'original_lang': ORIGINAL.get(work, ('grc', ''))[0], 'original_title': ORIGINAL.get(work, ('', 'The original'))[1],
                                      'page': page or '', 'link': link or '', 'note': _note(work, head, method)})
     return works
 
 
 def entries(raw):
-    """[{key, label, title, credit, entries: [{headword, gloss, html, original, page, link, note}]}] for one Strong's
+    """[{key, label, title, credit, entries: [{headword, gloss, html, original, original_lang, original_title, page, link, note}]}] for one Strong's
     number, in tab order; [] before the import or for a word no work has."""
     number = number_of(raw)
     if not number:

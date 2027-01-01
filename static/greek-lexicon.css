@@ -10,7 +10,7 @@
 .gl i { font-weight: 600; }
 .gl .gl-mm i { font-weight: 400; }
 .gl .gl-mm sup { font-size: .7em; line-height: 0; }
-.gl .gl-mm [lang=grc] { font-family: var(--vs-gk, 'SBL Greek', 'Gentium Plus', 'Palatino Linotype', serif); overflow-wrap: anywhere; }
+.gl .gl-mm [lang=grc], .gl .gl-bo-s [lang=grc], .gl .gl-bo-a [lang=grc], .gl .gl-bo-n [lang=grc], .gl .gl-orig [lang=grc] { font-family: var(--vs-gk, 'SBL Greek', 'Gentium Plus', 'Palatino Linotype', serif); overflow-wrap: anywhere; }
 /* Sophocles: a sense to a line; a writer's name shows full name and date; the writers with their dates under the entry */
 .gl .gl-so-s { padding-left: 1.5em; text-indent: -1.5em; }
 .gl .gl-so-s > b { display: inline-block; min-width: 1.2em; text-indent: 0; font-family: var(--vs-ui, inherit); font-size: 12px; font-weight: 600; color: var(--vs-gold, #8f6a34); }
@@ -19,6 +19,14 @@
 .gl .gl-au:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
 .gl .gl-so-w { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--vs-rule, #e8e0d2); font-family: var(--vs-ui, inherit); font-size: 12px; line-height: 1.6; color: var(--vs-ink-2, #5a5148); }
 .gl .gl-so-w b { font-weight: 600; color: var(--vs-gold, #8f6a34); }
+/* Boisacq: our summary, the entry in English (a step of the argument to a paragraph), his notes, his later additions */
+.gl .gl-bo-s { margin-bottom: 10px; padding: 8px 12px; border-left: 2px solid var(--vs-gold-2, #c9a96a); background: rgba(176, 137, 71, .07); }
+.gl .gl-bo-s b, .gl .gl-bo-a b, .gl .gl-orig p > b { margin-right: 4px; font-family: var(--vs-ui, inherit); font-size: 11.5px; font-weight: 600; color: var(--vs-gold, #8f6a34); }
+.gl .gl-bo i, .gl .gl-bo-s i, .gl .gl-bo-a i, .gl .gl-bo-n i, .gl .gl-orig i { font-family: 'RBT Etymology', 'Gentium Plus', 'Times New Roman', serif; font-size: 1.07em; font-weight: 400; }
+.gl .gl-bo-n { padding-left: 1.2em; text-indent: -1.2em; font-size: .92em; color: var(--vs-ink-2, #5a5148); }
+.gl .gl-bo-m { padding: 0 2px; font-family: var(--vs-ui, inherit); font-size: .7em; font-weight: 600; vertical-align: super; line-height: 0; color: var(--vs-gold, #8f6a34); }
+.gl .gl-bo-a { padding-top: 7px; border-top: 1px dotted var(--vs-rule, #e8e0d2); }
+.gl .gl-bo-s sup, .gl .gl-bo-a sup, .gl .gl-bo-n sup, .gl .gl-orig sup { font-size: .7em; line-height: 0; }
 .gl .gl-v { margin: 0; padding-left: 1.6em; }
 .gl .gl-c { font-size: .86em; color: var(--vs-ink-3, #8a8178); }
 .gl .gl-lxx { font-size: .9em; color: var(--vs-ink-2, #5a5148); }
@@ -60,3 +68,6 @@
 .gl .gl-ue b, .gl .gl-ug b { font-weight: 700; color: var(--vs-gold, #8f6a34); }
 .gl .gl-ug { margin-top: 3px; font-family: var(--vs-gk, 'SBL Greek', 'Gentium Plus', 'Palatino Linotype', serif); font-size: .95em; color: var(--vs-ink-2, #5a5148); overflow-wrap: anywhere; }
 .gl .gl-uc { margin-top: 3px; font-family: var(--vs-ui, inherit); font-size: 12px; color: var(--vs-ink-3, #8a8178); }
+.gl .gl-bo-la { font-family: var(--vs-ui, inherit); font-size: .8em; color: var(--vs-ink-3, #857a6d); }
+/* the italics of Boisacq's Etymology: marks over and under any letter. A subset of Gentium Plus Italic, (c) SIL International, SIL Open Font License 1.1 */
+@font-face { font-family: 'RBT Etymology'; font-style: italic; src: url('rbt_etymology_italic.woff2') format('woff2'); font-display: swap; }

@@ -58,6 +58,21 @@ class LookupTests(CacheMixin, SimpleTestCase):
         with mock.patch.object(gl, 'execute_query', side_effect=[rows, []]):
             self.assertEqual([w['label'] for w in gl.entries('26')], ['Papyri', 'Later Greek', 'LSJ'])
 
+    def test_etymology_says_which_word_it_explains(self):
+        """Boisacq files most words under the word they are made from; the French stays beside the English."""
+        rows = [('boisacq', 'φρήν', '', '<p>x</p>', '<p>le français</p>', '1038', '', 'root2', 'b2'), ('boisacq', 'σῶς, σάος', '', '<p>x</p>', '<p>y</p>', '944', '', 'root', 'b1'),
+                ('lsj', 'σώφρων', '', '<p>x</p>', '<p>z</p>', '', '', 'same', 'l'), ('sophocles', 'σώφρων', '', '<p>x</p>', '', '', '', 'same', 's')]
+        with mock.patch.object(gl, 'execute_query', side_effect=[rows, []]):
+            works = gl.entries('4998')
+        self.assertEqual([w['label'] for w in works], ['Later Greek', 'Etymology', 'LSJ'])
+        self.assertEqual([e['note'] for e in works[1]['entries']], ['From σῶς', 'From φρήν'])
+        self.assertEqual((works[1]['entries'][0]['original_lang'], works[1]['entries'][0]['original_title']), ('fr', 'The French, as printed'))
+        self.assertEqual((works[2]['entries'][0]['original_lang'], works[2]['entries'][0]['original_title']), ('grc', 'The original'))
+        kin = [(*rows[0][:7], 'kin', 'b3'), (*rows[1][:7], 'family', 'b4')]                   # the word's own entry stands before its root's
+        with mock.patch.object(gl, 'execute_query', side_effect=[kin, []]):
+            self.assertEqual([e['note'] for e in gl.entries('4999')[0]['entries']], ['Explained under σῶς', 'Root explained under φρήν'])
+        self.assertEqual([gl._note('boisacq', 'ἅγιος', m) for m in ('same', 'family', 'kin')], ['', 'Explained under ἅγιος', 'Root explained under ἅγιος'])
+
     def test_clean_html_keeps_the_later_greek_markup(self):
         html = ('<p class="gl-mm gl-so gl-so-s"><b>2</b> <i>Love,</i> = <span lang="grc">ἔρως</span>. <abbr class="gl-au" title="Epiphanius, A.D. 402">'
                 '<i>Epiph.</i></abbr> I, 337 C</p><p class="gl-so-w"><b>Oldest first</b> Epiphanius <span class="gl-c">A.D. 402</span></p>')

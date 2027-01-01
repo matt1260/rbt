@@ -1738,7 +1738,7 @@
                 + w.entries.map((e) => `<div class="gl" style="padding:6px 4px;font-size:0.95em;line-height:1.55;"><b class="lib-e__hw" lang="grc" style="font-size:1.25em;">${escapeHtml(e.headword)}</b>`
                     + (e.note ? ` <small>${escapeHtml(e.note)}</small>` : '')
                     + e.html.replace(/<span class="gl-fold" data-n="(\d+)">/g, '<button type="button" class="gl-more">+$1 citations</button> <span class="gl-fold" hidden>').replace(/<a /g, '<a target="_blank" rel="noopener" ')
-                    + (e.original ? `<details class="gl-orig"><summary>The original</summary><div lang="grc">${e.original}</div></details>` : '') + '</div>').join('')
+                    + (e.original ? `<details class="gl-orig"><summary>${e.original_title}</summary><div lang="${e.original_lang}">${e.original}</div></details>` : '') + '</div>').join('')
                 + `<p style="font-size:0.75em;color:#888;">${w.credit}</p></details>`).join('');
         }
 

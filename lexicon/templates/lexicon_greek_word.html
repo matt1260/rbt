@@ -65,7 +65,7 @@
         <div class="gl__h"><span class="lib-e__hw" lang="grc">{{ e.headword }}</span>{% if e.note %}<small>{{ e.note }}</small>{% endif %}{% if e.page and e.link %}<small><a href="{{ e.link }}" target="_blank" rel="noopener">p. {{ e.page }} ↗</a></small>{% endif %}</div>
         <div class="gl__b{% if e.html|length > 6000 %} is-long{% endif %}">{{ e.html|safe }}</div>
         {% if e.html|length > 6000 %}<button type="button" class="gl__more">Show the whole entry</button>{% endif %}
-        {% if e.original %}<details class="gl-orig"><summary>The original</summary><div lang="grc">{{ e.original|safe }}</div></details>{% endif %}
+        {% if e.original %}<details class="gl-orig"><summary>{{ e.original_title }}</summary><div lang="{{ e.original_lang }}">{{ e.original|safe }}</div></details>{% endif %}
     </div>
     {% endfor %}
     {% if work.credit %}<p class="lx-cite">{{ work.credit|safe }}</p>{% endif %}
