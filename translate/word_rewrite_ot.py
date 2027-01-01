@@ -23,6 +23,7 @@ from collections import Counter
 from django.db import connection, transaction
 
 from search.db_utils import execute_query
+from search.word_occurrences import forget_hebrew_glosses
 
 EDIT_URL = '/translate/ot/?ref={ref}'
 # Cantillation marks, meteg, paseq and sof pasuq: dropped when a form is shown.
@@ -397,6 +398,11 @@ def rebuild_literals(vrefs):
         )
 
 
+def _forget(records):
+    for consonants in {record['key'].split('|', 1)[0] for record in records}:
+        forget_hebrew_glosses('combined_heb', consonants)
+
+
 def set_glosses(number, changes):
     """changes: [{key, gloss}] → undo records [{key, lemma, after, rows: [[id, eng]], refs}]."""
     from translate.ot_editor import _log
@@ -433,6 +439,7 @@ def set_glosses(number, changes):
              f"({len(record['rows'])} words, AI word rewrite)")
     from translate.views import clear_rendered_pages
     clear_rendered_pages()
+    _forget(records)
     return records
 
 
@@ -453,6 +460,7 @@ def undo_glosses(records):
         rebuild_literals(touched)
         from translate.views import clear_rendered_pages
         clear_rendered_pages()
+        _forget(records)
     return kept
 
 

@@ -43,6 +43,7 @@ from django.core.cache import cache
 from django.db import close_old_connections, connection, connections, transaction
 
 from search.db_utils import execute_query
+from search.word_occurrences import forget_glosses
 from translate import word_rewrite_ot as ot
 
 logger = logging.getLogger(__name__)
@@ -882,6 +883,7 @@ def _set_glosses(changes, username):
             InterlinearConfig.objects.create(mapping=mapping, updated_by=username or 'word-rewrite')
     from translate.views import clear_rendered_pages
     clear_rendered_pages()
+    forget_glosses([change['strongs'] for change in changes])
     return records
 
 
@@ -978,6 +980,7 @@ def undo(number, record_id, username):
                 config.save()
         from translate.views import clear_rendered_pages
         clear_rendered_pages()
+        forget_glosses([gloss['strongs'] for gloss in record['glosses']])
     record['undone'] = True
     record['undo'] = {'at': time.time(), 'by': username, 'restored': len(written), 'conflicts': conflicts, 'glosses_kept': gloss_kept}
     cache.set(HISTORY_KEY.format(strongs=number), entries, TTL)

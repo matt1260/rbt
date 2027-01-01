@@ -152,3 +152,32 @@ class HebrewWordPageTests(SimpleTestCase):
         self.assertIn('/lexicon/hebrew/h835/', html)
         self.assertIn('<span class="gw-kind">Literal</span> Blow a horn', html)
         self.assertNotIn('Qxheading', html)
+
+
+class ForgetGlossesTests(SimpleTestCase):
+    """A saved gloss must show in the rendering counts at once."""
+
+    def cleared(self, call, rows=()):
+        cursor = mock.MagicMock()
+        cursor.__enter__.return_value.fetchall.return_value = list(rows)
+        with mock.patch('search.db_utils.safe_cache_delete') as delete, \
+                mock.patch.object(occ, 'connection', mock.Mock(cursor=lambda: cursor)):
+            call()
+        return {c.args[0] for c in delete.call_args_list}
+
+    def test_greek(self):
+        from lexicon import greek
+        from search.greek_lexicon import CACHE_PREFIX
+        self.assertEqual(self.cleared(lambda: occ.forget_glosses(['G04998'])), {
+            'greek_strongs_verses_v1_4998', 'greek_renderings_v1_4998', CACHE_PREFIX + '4998',
+            greek.RENDERINGS_KEY, greek.CACHE_KEY})
+        self.assertEqual(self.cleared(lambda: occ.forget_glosses(['', None])), set())
+
+    def test_hebrew_words_by_their_form(self):
+        keys = self.cleared(lambda: occ.forget_hebrew_glosses('combined_heb', 'בראשית'),
+                            [('H9003=ב=in/H7225=רֵאשִׁית=first',), (None,)])        # ב has no counts of its own
+        self.assertEqual(keys, {'hebrew_strongs_verses_v1_7225', 'hebrew_renderings_v1_7225', 'lexicon_word_v1_h7225'})
+        keys = self.cleared(lambda: occ.forget_hebrew_glosses('id', 7), [('H9003=ב=in/H1254a=בָּרָא=to create',)])
+        self.assertEqual(keys, {'hebrew_strongs_verses_v1_1254', 'hebrew_renderings_v1_1254', 'lexicon_word_v1_h1254'})
+        with self.assertRaises(ValueError):
+            occ.forget_hebrew_glosses('eng', 'x')

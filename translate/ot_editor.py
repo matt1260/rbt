@@ -25,6 +25,7 @@ from search import verse_study
 from search.english_versification import other_numbering
 from search.models import Genesis, GenesisFootnotes, TranslationUpdates
 from search.seo_utils import book_to_slug
+from search.word_occurrences import forget_hebrew_glosses
 from translate.db_utils import execute_query, table_has_column
 from translate.translator import (
     book_abbreviations,
@@ -623,6 +624,10 @@ def save_gloss(request):
         )
         verse_ids = _verse_token_ids(prefix, column, value)
         how = f'{updated} words {"with" if scope == "niqqud" else "without"} niqqud'
+    if scope == 'word' or str(unique) == '1':
+        forget_hebrew_glosses('id', token_id)
+    else:
+        forget_hebrew_glosses(column, value)
 
     literal = _rebuild_literal(ref)
     _log('Hebrew Literal', ref, f'Updated RBT translation for Hebrew {pointed} from "{old_english}" to "{english}" ({how})')

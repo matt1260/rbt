@@ -165,7 +165,9 @@ def word_renderings(request, language):
         raise Http404
     numbers = [n for n in (request.GET.get('n') or '').split(',') if n.strip()]
     response = JsonResponse(renderings(numbers, language))
-    response['Cache-Control'] = 'public, max-age=3600'
+    # An editor sees the new count as soon as a gloss is saved (search/word_occurrences.py forget_glosses)
+    editor = getattr(getattr(request, 'user', None), 'is_authenticated', False)
+    response['Cache-Control'] = 'private, no-cache' if editor else 'public, max-age=3600'
     return response
 
 

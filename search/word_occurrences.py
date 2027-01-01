@@ -153,6 +153,35 @@ def strongs_verses(strongs, language='greek'):
              'glosses': list(glosses), 'count': n} for b, c, v, forms, glosses, n in packed]
 
 
+def forget_glosses(strongs, language='greek'):
+    """Call after saving a word's gloss: clears what is kept from its glosses, so the count of each
+    rendering (word panel, study card, occurrences and lexicon pages) is made anew. strongs: a list."""
+    from search.db_utils import safe_cache_delete
+    numbers = {n for n in map(_number, strongs) if n}
+    keys = [f'{language}_{kind}_v1_{n}' for n in numbers for kind in ('strongs_verses', 'renderings')]
+    if language == 'greek':
+        from lexicon import greek
+        from search.greek_lexicon import CACHE_PREFIX
+        keys += [CACHE_PREFIX + n for n in numbers] + [greek.RENDERINGS_KEY, greek.CACHE_KEY]
+        greek._said['until'] = 0
+    else:
+        keys += [f'lexicon_word_v1_h{n}' for n in numbers]
+    for key in keys if numbers else ():
+        safe_cache_delete(key)
+
+
+def forget_hebrew_glosses(column, value):
+    """forget_glosses() for every Strong's number of the OT words just saved, found as they were saved:
+    by 'id', 'combined_heb' or 'combined_heb_niqqud'."""
+    if column not in ('id', 'combined_heb', 'combined_heb_niqqud'):
+        raise ValueError(column)
+    with connection.cursor() as cursor:
+        cursor.execute(f'SELECT DISTINCT strongs FROM old_testament.hebrewdata WHERE {column} = %s', [value])
+        rows = cursor.fetchall()
+    numbers = {n for (strongs,) in rows for n in re.findall(r'H0*(\d+)[a-z]?=', strongs or '') if has_page(n, 'hebrew')}
+    forget_glosses(numbers, 'hebrew')
+
+
 def form_summary(verses):
     """[(form, count)] of the word's forms, most frequent first."""
     counts = Counter()

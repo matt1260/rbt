@@ -15,6 +15,7 @@ import subprocess
 from django.middleware.csrf import get_token
 import re
 from search.verse_layout import verse_close
+from search.word_occurrences import forget_glosses, forget_hebrew_glosses
 import unicodedata
 from search.views import get_results, get_footnote
 from search.views.chapter_views_part1 import INTERLINEAR_CACHE_VERSION
@@ -1682,6 +1683,7 @@ def edit(request):
                         "UPDATE old_testament.hebrewdata SET Eng = %s WHERE id = %s;",
                         (eng_value, row_id_int),
                     )
+                    forget_hebrew_glosses('id', row_id_int)
                     row_updates.append(f'Eng="{eng_value}"')
 
                 if morph_value != morph_original_value:
@@ -1992,6 +1994,7 @@ def translate(request):
         if data:
             query = f"UPDATE old_testament.hebrewdata SET Eng = %s WHERE id = %s;"
             updated_count = execute_query(query, (data, uniq_id))
+            forget_hebrew_glosses('id', uniq_id)
             updates.append(f'Updated column {column} with unique "{data}".')
 
     def save_edit_to_database(use_niqqud, heb, column, data):
@@ -2023,6 +2026,7 @@ def translate(request):
             fetch='one'
         )
         update_count = update_count_row[0] if update_count_row else 0
+        forget_hebrew_glosses('combined_heb_niqqud' if use_niqqud == 'true' else 'combined_heb', heb)
         updates.append(f'Updated column {column} with "{data}" for {update_count} rows where {heb} {niq} niqqud matches. Excluded {excluded_rows_count} rows.')
 
     def save_english_literal(english_literal, verse_id):
@@ -6483,6 +6487,7 @@ def update_interlinear_word(request):
         
         cache_start = time.monotonic()
         cache_cleared = clear_rendered_pages()
+        forget_glosses([strongs])
 
         logger.info(
             "[INTERLINEAR] (%s) cache clear took %.3fs",
