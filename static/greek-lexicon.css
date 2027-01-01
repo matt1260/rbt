@@ -69,5 +69,17 @@
 .gl .gl-ug { margin-top: 3px; font-family: var(--vs-gk, 'SBL Greek', 'Gentium Plus', 'Palatino Linotype', serif); font-size: .95em; color: var(--vs-ink-2, #5a5148); overflow-wrap: anywhere; }
 .gl .gl-uc { margin-top: 3px; font-family: var(--vs-ui, inherit); font-size: 12px; color: var(--vs-ink-3, #8a8178); }
 .gl .gl-bo-la { font-family: var(--vs-ui, inherit); font-size: .8em; color: var(--vs-ink-3, #857a6d); }
+/* The Leiden dictionary: a sense to a line, every quotation under it with its English first */
+.gl .gl-nl-h { margin-bottom: 10px; }
+.gl .gl-nl { margin: 10px 0 2px; }
+.gl .gl-nl-m { font-weight: 600; }
+.gl .gl-nl-u { font-style: italic; color: var(--vs-ink-2, #5a5148); }
+.gl .gl-nl-u [lang=grc] { font-style: normal; }
+.gl .gl-nl1:not(.gl-nl-q):not(:has(.gl-n)), .gl .gl-nl2:not(.gl-nl-q):not(:has(.gl-n)) { padding-left: 1.1em; }
+.gl .gl-nl-q { margin: 0 0 7px; padding-left: 1.4em; }
+.gl .gl-nl-g { color: var(--vs-ink-2, #5a5148); font-size: .95em; overflow-wrap: anywhere; }
+.gl .gl-nl-q .gl-uc { white-space: nowrap; }
+.gl .gl-nl2 { margin-left: 1.1em; } .gl .gl-nl3 { margin-left: 2.2em; }
+.gl .gl-nl-h [lang=grc], .gl .gl-nl [lang=grc], .gl .gl-nl-q [lang=grc] { font-family: var(--vs-gk, 'SBL Greek', 'Gentium Plus', 'Palatino Linotype', serif); }
 /* the italics of Boisacq's Etymology: marks over and under any letter. A subset of Gentium Plus Italic, (c) SIL International, SIL Open Font License 1.1 */
 @font-face { font-family: 'RBT Etymology'; font-style: italic; src: url('rbt_etymology_italic.woff2') format('woff2'); font-display: swap; }
