@@ -31,7 +31,7 @@
         padding-left: 36px !important;
     }
     /* The chapter's title and the Word for word / Paraphrase tabs sit over the text column. */
-    html.rbt-study body:not(.rbt-paraphrase-view) :is(.rbt-chapter-title, .rtb-viewtabs-wrap) {
+    html.rbt-study body:not(.rbt-paraphrase-view) :is(.rbt-chapter-title, .rbt-chapter-il, .rtb-viewtabs-wrap) {
         box-sizing: border-box;
         width: calc(var(--rs-w) * var(--rs-text) - 56px) !important;
         max-width: none !important;

@@ -4,7 +4,7 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 from django.http import Http404, HttpResponse
 from django.urls import reverse
 
-from search.sitemaps import (BibleChapterSitemap, BibleVerseSitemap, LibraryBuhlSitemap, LibraryCommentatorsSitemap, LibraryFuerstSitemap, LibraryGkcSitemap,
+from search.sitemaps import (BibleChapterSitemap, BibleVerseSitemap, InterlinearSitemap, LibraryBuhlSitemap, LibraryCommentatorsSitemap, LibraryFuerstSitemap, LibraryGkcSitemap,
                              LibraryLaneSitemap, LibraryMenahemSitemap, LibraryRadakSitemap,
                              LibraryScrollsSitemap,
                              LibraryParkhurstSitemap, StaticViewSitemap,
@@ -16,7 +16,7 @@ SITEMAP_CACHE_TTL = 60 * 60 * 12  # 12h — a verse file iterates ~23k items
 
 # /sitemap.xml is an index of these files; each stays under Google's 50,000 URLs.
 SITEMAP_FILES = {
-    'pages': lambda: (BibleChapterSitemap(), StaticViewSitemap(), LexiconWordSitemap(), GreekLexiconSitemap()),
+    'pages': lambda: (BibleChapterSitemap(), InterlinearSitemap(), StaticViewSitemap(), LexiconWordSitemap(), GreekLexiconSitemap()),
     'library': lambda: (LibraryBuhlSitemap(), LibraryCommentatorsSitemap(), LibraryFuerstSitemap(), LibraryGkcSitemap(), LibraryLaneSitemap(), LibraryMenahemSitemap(),
                         LibraryParkhurstSitemap(), LibraryRadakSitemap(), LibraryScrollsSitemap()),
     'verses-ot': lambda: (BibleVerseSitemap('ot'),),

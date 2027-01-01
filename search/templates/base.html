@@ -2144,6 +2144,10 @@ h4 { font-size: 1.2rem; line-height: 1.35; font-weight: 500; }
   }
 }
 
+/* The links fold into the menu button whenever they do not fit on one row (the script under the header adds .is-compact) */
+.rbt-sanctum-nav.is-compact :is(.rbt-sanctum-nav-links, .rbt-sanctum-cta) { display: none; }
+.rbt-sanctum-nav.is-compact .rbt-sanctum-hamburger { display: flex; }
+
 /* ── Chapter Navigation Strip ── */
 .sanctum-chapters {
   display: flex;
@@ -2228,6 +2232,7 @@ h4 { font-size: 1.2rem; line-height: 1.35; font-weight: 500; }
     {# Labels: search/data/ui_strings_i18n.json via the `ui` var; |default = English fallback #}
     <ul class="rbt-sanctum-nav-links">
       <li><a href="https://read.realbible.tech/lexicon/hebrew/">{{ ui.nav_lexicon|default:"Lexicon" }}</a></li>
+      <li><a href="https://read.realbible.tech/interlinear/">{{ ui.nav_interlinear|default:"Interlinear" }}</a></li>
       <li><a href="https://read.realbible.tech/signs/">{{ ui.nav_signs|default:"Signs" }}</a></li>
       <li><a href="https://read.realbible.tech/statistics/">{{ ui.nav_statistics|default:"Statistics" }}</a></li>
       <li><a href="https://www.realbible.tech/notes/">{{ ui.footer_notes|default:"Word Commentary" }}</a></li>
@@ -2245,6 +2250,7 @@ h4 { font-size: 1.2rem; line-height: 1.35; font-weight: 500; }
     <ul>
       <li><a href="https://read.realbible.tech/">Read the Bible</a></li>
       <li><a href="https://read.realbible.tech/lexicon/hebrew/">{{ ui.nav_lexicon|default:"Lexicon" }}</a></li>
+      <li><a href="https://read.realbible.tech/interlinear/">{{ ui.nav_interlinear|default:"Interlinear" }}</a></li>
       <li><a href="https://read.realbible.tech/signs/">{{ ui.nav_signs|default:"Signs" }}</a></li>
       <li><a href="https://read.realbible.tech/statistics/">{{ ui.nav_statistics|default:"Statistics" }}</a></li>
       <li><a href="https://www.realbible.tech/notes/">{{ ui.footer_notes|default:"Word Commentary" }}</a></li>
@@ -2254,6 +2260,19 @@ h4 { font-size: 1.2rem; line-height: 1.35; font-weight: 500; }
     </ul>
   </div>
   <div class="rbt-sanctum-overlay" id="rbtOverlay"></div>
+  <script>
+  /* Label lengths differ in every language, so no single width works: fold the links when they do not fit. */
+  (function () {
+    var nav = document.querySelector('.rbt-sanctum-nav');
+    function fit() {
+      nav.classList.remove('is-compact');
+      if (nav.scrollWidth > nav.clientWidth + 1) nav.classList.add('is-compact');
+    }
+    fit();
+    window.addEventListener('resize', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  })();
+  </script>
 
 <div class="hfg_header site-header" style="display:none">
 	

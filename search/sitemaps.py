@@ -82,6 +82,20 @@ class StaticViewSitemap(Sitemap):
         return reverse(item)
 
 
+class InterlinearSitemap(Sitemap):
+    """The New Testament interlinear: its front page and its 260 chapters (search/interlinear.py)."""
+    changefreq = "monthly"
+    priority = 0.6
+    protocol = "https"
+
+    def items(self):
+        from search.interlinear import BOOKS
+        return ['/interlinear/'] + [f'/interlinear/{slug}/{n}/' for _abbrev, slug, chapters in BOOKS.values() for n in range(1, chapters + 1)]
+
+    def location(self, item):
+        return item
+
+
 class BibleVerseSitemap(Sitemap):
     """Every English verse page of one testament ('ot' or 'nt'), from static/data/bible-index.json,
     the same verse counts the reader's jump box and search use. One testament per file keeps each

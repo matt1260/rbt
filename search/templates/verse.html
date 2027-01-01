@@ -913,7 +913,7 @@
     {{ word_explosions|json_script:"vsParts" }}
     {% include 'components/interlinear_help.html' %}
     {% elif greek_words %}
-    <div class="vs-sec-h"><h2>Interlinear</h2><span>{{ greek_words|length }} words · reading left to right</span></div>
+    <div class="vs-sec-h"><h2>Interlinear</h2><span>{{ greek_words|length }} words · reading left to right</span>{% if interlinear_url %}<a class="vs-sec-h__link" href="{{ interlinear_url }}#v{{ verse_num }}">All of {{ book }} {{ chapter_num }}</a>{% endif %}</div>
     <div class="vs-il">
         {% for word in greek_words %}
         <div class="vs-w {{ word.variant_class }}" role="button" tabindex="0" aria-pressed="false" data-w="{{ forloop.counter0 }}"
@@ -931,7 +931,7 @@
         {% endfor %}
     </div>
     {% elif greek_interlinear %}
-    <div class="vs-sec-h"><h2>Interlinear</h2></div>
+    <div class="vs-sec-h"><h2>Interlinear</h2>{% if interlinear_url %}<a class="vs-sec-h__link" href="{{ interlinear_url }}#v{{ verse_num }}">All of {{ book }} {{ chapter_num }}</a>{% endif %}</div>
     <div class="greek_interlinear">{{ greek_interlinear|safe }}</div>
     <div class="clearfix"></div>
     {% endif %}

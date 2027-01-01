@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static custom_tags %}
+{% block extra_head %}
+{# The New Testament word by word, a chapter at a time (search/views/interlinear_views.py, static/interlinear.js). #}
+{% static_version 'greek-lexicon.css' as gl_v %}{% static_version 'interlinear.css' as il_v %}
+<link rel="stylesheet" href="{% static 'greek-lexicon.css' %}?v={{ gl_v }}">
+<link rel="stylesheet" href="{% static 'interlinear.css' %}?v={{ il_v }}">
+{% if previous %}<link rel="prev" href="{{ previous.url }}">{% endif %}{% if following %}<link rel="next" href="{{ following.url }}">{% endif %}
+{% endblock %}
+{% block content %}
+<div class="il" id="interlinear" data-book="{{ book }}" data-slug="{{ slug }}" data-chapter="{{ number }}"{% if index %} data-index{% endif %} data-hide="l c n" data-rbt="under" data-color="gender" data-flow="verse" data-other="show">
+<script>
+/* The reader's own choices, set before the words are painted (the rest is in static/interlinear.js). */
+(function () {
+    var il = document.getElementById('interlinear'), s = {};
+    try { s = JSON.parse(localStorage.getItem('rbtInterlinear')) || {}; } catch (e) {}
+    if (Array.isArray(s.hide)) il.dataset.hide = s.hide.join(' ');
+    if (Array.isArray(s.order)) s.order.forEach(function (k, i) { il.style.setProperty('--o-' + k, i + 1); });
+    ['rbt', 'color', 'flow', 'other', 'names'].forEach(function (k) { if (s[k]) il.dataset[k] = s[k]; });
+    if (s.size) il.style.setProperty('--il-size', s.size);
+    if (s.night) document.documentElement.classList.add('il-night');
+    if (s.panel !== false && innerWidth > 900) il.classList.add('has-panel');
+})();
+</script>
+
+<div class="il-bar" role="toolbar" aria-label="Interlinear">
+    <div class="il-place">
+        {% if not index %}<a class="il-btn{% if not previous %} is-off{% endif %}" href="{{ previous.url|default:'#' }}" aria-label="{{ previous.label|default:'No chapter before this' }}" title="{{ previous.label }}"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></a>{% endif %}
+        <button type="button" class="il-btn il-where" data-menu="books" aria-expanded="false">{% if index %}Choose a chapter{% else %}{{ book }} {{ number }}{% endif %} <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+        {% if not index %}<a class="il-btn{% if not following %} is-off{% endif %}" href="{{ following.url|default:'#' }}" aria-label="{{ following.label|default:'No chapter after this' }}" title="{{ following.label }}"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></a>{% endif %}
+    </div>
+    <form class="il-find" role="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input type="search" id="ilFind" placeholder="Find a word in this {% if index %}verse{% else %}chapter{% endif %}" aria-label="Find in Greek, English, by Strong’s number or by parsing" autocomplete="off" spellcheck="false">
+        <span class="il-find__n" aria-live="polite"></span>
+        <button type="button" data-find="-1" aria-label="Previous match" hidden><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+        <button type="button" data-find="1" aria-label="Next match" hidden><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+    </form>
+    <button type="button" class="il-btn" data-menu="spot" aria-expanded="false" title="Highlight"><svg viewBox="0 0 24 24"><path d="M4 20h7M14.5 4.5l5 5L11 18H6v-5z"/></svg><span class="il-btn__t">Highlight</span></button>
+    <button type="button" class="il-btn" data-menu="display" aria-expanded="false" title="Display"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></svg><span class="il-btn__t">Display</span></button>
+    <button type="button" class="il-btn" data-panel aria-pressed="false" title="Quick view"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M14.5 5v14"/></svg><span class="il-btn__t">Quick view</span></button>
+
+    <div class="il-pop il-books" data-pop="books" hidden></div>
+    <div class="il-pop il-spot" data-pop="spot" hidden></div>
+    <div class="il-pop il-display" data-pop="display" hidden></div>
+</div>
+
+<div class="il-grid">
+<div class="il-page">
+    <div class="il-thread" hidden><div class="il-thread__in"><div class="il-thread__view"></div></div></div>
+    <div class="il-text">
+        {% if index %}
+        <h1>The Greek New Testament, word by word</h1>
+        <p class="il-lead">Choose a word below to open it. Display sets what stands under each word, and every chapter keeps your choice.</p>
+        {% else %}
+        <h1>{{ rbt_title }} {{ number }}<small>{{ book }} {{ number }} interlinear. The Greek is Westcott and Hort’s; the English is the RBT’s, word for word.</small></h1>
+        {% endif %}
+        <div class="il-key" hidden></div>
+        <div class="il-verses">
+        {% for v in verses %}
+        <section class="v{% if v.only_other %} is-other{% endif %}" data-v="{{ v.n }}" style="--r: {{ v.row }}" aria-label="Verse {{ v.n }}">
+            {% for h in v.headings %}<h2 class="v-h">{{ h|safe }}</h2>{% endfor %}
+            <div class="v-n" id="v{{ v.n }}"><a href="{{ v.url }}" title="Open {{ book }} {{ number }}:{{ v.n }} in full">{% if index %}1:1{% else %}{{ v.n }}{% endif %}</a></div>
+            <div class="v-w">
+{{ v.html|safe }}
+            </div>
+            {% if v.rbt %}<div class="v-t">{{ v.rbt|safe }}</div>{% endif %}
+            {% if v.notes %}<details class="v-m"{% if v.only_other %} open{% endif %}><summary>{{ v.notes|length }} note{{ v.notes|length|pluralize }} on the manuscripts</summary>{% for n in v.notes %}<p>{{ n }}</p>{% endfor %}</details>{% endif %}
+        </section>
+        {% endfor %}
+        </div>
+        {% if index %}
+        <nav class="il-toc" aria-label="Chapters">
+            {% for title, books in groups %}<div><h2>{{ title }}</h2><div class="il-toc__g">
+            {% for name, chapters in books %}<div class="il-toc__b"><b>{{ name }}</b><span class="il-toc__c">{% for n, url in chapters %}<a href="{{ url }}" aria-label="{{ name }} {{ n }}">{{ n }}</a>{% endfor %}</span></div>{% endfor %}
+            </div></div>{% endfor %}
+        </nav>
+        {% else %}
+        <nav class="il-next" aria-label="Chapters before and after">
+            {% if previous %}<a href="{{ previous.url }}">{{ previous.label }}</a>{% else %}<span></span>{% endif %}
+            {% if following %}<a href="{{ following.url }}">{{ following.label }}</a>{% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</div>
+<aside class="il-panel" aria-label="Quick view">
+    <div class="il-panel__top"><span></span>
+        <button type="button" class="il-icon" data-step="-1" aria-label="Word before"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button type="button" class="il-icon" data-step="1" aria-label="Word after"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+        <button type="button" class="il-icon" data-close aria-label="Close the quick view"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="il-panel__in"></div>
+</aside>
+</div>
+<script type="application/json" id="ilData">{{ page_data|safe }}</script>
+<script type="application/json" id="ilBooks">{{ books_json|safe }}</script>
+</div>
+{% static_version 'interlinear.js' as iljs_v %}<script src="{% static 'interlinear.js' %}?v={{ iljs_v }}" defer></script>
+{% endblock %}

@@ -281,6 +281,7 @@ which takes over (and drops this class) once it loads.
 </script>
 {% endif %}
 <h1 class="rbt-chapter-title">{{ book }} {{ chapter_num }}</h1>
+{% if interlinear_url %}<p class="rbt-chapter-il"><a href="{{ interlinear_url }}">{% if current_language == 'en' %}{{ standard_book }} {{ chapter_num }} in Greek, word by word{% else %}{{ ui.nav_interlinear|default:"Interlinear" }}: {{ standard_book }} {{ chapter_num }}{% endif %}</a></p>{% endif %}
 
 {% if current_language in 'ar,he,ur,fa' %}
 <style>

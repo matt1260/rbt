@@ -9,6 +9,7 @@ the appropriate template.
 from django.shortcuts import render
 from django.db.models import Q
 import re
+from search.interlinear import href as interlinear_href
 from search.verse_layout import verse_close
 
 from search.models import Genesis, VerseTranslation
@@ -679,6 +680,8 @@ def handle_nt_chapter(request, book, chapter_num, results, language, source_book
     )
     context['meta_title'] = meta_title
     context['meta_description'] = meta_description
+
+    context['interlinear_url'] = interlinear_href(original_book, chapter_num)
 
     return render(request, 'nt_chapter.html', {'page_title': page_title, **context})
 

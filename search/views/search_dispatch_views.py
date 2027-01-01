@@ -35,6 +35,7 @@ from search.translation_utils import SUPPORTED_LANGUAGES
 from search.db_utils import execute_query
 from search.greek_variants import GREEK_TEXT_LEGEND, greek_text_html, verse_variants
 from search import search_index, share_card
+from search.interlinear import href as interlinear_href
 from search.chapter_verses import verse_strip
 from search.seo_utils import _get_verse_url
 from search.views.find_views import search_page
@@ -418,6 +419,7 @@ def handle_single_verse(request, book, chapter_num, verse_num, language):
             'verse_signs': verse_signs,
             'verse_paraphrase': verse_paraphrase,
             'is_nt': is_nt,
+            'interlinear_url': interlinear_href(book, chapter_num) if is_nt else '',
             # "English 12:10" beside the heading when English Bibles number the verse differently
             'other_numbering': None if is_nt else other_numbering(book, chapter_num, verse_num),
             'meta_title': meta_title,

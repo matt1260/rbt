@@ -81,6 +81,8 @@ urlpatterns = [
     path('find_and_replace_ot/text/', views.find_and_replace_ot, name='find_and_replace_ot_text'),
     path('lexicon/', include('lexicon.urls')),
     path('lexicon/<str:lexicon_type>/<str:page>', views.lexicon_viewer, name='lexicon_viewer'),
+    # The New Testament word by word, a chapter at a time (before search.urls, which would take 'interlinear' for a language)
+    path('interlinear/', include('search.interlinear_urls')),
     path('translate/', include('translate.urls')),
     path('search_footnotes/', views.search_footnotes, name='search_footnotes'),
     path('edit_footnote/', views.edit_footnote, name='edit_footnote'),

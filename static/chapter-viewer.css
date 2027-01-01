@@ -716,6 +716,15 @@ h1.rbt-chapter-title {
 }
 
 
+/* the way to the chapter's interlinear (/interlinear/), under the title */
+.rbt-chapter-il {
+    margin: 0 0 1.5em;
+    font: 500 15px/1.5 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.rbt-chapter-il a { color: #8a6430; text-decoration: underline; text-decoration-color: rgba(138, 100, 48, .4); text-underline-offset: 4px; }
+.rbt-chapter-il a:hover { text-decoration-color: currentColor; }
+
+
 /* ---- Section headings: italic, quiet, close to the verses they head ------------------
    The reader sets each h5's font-size inline (its size buttons), so the size here is
    !important and in em of the text. Hebrew and Greek runs (marked by reader-headings.js)

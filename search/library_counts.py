@@ -14,6 +14,7 @@ CACHE_SECONDS = 60 * 60 * 6
 QUERIES = {
     # words of the Hebrew and Greek text with their parsing
     'interlinear': 'SELECT (SELECT count(*) FROM old_testament.hebrewdata) + (SELECT count(*) FROM rbt_greek.strongs_greek)',
+    'interlinear_nt': 'SELECT count(*) FROM rbt_greek.strongs_greek',   # /interlinear/
     'versions': ('SELECT (SELECT count(*) FROM smith_translation.verses) + (SELECT count(*) FROM englxxup) '
                  '+ (SELECT count(*) FROM litv)'),
     'bdb': 'SELECT count(*) FROM old_testament.bdb_lexicon',

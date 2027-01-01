@@ -172,6 +172,8 @@
   color: var(--vs-ink);
 }
 .vs-sec-h span { font-family: var(--vs-ui); font-size: 12px; color: var(--vs-ink-3); }
+.vs-sec-h__link { margin-left: auto; white-space: nowrap; font-family: var(--vs-ui); font-size: 13px; font-weight: 500; color: var(--vs-gold) !important; text-underline-offset: 4px; }
+@media (max-width: 700px) { .vs-sec-h:has(.vs-sec-h__link) { flex-wrap: wrap; row-gap: 2px; } .vs-sec-h__link { margin-left: 0; } }
 
 .vs-il { display: flex; flex-wrap: wrap; gap: 6px 4px; margin-bottom: 34px; }
 .vs-il[dir="rtl"] { direction: rtl; }
