@@ -160,6 +160,9 @@ moving between chapters crossfades, holding the new page until its content is pa
         {% endif %}
         <button type="button" id="blueToggleButton" class="rbt-dock__tool color-toggle active" aria-label="Toggle blue text" title="Toggle blue text (B)" aria-pressed="true"><span class="color-dot blue-dot" aria-hidden="true"></span></button>
         <button type="button" id="magentaToggleButton" class="rbt-dock__tool color-toggle active" aria-label="Toggle magenta text" title="Toggle magenta text (M)" aria-pressed="true"><span class="color-dot magenta-dot" aria-hidden="true"></span></button>
+        {% if interlinear_url %}
+        <a id="interlinearLink" class="rbt-dock__tool" href="{{ interlinear_url }}" aria-label="{{ ui.nav_interlinear|default:'Interlinear' }}" title="{{ ui.nav_interlinear|default:'Interlinear' }}"><span lang="el" aria-hidden="true">α</span></a>
+        {% endif %}
         {% if paraphrase_view %}
         <button type="button" id="paraphraseViewToggle" aria-label="Read paraphrase (R)" title="You are reading the word-for-word translation. Read paraphrase (R)">
             <i class="fas fa-book-open" aria-hidden="true"></i><span class="pp-toggle__label">Read paraphrase</span><span class="pp-toggle__key" aria-hidden="true">R</span>

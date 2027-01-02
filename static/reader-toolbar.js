@@ -164,6 +164,7 @@
             chapters: chapters,
             paraphrase: byId('paraphraseViewToggle'),
             language: byId('languageSelector'),
+            interlinear: byId('interlinearLink'),     // NT chapters: the chapter in Greek, word by word
             lang: lang,
             langName: langName.charAt(0).toUpperCase() + langName.slice(1),
         };
@@ -286,6 +287,17 @@
         return button;
     }
 
+    // The chapter's interlinear, a page of its own: an icon, a labelled chip or a full row.
+    function interlinearLink(page, className, labelled) {
+        if (!page.interlinear) return null;
+        var label = labelOf(page.interlinear, 'Interlinear');
+        var link = el('a', { class: className, href: page.interlinear.getAttribute('href'), 'aria-label': label, title: label + ': ' + page.title }, [
+            icon('el:α'),
+            labelled ? el('span', { class: labelled, text: label }) : null,
+        ]);
+        return link;
+    }
+
     function searchForm(page, placeholder) {
         var input = el('input', { type: 'search', name: 'ref', class: 'rtb-search__input', placeholder: placeholder || 'Go to a passage, e.g. John 3:16', 'aria-label': 'Book, chapter, or verse', autocomplete: 'off', enterkeyhint: 'go', required: true });
         return el('form', { class: 'rtb-search', action: '/search/', method: 'get', role: 'search' }, [
@@ -337,7 +349,7 @@
         return el('div', { class: 'rtb-settings' }, [
             opts.search ? section('Go to', [searchForm(page)]) : null,
             opts.chapters ? section(page.title.replace(/\s+\d+$/, '') + ' chapters', chapterGrid(page)) : null,
-            section('Reading view', viewControl(page)),
+            section('Reading view', [viewControl(page), interlinearLink(page, 'rtb-row-button rtb-row-link', 'rtb-row-button__label')]),
             section('Text size', sizeControl(page)),
             section('Show', show.map(switchRow)),
             panes.length ? section('Beside the text', panes.map(switchRow)) : null,
@@ -430,6 +442,7 @@
         var bar = el('div', { class: 'rtb-bar', role: 'toolbar', 'aria-label': 'Reader' }, [
             navLink(page.prev, 'fa-chevron-left', 'rtb-bar__button'),
             titleButton,
+            interlinearLink(page, 'rtb-bar__button'),
             optionsButton,
             navLink(page.next, 'fa-chevron-right', 'rtb-bar__button'),
         ]);
@@ -500,6 +513,7 @@
             ]),
             el('div', { class: 'rtb-ribbon__group rtb-ribbon__search' }, [search]),
             el('div', { class: 'rtb-ribbon__group', role: 'group', 'aria-label': 'Show' }, show.map(function (t) { return chip(t, true); })),
+            page.interlinear ? el('div', { class: 'rtb-ribbon__group' }, [interlinearLink(page, 'rtb-chip rtb-chip--labelled', 'rtb-chip__label')]) : null,
             el('div', { class: 'rtb-ribbon__group', role: 'group', 'aria-label': 'Highlighting' }, colours.map(function (t) { return chip(t, false); })),
             el('div', { class: 'rtb-ribbon__group' }, [sizeControl(page)]),
             page.paraphrase ? el('div', { class: 'rtb-ribbon__group' }, [viewControl(page)]) : null,
@@ -675,6 +689,12 @@
                 view.setAttribute('data-tip', (on ? 'Reading the paraphrase: read word for word' : 'Read the paraphrase') + ' (R)');
             });
             tools.push(view);
+        }
+        if (page.interlinear) {
+            var greek = interlinearLink(page, 'rtb-rail__tool');
+            greek.setAttribute('data-tip', greek.title);
+            greek.removeAttribute('title');
+            tools.push(greek);
         }
         tools.push(el('span', { class: 'rtb-rail__rule', 'aria-hidden': 'true' }));
         if (page.language) {

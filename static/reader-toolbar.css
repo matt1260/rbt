@@ -856,3 +856,8 @@ i.fas.rtb-glyph--el {
 /* A drawn icon in place of a Font Awesome one (the Images toggle's round picture). */
 i.fas.rtb-svg { display: inline-flex; align-items: center; justify-content: center; width: 1.15em; height: 1em; vertical-align: -0.125em; }
 i.fas.rtb-svg svg { width: 1.15em; height: 1.15em; display: block; }
+
+/* The chapter's interlinear (NT): a link among the buttons, in every toolbar style. */
+.rtb a.rtb-row-link, .rtb-ribbon-wrap a.rtb-chip, .rtb a.rtb-bar__button, .rtb a.rtb-rail__tool { text-decoration: none; }
+.rtb a.rtb-row-link, .rtb-ribbon-wrap a.rtb-chip--labelled { color: var(--rtb-ink); }
+.rtb-view + .rtb-row-link { margin-top: 10px; }
