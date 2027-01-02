@@ -13540,40 +13540,11 @@
 },
 "2Pe.1.3": {
 "notes": [
-"τὰ: Nestle 1904 reading; not in the RBT text",
-"ἰδίᾳ δόξῃ: the reading of NA27/UBS4, SBL, Tyndale House and Tregelles; the RBT text has διὰ δόξης"
+"τὰ: Nestle 1904 reading; not in the RBT text"
 ],
 "words": {
-"02": 0,
-"21": 1,
-"22": 1
-},
-"supplied": [
-{
-"before": "21",
-"note": 1,
-"words": [
-{
-"lemma": "διὰ",
-"strongs": "1223",
-"translit": "dia",
-"english": "straight through/because",
-"morph": "Prep",
-"morph_desc": "Preposition",
-"source": "interlinear"
-},
-{
-"lemma": "δόξης",
-"strongs": "1391",
-"translit": "doxēs",
-"english": "glorious one/glory",
-"morph": "N-GFS",
-"morph_desc": "Noun - Genitive Feminine Singular",
-"source": "interlinear"
+"02": 0
 }
-]
-}
-]
 },
 "2Pe.2.4": {
 "notes": [
