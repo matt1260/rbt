@@ -145,6 +145,7 @@ SHELF = (
     ('sophocles', '4151', 'Later Greek', 'Sophocles’ Lexicon, 1870', 'How {n} words were used in Roman and Byzantine times, writer by writer with their dates.'),
     ('boisacq', '225', 'Where it comes from', 'Boisacq’s Etymology, 1916', 'The roots of {n} words in English, with his French a click away.'),
     ('leiden', '5485', 'From the Dutch', 'The Leiden dictionary', 'A present-day dictionary in short, clear senses with the Greek quoted: {n} words put into English, the Dutch a click away.'),
+    ('dge', '26', 'From the Spanish', 'The DGE of Madrid', 'The fullest Greek dictionary of our time, still being written and so far open from Α to ἔξαυος: {n} words put into English, every passage cited, the Spanish a click away.'),
     ('lsj', '4982', 'The standard', 'Liddell–Scott–Jones', 'The great Greek dictionary laid out sense by sense for {n} words, with the shorter Liddell and Scott.'),
     ('lxx-hebrew', '5590', 'Greek to Hebrew', 'The Hebrew behind it', 'Which Hebrew words {n} Greek words translate in the Septuagint, each linked to the Hebrew lexicon.'),
     ('ammonius', '2962', 'Ancient dictionaries', 'Ammonius and the Suda', 'How the Greeks themselves explained the words: a handbook of near-synonyms, and a Byzantine dictionary.'),

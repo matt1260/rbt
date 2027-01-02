@@ -20,6 +20,7 @@ WORKS = {
     'sophocles': ('Later Greek', 'E. A. Sophocles, Greek Lexicon of the Roman and Byzantine Periods'),
     'boisacq': ('Etymology', 'É. Boisacq, Dictionnaire étymologique de la langue grecque, in English'),
     'leiden': ('Leiden', 'Woordenboek Grieks/Nederlands, the Greek-Dutch dictionary of Leiden, in English'),
+    'dge': ('DGE', 'Diccionario Griego-Español, the Greek-Spanish dictionary of Madrid, in English'),
     'lsj': ('LSJ', 'Liddell-Scott-Jones, Greek-English Lexicon'),
     'middle-liddell': ('Liddell', 'Liddell and Scott, Intermediate Greek-English Lexicon'),
     'lxx-hebrew': ('Septuagint', 'The Hebrew words behind it in the Septuagint'),
@@ -29,7 +30,7 @@ WORKS = {
 # The uses are the passages LSJ cites, and sentences of writers near the New Testament's time, pulled from the open texts of
 # Perseus and First1KGreek (uses.py, koine.py, uses_build.py in the same folder).
 # what the lexicon's front page says of each: '4,925 with Liddell-Scott-Jones'
-STATS = (('lsj', 'with Liddell–Scott–Jones'), ('moulton-milligan', 'in the everyday papyri (Moulton and Milligan)'), ('sophocles', 'in later Greek (E. A. Sophocles)'), ('boisacq', 'traced to their roots (É. Boisacq)'), ('leiden', 'in the Leiden dictionary, from the Dutch'), ('lxx-hebrew', 'with the Hebrew behind them'), ('ammonius', 'told apart by Ammonius'), ('suda', 'in the Suda'))
+STATS = (('lsj', 'with Liddell–Scott–Jones'), ('moulton-milligan', 'in the everyday papyri (Moulton and Milligan)'), ('sophocles', 'in later Greek (E. A. Sophocles)'), ('boisacq', 'traced to their roots (É. Boisacq)'), ('leiden', 'in the Leiden dictionary, from the Dutch'), ('dge', 'in Madrid’s DGE (Α to ἔξαυος), from the Spanish'), ('lxx-hebrew', 'with the Hebrew behind them'), ('ammonius', 'told apart by Ammonius'), ('suda', 'in the Suda'))
 ORDER = {key: n for n, key in enumerate(WORKS)}
 CACHE_PREFIX = 'library_greek_v2_'
 CACHE_SECONDS = 60 * 60 * 24
@@ -37,7 +38,7 @@ MAX_NUMBERS = 12
 RANK = {'same': 0, 'spelling': 1, 'variant': 2, 'form': 3, 'family': 4, 'root': 5, 'root2': 6, 'kin': 7, 'kin2': 8}
 KIN = {'root': 'From', 'root2': 'From', 'kin': 'Root explained under', 'kin2': 'Root explained under'}
 # the fold that holds an entry in its own language: (language, what it is called)
-ORIGINAL = {'boisacq': ('fr', 'The French, as printed'), 'leiden': ('nl', 'The Dutch, as published')}
+ORIGINAL = {'boisacq': ('fr', 'The French, as printed'), 'leiden': ('nl', 'The Dutch, as published'), 'dge': ('es', 'The Spanish, as published')}
 ALLOWED_TAGS = {'p', 'a', 'i', 'b', 'span', 'sup', 'br', 'abbr'}
 ALLOWED_ATTRS = {'a': {'href', 'class', 'title'}, 'span': {'lang', 'dir', 'class', 'data-n'}, 'p': {'class'}, 'b': {'class'},
                  'abbr': {'class', 'title'}}
@@ -55,7 +56,7 @@ def number_of(raw):
 
 
 def _note(work, headword, method):
-    if method == 'form' and work in ('lsj', 'middle-liddell', 'leiden'):
+    if method == 'form' and work in ('lsj', 'middle-liddell', 'leiden', 'dge'):
         return f'Filed under {headword}'
     if work == 'boisacq' and method != 'same':               # most words stand under the one they are made from
         return f'{KIN.get(method, "Explained under")} {re.split("[ ,]", headword)[0]}'

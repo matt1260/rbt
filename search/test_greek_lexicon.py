@@ -83,6 +83,15 @@ class LookupTests(CacheMixin, SimpleTestCase):
         self.assertEqual([e['note'] for e in works[0]['entries']], ['', 'Filed under χάρισμα'])
         self.assertEqual((works[0]['entries'][0]['original_lang'], works[0]['entries'][0]['original_title']), ('nl', 'The Dutch, as published'))
 
+    def test_the_spanish_dictionary_stands_after_the_dutch_with_its_spanish(self):
+        rows = [('lsj', 'ἀγάπη', '', '<p>x</p>', '', '', '', 'same', 'l'), ('dge', 'ἀγάπη', '', '<p>x</p>', '<p>amor</p>', '', '', 'same', 'd1'),
+                ('leiden', 'ἀγάπη', '', '<p>x</p>', '<p>liefde</p>', '', '', 'same', 'n1'), ('dge', 'ἀγαπάω', '', '<p>x</p>', '', '', '', 'form', 'd2')]
+        with mock.patch.object(gl, 'execute_query', side_effect=[rows, []]):
+            works = gl.entries('26')
+        self.assertEqual([w['label'] for w in works], ['Leiden', 'DGE', 'LSJ'])
+        self.assertEqual([e['note'] for e in works[1]['entries']], ['', 'Filed under ἀγαπάω'])
+        self.assertEqual((works[1]['entries'][0]['original_lang'], works[1]['entries'][0]['original_title']), ('es', 'The Spanish, as published'))
+
     def test_clean_html_keeps_the_later_greek_markup(self):
         html = ('<p class="gl-mm gl-so gl-so-s"><b>2</b> <i>Love,</i> = <span lang="grc">ἔρως</span>. <abbr class="gl-au" title="Epiphanius, A.D. 402">'
                 '<i>Epiph.</i></abbr> I, 337 C</p><p class="gl-so-w"><b>Oldest first</b> Epiphanius <span class="gl-c">A.D. 402</span></p>')
